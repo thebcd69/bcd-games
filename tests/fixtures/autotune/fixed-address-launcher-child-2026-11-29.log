@@ -1,0 +1,414 @@
+[01:34:41.159] [INFO] Checking entitlements...
+[01:34:41.160] [INFO] [build] v0.1.721 (721)
+[01:34:41.160] [INFO] [device] model=iPhone15,4 idiom=phone os=iOS Version 27.3 (Build 24C5037i) ram=5687MB available=4058MB cores=6
+[01:34:41.160] [INFO] [device] address-map=[0x10457c000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[01:34:41.161] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[01:34:41.174] [INFO] [device] settings: low-power=0 thermal=nominal screen=1179x2556@3.0x max-fps=60 utc-offset=+05:00 free-disk=11GB stikdebug-url=0
+[01:34:41.177] [INFO] [device] gpu="Apple A16 GPU" family=apple8 argument-buffers=tier2 mesh=1 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[01:34:44.958] [INFO] Requesting JIT with Built-in StikJIT...
+[01:34:48.680] [INFO] [bcd-ui] play local
+[01:34:48.699] [INFO] [bcd] library launch Innocent Witches Launcher.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[01:34:49.008] [INFO] Running full Wine sequence...
+[01:34:49.009] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x10457c000,0x8000000000) 512GB available=4065MB low-power=0 thermal=nominal
+[01:34:49.010] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 gl-backend=zink
+[01:34:49.010] [INFO] [launch-step] d3d9-x64 begin
+[01:34:49.011] [INFO] [launch-step] game-setup begin
+[01:34:49.018] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[01:34:49.019] [INFO] Allocating 896MB JIT pool via debugger...
+[01:34:49.019] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[01:34:49.019] [INFO] [jit-debugger] attached=1 at the pool request
+[01:34:49.019] [INFO] [jit-age] attach age=2s source=enable-jit method=builtin thermal=0
+[01:34:49.020] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[01:34:49.021] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 560MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[01:34:49.022] [INFO] [jit-pool] request A: size=560MB attempt=0 attach-age=2s source=enable-jit method=builtin
+[01:34:50.209] [INFO] [jit-pool] request A answered after 1187 ms
+[01:34:50.209] [INFO] RX pool at 0x148000000
+[01:34:50.228] [OK] JIT pool ready (debugger still attached).
+[01:34:50.229] [INFO] BRK suspension lasted 1.21s
+[01:34:50.230] [INFO] Detaching debugger...
+[01:34:50.234] [OK] Debugger detached.
+[01:34:50.236] [OK] [early-detach] rev=ml524 took 5 ms
+[01:34:50.237] [INFO] Starting wineserver...
+[phase] wine-start             t+  1.250s rev=ml526
+[01:34:50.268] [wineserver] send_client_fd: fd=37 handle=0x3a2 msg_fd_unix=34 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   gl-backend = zink
+[WineProc] Target exe: C:\Innocent_Witches-0-12-1-beta-fix4-pc\Innocent_Witches-0-12-1-beta-fix4-pc\Innocent Witches Launcher.exe (bundle=arm64ec-windows)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=35 reply=40/41 wait=42/43 rev=ml586
+[01:34:50.634] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=35 reply=40/41 wait=42/43 rev=ml586
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=3493 MB + phys_footprint=602 MB = 4096 MB (hw.memsize says 5687 MB)
+ml992: clamping reported physical memory 5687 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[exe-window] 0x140000000+0x4c000 is under the 64MB floor but its relocations are stripped: it can only run at this base, so it gets the window (MADEIRA_EXE_WINDOW_SMALL_FIXED=0 refuses it as before)
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x50000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x140000000+0x4c000 (?) → pool 0x148006000 used=0x56000/0x23000000 tramp+0x0
+[copy-verify] ?: OK, 1 .text pages executable (copy @0x148006000)
+ml957: ? backing 0x140000000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[window] 0x7048000000..0x7400000000 regions=66 occupied=8193 MB of 15232 MB free=7038 MB maxhole=7038 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x148054000 used=0x18c000/0x23000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x148054000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x14818f000 used=0x5bb000/0x23000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14818f000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x1485b8000 used=0x6ec000/0x23000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x1485b8000)
+[window] 0x123400000..0x7803000000 regions=71848 occupied=461968 MB of 486908 MB free=41371 MB maxhole=16432 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 0 MB in 0 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +0 MB, largest free gap 16384 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=614 MB (peak 614) internal=613 MB compressed=0 MB external=83 MB reusable=4 MB (cycle=1)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x1486ec000 used=0x7b4000/0x23000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x1486ec000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x1487b4000 used=0xab4000/0x23000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x1487b4000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 5687 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 5687 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module Innocent Witches Launcher.exe (innocent witches launcher.exe-64c4ceeee3a10f37): 140000000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x140003988+0x1d0: 49 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x140003988+0x1d0: 49 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x140003988+0x1d0: 49 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x140003988+0x1d0: 49 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x140003988+0x1d0: 49 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x140003988+0x1d0: 49 slot(s), 0 data import(s) bound
+D 24 Load module USER32.dll (user32.dll-7d4349728057d260): 71FE140000
+D 24 Load module gdi32.dll (gdi32.dll-c5970f8a59a953f3): 71FE050000
+D 24 Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): 71FDFA0000
+D 24 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FDF20000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+0024:err:module:call_tls_callbacks [tls-life] ml704 RUN callbacks module=0000000140000000 reason=1 count=2 first=0000000140001580
+[file-fail] ml665 #48 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\Innocent_Witches-0-12-1-beta-fix4-pc\Innocent_Witches-0-12-1-beta-fix4-pc\librenpython.dll
+[data-align] librenpython.dll shifted +0x3000 so .data lands on a 16KB page
+[jit-pool] image 0x71fc0b0000+0x1b95000 (librenpython.dll) → pool 0x1491f3000 used=0x2d8f000/0x23000000 tramp+0x0
+[copy-verify] librenpython.dll: OK, 1224 .text pages executable (copy @0x1491f3000)
+ml957: librenpython.dll backing 0x71fc0b0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+E 24 [iOS-xins] tracker=0x14855dfd8 librenpython.dll sec=0x71fc0b1000-0x71fd3ceaa6
+D 24 Load module librenpython.dll (librenpython.dll-737b263418f99b6d): 71FC0B0000
+0024:err:module:alloc_tls_slot [tls-life] ml704 slot=2 module=L"librenpython.dll" base=00000071FC0B0000 callbacks=00000071FD7B6FA8 rawsize=24 zerofill=0
+[copy-verify] rpcrt4.dll: OK, 19 .text pages executable (copy @0x14bdac000)
+[copy-verify] coml2.dll: OK, 1 .text pages executable (copy @0x14bea0000)
+[copy-verify] iphlpapi.dll: OK, 4 .text pages executable (copy @0x14bf34000)
+[copy-verify] dnsapi.dll: OK, 3 .text pages executable (copy @0x14bfd8000)
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+E 24 [iOS-xins] tracker=0x14855dfd8 librenpython.dll sec=0x71fc0b1000-0x71fd3ceaa6
+E 24 [img-map] ml710 #32 intervals-only librenpython.dll base=0x71fc0b0000
+[xp-names] m259300 "wine-x18-exc"
+[xp] 01:34:51.268 +0.56 dt=302 cpu=256 (thr 256) P=256 E=1 run=260 pgw=46.5 GHz P=3.43 E=1.40 Minst=3444 IPC=3.92 mJ=763 pin=1275 rdKB=21256 fpMB=767
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14855dfd8 0x7024640000-0x7024650000
+E 24 [iOS-xrem] via=aligned #2 tracker=0x14855dfd8 0x7024700000-0x7024710000
+[xp] 01:34:51.562 +0.85 dt=294 cpu=289 (thr 289) P=289 E=0 run=292 pgw=0.0 GHz P=3.43 E=1.41 Minst=4239 IPC=4.28 mJ=934 pin=0 rdKB=832 fpMB=774
+0024:fixme:file:server_get_file_info Unsupported info class e
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c \"ver\""
+[phase] spawn:L"C:\\windows\\system32\\cmd.exe" t+  2.680s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\cmd.exe /c \"ver\"" (fd=105, unixdir=107, dup_unixdir=111) cwd=L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\"
+[jit-pool] image 0x123b10000+0x170000 (?) → pool 0x14d404000 used=0x5578000/0x23000000 tramp+0x4000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x14d578000)
+0024:fixme:file:server_get_file_info Unsupported info class e
+002c:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x28"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+  2.732s rev=ml526
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 2C FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+E 2C [iOS-xrem] via=section tracker=0x14da81fd8 0x7026040000-0x7026050000
+002c:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=1741
+[unwind] term ml661 begin rip=0 rsp=0 window=[0..800000) max=32
+[unwind] term ml661 #00 pc=0 rsp=0  <no module — STOP>
+[unwind] term ml661 end
+[jit-pool] tail FREE rx=0x169ff8000 size=0x4000 -> free-list rev=ml438
+002c:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x0) syscalls=0 unix_calls=1747
+[unwind] term ml661 begin rip=0 rsp=0 window=[0..800000) max=32
+[unwind] term ml661 #00 pc=0 rsp=0  <no module — STOP>
+[unwind] term ml661 end
+002c:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0): closing child fd_socket=110
+[pool-freechk] POISONED AT FREE off=0x5404000 size=0x174000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x714c000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x70a8000 size=0xa4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x7004000 size=0xa4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x6f0c000 size=0xf8000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x6ce4000 size=0x228000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x5adc000 size=0x134000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x56b0000 size=0x42c000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x5578000 size=0x138000 cur=0x3 max=0x3  <== narrowed during the module's life
+[Wine ntdll/server] process_exit_wrapper(0)
+E 24 [iOS-xrem] via=aligned #3 tracker=0x14855dfd8 0x7024c30000-0x7024c40000
+[xp] 01:34:51.876 +1.17 dt=314 cpu=316 (thr 229) P=315 E=0 run=323 pgw=2.8 GHz P=3.42 E=1.33 Minst=4551 IPC=4.22 mJ=961 pin=87 rdKB=2568 fpMB=836
+E 24 [iOS-xrem] via=section tracker=0x14855dfd8 0x7026260000-0x70262a6000
+E 24 [iOS-xrem] via=section tracker=0x14855dfd8 0x71f7ec0000-0x71f7f70000
+[image-reload] unmapped image 0x71f7ec0000+0xb0000: 1 pool copy marked
+[vmode] synthesized CURRENT = 1160x536 @60Hz
+[unixlib] opengl32 (winios WGL) (module 0x71f7e10000) -> 64-bit table (0x107aba2d8)
+[win-pos] #1 hwnd=0x2002c after=0x0 flags=0000003c vis={0,0,10,10} surface=0x107c15c90 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #1 hwnd=0x2002c class='SDL_app' text="" rev=ml853
+[win-pos] #2 hwnd=0x10032 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x107c15c90 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #2 hwnd=0x10032 class='IME' text="" rev=ml853
+[win-pos] #3 hwnd=0x10032 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x107c15c90 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #3 hwnd=0x10032 class='IME' text="Default IME" rev=ml853
+[win-pos] #4 hwnd=0x2002c after=0x0 flags=00000018 vis={0,0,10,10} surface=0x107c15c90 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #4 hwnd=0x2002c class='SDL_app' text="SDL_app" rev=ml853
+0024:err:wgl:zink_init [winios-gl] zink Vulkan library: libMoltenVK.dylib
+0024:err:wgl:zink_init [winios-gl] ml1341 Metal compile timeout 20 s (MADEIRA_GL_COMPILE_TIMEOUT=0: MoltenVK's default, no limit)
+0024:err:wgl:shader_cache_init [winios-gl] ml1342 shader cache at Library/Caches/mesa-shader-cache/7c4686a0aeaa3367a9bd2c1c9500c396 (1 MB used, limit 256M; MADEIRA_GL_SHADER_CACHE=0 turns it off)
+0024:err:wgl:zink_init [winios-gl] zink: test context says zink Vulkan 1.4(Apple A16 GPU (MOLTENVK)) | 4.1 (Core Profile) Mesa 25.0.7
+0024:err:wgl:perf_init [winios-gl] ml1340 perf line on, once a second at most (MADEIRA_GL_PERF)
+0024:err:wgl:winios_OpenGLInit [winios-gl] desktop OpenGL (zink) driver ready (6 pixel formats)
+[win-pos] #5 hwnd=0x2002c after=0x0 flags=0000181f vis={0,0,10,10} surface=0x107c15c90 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #5 hwnd=0x2002c class='SDL_app' text="SDL_app" rev=ml853
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x1159fd500 for a compatibility 0.0 request (format 3, share 0x0)
+[winios] game window hwnd=0x2002c presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x2002c not drawn (presents through Metal)
+[win-pos] #6 hwnd=0x3002c after=0x0 flags=0000003c vis={287,135,874,402} surface=0x107c15c90 rev=ml505 style=86000000 visible=0 parent=0x10024
+[win-name] #6 hwnd=0x3002c class='SDL_app' text="" rev=ml853
+[win-name] #7 hwnd=0x20032 class='IME' text="" rev=ml853
+[win-name] #9 hwnd=0x3002c class='SDL_app' text="" rev=ml853
+[win-name] #10 hwnd=0x3002c class='SDL_app' text="" rev=ml853
+[win-name] #11 hwnd=0x10034 class='SDL_app' text="" rev=ml853
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x1159fd500 for a compatibility 0.0 request (format 3, share 0x0)
+[winios] game window hwnd=0x10034 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x10034 not drawn (presents through Metal)
+[xp] 01:34:52.128 +1.42 dt=252 cpu=217 (thr 216) P=216 E=1 run=222 pgw=23.2 GHz P=3.42 E=1.21 Minst=3094 IPC=4.18 mJ=667 pin=458 rdKB=11500 fpMB=856
+[blit] #1 rop=cc0020  SRC phys=0,0 587x267 vis={0,0,587,267}  DST phys=0,0 587x267 vis={0,0,587,267} rev=ml506
+[xp] 01:34:52.450 +1.74 dt=323 cpu=312 (thr 312) P=311 E=0 run=317 pgw=0.3 GHz P=3.42 E=1.47 Minst=4988 IPC=4.69 mJ=1039 pin=7 rdKB=1796 fpMB=861
+[free-delay] #1 release of 0x7026770000+0x800000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x7027070000+0xfd0000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x7028040000+0xfd0000 held for 2000 ms (3 in flight)
+0024:fixme:file:server_get_file_info Unsupported info class e
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c \"ver\""
+[phase] spawn:L"C:\\windows\\system32\\cmd.exe" t+  3.598s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\cmd.exe /c \"ver\"" (fd=116, unixdir=117, dup_unixdir=121) cwd=L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\"
+[jit-pool] image 0x124270000+0x170000 (?) → pool 0x14f4b8000 used=0x762c000/0x23000000 tramp+0x4000
+0024:fixme:file:server_get_file_info Unsupported info class e
+0034:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x28"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+  3.646s rev=ml526
+I 34 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #4 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #6 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[xp] 01:34:52.705 +2.00 dt=255 cpu=258 (thr 189) P=255 E=3 run=262 pgw=0.0 GHz P=3.40 E=0.75 Minst=3688 IPC=4.24 mJ=777 pin=1 rdKB=664 fpMB=919
+0034:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=2857
+[unwind] term ml661 begin rip=0 rsp=0 window=[0..800000) max=32
+[unwind] term ml661 #00 pc=0 rsp=0  <no module — STOP>
+[unwind] term ml661 end
+[jit-pool] tail FREE rx=0x169ff8000 size=0x4000 -> free-list rev=ml438
+0034:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0): closing child fd_socket=120
+[pool-freechk] POISONED AT FREE off=0x74b8000 size=0x174000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x9200000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x915c000 size=0xa4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[Wine ntdll/server] process_exit_wrapper(0)
+[free-delay] #4 release of 0x702a170000+0xfd0000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x702b140000+0xfd0000 held for 2000 ms (5 in flight)
+[footprint] rev=ml358 phys=936 MB (peak 936) internal=927 MB compressed=0 MB external=170 MB reusable=4 MB (cycle=2)
+0024:fixme:file:server_get_file_info Unsupported info class e
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c \"ver\""
+[phase] spawn:L"C:\\windows\\system32\\cmd.exe" t+  4.409s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\cmd.exe /c \"ver\"" (fd=127, unixdir=128, dup_unixdir=132) cwd=L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\"
+[Wine child thread] calling wine_ios_child_main...
+[jit-pool] image 0x126480000+0x170000 (?) → pool 0x151284000 used=0x93f8000/0x23000000 tramp+0x4000
+0024:fixme:file:server_get_file_info Unsupported info class e
+[nls-getptr] type=11 id=1252 peb=0x123fec000
+[nls-getptr] type=11 id=437 peb=0x123fec000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x151a90000)
+0040:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x28"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+  4.458s rev=ml526
+[nls-getptr] type=11 id=20127 peb=0x123fec000
+[exec-alloc] NtAllocateVirtualMemoryEx #7 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 40 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #5 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #8 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x123fec000
+[nls-getptr] type=11 id=437 peb=0x123fec000
+[jit-pool] tail FREE rx=0x169ff8000 size=0x4000 -> free-list rev=ml438
+0040:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0): closing child fd_socket=131
+[Wine ntdll/server] process_exit_wrapper(0)
+[free-delay] #6 release of 0x702f160000+0x210000 held for 2000 ms (6 in flight)
+[launch-view] dismissed reason=surface logs=0
+[free-delay] #7 release of 0x702f6a0000+0x410000 held for 2000 ms (7 in flight)
+[free-delay] #8 release of 0x702f590000+0x110000 held for 2000 ms (8 in flight)
+[guest-log] file <container>/Documents/wine/drive_c/Innocent_Witches-0-12-1-beta-fix4-pc/Innocent_Witches-0-12-1-beta-fix4-pc/launcher/log.txt
+[guest-log] #1 tid=0024 Loading error handling took 99 ms
+[blit] #2 rop=cc0020  SRC phys=0,0 587x267 vis={0,0,587,267}  DST phys=0,0 587x267 vis={0,0,587,267} rev=ml506
+[blit] #3 rop=cc0020  SRC phys=0,0 587x267 vis={0,0,587,267}  DST phys=0,0 587x267 vis={0,0,587,267} rev=ml506
+[blit] #4 rop=cc0020  SRC phys=0,0 587x267 vis={0,0,587,267}  DST phys=0,0 587x267 vis={0,0,587,267} rev=ml506
+E 24 [iOS-xrem] via=aligned #39 tracker=0x14855dfd8 0x702ca40000-0x702ca50000
+E 24 [iOS-xrem] via=aligned #40 tracker=0x14855dfd8 0x702cbb0000-0x702cbc0000
+[footprint] rev=ml358 phys=1058 MB (peak 1058) internal=1053 MB compressed=0 MB external=193 MB reusable=3 MB (cycle=3)
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+E 24 [iOS-xrem] via=section tracker=0x14855dfd8 0x71f45c0000-0x71f4680000
+[image-reload] unmapped image 0x71f45c0000+0xc0000: 1 pool copy marked
+[fex-arena] r652 peb=0x10d47c000 ended 3757 ms ago holding 7 view(s), 18 MB of the emulator's arena (238 of 16384 MB in views, 81 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[fex-arena] r652 peb=0x12380c000 ended 3023 ms ago holding 7 view(s), 18 MB of the emulator's arena (280 of 16384 MB in views, 88 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+E 44 [thr-term] rev=ml435 deinit #1 tid=0x44
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71F43C0000
+info:  [nvapi] query 0x0150e828 NvAPI_Initialize
+D 24 Load module mmdevapi.dll (mmdevapi.dll-57db4935cb1d4a81): 71F4320000
+[jit-pool] image 0x71f42a0000+0x80000 (avrt.dll) → pool 0x14f0fc000 used=0x7180000/0x23000000 tramp+0x4000
+D 24 Load module avrt.dll (avrt.dll-cbf6d88ff1151c3b): 71F42A0000
+E 50 [thr-term] rev=ml435 deinit #2 tid=0x50
+E 24 [iOS-xrem] via=section tracker=0x14855dfd8 0x70263d0000-0x7026416000
+[vmode] synthesized CURRENT = 1160x536 @60Hz
+[guest-log] #2 tid=0024 primary display bounds: (0, 0, 1160, 536)
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x1159fd740 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x30036 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x30036 not drawn (presents through Metal)
+[win-name] #34 hwnd=0x40036 class='SDL_app' text="" rev=ml853
+[win-name] #35 hwnd=0x10040 class='SDL_app' text="" rev=ml853
+[win-name] #36 hwnd=0x10040 class='SDL_app' text="SDL_app" rev=ml853
+[win-name] #37 hwnd=0x10040 class='SDL_app' text="SDL_app" rev=ml853
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x1159fd740 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x10040 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x10040 not drawn (presents through Metal)
+[win-name] #38 hwnd=0x40036 class='SDL_app' text="" rev=ml853
+[win-name] #39 hwnd=0x40036 class='SDL_app' text="Innocent Witches Launcher" rev=ml853
+[win-name] #40 hwnd=0x40036 class='SDL_app' text="Innocent Witches Launcher" rev=ml853
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x1159fd980 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x40036 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x40036 not drawn (presents through Metal)
+[ptr-map] the picture is window hwnd=0x40036's client (194,51 772x434) on a 1160x536 screen: points on it go there (a swapchain window)
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x1159fd9e0 for a compatibility 2.0 request (format 1, share 0x0)
+[guest-log] #3 tid=0024 Renderer: 'zink Vulkan 1.4(Apple A16 GPU (MOLTENVK))'
+[guest-log] #4 tid=0024 Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1160, 'current_h': 536, 'refresh_rate': 60, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, [truncated]
+[exec-alloc] NtAllocateVirtualMemoryEx #9 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x169ffc000 size=0x1000000 -> free-list rev=ml438
+[win-name] #42 hwnd=0x10044 class='SDLHelperWindowInputCatcher' text="SDLHelperWindowInputMsgWindow" rev=ml853
+[jit-pool] image 0x71f40d0000+0x90000 (hid.dll) → pool 0x14ea58000 used=0x6aec000/0x23000000 tramp+0x4000
+D 24 Load module hid.dll (hid.dll-c3a5177fc021edec): 71F40D0000
+[win-pos] #43 hwnd=0x10046 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #43 hwnd=0x10046 class='SDL_HIDAPI_DEVICE_DETECTION' text="" rev=ml853
+[win-pos] #44 hwnd=0x10046 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #44 hwnd=0x10046 class='SDL_HIDAPI_DEVICE_DETECTION' text="" rev=ml853
+0064:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0064 status=00000001 caller=0000000148712474
+E 64 [thr-term] rev=ml435 deinit #3 tid=0x64
+[jit-pool] image 0x71f4020000+0xb0000 (dinput8.dll) → pool 0x151064000 used=0x9118000/0x23000000 tramp+0x4000
+D 24 Load module dinput8.dll (dinput8.dll-fa63f814948e9838): 71F4020000
+[win-pos] #45 hwnd=0x10048 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #45 hwnd=0x10048 class='Message' text="" rev=ml853
+[win-pos] #46 hwnd=0x10048 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #46 hwnd=0x10048 class='Message' text="" rev=ml853
+[jit-pool] image 0x71f3f80000+0xa0000 (windows.gaming.input.dll) → pool 0x152e30000 used=0xaed4000/0x23000000 tramp+0x4000
+D 24 Load module windows.gaming.input.dll (windows.gaming.input.dll-3f9af7d1c8c805d0): 71F3F80000
+[win-pos] #47 hwnd=0x1004a after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #47 hwnd=0x1004a class='__wine_gaming_input_devnotify' text="" rev=ml853
+[win-pos] #48 hwnd=0x1004a after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #48 hwnd=0x1004a class='__wine_gaming_input_devnotify' text="" rev=ml853
+[dns] madeira-bcd begin #1 "teamsadcrab.com" "443" family=0 flags=0x0 type=1
+[dns] madeira-bcd end #1 "teamsadcrab.com" = 0 after 3 ms (4 result(s))
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=52114 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[01:34:56.578] [INFO] Game is presenting (#1, splash) — early detach in 20s
+[srv-conn-done] dport=443 event=OUT err=0 fd=191 peer=YES path=REAL-kernel-completion rev=ml576
+[fex-arena] r652 peb=0x123fec000 ended 3154 ms ago holding 7 view(s), 18 MB of the emulator's arena (520 of 16384 MB in views, 149 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[jit-pool] image 0x71f3e80000+0xc0000 (rsaenh.dll) → pool 0x150c44000 used=0x8d08000/0x23000000 tramp+0x4000
+D 24 Load module rsaenh.dll (rsaenh.dll-6cd5b371ff05d55f): 71F3E80000
+E 24 [iOS-xrem] via=section tracker=0x14855dfd8 0x71f3e80000-0x71f3f40000
+[image-reload] unmapped image 0x71f3e80000+0xc0000: 1 pool copy marked
+[footprint] rev=ml358 phys=1346 MB (peak 1346) internal=1247 MB compressed=0 MB external=201 MB reusable=3 MB (cycle=4)
+[hwinput] keyboard focus: program (program cursor)
+0024:err:wgl:perf_maybe_log [winios-gl] perf hwnd=0x40036 presents/s=4.0 wgl-calls/s=25 (32-bit thunk 0) make-current/s=6 flush-ms=22.1 copy-ms=1.9 over=1.0s
+0024:err:wgl:perf_maybe_log [winios-gl] perf hwnd=0x40036 presents/s=30.4 wgl-calls/s=30 (32-bit thunk 0) make-current/s=0 flush-ms=78.1 copy-ms=700.5 over=1.1s
+[srv-input] btn msg=0x201 at (838,289) hit win=00040036 thread=0x115bebc00
+[srv-input] btn msg=0x201 at (838,289) hit win=00040036 thread=0x115bebc00
+[srv-input] btn msg=0x201 at (838,289) hit win=00040036 thread=0x115bebc00
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\lib\\py3-windows-x86_64\\pythonw.exe" cmdline=L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\lib\\py3-windows-x86_64\\pythonw.exe -EO \"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent Witches.py\" C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-"...
+[phase] spawn:L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\lib\\py3-windows-x86_64\\pythonw.exe" t+  9.175s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\lib\\py3-windows-x86_64\\pythonw.exe -EO \"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent Witches.py\" C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-"... (fd=194, unixdir=195, dup_unixdir=199) cwd=L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\"
+[Wine child thread] calling wine_ios_child_main...
+[jit-pool] reused freed range off=0x5404000 size=0x50000 (freelist 52 ranges) no-madvise
+[jit-pool] image 0x129920000+0x4b000 (?) → pool 0x14d407000 used=0x5457000/0x23000000 tramp+0x0
+ml957: ? backing 0x129920000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[jit-pool] reused freed range off=0x6c94000 size=0x138000 (freelist 52 ranges) no-madvise
+wine: failed to create main module for L"C:\\Innocent_Witches-0-12-1-beta-fix4-pc\\Innocent_Witches-0-12-1-beta-fix4-pc\\lib\\py3-windows-x86_64\\pythonw.exe", status c0000018
+0070:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000018) syscalls=0 unix_calls=5695
+[Wine ntdll/server] process_exit_wrapper(-1073741800): closing child fd_socket=198
+[jit-pool] RECLAIM peb=0x11d3fc000: 2 ranges 0x188000 bytes freed (grace 3s), 2 mappings tombstoned, 0 anon aliases cleared; bump=0xb050000 freelist=54
+[Wine ntdll/server] process_exit_wrapper(-1073741800)
+[Wine child thread] child exited with code -1073741800
+E 24 [iOS-xrem] via=aligned #64 tracker=0x14855dfd8 0x702a350000-0x702a360000
+E 48 [thr-term] rev=ml435 deinit #4 tid=0x48
+E 38 [thr-term] rev=ml435 deinit #5 tid=0x38
+E 5C [thr-term] rev=ml435 deinit #6 tid=0x5c
+E 58 [thr-term] rev=ml435 deinit #7 tid=0x58
+E 54 [thr-term] rev=ml435 deinit #8 tid=0x54
+[span-census] FREE #4 0x7c10c10000+0x1000000 tid=0024 live=2 rev=ml435
+[vfree] ml842 # base=0x7c01410000 size=0x0 type=0x8000 tid=0024
+[span-census] FREE #5 0x7c01410000+0x1000000 tid=0024 live=1 rev=ml435
+[vfree] ml842 # base=0x7c1c810000 size=0x0 type=0x8000 tid=0024
+[span-census] FREE #6 0x7c1c810000+0x1000000 tid=0024 live=0 rev=ml435
+[vfree] ml842 # base=0x16affc000 size=0x0 type=0x8000 tid=0024
+[jit-pool] tail FREE rx=0x16affc000 size=0x4000 -> free-list rev=ml438
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0)
+[WineProc] Wine exited with code 0 (caught by longjmp)
+[WineProc] stopping wineserver...
+[01:34:58.508] [INFO] [session] length=9s play=2s frames=35 avg=20.7 worst=626ms stalls=0/0s peak=1439MB limit=4095MB thermal=nominal lpm=0 res=1160x536 cap=30 game=Innocent_Witches-0-12-1-beta-fix4-pc
+[frontend] returned to library
+[ptr-map] off: points map to the whole screen (session ended)
+[footprint] rev=ml358 phys=1319 MB (peak 1346) internal=1265 MB compressed=0 MB external=202 MB reusable=3 MB (cycle=5)
+[01:35:00.599] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=1294 MB (peak 1346) internal=1265 MB compressed=0 MB external=202 MB reusable=3 MB (cycle=6)
+[footprint] rev=ml358 phys=1296 MB (peak 1346) internal=1267 MB compressed=0 MB external=204 MB reusable=3 MB (cycle=7)
+[xp-api-top] 01:35:03.918 7 samples: kernel32.dll+0x26678=202/s ntdll.dll+0x6886c=101/s kernelbase.dll+0x68f50=51/s
+[winios-gl] ml1341 no GL present for 6 s (hwnd 0x40036): 32-bit GL calls since the last present 0 (0 in the last 6 s)
+[winios-gl] ml1343 32-bit GL calls since the last present (0 entry points): | waits: finish 0 flush 0 fence 0 client-wait 0 wait-sync 0 get-sync 0 get-query 0 map 0 map-named 0 read-pixels 0 get-teximage 0
+[footprint] rev=ml358 phys=1296 MB (peak 1346) internal=1267 MB compressed=0 MB external=204 MB reusable=3 MB (cycle=8)
+[hwinput] keyboard focus: elsewhere (responder)
+[xp-api-top] 01:35:05.150 8 samples: ntdll.dll+0x6886c=208/s kernelbase.dll+0x68f50=104/s kernel32.dll+0x26678=104/s
+[xp-api-top] 01:35:06.309 7 samples: kernel32.dll+0x26678=221/s ntdll.dll+0x6886c=110/s kernelbase.dll+0x68f50=55/s
+[footprint] rev=ml358 phys=1302 MB (peak 1346) internal=1273 MB compressed=0 MB external=213 MB reusable=3 MB (cycle=9)
+[xp-api-top] 01:35:07.484 7 samples: ntdll.dll+0x6886c=218/s kernel32.dll+0x26678=109/s kernelbase.dll+0x68f50=54/s
+[winios-gl] ml1341 no GL present for 10 s (hwnd 0x40036): 32-bit GL calls since the last present 0 (0 in the last 4 s)
+[winios-gl] ml1343 32-bit GL calls since the last present (0 entry points): | waits: finish 0 flush 0 fence 0 client-wait 0 wait-sync 0 get-sync 0 get-query 0 map 0 map-named 0 read-pixels 0 get-teximage 0
+[xp-api-top] 01:35:08.712 8 samples: kernel32.dll+0x26678=208/s kernelbase.dll+0x68f50=104/s ntdll.dll+0x6886c=104/s
+[footprint] rev=ml358 phys=1302 MB (peak 1346) internal=1273 MB compressed=0 MB external=213 MB reusable=3 MB (cycle=10)
+[xp-api-top] 01:35:09.939 7 samples: ntdll.dll+0x6886c=209/s kernel32.dll+0x26678=104/s kernelbase.dll+0x68f50=52/s
+[thread-sample] ml876 b0 "" teb=0x0 cpu=21% RUN pc=libobjcMsgSend.dylib`objc_msgSend+0x1c lr=UIKitCore`<redacted>+0x30 sp=0x16b87ff40 NATIVE (unresolved: block Size implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16b994c90 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16bf989e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=50 first=Innocent Witches Launcher.exe@0x140000000
+[thread-sample] ml876 b0 "SDLTimer" teb=0x71fff30000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address_with_timeout+0x78 sp=0x128baf9d0 NATIVE (no FEX state) sp-cand=[ ntdll.dll+0x62dac librenpython.dll+0x6a0450 ] last-syscall id=0xff pc=0x1480af634 user-sp=0x703323fcc0 user-cand=[ librenpython.dll+0x18dde28 librenpython.dll+0x68b83e librenpython.dll+0x18ddd60 librenpython.dll+0x6a0765 ]
+[thread-sample] ml876 b0 "com.apple.UIKit.inProcessAnimationManag" teb=0x0 cpu=1% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b909c90 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16c516b30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=0x0 lr=0x0 sp=0x0 NATIVE (no FEX state) sp-cand=[ ]
+[footprint] rev=ml358 phys=1302 MB (peak 1346) internal=1273 MB compressed=0 MB external=212 MB reusable=3 MB (cycle=11)
+[xp-api-top] 01:35:11.093 7 samples: kernel32.dll+0x26678=166/s kernelbase.dll+0x68f50=111/s ntdll.dll+0x6886c=111/s
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[xp-api-top] 01:35:12.321 8 samples: ntdll.dll+0x6886c=208/s kernel32.dll+0x26678=156/s kernelbase.dll+0x68f50=52/s
+[footprint] rev=ml358 phys=1302 MB (peak 1346) internal=1273 MB compressed=0 MB external=212 MB reusable=3 MB (cycle=12)
+[xp] 01:35:13.235 +22.53 dt=282 cpu=29 (thr 29) P=0 E=29 run=32 pgw=0.0 GHz P=0.00 E=0.73 Minst=31 IPC=1.46 mJ=1 pin=0 rdKB=0 fpMB=1302
+[xp] 01:35:13.560 +22.85 dt=326 cpu=106 (thr 106) P=31 E=74 run=111 pgw=2.0 GHz P=1.85 E=1.04 Minst=296 IPC=2.18 mJ=21 pin=5 rdKB=80 fpMB=1302
+[xp-api-top] 01:35:13.560 7 samples: kernel32.dll+0x26678=155/s kernelbase.dll+0x68f50=103/s ntdll.dll+0x6886c=103/s
+[xp] 01:35:13.826 +23.12 dt=265 cpu=27 (thr 27) P=15 E=13 run=38 pgw=0.0 GHz P=2.13 E=1.54 Minst=93 IPC=1.84 mJ=16 pin=0 rdKB=0 fpMB=1302
+[xp] 01:35:14.109 +23.40 dt=283 cpu=178 (thr 178) P=33 E=145 run=191 pgw=1.4 GHz P=1.77 E=1.77 Minst=907 IPC=2.87 mJ=52 pin=3 rdKB=128 fpMB=1304
+[xp] 01:35:14.402 +23.68 dt=280 cpu=307 (thr 281) P=3 E=304 run=312 pgw=0.2 GHz P=2.63 E=2.01 Minst=2131 IPC=3.43 mJ=94 pin=13 rdKB=400 fpMB=1307
+[01:35:14.403] [xp] 01:35:14.402 +23.68 dt=280 cpu=307 (thr 281) P=3 E=304 run=312 pgw=0.2 GHz P=2.63 E=2.01 Minst=2131 IPC=3.43 mJ=94 pin=13 rdKB=400 fpMB=1307

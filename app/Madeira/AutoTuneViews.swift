@@ -137,7 +137,7 @@ final class AutoTuneAlertGate: ObservableObject {
 
     /// Nothing is presented over the app's root screen: no page, sheet, cover or alert of BCD's, no UIKit sheet.
     static func nothingPresented() -> Bool {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
         guard let root = scene?.keyWindow?.rootViewController else { return true }
         return root.presentedViewController == nil

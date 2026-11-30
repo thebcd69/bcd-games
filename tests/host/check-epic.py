@@ -429,17 +429,20 @@ fac2 = code(sources["BCDEpic.swift"])
 check('MadeiraConfig.flag("BCD_EPIC_SIGNIN", fallback: true)' in fac2 and 'MadeiraConfig.flag("BCD_EPIC_HOST", fallback: true)' in fac2 and 'MadeiraConfig.flag("BCD_EPIC_TREE", fallback: true)' in fac2
       and '"/arm64ec-windows/bcdhost.exe"' in fac2, "the switches are read where the catalog says; the host is looked for in the bundle's arm64ec-windows folder")
 ctx = code((APP / "ContentView.swift").read_text())
+epic_launch = "if BCDEpic.enabled { BCDEpic.shared.applyLaunch(entry, launchLayer: launchLayer) }"
 check(sorted(l.strip().split("   //")[0] for l in ctx.splitlines() if re.search(r"(?<![A-Za-z])[eE]pic|BCDEpic", l)) == sorted([
     "guard !BCDEpic.enabled || BCDEpic.shared.preLaunch(entry, retry: { startLibraryEntry(entry) }) else { return }",
-    "if BCDEpic.enabled { BCDEpic.shared.applyLaunch(entry) }",
+    epic_launch,
     "let epicSession = profile.map { BCDEpic.shared.owns(entryID: $0.id) } ?? false",
     "if epicSession {",
     'logStore.log("[msiexec64] Epic game: msiexec in system32 for this session")']),
       "ContentView holds exactly these Epic lines (the two hooks of a signed-in start and milestone 1's msiexec, read on the main thread): every shared-file hook is one line")
 cstart = ctx.index("private func startLibraryEntry(")
-check(ctx.index("guard !BCDEpic.enabled || BCDEpic.shared.preLaunch(") - cstart < 120 and ctx.index("entry.configureLaunch()", cstart) < ctx.index("if BCDEpic.enabled { BCDEpic.shared.applyLaunch(entry) }")
-      < ctx.index("BCDLaunch.applyLibrary(entry, sessionLog: false)", cstart),
-      "...the first is the first line of startLibraryEntry, the second follows configureLaunch and comes before the game's own options")
+check(ctx.index("guard !BCDEpic.enabled || BCDEpic.shared.preLaunch(", cstart) - cstart < 120
+      and ctx.index("entry.configureLaunch()", cstart)
+      < ctx.index("let launchLayer = BCDLaunch.applyLibrary(entry, sessionLog: false)", cstart)
+      < ctx.index(epic_launch, cstart) < ctx.index("exportBCDDesktopProfile(entry)", cstart),
+      "...preLaunch guards first; applyLaunch receives the effective game options before exporting the desktop profile")
 fe = code((APP / "BCDLiveFrontEnd.swift").read_text())
 check(sorted(l.strip().split("   //")[0] for l in fe.splitlines() if re.search(r"(?<![A-Za-z])[eE]pic|BCDEpic", l)) == [".modifier(BCDEpicPromptAlert())"],
       "BCDLiveFrontEnd holds exactly one Epic line: the alert for the sign-in question")

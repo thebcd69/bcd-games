@@ -72,7 +72,8 @@ else:
         sdk = subprocess.run(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-path"], capture_output=True, text=True).stdout.strip()
         arch = "arm64" if subprocess.run(["uname", "-m"], capture_output=True, text=True).stdout.strip() == "arm64" else "x86_64"
         r = subprocess.run(["xcrun", "swiftc", "-typecheck", "-swift-version", "5", "-target", arch + "-apple-ios18.0-simulator", "-sdk", sdk,
-                            str(APP / "BCDOrientation.swift")], capture_output=True, text=True)
+                            # BCDTVOutput.swift: UIApplication.bcdAppScenes (the app's own scenes, not a TV's), which the lock turns
+                            str(APP / "BCDOrientation.swift"), str(APP / "BCDTVOutput.swift")], capture_output=True, text=True)
         check("the UIKit part (app delegate, lock, masks) type-checks against the iOS SDK", r.returncode == 0, r.stderr)
 
 # ---------------------------------------------------------------- 3. off changes nothing

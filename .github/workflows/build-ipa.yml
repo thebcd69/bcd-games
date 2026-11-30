@@ -1130,7 +1130,7 @@ jobs:
       # modules (see the notes in the scripts).
       - name: Check the PE ntdll's MSVC C++ throw diagnostic patch (applied by no step)
         run: python3 tests/host/check-ntdll-cxx-diag.py
-      - name: Check the shell32 navigation-pane guard patch (applied by no step)
+      - name: Check the shell32 navigation-pane guard patch
         run: python3 tests/host/check-shell32-navpane-null.py
 
       # madeira-bcd (night round 2026-11-11, Glyphica 8YHNJ0, G5 S7): kernelbase-optin.dll names what GetProcessMitigationPolicy did and exports
@@ -2533,6 +2533,9 @@ jobs:
       - name: Check the opt-in D3D12 pipeline library
         run: python3 tests/host/check-d3d12-pipeline-library.py
 
+      - name: Check opt-in D3D12 MakeResident
+        run: python3 tests/host/check-d3d12-make-resident.py
+
       # madeira-bcd (round 2026-10-24): d3d12-pso-cached-blob = 1 (opt-in): ID3D12PipelineState::GetCachedBlob answers a
       # 16-byte blob instead of E_NOTIMPL (Resident Evil Requiem's demo ends in its fatal-error dialog right after the call).
       - name: Check the opt-in D3D12 pipeline cached blob
@@ -3413,6 +3416,12 @@ jobs:
 
       - name: Patch DXMT mesh pipeline failures
         run: python3 tools/patch-dxmt-tess-pso-failed.py
+
+      - name: Check DXMT ordinary graphics pipeline failures
+        run: python3 tests/host/check-dxmt-d11-graphics-pso-failed.py
+
+      - name: Patch DXMT ordinary graphics pipeline failures
+        run: python3 tools/patch-dxmt-d11-graphics-pso-failed.py
 
       # FIFA 23 (night round 2026-11-11, G4 S12; HPM5D7, KAXT96): UpdateSubresource(1) on a STAGING buffer, which has no Metal buffer, made
       # the encode thread dereference an empty Rc (d3d11.dll+0x98818, c0000005 22 s in). Direct3D 11 drops such a call and so does the
@@ -5339,12 +5348,9 @@ jobs:
           path: wine-fresh
           key: wine-fresh-${{ steps.winerev.outputs.sha }}-v1
 
-      # Build 663 (lead): shell32 is left out. Its only change in the set is a NULL guard for a crash in a folder window
-      # (tools/patch-wine-shell32-navpane-null.py), and it was 9.4 MB of the set's 20.5 MB compressed; the committed shell32.dll stays.
+      # The native ARM64 shell32 navigation-pane guard ships under its own name with a separate opt-in.
       - name: Build the rebuilt 64-bit Wine set (env.MADEIRA_WIN64_FRESH)
         continue-on-error: true
-        env:
-          FRESH_EXCLUDE: shell32.dll
         run: bash tools/build-wine-fresh-dlls.sh "$GITHUB_WORKSPACE/wine/build-native"
 
       - name: Save the rebuilt 64-bit Wine set's build trees
@@ -5416,6 +5422,9 @@ jobs:
       # auto-tune rule names in env.MADEIRA_OPTIN_DLLS (Glyphica's kernelbase-optin.dll, build 624) must not go missing silently.
       - name: Verify the opt-in DLLs the lists and rules name
         run: python3 tools/check-optin-dlls-shipped.py app/Madeira/arm64ec-windows
+
+      - name: Check guarded Wine device notification unregistration
+        run: python3 tests/host/check-sechost-notify.py
 
       - name: Save wine arm64ec build
         if: steps.wineeccache.outputs.cache-hit != 'true' && hashFiles('wine/build-arm64ec/dlls/msvcr80/arm64ec-windows/msvcr80.dll') != ''
@@ -5505,7 +5514,7 @@ jobs:
           # 2026-11-25 (owner's decision): the opt-in event-query parking too (tools/patch-dxmt-d11-query-park.py, [query-park]).
           # 2026-11-15 (owner's decision): the short constant buffers and 16-bit index realignment the pin compiles for i386 only, the tiny
           # fullscreen window and the opt-in fault report too (tools/patch-d3d11-src-all-arch.py, BCD_PATCHES).
-          for m in "[copy-structure-count] skipped #" "[rtv-fail] #" "[srv-getdesc] madeira-bcd #" "[query-stuck] madeira-bcd query=" "[query-park] madeira-bcd: " "[mesh-skip] ml870 " "[update-subresource-staging] skipped #" "[swapchain-rotation] madeira-bcd: SetRotation(" "[dxmt-tex-limit] CreateTexture2D refused " "[layer-format] madeira-bcd: back buffer format " "[view-ref] madeira-bcd #" "[lsfg] madeira-bcd " "[cb-short] madeira-bcd #" "[idx-align] madeira-bcd" "[wsi-fullscreen] a fullscreen swapchain" "[fault-enc] madeira-bcd frame "; do
+          for m in "[copy-structure-count] skipped #" "[rtv-fail] #" "[srv-getdesc] madeira-bcd #" "[query-stuck] madeira-bcd query=" "[query-park] madeira-bcd: " "[mesh-skip] ml870 " "[graphics-pso-skip] " "[update-subresource-staging] skipped #" "[swapchain-rotation] madeira-bcd: SetRotation(" "[dxmt-tex-limit] CreateTexture2D refused " "[layer-format] madeira-bcd: back buffer format " "[view-ref] madeira-bcd #" "[lsfg] madeira-bcd " "[cb-short] madeira-bcd #" "[idx-align] madeira-bcd" "[wsi-fullscreen] a fullscreen swapchain" "[fault-enc] madeira-bcd frame "; do
             LC_ALL=C grep -aqF "$m" app/Madeira/arm64ec-windows/d3d11.dll && continue
             [ -f app/Madeira/arm64ec-windows/d3d11-src.dll ] && LC_ALL=C grep -aqF "$m" app/Madeira/arm64ec-windows/d3d11-src.dll && continue
             NEED="$NEED \"$m\""

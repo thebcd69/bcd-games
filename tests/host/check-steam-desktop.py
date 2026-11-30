@@ -584,10 +584,13 @@ check("steamwebhelper.exe's own rule (single process, --type= children refused) 
 
 # A start: the account first, then the registry, then the session; the hold ends with the session.
 begin = block(content, 'private func startLibraryEntry(_ entry: LibraryEntry)')
-check('a start goes through preLaunch last, after the entry was validated and right before the launch is set up',
+localServices = block(begin, 'if entry.canUseRockstarServicesSetting && !BCDSteamDesktopLive.isSession(entry)')
+steamStart = begin.replace(localServices, '', 1)
+check('a Steam client start goes through preLaunch last; only the separate local game path can reject the services batch',
       begin.index('try entry.validate()') < begin.index('guard BCDSteamDesktopLive.preLaunch(&entry, retry: { startLibraryEntry($0) }) else { return }')
       < begin.index('entry.configureLaunch()') < begin.index('library.begin(entry') < begin.index('runWineFullSequence(profile: entry)')
-      and 'return' not in begin[begin.index('guard BCDSteamDesktopLive.preLaunch('):].split('\n', 1)[1])
+      and 'try entry.prepareServicesScript()' in localServices
+      and 'return' not in steamStart[steamStart.index('guard BCDSteamDesktopLive.preLaunch('):].split('\n', 1)[1])
 pre = block(live, 'static func preLaunch(_ entry: inout LibraryEntry')
 check("preLaunch leaves every other entry alone, and for the client waits for BCD's own Steam connection, then writes the registry, then starts",
       pre.index('guard isSession(entry) else { return true }') < pre.index('await SteamOwnedLibrary.shared.prepareDesktopClient()')

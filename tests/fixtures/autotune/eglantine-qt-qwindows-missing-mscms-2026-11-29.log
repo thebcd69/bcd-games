@@ -1,0 +1,371 @@
+[20:03:26.041] [INFO] Checking entitlements...
+[20:03:26.042] [INFO] [build] v0.1.721 (721)
+[20:03:26.042] [INFO] [device] model=iPhone18,2 idiom=phone os=iOS Version 27.3 (Build 24C5049f) ram=11695MB available=6116MB cores=6
+[20:03:26.042] [INFO] [device] address-map=[0x100d54000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[20:03:26.043] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[20:03:26.051] [INFO] [device] settings: low-power=0 thermal=nominal screen=1320x2868@3.0x max-fps=120 utc-offset=-07:00 free-disk=147GB stikdebug-url=1
+[20:03:26.057] [INFO] [device] gpu="Apple A19 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[20:03:29.887] [INFO] [bcd-ui] play local
+[20:03:29.891] [INFO] Requesting JIT with Built-in StikJIT...
+[20:03:31.303] [INFO] [bcd] library launch eglantine.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[20:03:31.356] [INFO] Running full Wine sequence...
+[20:03:31.357] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100d54000,0x8000000000) 512GB available=8152MB low-power=0 thermal=nominal
+[20:03:31.358] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[20:03:31.358] [INFO] [launch-step] d3d9-x64 begin
+[20:03:31.359] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/D3D12
+[20:03:31.359] [INFO] [launch-step] game-setup begin
+[20:03:31.361] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[20:03:31.365] [INFO] D3D9 frontend: MADEIRA_D3D9=native via bcd.cfg d3d9
+[20:03:31.366] [INFO] Allocating 1152MB JIT pool (BRK will suspend process)...
+[20:03:31.366] [INFO] Allocating 1152MB JIT pool via debugger...
+[20:03:31.366] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[20:03:31.367] [INFO] [jit-debugger] attached=1 at the pool request
+[20:03:31.367] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=0
+[20:03:31.367] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[20:03:31.369] [ERR] ml1036: no hole fits a 1152MB pool — SHRINKING to 608MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[20:03:31.369] [INFO] [jit-pool] request A: size=608MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[20:03:32.148] [INFO] [jit-pool] request A answered after 778 ms
+[20:03:32.148] [INFO] RX pool at 0x148000000
+[20:03:32.164] [OK] JIT pool ready (debugger still attached).
+[20:03:32.164] [INFO] BRK suspension lasted 0.80s
+[20:03:32.166] [INFO] Detaching debugger...
+[20:03:32.170] [OK] Debugger detached.
+[20:03:32.171] [OK] [early-detach] rev=ml524 took 5 ms
+[20:03:32.173] [INFO] Starting wineserver...
+[phase] wine-start             t+  0.837s rev=ml526
+[20:03:32.204] [wineserver] send_client_fd: fd=39 handle=0x3a2 msg_fd_unix=36 proc=0020 tid=0000
+[swap] ml1150 app: helper memory takes more (env.MADEIRA_POOL_MORE)
+[swap] ml1150 pool: regions of 512 MB, guard margin 1024 MB
+[swap] ml1150 pool: 12 x 512 MB registered, extension exited
+[swap] ml1150 pool: memory-pressure source with BCD's own limit events apart
+[game-cfg] <container>/Library/Application Support/GameConfigs/fa7a7b43cf78154a.cfg (read)
+[WineProc] Target exe: C:\bcd-games\eglantine-windows-x86_64-pgo 2\eglantine.exe (bundle=arm64ec-windows)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[swap] ml1150 pool: 12 regions, taking more (MADEIRA_POOL_MORE): takes stop below 1024 MB available (now 5639 MB) or at critical system pressure; reservations under the file's floor: off, 0 KB; FEX arena: off (MADEIRA_POOL_MARGIN_MB, MADEIRA_POOL_MIN_KB, MADEIRA_POOL_FEX)
+[valloc] ml959 # base=0x71a6000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=37 reply=43/44 wait=45/46 rev=ml586
+[20:03:32.839] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=37 reply=43/44 wait=45/46 rev=ml586
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7532 MB + phys_footprint=659 MB = 8192 MB (hw.memsize says 11695 MB)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+ml985: preferred base 0x140000000+0x3d66000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x3d68000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x3d68000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x122800000+0x3d66000 (eglantine.exe) → pool 0x148004000 used=0x3d6c000/0x26000000 tramp+0x0
+[copy-verify] eglantine.exe: OK, 2266 .text pages executable (copy @0x148004000)
+[window] 0x7048000000..0x7400000000 regions=78 occupied=13825 MB of 15232 MB free=1438 MB maxhole=1437 MB@0x71a6004000 rev=ml787 (periodic)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x14bd6c000 used=0x3ea4000/0x26000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x14bd6c000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 294)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 294)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 294)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[x64-data-imp] ml1245 importer pe=0x122800000 IAT window 0x12553f498+0x6f48: 3514 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x122800000 IAT window 0x12553f498+0x6f48: 3514 slot(s), 0 data import(s) bound
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x14bea7000 used=0x42d3000/0x26000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14bea7000)
+[window] 0x122800000..0x7986000000 regions=78016 occupied=468394 MB of 493112 MB free=47341 MB maxhole=22624 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=791 MB (peak 791) internal=790 MB compressed=0 MB external=87 MB reusable=5 MB (cycle=1)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x14c2d0000 used=0x4404000/0x26000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x14c2d0000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x14c404000 used=0x44cc000/0x26000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14c404000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x14c4cc000 used=0x47cc000/0x26000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x14c4cc000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module eglantine.exe (eglantine.exe-aeebfe4eae2fc6f8): 122800000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module Qt6Core.dll (qt6core.dll-e250e763acee2498): 71FDC30000
+D 24 Load module ADVAPI32.dll (advapi32.dll-e40c14e1190b1df2): 71FDB80000
+D 24 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FDB00000
+D 24 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 71FD9F0000
+[x64-data-imp] ml1245 importer pe=0x71fdc30000 IAT window 0x71fe34d4c8+0xb38: 334 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fdc30000 IAT window 0x71fe34d4c8+0xb38: 334 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fdc30000 IAT window 0x71fe34d4c8+0xb38: 334 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fdc30000 IAT window 0x71fe34d4c8+0xb38: 334 slot(s), 0 data import(s) bound
+[copy-verify] ws2_32.dll: OK, 5 .text pages executable (copy @0x14da38000)
+[copy-verify] netutils.dll: OK, 1 .text pages executable (copy @0x14dadc000)
+[copy-verify] libicuin78.dll: OK, 137 .text pages executable (copy @0x14ef52000)
+D 24 Load module d3d11.dll (d3d11.dll-8ad678a9894b5214): 71F8710000
+[copy-verify] libusb-1.0.dll: OK, 11 .text pages executable (copy @0x154829000)
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\bcd-games\\eglantine-windows-x86_64-pgo 2\\eglantine.exe" cmdline=L"\"C:\\bcd-games\\eglantine-windows-x86_64-pgo 2\\eglantine.exe\""
+[phase] spawn:L"C:\\bcd-games\\eglantine-windows-x86_64-pgo 2\\eglantine.exe" t+  2.064s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\bcd-games\\eglantine-windows-x86_64-pgo 2\\eglantine.exe\"" (fd=151, unixdir=152, dup_unixdir=156) cwd=L"C:\\bcd-games\\eglantine-windows-x86_64-pgo 2\\"
+[Wine child thread] calling wine_ios_child_main...
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 2C FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 2C Load module eglantine.exe (eglantine.exe-aeebfe4eae2fc6f8): 126970000
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[xp-names] m386495 "wine-x18-exc"
+[xp] 20:03:33.574 +0.65 dt=325 cpu=305 (thr 182) P=305 E=1 run=309 pgw=17.2 GHz P=3.96 E=1.75 Minst=5550 IPC=4.59 mJ=1340 pin=370 rdKB=15008 fpMB=1243
+[copy-verify] libdouble-conversion.dll: OK, 4 .text pages executable (copy @0x15b824000)
+D 2C Load module d3d11.dll (d3d11.dll-8ad678a9894b5214): 71EFCD0000
+[copy-verify] libssl-4-x64.dll: OK, 52 .text pages executable (copy @0x160ffd000)
+E 2C [iOS-xrem] via=section tracker=0x158b65fd8 0x71a8830000-0x71a8840000
+E 30 [thr-term] rev=ml435 deinit #1 tid=0x30
+[store-noalias] #1 rev=ml348 addr=0xfffffff7 insn=0xac400c22 pc=0x18fbe0030 NO pool/anon alias | region 0x100d54000+0x34dc000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml378 no TEB owns sp=0x12a7dfbd0 (pc=0x18fbe0030 x18=0x0 registry=0x71fffd0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #1 p0=READ p1=0xfffffff7 hostpc=0x18fbe0030 hinsn=0xac400c22 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=none regs=0 rev=ml613
+[fault_rip] cnt=1 rip=0x1586da20c pc=0x18fbe0030 addr=0xfffffff7 kr=1(INVALID_ADDRESS) entryprot=5 nowprot=5 region=0x100d54000+0x34dc000 [first] rev=ml555
+[rip-leak] guest RIP 0x1586da20c IS POOL addr = PE 0x71ffd4e20c (module base 0x71ffcd0000 rva 0x7e20c)
+[mach_exc] UNHANDLED #1 pc=0x18fbe0030 addr=0xfffffff7 x18=0x0 type=1 lr=0x102e75064 sp=0x12a7dfbd0 x16=0x18fbdffa0 x17=0x1e55632c0
+[guest-code] rev=ml333 pool_rip=0x1586da20c (PE 0x1586da20c) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x16fa7f0e0 x9=0xcbed x10=0x657cb9377118c99c x11=0x657cb93759826540 x0=0x71a7eee130 x2=0x5f | teb=0x71fffd0000 peb=0x109e10000 peb->EcCodeBitMap=0x71fecd0000
+[fault-host] 18fbdff30: 7900010d cb090268 cb0a0108 91004908 b27f016b 8b090049 8b0a0129 d100492c
+[fault-host] 18fbdff50: b4ffe7cc 39400169 17ffffbe 8b090049 8b0a0129 910003ea 8b0a012a b85ec14a
+[fault-host] 18fbdff70: d1005129 b900010d b829690a 17ffff33 910003e9 8b090169 f85e8129 d100616a
+[fault-host] 18fbdff90: f900010d f82a6909 17ffff2c 00000000 cb010003 eb02007f 54000e43 aa0003e3
+[fault-host] 18fbdffb0: f101005f 54000cc3 cb000024 eb02009f 54000623 f140105f 54000303 91008063
+[fault-host] 18fbdffd0: 927be863 ac400c22 cb000065 8b050021 ac400420 91008021 cb050042 ac000c02
+[mach_exc] insn_stream PC-12..PC+8: d65f03c0 91008063 927be863 [ac400c22] cb000065 8b050021 ac400420
+[mach_exc] sym pc=/usr/lib/system/libsystem_platform.dylib`_platform_memmove+0x90 lr=/private/var/containers/Bundle/Application/<uuid>/Madeira.app/Madeira`NtReadVirtualMemory+0xf0
+[mach_exc] bt[1] 0x71f4e9cba1 ?`?+0x71f4e9cba1
+[x86_seg] State.gs_cached=0x71fffd0000 TEB=0x71fffd0000 TEB[0x58]=0x71a873f1b0 *(gs_cached+0x58)=0x71a873f1b0
+[x86_live] RAX=0x16fa7f0e0 RCX=0x71a7eee130 RDX=0xfffffff7 RBX=0x71a7eef2e0 RSP=0xffffffffffffffff RBP=0x12a7dfcc0 RSI=0x71a7eeee00 RDI=0x15872cbb8
+[x86_live]  R8=0x5f  R9=0x71a7eee140 R10=0xffffff8f58111ec7 R11=0x10 R12=0x71a7eee600 R13=0x5f R14=0x71a7eee130 R15=0xfffffff7
+[x86_live] State.RIP=0x1586da20c callret_sp=0x7c07811000
+[store-noalias] #2 rev=ml348 addr=0xfffffff7 insn=0xac400c22 pc=0x18fbe0030 NO pool/anon alias | region 0x100d54000+0x34dc000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml378 no TEB owns sp=0x12a7dfbd0 (pc=0x18fbe0030 x18=0x0 registry=0x71fffd0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #2 p0=READ p1=0xfffffff7 hostpc=0x18fbe0030 hinsn=0xac400c22 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=none regs=0 rev=ml613
+[fault_rip] cnt=2 rip=0x1586da20c pc=0x18fbe0030 addr=0xfffffff7 kr=1(INVALID_ADDRESS) entryprot=5 nowprot=5 region=0x100d54000+0x34dc000 rev=ml555
+[mach_exc] UNHANDLED #2 pc=0x18fbe0030 addr=0xfffffff7 x18=0x0 type=1 lr=0x102e75064 sp=0x12a7dfbd0 x16=0x18fbdffa0 x17=0x1e55632c0
+[guest-code] rev=ml333 pool_rip=0x1586da20c (PE 0x1586da20c) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x16fa7f0e0 x9=0xcbed x10=0x657cb9377118c99c x11=0x657cb93759826540 x0=0x71a7eee130 x2=0x5f | teb=0x71fffd0000 peb=0x109e10000 peb->EcCodeBitMap=0x71fecd0000
+[fault-host] 18fbdff90: f900010d f82a6909 17ffff2c 00000000 cb010003 eb02007f 54000e43 aa0003e3
+[fault-host] 18fbdffb0: f101005f 54000cc3 cb000024 eb02009f 54000623 f140105f 54000303 91008063
+[fault-host] 18fbdffd0: 927be863 ac400c22 cb000065 8b050021 ac400420 91008021 cb050042 ac000c02
+[fault-host] 18fbdfff0: f1010042 540000e9 ac000460 91008063 ac400420 91008021 f1008042 54ffff68
+[fault-host] 18fbe0010: 8b020021 ac400c22 ac000460 8b020063 ac010c62 d65f03c0 91008063 927be863
+[fault-host] 18fbe0030: ac400c22 cb000065 8b050021 ac400420 00000000 00000000 00000000 00000000
+[mach_exc] insn_stream PC-12..PC+8: d65f03c0 91008063 927be863 [ac400c22] cb000065 8b050021 ac400420
+[mach_exc] sym pc=/usr/lib/system/libsystem_platform.dylib`_platform_memmove+0x90 lr=/private/var/containers/Bundle/Application/<uuid>/Madeira.app/Madeira`NtReadVirtualMemory+0xf0
+[mach_exc] bt[1] 0x71f4e9cba1 ?`?+0x71f4e9cba1
+[x86_seg] State.gs_cached=0x71fffd0000 TEB=0x71fffd0000 TEB[0x58]=0x71a873f1b0 *(gs_cached+0x58)=0x71a873f1b0
+[x86_live] RAX=0x16fa7f0e0 RCX=0x71a7eee130 RDX=0xfffffff7 RBX=0x71a7eef2e0 RSP=0xffffffffffffffff RBP=0x12a7dfcc0 RSI=0x71a7eeee00 RDI=0x15872cbb8
+[x86_live]  R8=0x5f  R9=0x71a7eee140 R10=0xffffff8f58111ec7 R11=0x10 R12=0x71a7eee600 R13=0x5f R14=0x71a7eee130 R15=0xfffffff7
+[x86_live] State.RIP=0x1586da20c callret_sp=0x7c07811000
+002c:err:seh:segv_handler SEGV #1: pc=0x18fbe0030 addr=0xfffffff7 uctx_x18=0x0 disp=0 mach_exc=1463
+002c:err:seh:segv_handler SEGV at pc=0x18fbe0030 addr=0xfffffff7 esr=0x92000006 TPIDR_EL0=0x1004 (informational only — TEB is tsd275 below)
+002c:err:seh:segv_handler   x0=0x71a7eee130 x1=0xfffffff7 x2=0x5f x3=0x71a7eee140
+002c:err:seh:segv_handler   x8=0x16fa7f0e0 x9=0xcbed x10=0x657cb9377118c99c x16=0x18fbdffa0 x17=0x1e55632c0 x18=0x0 x19=0x71a7eee600 x20=0x5f
+002c:err:seh:segv_handler   fp=0x12a7dfcc0 lr=0x102e75064 sp=0x12a7dfbd0
+002c:err:seh:segv_handler   [teb-tsd] base=0x16fa7f0e0 offset=0x930 raw=0x71fffd0000 teb_key_val=0x71fffd0000
+002c:err:seh:segv_handler   [guest-state] x28=0x7c07001140 rip=0x1586da20c
+002c:err:seh:segv_handler   [guest-rip-sec] rip=0x1586da20c in image 0x71ffcd0000: POOL copy 0x15865c000 (owner=0x109e10000 mapper=0x109e10000) of 0x71ffcd0000, rva 0x7e20c, section #0 '.text' rva 0x10000+0x770a5 chars 0x60000020 (R-X CODE), vprot=0
+002c:err:seh:segv_handler   [guest-exact] ml885 block=0x16c1e9840 unresolved: hostPC outside block
+002c:err:seh:segv_handler   [guest-state]   rax=0x15873e000 rcx=0x71a7eeed90 rdx=0x71a7eeef00 rbx=0x71a7eef2e0
+002c:err:seh:segv_handler   [guest-state]   rsp=0x71a7eee7d8 rbp=0x71a7eee800 rsi=0x0 rdi=0x15872cbb8
+002c:err:seh:segv_handler   [guest-state]   r8 =0x3d0 r9 =0x109e10000 r10=0x71a7eee4b8 r11=0x71a7eee38e
+002c:err:seh:segv_handler   [guest-state]   r12=0x15872cbb4 r13=0x71a7eeee00 r14=0x71a8776a90 r15=0x15872cbb0
+002c:err:seh:segv_handler   [guest-state] plausible-ptr gregs=14/16 (low => uninitialised frame, high => only rsp clobbered)
+002c:err:seh:segv_handler   [operand] ml962 [R10-16 .. R10+23]: 00 00 00 00 00 00 00 00 07 00 40 20 00 00 00 60 e0 f2 ee a7 71 00 00 00 60 f4 ee a7 71 00 00 00 08 00 00 00 00 00 00 00
+002c:err:seh:segv_handler   [stream] ml965 low32=0xa7eef2e0 found at R10+0, next 4 bytes = 0x00000071 -- adjoined by unrelated stream bytes
+002c:err:seh:segv_handler   [callret] sp=0x7c07811000 base=0x7c07411000 default=0x7c07811000 used=0 entries (0 bytes, 0% of 4MB)
+002c:err:seh:segv_handler   [sym] pc=libsystem_platform.dylib`_platform_memmove+0x90
+002c:err:seh:segv_handler   [rsp-forensics] x23(SRA RSP)=0xffffffffffffffff  gregs[RSP]=0x71a7eee7d8  NZCV/flags[24]=0x30000000  callret_sp=0x7c07811000 base=0x7c07411000  x28=0x7c07001140
+002c:err:seh:segv_handler   insn_stream PC-12..PC+8: d65f03c0 91008063 927be863 [ac400c22] cb000065 8b050021 ac400420
+E 2C [iOS-xrem] via=section tracker=0x158b65fd8 0x71ed820000-0x71ed843000
+[image-reload] unmapped image 0x71ed820000+0x23000: 1 pool copy marked
+002c:err:seh:call_seh_handlers [unwind-root] ml633 ACCEPTING terminal root frame 71a7ef0000 (== stack hi) ControlPc=71ffd32dd8 handler=00000071FFCF5388 — this is the unhandled-exception filter frame
+002c:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x3) syscalls=0 unix_calls=2088
+[unwind] term ml661 begin rip=71f5dd7f10 rsp=71a7eeeed8 window=[71a7eeeed8..71a86eeed8) max=32
+[unwind] term ml661 #00 pc=71f5dd7f10 rsp=71a7eeeed8  ucrtbase.dll+0xa7f10
+[unwind] term ml662 #00 nv: rbx=71a891df28 rbp=fffffffe rsi=71f5dd03a0 rdi=71f3719080 r12=71a7eef050 r13=71a8790cc0 r14=71a7eef9d8 r15=71f5dd6cb0
+[unwind] term ml662   rbx=71a891df28: 63616e6e 6f742077 72697465 20746f20 66696c65 3a204261 64206669 6c652064
+[unwind] term ml662   rsi=71f5dd03a0: 488bc448 89582055 5de92a42 f8ffcccc 488bc448 89582055 5de9be25 f7ffcccc
+[unwind] term ml661 #01 pc=71f352b0cd rsp=71a7eeeee0  libstdc++-6.dll+0x2b0cd
+[unwind] term ml661 #02 pc=71f351a656 rsp=71a7eeef30  libstdc++-6.dll+0x1a656
+[unwind] term ml661 #03 pc=71f367ef33 rsp=71a7eeef60  libstdc++-6.dll+0x17ef33
+[unwind] term ml661 #04 pc=71f367d95d rsp=71a7eeef90  libstdc++-6.dll+0x17d95d
+[term-stack] ml660 sp+000:   ? 128cfb250  eglantine.exe+0x238b250
+[term-stack] ml660 sp+008:   ? 127559720  eglantine.exe+0xbe9720
+[term-stack] ml660 sp+010:   ? 71f367ef20  libstdc++-6.dll+0x17ef20
+[term-stack] ml660 sp+018:   ? 71f352af90  libstdc++-6.dll+0x2af90
+[term-stack] ml660 sp+030:   ? 71f36ffb05  libstdc++-6.dll+0x1ffb05
+[term-stack] ml660 sp+038:   ? 71f36ffae4  libstdc++-6.dll+0x1ffae4
+[jit-pool] tail FREE rx=0x16cff8000 size=0x4000 -> free-list rev=ml438
+002c:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x3) syscalls=0 unix_calls=2105
+002c:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(3)
+[Wine ntdll/server] process_exit_wrapper(3): closing child fd_socket=155
+[pool-freechk] POISONED AT FREE off=0xc8f4000 size=0x3d68000 cur=0x3 max=0x3  <== narrowed during the module's life
+[xp] 20:03:33.899 +0.98 dt=325 cpu=319 (thr 316) P=319 E=0 run=317 pgw=0.1 GHz P=4.01 E=1.86 Minst=5647 IPC=4.41 mJ=1349 pin=71 rdKB=120 fpMB=1432
+[pool-freechk] POISONED AT FREE off=0x191e4000 size=0x2c000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x19160000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x19118000 size=0x48000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x18ffc000 size=0x11c000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x18f78000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x18514000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x18490000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x183fc000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x17ca0000 size=0x75c000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x17c7c000 size=0x24000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x17c44000 size=0x38000 cur=0x3 max=0x3  <== narrowed during the module's life
+[Wine ntdll/server] process_exit_wrapper(3)
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+[alias-own] ml640 #1 0x71a928c000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x16121c000 rw=0x701921c000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+E 24 [iOS-xrem] via=section tracker=0x14c275fd8 0x71a9290000-0x71a9407000
+[jit-pool] image 0x71ed580000+0x160000 (comdlg32.dll) → pool 0x16138c000 used=0x194f0000/0x26000000 tramp+0x4000
+D 24 Load module comdlg32.dll (comdlg32.dll-bb3453125056fbd5): 71ED580000
+[jit-pool] image 0x71ed400000+0x180000 (comctl32.dll) → pool 0x1614f0000 used=0x19674000/0x26000000 tramp+0x4000
+D 24 Load module comctl32.dll (comctl32.dll-8c564d137baf4ee2): 71ED400000
+[jit-pool] image 0x71ed350000+0xb0000 (d3d9.dll) → pool 0x161674000 used=0x19728000/0x26000000 tramp+0x4000
+D 24 Load module d3d9.dll (d3d9.dll-23c2a01a8eade245): 71ED350000
+[jit-pool] image 0x71ecfe0000+0x370000 (wined3d.dll) → pool 0x161728000 used=0x19a9c000/0x26000000 tramp+0x4000
+D 24 Load module wined3d.dll (wined3d.dll-e53ebe6d434bb891): 71ECFE0000
+[jit-pool] image 0x71ece80000+0x160000 (opengl32.dll) → pool 0x161a9c000 used=0x19c00000/0x26000000 tramp+0x4000
+D 24 Load module opengl32.dll (opengl32.dll-9fddefc254677b75): 71ECE80000
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"mscms.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library mscms.dll (which is needed by L"C:\\bcd-games\\eglantine-windows-x86_64-pgo 2\\platforms\\qwindows.dll") not found
+[exec-alloc] NtAllocateVirtualMemory #4 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+[jit-pool] anon RWX 0x71a9290000 size=0x10000 → used=0x19c10000/0x26000000 NEW off=0x19c00000 tid=0024 peb=0x71ffff0000 rev=ml625
+[jit-pool] image 0x71ece00000+0x80000 (wtsapi32.dll) → pool 0x161c10000 used=0x19c94000/0x26000000 tramp+0x4000
+D 24 Load module WTSAPI32.dll (wtsapi32.dll-23700616da7721fb): 71ECE00000
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"C:\\bcd-games\\eglantine-windows-x86_64-pgo 2\\platforms\\qwindows.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "................................................o 2"
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "qt.qpa.plugin: Could not load the Qt platform plugin "windows" in "" even though it was found.."
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=0000003c vis={147,101,477,406} surface=0x1043edc90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #1 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-pos] #2 hwnd=0x10030 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x1043edc90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #2 hwnd=0x10030 class='IME' text="" rev=ml853
+[win-pos] #3 hwnd=0x10030 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x1043edc90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #3 hwnd=0x10030 class='IME' text="Default IME" rev=ml853
+[win-pos] #4 hwnd=0x10028 after=0x0 flags=00000018 vis={147,101,477,406} surface=0x1043edc90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #4 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=00000014 vis={12,33,36,59} surface=0x0 rev=ml505 style=40000003 visible=0 parent=0x10028
+[win-name] #5 hwnd=0x10032 class='Static' text="" rev=ml853
+[win-pos] #6 hwnd=0x10032 after=0x1 flags=00000010 vis={12,33,36,59} surface=0x0 rev=ml505 style=40000003 visible=0 parent=0x10028
+[win-name] #6 hwnd=0x10032 class='Static' text="" rev=ml853
+[win-name] #7 hwnd=0x10032 class='Static' text="" rev=ml853
+[win-name] #8 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-name] #12 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-name] #16 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-name] #20 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-name] #63 hwnd=0x10028 class='#32770' text="Eglantine" rev=ml853
+[win-name] #65 hwnd=0x10048 class='Static' text="This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem.??Available platform plugins are: windows.?" rev=ml853
+[win-name] #70 hwnd=0x30036 class='Wine IME' text="" rev=ml853
+[win-pos] #71 hwnd=0x1003c after=0x0 flags=0000001c vis={137,81,189,107} surface=0x0 rev=ml505 style=50030001 visible=0 parent=0x10028
+[win-name] #71 hwnd=0x1003c class='Button' text="OK" rev=ml853
+[valloc] ml959 # base=0x71a92f0000 size=0x1000 type=0x3000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[game-input] tid=0024 hwnd=0x10028 vis={541,250,867,397}: this thread shows a window over the game; its message waits now wake every 16 ms to take taps and keys (MADEIRA_GAME_INPUT_WAKE=0 disables)
+[win-pos] #72 hwnd=0x10028 after=0x0 flags=00001967 vis={541,250,867,397} surface=0x11242e700 rev=ml505 style=94c801c4 visible=1 parent=0x10020
+[win-name] #72 hwnd=0x10028 class='#32770' text="Eglantine" rev=ml853
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[xp] 20:03:34.153 +1.23 dt=253 cpu=172 (thr 161) P=172 E=0 run=182 pgw=17.6 GHz P=4.03 E=1.76 Minst=2936 IPC=4.23 mJ=875 pin=590 rdKB=10732 fpMB=1454
+[launch-view] dismissed reason=surface logs=0
+[xp] 20:03:34.474 +1.55 dt=322 cpu=12 (thr 12) P=2 E=11 run=15 pgw=0.0 GHz P=0.96 E=1.40 Minst=24 IPC=1.45 mJ=2 pin=0 rdKB=0 fpMB=1454
+[xp] 20:03:34.768 +1.84 dt=294 cpu=3 (thr 3) P=0 E=3 run=6 pgw=0.0 GHz P=0.00 E=1.40 Minst=9 IPC=1.89 mJ=0 pin=0 rdKB=0 fpMB=1454
+[footprint] rev=ml358 phys=1468 MB (peak 1468) internal=1467 MB compressed=0 MB external=174 MB reusable=5 MB (cycle=2)
+[xp] 20:03:35.066 +2.14 dt=298 cpu=114 (thr 113) P=78 E=36 run=115 pgw=0.0 GHz P=2.91 E=1.68 Minst=729 IPC=2.55 mJ=138 pin=0 rdKB=0 fpMB=1468
+[swap] ml1077 stats: 0 MB file-backed now (peak 0), 0 extents, file used 0 of 64 MB, backs 0 releases 0 unbacks 0 refused 0 | coverage classic: disk 0 MB of 64 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[footprint] rev=ml1060 fast phys=1468 MB compressed=0 MB internal=1467 MB
+[footprint] rev=ml358 phys=1468 MB (peak 1468) internal=1467 MB compressed=0 MB external=174 MB reusable=5 MB (cycle=3)
+[footprint] rev=ml358 phys=1468 MB (peak 1468) internal=1467 MB compressed=0 MB external=174 MB reusable=5 MB (cycle=4)
+[footprint] rev=ml358 phys=1468 MB (peak 1468) internal=1467 MB compressed=0 MB external=174 MB reusable=5 MB (cycle=5)
+[srv-input] btn msg=0x201 at (0,0) hit win=00010020 thread=0x0
+[footprint] rev=ml358 phys=1467 MB (peak 1468) internal=1466 MB compressed=0 MB external=174 MB reusable=5 MB (cycle=6)
+[srv-input] btn msg=0x201 at (0,0) hit win=00010020 thread=0x0
+[srv-input] btn msg=0x201 at (0,0) hit win=00010020 thread=0x0
+[srv-input] btn msg=0x201 at (0,0) hit win=00010020 thread=0x0
+[srv-input] btn msg=0x201 at (0,0) hit win=00010020 thread=0x0
+[srv-input] btn msg=0x201 at (0,0) hit win=00010020 thread=0x0
+[srv-input] btn msg=0x201 at (0,0) hit win=00010020 thread=0x0
+[srv-input] btn msg=0x201 at (0,0) hit win=00010020 thread=0x0
+[footprint] rev=ml358 phys=1468 MB (peak 1468) internal=1466 MB compressed=0 MB external=173 MB reusable=5 MB (cycle=8)
+[hwinput] keyboard focus: program (program cursor)
+[footprint] rev=ml358 phys=1468 MB (peak 1468) internal=1467 MB compressed=0 MB external=173 MB reusable=5 MB (cycle=9)
+[srv-input] btn msg=0x201 at (710,365) hit win=00010028 thread=0x11b057300
+[srv-input] btn msg=0x201 at (710,365) hit win=00010028 thread=0x11b057300
+[srv-input] btn msg=0x201 at (710,365) hit win=00010028 thread=0x11b057300
+[win-pos] #73 hwnd=0x10028 after=0x0 flags=000018bf vis={541,250,867,397} surface=0x1043edc90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #73 hwnd=0x10028 class='#32770' text="Eglantine" rev=ml853
+[win-pos] #74 hwnd=0x10028 after=0x0 flags=0000181f vis={541,250,867,397} surface=0x1043edc90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #74 hwnd=0x10028 class='#32770' text="Eglantine" rev=ml853
+[win-pos] #75 hwnd=0x10028 after=0x0 flags=0000181f vis={541,250,867,397} surface=0x1043edc90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #75 hwnd=0x10028 class='#32770' text="Eglantine" rev=ml853
+[win-pos] #76 hwnd=0x10028 after=0x0 flags=0000181f vis={541,250,867,397} surface=0x1043edc90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #76 hwnd=0x10028 class='#32770' text="Eglantine" rev=ml853
+[valloc] ml959 # base=0x7c08001000 size=0x3ff000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c08001000 zero_bits=0x0 limit=0x0
+[vfree] ml842 # base=0x7c08001000 size=0x3ff000 type=0x4000 tid=0024
+0024:err:seh:call_seh_handlers [exc] ml811 code=4001000a addr=000000014C4E4110 flags=0 nparams=4 tid=0024 hit=2
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: ".........................................................................................."
+0024:err:seh:call_seh_handlers [exc] ml811 code=40010006 addr=000000014C4E4110 flags=0 nparams=2 tid=0024 hit=2
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "This application failed to start because no Qt platform plugin could be initialized. Reinstalling the application may fix this problem...Available platform plugins are: windows..."
+0024:err:seh:NtRaiseException Unhandled exception code c0000602 flags 1 addr 0x14c544b10
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000602) syscalls=0 unix_calls=2183
+[unwind] term ml661 #09 pc=71f707e902 rsp=71a681f8b0  Qt6Widgets.dll+0xe902
+[unwind] term ml661 #10 pc=122ac2817 rsp=71a681f8e0  eglantine.exe+0x2c2817
+[unwind] term ml661 #11 pc=1233aa9ea rsp=71a681fe80  eglantine.exe+0xbaa9ea
+[unwind] term ml662 #11 nv: rbx=1257aff50 rbp=1 rsi=1 rdi=3a r12=1257aff58 r13=71a70eff90 r14=0 r15=71a6855c00
+[unwind] term ml661 #12 pc=122953d44 rsp=71a681ff10  eglantine.exe+0x153d44
+[unwind] term ml662 #12 nv: rbx=0 rbp=71a681ffd0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0
+[unwind] term ml661 #13 pc=14c435b0c rsp=71a681ffb0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+950: CALL 71fc0bcfec  libstdc++-6.dll+0x17cfec
+[term-stack] ml660 sp+980: CALL 71f910a5b7  Qt6Gui.dll+0x57a5b7
+[term-stack] ml660 sp+9e0: CALL 71fdccfde4  Qt6Core.dll+0x9fde4
+[term-stack] ml660 sp+a70: call* 71f707e902  Qt6Widgets.dll+0xe902
+[term-stack] ml660 sp+aa0: call* 122ac2817  eglantine.exe+0x2c2817
+[term-stack] ml660 sp+e20: CALL 12296390f  eglantine.exe+0x16390f
+[Wine ntdll/server] process_exit_wrapper(-1073740286)
+[WineProc] Wine exited with code -1073740286 (caught by longjmp)
+[WineProc] stopping wineserver...
+[20:03:49.360] [INFO] [session] length=18s play=0s frames=0 stalls=0/0s peak=1468MB limit=8191MB thermal=nominal lpm=0 api=D3D11/D3D12/64 res=1408x648 cap=60 game=eglantine
+[20:03:49.369] [INFO] [exit-report] status=0xc0000602
+[frontend] returned to library
+[footprint] rev=ml358 phys=1478 MB (peak 1478) internal=1476 MB compressed=0 MB external=177 MB reusable=4 MB (cycle=10)
+[20:03:51.408] [INFO] Detaching debugger...
+[thread-sample] ml876 b0 "" teb=0x0 cpu=2% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f0aa220 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16f132fc0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f9649e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16f506b30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16f736b40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "com.apple.UIKit.inProcessAnimationManag" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_wait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x1c sp=0x16fa7ec40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "AudioSession - RootQueue" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_timedwait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x58 sp=0x16fb0ef20 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16fb9afc0 NATIVE (no FEX state) sp-cand=[ ]
+[footprint] rev=ml358 phys=1478 MB (peak 1478) internal=1477 MB compressed=0 MB external=180 MB reusable=4 MB (cycle=11)
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[hwinput] keyboard focus: elsewhere (responder)
+[footprint] rev=ml1060 fast phys=1492 MB compressed=0 MB internal=1482 MB
+[footprint] rev=ml358 phys=1486 MB (peak 1486) internal=1483 MB compressed=0 MB external=189 MB reusable=4 MB (cycle=12)
+[xp] 20:03:56.735 +23.81 dt=299 cpu=154 (thr 154) P=118 E=36 run=155 pgw=0.0 GHz P=3.37 E=1.67 Minst=2519 IPC=5.49 mJ=452 pin=0 rdKB=4 fpMB=1484
+[20:03:56.735] [xp] 20:03:56.735 +23.81 dt=299 cpu=154 (thr 154) P=118 E=36 run=155 pgw=0.0 GHz P=3.37 E=1.67 Minst=2519 IPC=5.49 mJ=452 pin=0 rdKB=4 fpMB=1484
+[xp] 20:03:57.006 +24.07 dt=255 cpu=255 (thr 227) P=52 E=203 run=255 pgw=2.9 GHz P=4.09 E=1.45 Minst=2155 IPC=4.25 mJ=292 pin=18 rdKB=432 fpMB=1486
+[footprint] rev=ml358 phys=1487 MB (peak 1487) internal=1486 MB compressed=0 MB external=189 MB reusable=4 MB (cycle=13)
+[xp] 20:03:57.314 +24.39 dt=324 cpu=311 (thr 339) P=4 E=307 run=326 pgw=0.0 GHz P=3.79 E=1.41 Minst=1907 IPC=4.29 mJ=58 pin=0 rdKB=0 fpMB=1489
+[20:03:57.006] [xp] 20:03:57.006 +24.07 dt=255 cpu=255 (thr 227) P=52 E=203 run=255 pgw=2.9 GHz P=4.09 E=1.45 Minst=2155 IPC=4.25 mJ=292 pin=18 rdKB=432 fpMB=1486
+[20:03:57.315] [xp] 20:03:57.314 +24.39 dt=324 cpu=311 (thr 339) P=4 E=307 run=326 pgw=0.0 GHz P=3.79 E=1.41 Minst=1907 IPC=4.29 mJ=58 pin=0 rdKB=0 fpMB=1489

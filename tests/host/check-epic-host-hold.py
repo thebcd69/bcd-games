@@ -60,7 +60,7 @@ check('BCDEpic.flag(_:entry:) keeps "on" as its default for every other switch a
       'static func flag(_ name: String, entry: LibraryEntry, fallback: Bool = true) -> Bool {' in sc
       and 'return MadeiraConfig.flag(name, fallback: fallback)' in sc
       and 'Self.flag("BCD_EPIC_SIGNIN", entry: entry)' in sc and 'Self.flag("BCD_EPIC_HOST", entry: entry)' in sc)
-host_block = re.search(r'if Self\.flag\("BCD_EPIC_HOST_START", entry: entry, fallback: Self\.hostStartDefault\) \{(.*?)\n        \}', sc, re.S)
+host_block = re.search(r'if holdHost \{(.*?)\n        \}', sc, re.S)
 check('the hold happens only inside that flag, once', host_block is not None and sc.count('LibraryEntry.holdEpicHostStart(') == 1
       and host_block.start() > sc.index('func startThroughHost') and sc.index('LibraryEntry.holdEpicHostStart(') > host_block.start())
 if host_block:
@@ -73,7 +73,15 @@ if host_block:
           and 'setenv("MADEIRA_EXE", "explorer.exe", 1)' in sc and 'setenv("MADEIRA_ARGS", "/desktop=shell,\\(entry.resolution) \\"\\(Self.hostProgram)\\" --epic", 1)' in sc
           and 'setenv("MADEIRA_EXE", Self.hostProgram, 1)' in sc and 'setenv("MADEIRA_ARGS", "--epic", 1)' in sc)
     check('...and says so in the log, with no value', 'BCDEpicLog.write("[epic-launch] host start held (env.BCD_EPIC_HOST_START = 1)")' in hb)
-apply_launch = sc[sc.index('func applyLaunch(_ entry: LibraryEntry) {'):]
+apply_launch = sc[sc.index('func applyLaunch(_ entry: LibraryEntry, launchLayer: [String: String]) {'):]
+content = (R / 'app/Madeira/ContentView.swift').read_text()
+check('the direct launch exports its actual per-session settings before the Epic host decision',
+      content.index('let launchLayer = BCDLaunch.applyLibrary(entry, sessionLog: false)')
+      < content.index('BCDEpic.shared.applyLaunch(entry, launchLayer: launchLayer)'))
+check('the Epic store uses the exported host-start value if present and the previous default otherwise',
+      'let holdHost = launchLayer["env.BCD_EPIC_HOST_START"].map { $0 != "0" }' in sc
+      and '?? Self.flag("BCD_EPIC_HOST_START", entry: entry, fallback: Self.hostStartDefault)' in sc
+      and 'credentials: held.credentials, holdHost: holdHost)' in sc)
 check('applyLaunch clears any hold right after the request path, before it looks at the entry (a hold of an earlier start never reaches this one)',
       apply_launch.index('unsetenv("BCD_HOST_REQUEST")') < apply_launch.index('LibraryEntry.clearEpicHostStart()')
       < apply_launch.index('guard let record = record(forEntry: entry.id) else { return }'))

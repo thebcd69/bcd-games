@@ -133,8 +133,13 @@ check("ContentView (Dock) and BCDLaunch.applyLibrary (library) measure when exe-
       "StikJITHelper.exeWindowAutoMB = 0\n            let autoWindow = " in cv
       and "if StikJITHelper.exeWindowAutoWanted(autoWindow), let need = StikJITHelper.fixedBaseWindowMB(in: installFolder) {" in cv
       and cv.count("StikJITHelper.fixedBaseWindowMB(") == 1
-      and "StikJITHelper.exeWindowAutoMB = 0\n        if StikJITHelper.exeWindowAutoWanted(profile.get(\"exe-window-auto\") ?? MadeiraConfig.get(\"exe-window-auto\"))," in lib
+      and "StikJITHelper.exeWindowAutoMB = 0\n        if entry.steamAppID == nil || entry.startsSteamGameDirectly," in lib
+      and 'StikJITHelper.exeWindowAutoWanted(profile.get("exe-window-auto") ?? MadeiraConfig.get("exe-window-auto")),' in lib
       and "let need = StikJITHelper.fixedBaseWindowMB(in: folder) {" in lib and "LibraryEntry.hostDrive.standardizedFileURL.path" in lib)
+check("JDM65A: Dock Play uses the installed game's own directory and does not call the direct program probe",
+      'let installFolder = MadeiraDock.drive.appendingPathComponent(game.library + "/common/" + game.installDir)' in cv
+      and cv.count("StikJITHelper.fixedBaseWindowMB(in: installFolder)") == 1
+      and "if entry.steamAppID == nil || entry.startsSteamGameDirectly," in lib)
 check("allocatePool takes the value once and clears it",
       "let exeWindowAuto = exeWindowAutoMB" in stik and "exeWindowAutoMB = 0\n" in stik[stik.index("let exeWindowAuto = exeWindowAutoMB"):][:200])
 widen = stik[stik.index("let explicitWindowMB = "):stik.index("let want = vm_address_t(mb) << 20")]

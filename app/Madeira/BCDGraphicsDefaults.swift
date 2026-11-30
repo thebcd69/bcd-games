@@ -52,6 +52,7 @@ enum BCDGraphicsDefaults {
             return nil
         }
         guard let root = folder(of: entry) else { return nil }
+        LogStore.shared.log("[d3d9-x64] checking graphics profile cache")
         // The answer of an earlier start, while the folder and the program it starts have not changed: no scan, no time added to the start.
         let signature = folderSignature(root, target: LibraryModel.drive.appendingPathComponent(entry.launchRelativePath))
         if let cached = cachedDecision(root, signature: signature) {
@@ -65,6 +66,7 @@ enum BCDGraphicsDefaults {
             return nil
         }
         let started = Date()
+        LogStore.shared.log("[d3d9-x64] scanning graphics imports")
         let result = BCDGraphicsScan.scan(root)
         let (dxmt, why) = BCDGraphicsScan.decide(result)
         let took = Int(Date().timeIntervalSince(started) * 1000)

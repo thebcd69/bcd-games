@@ -173,7 +173,7 @@ final class BCDGyroLive: @unchecked Sendable {
     }
 
     @MainActor private func updateScreen() {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
         let value: BCDGyroScreen
         switch scene.interfaceOrientation {

@@ -1,0 +1,177 @@
+[00:13:41.038] [INFO] Checking entitlements...
+[00:13:41.039] [INFO] [build] v0.1.721 (721)
+[00:13:41.039] [INFO] [device] model=iPhone14,3 idiom=phone os=iOS Version 27.0 (Build 24A437) ram=5639MB available=4072MB cores=6
+[00:13:41.039] [INFO] [device] address-map=[0x102c98000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[00:13:41.040] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[00:13:41.068] [INFO] [device] settings: low-power=0 thermal=serious screen=1284x2778@3.0x max-fps=120 utc-offset=+08:00 free-disk=50GB stikdebug-url=0
+[00:13:41.073] [INFO] [device] gpu="Apple A15 GPU" family=apple8 argument-buffers=tier2 mesh=1 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[00:13:48.982] [INFO] [bcd-ui] play local
+[00:13:48.986] [INFO] Requesting JIT with Built-in StikJIT...
+[00:13:50.430] [INFO] [bcd] library launch SonicGenerations.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[00:13:50.509] [INFO] Running full Wine sequence...
+[00:13:50.509] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x102c98000,0x8000000000) 512GB available=4056MB low-power=0 thermal=serious
+[00:13:50.510] [INFO] [game-cfg] env.FEX_HALFBARRIERTSOENABLED=1 env.FEX_MEMCPYSETTSOENABLED=0 env.FEX_MULTIBLOCK=1 env.FEX_TSOENABLED=1 env.FEX_VECTORTSOENABLED=0 env.MADEIRA_DOCK_SCRIPT_REGISTRY=1 env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_PAD_MODE=xbox360 env.MADEIRA_SPAWN_SWAP=ConfigurationTool.exe=vcredist2010_x86.exe;SonicGenerations.exe=vcredist2010_x86.exe vulkan=moltenvk
+[00:13:50.518] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[00:13:50.518] [INFO] Allocating 896MB JIT pool via debugger...
+[00:13:50.518] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[00:13:50.519] [INFO] [jit-debugger] attached=1 at the pool request
+[00:13:50.519] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=2
+[00:13:50.520] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[00:13:50.521] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 512MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[00:13:50.521] [INFO] [jit-pool] request A: size=512MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[00:13:51.499] [INFO] [jit-pool] request A answered after 977 ms
+[00:13:51.500] [INFO] RX pool at 0x11fd4c000
+[00:13:51.519] [OK] JIT pool ready (debugger still attached).
+[00:13:51.523] [INFO] BRK suspension lasted 1.00s
+[00:13:51.526] [INFO] Detaching debugger...
+[00:13:51.532] [OK] Debugger detached.
+[00:13:51.534] [OK] [early-detach] rev=ml524 took 8 ms
+[00:13:51.536] [INFO] Starting wineserver...
+[phase] wine-start             t+  1.078s rev=ml526
+[00:13:51.596] [wineserver] send_client_fd: fd=38 handle=0x3a2 msg_fd_unix=35 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/7f2b190858196e9a.cfg (read)
+[game-cfg]   vulkan = moltenvk
+[madeira-env] game FEX_MULTIBLOCK=1
+[WineProc] PE probe: machine=0x14c (i386: WoW64)
+[WineProc] Target exe: C:\Games\Sonic Generations\Sonic Generations\SonicGenerations.exe (bundle=aarch64-windows)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] vulkan=moltenvk: Vulkan is on for this session (MADEIRA_VULKAN_LIBRARY=/private/var/containers/Bundle/Application/<uuid>/App.app/gl/libMoltenVK.dylib; 4 Vulkan DLL links in system32 + sysx64 for x64 programs)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[wow-window] session armed: a 32-bit process is expected
+[wow-window] B=0x7100000000: reserved exactly 4GB; guard BORROWED from the pre-existing PROT_NONE region at 0x7200000000
+[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard borrowed)
+[wow-window] adopted placeholder B=0x7100000000..0x7200000000 guard=borrowed
+[wow-window] reserved B=0x7100000000..0x7200000000 (slot 0) guard=borrowed
+[wow-window] main-process window reserved (i386 main image)
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x717ffe0000 size=0x10000 type=0x2000 prot=0x1 tid=0000 | req_hint=0x717ffe0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 LIMIT-VIOLATED base=0x717fde0000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x7fffffff limit=0x7fffffff  <== RESULT EXCEEDS THE REQUESTED LIMIT
+[valloc] ml959 # base=0x717ffc0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x717ffc0000 zero_bits=0x0 limit=0x0
+[wow-window] slot 0 B=0x7100000000 bound to peb=0x717ffd0000
+[00:13:52.043] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x717ffd0000 master=36 reply=41/42 wait=43/44 rev=ml586
+[Wine init_process] reply_pipe=42, sending init_first_thread...
+[00:13:52.043] [Wine init_process] reply_pipe=42, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=3525 MB + phys_footprint=570 MB = 4096 MB (hw.memsize says 5639 MB)
+ml992: clamping reported physical memory 5639 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] image 0x70ffef0000+0x110000 (ntdll.dll) → pool 0x11fd50000 used=0x11c000/0x20000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x11fd50000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=437 peb=0x717ffd0000
+[jit-pool] image 0x70ffe80000+0x70000 (wow64.dll) → pool 0x11fe68000 used=0x190000/0x20000000 tramp+0x4000
+[copy-verify] wow64.dll: OK, 5 .text pages executable (copy @0x11fe68000)
+ml992: clamping reported physical memory 5639 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[file-fail] ml665 #1 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\windows\system32\wow64cpu.dll
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"\\??\\C:\\windows\\system32\\wow64cpu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:wow:load_cpu_dll CPU backend wow64cpu.dll not available, falling back to the platform default xtajit.dll
+[window] 0x7048000000..0x7400000000 regions=135 occupied=12293 MB of 15232 MB free=2938 MB maxhole=2938 MB@0x7048000000 rev=ml787 (periodic)
+[data-align] libwow64fex.dll shifted +0x2000 so .data lands on a 16KB page
+[jit-pool] image 0x70ffab0000+0x3c4000 (libwow64fex.dll) → pool 0x11fede000 used=0x55e000/0x20000000 tramp+0x4000
+[copy-verify] libwow64fex.dll: OK, 121 .text pages executable (copy @0x11fede000)
+ml957: libwow64fex.dll backing 0x70ffab0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[jit-pool] image 0x70ff990000+0x120000 (ucrtbase.dll) → pool 0x1202a8000 used=0x680000/0x20000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 39 .text pages executable (copy @0x1202a8000)
+[window] 0x150400000..0x7800000000 regions=32995 occupied=465433 MB of 486140 MB free=37090 MB maxhole=16384 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=605 MB (peak 605) internal=604 MB compressed=0 MB external=81 MB reusable=11 MB (cycle=1)
+[jit-pool] image 0x70ff8f0000+0xa0000 (KERNEL32.dll) → pool 0x1203cc000 used=0x728000/0x20000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x1203cc000)
+[jit-pool] image 0x70ff780000+0x170000 (kernelbase.dll) → pool 0x120474000 used=0x8a8000/0x20000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x120474000)
+ml992: clamping reported physical memory 5639 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[jit-pool] image 0x70ff700000+0x80000 (wow64win.dll) → pool 0x1205f4000 used=0x92c000/0x20000000 tramp+0x4000
+[copy-verify] wow64win.dll: OK, 8 .text pages executable (copy @0x1205f4000)
+[jit-pool] image 0x70ff670000+0x90000 (win32u.dll) → pool 0x120678000 used=0x9c0000/0x20000000 tramp+0x4000
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x120678000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[bigres] tid=0024 #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x717ffd0000 total=256 MB
+E [wow64-ctor] madeira-bcd: Threads@0x120265ee0 max_load_factor=1 bucket_count=0 size=0 (1 = the static initialiser ran)
+[free-delay] #1 release of 0x7020120000+0x100000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x7020220000+0x200000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x7020420000+0x400000 held for 2000 ms (3 in flight)
+[free-delay] #4 release of 0x7020820000+0x800000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x7021020000+0xfd0000 held for 2000 ms (5 in flight)
+[free-delay] #6 release of 0x7021ff0000+0xfd0000 held for 2000 ms (6 in flight)
+[free-delay] #7 release of 0x7022fc0000+0xfd0000 held for 2000 ms (7 in flight)
+[free-delay] #8 release of 0x7023f90000+0xfd0000 held for 2000 ms (8 in flight)
+[unixlib] libwow64fex.dll (module 0x70ffab0000) -> 64-bit table (0x1068fa568)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module SonicGenerations.exe (sonicgenerations.exe-5f6c8efcf7af153c): 7100400000
+D 24 Load module ntdll.dll (ntdll.dll-3903096a822cf148): 71FFF40000
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+E 24 [iOS-xrem] via=aligned #1 tracker=0x120266018 0x7100110000-0x7100113000
+E 24 [dep-off] DEP disabled for this process: a committed readable page becomes executable when the guest first branches into it
+D 24 Load module kernel32.dll (kernel32.dll-3a7c334be0310591): 717BED0000
+D 24 Load module kernelbase.dll (kernelbase.dll-1ba254728b491761): 717BC40000
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=437 peb=0x717ffd0000
+D 24 Load module d3dx9_43.dll (d3dx9_43.dll-e0f679f7338b8082): 717BA30000
+D 24 Load module msvcrt.dll (msvcrt.dll-23623f236c752546): 717B980000
+E 24 [iOS-xrem] via=protect tracker=0x120266018 0x717ba31000-0x717ba32000
+E 24 [iOS-xrem] via=protect tracker=0x120266018 0x717ba31000-0x717ba32000
+E 24 [iOS-xrem] via=protect tracker=0x120266018 0x717ba31000-0x717ba32000
+E 24 [iOS-xrem] via=protect tracker=0x120266018 0x717ba31000-0x717ba32000
+[vfree] ml842 # base=0x7c06801000 size=0x3ff000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c01251000 size=0xf000 type=0x4000 tid=0024
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"cpkredir.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library cpkredir.dll (which is needed by L"C:\\Games\\Sonic Generations\\Sonic Generations\\SonicGenerations.exe") not found
+[file-fail] ml665 #53 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\Games\Sonic Generations\Sonic Generations\WININET.dll
+E 24 [iOS-xins] tracker=0x120266018 WININET.dll sec=0x717b1b1000-0x717b1e4f6c
+D 24 Load module WININET.dll (wininet.dll-7ed1ba985dddf7c5): 717B1B0000
+[vfree] ml842 # base=0x7c01251000 size=0xf000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c06801000 size=0x3ff000 type=0x4000 tid=0024
+[va-arena] rev=ml309 alloc 0x7c00bd0000+0x8000 tid=0024 type=0x3000 -> no steer match (steer_n=0)
+[va-exit] rev=ml312 0x7c00bd0000+0x8000 type=0x3000 tid=0024 steer=NONE#0 freed=0 steer_n=0
+E 24 [iOS-xrem] via=section tracker=0x120266018 0x71003e0000-0x71003e1000
+D 24 Load module hid.dll (hid.dll-c3acd77fc12744ed): 717A2A0000
+D 24 Load module setupapi.dll (setupapi.dll-eb8e8a5cf86b9713): 717A220000
+D 24 Load module cfgmgr32.dll (cfgmgr32.dll-9e9ee325c40847c5): 717A1F0000
+D 24 Load module d3d9.dll (d3d9.dll-23c8601a8f2a1907): 717A1C0000
+D 24 Load module DINPUT8.dll (dinput8.dll-fa6b38149532b2f5): 717A170000
+D 24 Load module comctl32.dll (comctl32.dll-8c41fd137aa9daab): 717A060000
+0024:err:module:loader_init Importing dlls for L"C:\\Games\\Sonic Generations\\Sonic Generations\\SonicGenerations.exe" failed, status c0000135
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000135) syscalls=0 unix_calls=240
+[term-stack] 32-bit sp+000: ret fff8e5ac ntdll.dll+0x4e5ac (an indirect call before it)
+[term-stack] 32-bit sp+004: ret fff6d18b ntdll.dll+0x2d18b (a direct call before it)
+[term-stack] 32-bit sp+0f0: ret fff8fe6e ntdll.dll+0x4fe6e (a direct call before it)
+[Wine ntdll/server] process_exit_wrapper(-1073741515)
+[WineProc] Wine exited with code -1073741515 (caught by longjmp)
+[WineProc] stopping wineserver...
+[00:13:52.510] [INFO] [session] length=2s play=0s frames=0 stalls=0/0s peak=655MB limit=4095MB thermal=serious lpm=0 api=D3D9/32 res=1280x720 cap=30 game=Sonic Generations Collection
+[00:13:52.514] [INFO] [exit-report] status=0xc0000135
+[frontend] returned to library
+[xp] 00:13:52.722 +0.61 dt=313 cpu=174 (thr 166) P=151 E=23 run=190 pgw=12.5 GHz P=2.79 E=1.94 Minst=1394 IPC=2.99 mJ=306 pin=135 rdKB=2324 fpMB=664
+[xp] 00:13:52.987 +0.87 dt=264 cpu=18 (thr 16) P=1 E=17 run=19 pgw=0.0 GHz P=0.78 E=1.56 Minst=34 IPC=1.22 mJ=2 pin=0 rdKB=0 fpMB=663
+[xp] 00:13:53.301 +1.18 dt=315 cpu=25 (thr 26) P=0 E=25 run=26 pgw=1.2 GHz P=0.00 E=0.72 Minst=24 IPC=1.37 mJ=1 pin=1 rdKB=32 fpMB=663
+[xp] 00:13:53.631 +1.51 dt=329 cpu=21 (thr 21) P=0 E=21 run=26 pgw=0.0 GHz P=0.00 E=0.60 Minst=23 IPC=1.78 mJ=1 pin=0 rdKB=0 fpMB=663
+[xp] 00:13:53.894 +1.78 dt=265 cpu=17 (thr 18) P=0 E=17 run=18 pgw=0.0 GHz P=0.00 E=0.60 Minst=20 IPC=1.95 mJ=0 pin=0 rdKB=0 fpMB=663
+[footprint] rev=ml358 phys=666 MB (peak 666) internal=665 MB compressed=0 MB external=87 MB reusable=10 MB (cycle=2)
+[xp] 00:13:54.209 +2.09 dt=315 cpu=78 (thr 77) P=20 E=57 run=76 pgw=0.0 GHz P=1.34 E=0.96 Minst=157 IPC=1.90 mJ=9 pin=0 rdKB=0 fpMB=666
+[00:13:54.617] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=661 MB (peak 666) internal=660 MB compressed=0 MB external=88 MB reusable=12 MB (cycle=3)
+[footprint] rev=ml358 phys=661 MB (peak 666) internal=660 MB compressed=0 MB external=88 MB reusable=12 MB (cycle=4)
+[footprint] rev=ml358 phys=661 MB (peak 666) internal=660 MB compressed=0 MB external=88 MB reusable=12 MB (cycle=5)
+[footprint] rev=ml358 phys=661 MB (peak 666) internal=660 MB compressed=0 MB external=88 MB reusable=11 MB (cycle=6)
+[footprint] rev=ml358 phys=665 MB (peak 666) internal=664 MB compressed=0 MB external=96 MB reusable=12 MB (cycle=7)
+[footprint] rev=ml358 phys=665 MB (peak 666) internal=664 MB compressed=0 MB external=96 MB reusable=12 MB (cycle=8)
+[footprint] rev=ml358 phys=670 MB (peak 670) internal=263 MB compressed=406 MB external=96 MB reusable=0 MB (cycle=9)
+[xp] 00:14:09.043 +16.93 dt=279 cpu=51 (thr 50) P=0 E=50 run=54 pgw=0.0 GHz P=1.15 E=1.14 Minst=95 IPC=1.66 mJ=3 pin=0 rdKB=0 fpMB=670
+[xp] 00:14:09.333 +17.22 dt=289 cpu=21 (thr 21) P=0 E=21 run=23 pgw=0.0 GHz P=0.00 E=0.61 Minst=24 IPC=1.86 mJ=1 pin=0 rdKB=0 fpMB=670
+[xp] 00:14:09.639 +17.52 dt=306 cpu=19 (thr 19) P=0 E=19 run=20 pgw=0.0 GHz P=0.00 E=0.64 Minst=23 IPC=1.94 mJ=1 pin=0 rdKB=0 fpMB=670
+[xp] 00:14:09.960 +17.84 dt=321 cpu=18 (thr 18) P=0 E=18 run=20 pgw=0.0 GHz P=0.00 E=0.63 Minst=23 IPC=1.99 mJ=1 pin=0 rdKB=0 fpMB=670
+[xp] 00:14:10.219 +18.10 dt=259 cpu=89 (thr 89) P=17 E=72 run=107 pgw=0.0 GHz P=2.33 E=1.07 Minst=154 IPC=1.32 mJ=19 pin=0 rdKB=0 fpMB=670
+[footprint] rev=ml358 phys=670 MB (peak 670) internal=263 MB compressed=406 MB external=96 MB reusable=0 MB (cycle=10)
+[xp] 00:14:10.506 +18.39 dt=287 cpu=17 (thr 16) P=0 E=17 run=19 pgw=0.0 GHz P=0.00 E=1.42 Minst=30 IPC=1.29 mJ=1 pin=0 rdKB=0 fpMB=670

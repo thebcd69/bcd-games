@@ -112,6 +112,8 @@ enum DockGameEndRules {
         case wait(status: UInt32, file: String, why: String)
         /// The game is over and ended with this status.
         case end(status: UInt32, file: String, lived: Double)
+        /// The game quit normally and the Dock host crashed during shutdown.
+        case cleanExitAfterHostCrash(file: String, lived: Double)
     }
 
     /// Valve's shared folder beside the client's own ("C:\Program Files (x86)\Common Files\Steam\", where its service
@@ -156,7 +158,11 @@ enum DockGameEndRules {
         // Night round 2026-11-11 (G2 S11, T2 S-IS1): with any status, not only 0: a crash handler's exit code 1 (Black Mesa), an odd code of
         // the game's own (Isaac, 0x58203a6e). The other conditions below are unchanged: nothing of the game runs, the host finished.
         let shortCleanExit = !rendered && last.lived < shortExitSeconds
-        guard anyStatus || isCrash(last.status) || last.crashReported || shortCleanExit else { return .none }
+        let ordinaryEnd = anyStatus || isCrash(last.status) || last.crashReported || shortCleanExit
+        // madeira-bcd 2026-11-29 (43K3DK): a clean game exit can leave the desktop open when the Dock host crashes.
+        let cleanExitAfterHostCrash = !ordinaryEnd && rendered && last.status == 0 && last.lived >= shortExitSeconds
+            && running == 0 && hostCrashedAfterGame(table, gameEndedAgo: last.endedAgo, grace: grace)
+        guard ordinaryEnd || cleanExitAfterHostCrash else { return .none }
         func wait(_ why: String) -> Verdict { .wait(status: last.status, file: last.fileName, why: why) }
         if !table.complete { return wait("table-incomplete") }
         if table.untracked > 0 { return wait("untracked-process") }
@@ -165,6 +171,10 @@ enum DockGameEndRules {
         let state = host()
         if !state.gameRan { return wait("host-never-saw-the-game-run") }
         if !state.gameOver { return wait("host-still-counts-the-game") }
+        if cleanExitAfterHostCrash {
+            if state.finished { return .none }
+            return .cleanExitAfterHostCrash(file: last.fileName, lived: last.lived)
+        }
         if !state.finished && !hostCrashed(table) { return wait("host-not-finished") }
         return .end(status: last.status, file: last.fileName, lived: last.lived)
     }
@@ -178,6 +188,16 @@ enum DockGameEndRules {
     static func hostCrashed(_ table: DockProcessTable) -> Bool {
         let hosts = table.processes.filter { $0.fileName == dockHostFile }
         return !hosts.isEmpty && !hosts.contains(where: { $0.running }) && hosts.contains(where: { isCrash($0.status) })
+    }
+
+    /// For a clean game exit, require the most recent system Dock host to have crashed after the game ended.
+    /// The grace time also covers a restart of the host.
+    private static func hostCrashedAfterGame(_ table: DockProcessTable, gameEndedAgo: Double, grace: Double) -> Bool {
+        let systemHost = "c:\\windows\\system32\\" + dockHostFile
+        let hosts = table.processes.filter { SteamLaunchScene.path($0.path) == systemHost }
+        guard !hosts.contains(where: { $0.running }),
+              let last = hosts.min(by: { $0.endedAgo < $1.endedAgo }) else { return false }
+        return isCrash(last.status) && last.endedAgo >= grace && last.endedAgo <= gameEndedAgo
     }
 
     /// The words the player sees when a program ended the session by closing within `shortExitSeconds` without a picture (not an error

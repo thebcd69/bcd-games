@@ -814,6 +814,9 @@ OVERLAY = {
                         "logged once. Only to learn whether a game that refuses to start without ray tracing has a path without it. Read once "
                         "per game start.",
                 "sources": ["madeira-d3d12/src/pe/madeira_d3d12.c"]},
+    "d3d12-make-resident": {"category": "Direct3D 12", "title": "MakeResident for backed resources",
+                "kind": "bool", "default": "0",
+                "note": "Allows MakeResident to succeed for resources BCD already backed. Useful when F1 2020 DX12 repeats the call before drawing a frame. Read once per game start."},
     "d3d12-pipeline-library": {"category": "Direct3D 12", "title": "Pipeline library for the game",
                 "kind": "bool", "default": "0",
                 "note": "Default off: CreatePipelineLibrary fails (E_NOTIMPL), as before. 1: it makes a library that "
@@ -1175,6 +1178,9 @@ OVERLAY = {
                         "byte for byte exactly once and the 256 GB reservation does not fit the map; each case is logged as [fft-arena]. Set it in "
                         "the game's own file; read when the game's program is loaded."},
     # madeira-bcd (round 660 M023 W3ALLOC, agent K7R, build 663): a virtual reservation for a 64 GB+ reserve, and the scan for a later arena patch.
+    "oversize-reserve-spread": {"category": "Memory & JIT pool", "title": "Large memory reservations: move the 32 GiB reservation",
+                "kind": "bool", "default": "0", "sources": ["build/ntdll-unix/virtual_ios.c"],
+                "note": "With a live 64 GiB virtual anchor, try to move the real part of a 32 GiB reservation past its earlier overlapping 16 GiB reservation. Keeps the original placement if a replacement cannot be reserved. Intended for a specific Cyberpunk 2077 startup failure."},
     "oversize-reserve-virtual": {"category": "Memory & JIT pool", "title": "Large memory reservations: keep everything else out of the rest", "kind": "bool", "default": "0",
                 "sources": ["build/ntdll-unix/virtual_ios.c"],
                 "note": "Default off (build 663). With oversize-reserve = 1: a reservation of 64 GB or more that the map cannot hold gets its real part at the "
@@ -1271,6 +1277,16 @@ OVERLAY = {
                         "download keeps 4 chunks in flight instead of 8 (or 16 from a PC on the network), in order, so the drive "
                         "is not made to jump between many files. A [drive] line in the log says what was measured. Faster drives "
                         "and the device itself are written as before."},
+    # TV mode (2026-11-26, a player's request): app/Madeira/BCDTVOutput.swift and BCDTVOutputLive.swift.
+    "tv-output": {"category": "App & front end", "kind": "choice", "default": "",
+                "title": "External display or TV (AirPlay or cable)",
+                "sources": ["app/Madeira/BCDTVOutputLive.swift"],
+                "choices": [("", "The game alone on the TV"), ("mirror", "Mirror the device")],
+                "note": "Default: while a game is shown, an external display (AirPlay to a TV, or a cable) shows the game alone, "
+                        "filling it in the game's own shape with the Aspect & scaling choice, and the touch controls, the HUD and "
+                        "BCD's menus stay on the device; touches on the device move the pointer like a trackpad. Between games "
+                        "iOS mirrors the device. mirror: iOS mirrors the device all the time, as before. Read when the display "
+                        "connects. [tv] lines in the log."},
     # X-Plane 12 at its lowest graphics settings (2026-11-22, build 701): app/Madeira/XPlaneGraphics.swift, read in
     # ContentView.launchLibraryEntry from the game's own settings.
     "xplane-graphics": {"category": "Graphics", "kind": "choice", "default": "",
@@ -3001,6 +3017,12 @@ OVERLAY = {
                         "which ended the game at its first one (build 579). 32-bit games have it already; without "
                         "the line a 64-bit game keeps the stub table (every media call answers STATUS_NOT_SUPPORTED). "
                         "Set it in the game's own file; read at session start. Logged as [wmv] and [winedmo] lines."},
+    "env.MADEIRA_MSIEXEC_DUAL_ARCH": {"category": "App & front end", "title": "Use separate 32-bit and 64-bit MSI workers",
+                "kind": "bool", "default": "0", "sources": ["app/Madeira/WineProcessBridge.m"],
+                "note": "Opt-in. Use an ARM64EC MSI worker for 64-bit installer actions and keep the i386 worker for 32-bit actions. Enable for the affected installer session. The log reports the selection as [msiexec-dual]."},
+    "env.MADEIRA_SHELL32_NAVPANE": {"category": "Wine libraries", "title": "Guard Explorer's folder-window close",
+                "kind": "bool", "default": "0", "sources": ["app/Madeira/WineProcessBridge.m"],
+                "note": "Opt-in. Use the native ARM64 shell32 build with a guard for closing an Explorer folder window after its navigation pane failed to open. Read at session start. The log shows [shell32-navpane] when the guard is linked."},
     "env.MADEIRA_OPTIN_DLLS": {"category": "Wine libraries", "title": "Give the game more of Wine's DLLs",
                 "kind": "text", "default": "",
                 "sources": ["app/Madeira/WineProcessBridge.m", "tools/build-wine-extra-dlls.sh",

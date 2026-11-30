@@ -1,0 +1,330 @@
+[13:38:19.029] [INFO] Checking entitlements...
+[13:38:19.030] [INFO] [build] v0.1.712 (712)
+[13:38:19.030] [INFO] [device] model=iPhone14,7 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=5709MB available=4072MB cores=6
+[13:38:19.031] [INFO] [device] address-map=[0x10250c000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[13:38:19.031] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[13:38:19.045] [INFO] [device] settings: low-power=0 thermal=serious screen=1170x2532@3.0x max-fps=60 utc-offset=-05:00 free-disk=2GB stikdebug-url=0
+[13:38:19.049] [INFO] [device] gpu="Apple A15 GPU" family=apple8 argument-buffers=tier2 mesh=1 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[13:38:20.007] [INFO] Requesting JIT with Built-in StikJIT...
+[13:38:22.486] [INFO] [bcd-ui] play local
+[13:38:22.514] [INFO] [bcd] library launch xemu.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[13:38:22.550] [INFO] Running full Wine sequence...
+[13:38:22.550] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x10250c000,0x8000000000) 512GB available=4063MB low-power=0 thermal=serious
+[13:38:22.552] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_FEX_AVX=1 gl-backend=zink
+[13:38:22.553] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11
+[13:38:22.560] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[13:38:22.560] [INFO] Allocating 896MB JIT pool via debugger...
+[13:38:22.561] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[13:38:22.561] [INFO] [jit-debugger] attached=1 at the pool request
+[13:38:22.561] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=2
+[13:38:22.562] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[13:38:22.563] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 592MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[13:38:22.564] [INFO] [jit-pool] request A: size=592MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[13:38:23.664] [INFO] [jit-pool] request A answered after 1100 ms
+[13:38:23.665] [INFO] RX pool at 0x148000000
+[13:38:23.685] [OK] JIT pool ready (debugger still attached).
+[13:38:23.687] [INFO] BRK suspension lasted 1.13s
+[13:38:23.689] [INFO] Detaching debugger...
+[13:38:23.695] [OK] Debugger detached.
+[13:38:23.697] [OK] [early-detach] rev=ml524 took 8 ms
+[13:38:23.704] [INFO] Starting wineserver...
+[phase] wine-start             t+  1.189s rev=ml526
+[13:38:23.750] [wineserver] send_client_fd: fd=36 handle=0x3a2 msg_fd_unix=23 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   gl-backend = zink
+[WineProc] Target exe: C:\xemu-0.8.139-windows-x86_64\xemu.exe (bundle=arm64ec-windows)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[13:38:24.164] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=34 reply=39/40 wait=41/42 rev=ml586
+[13:38:24.164] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=34 reply=39/40 wait=41/42 rev=ml586
+[Wine init_process] reply_pipe=40, sending init_first_thread...
+[13:38:24.164] [Wine init_process] reply_pipe=40, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=3456 MB + phys_footprint=639 MB = 4096 MB (hw.memsize says 5709 MB)
+ml992: clamping reported physical memory 5709 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+ml985: preferred base 0x140000000+0x1bd7000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x26 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x1bd8000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x1bdc000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x122d00000+0x1bd7000 (qemu-system-i386w.exe) → pool 0x148007000 used=0x1be3000/0x25000000 tramp+0x0
+[copy-verify] qemu-system-i386w.exe: OK, 1134 .text pages executable (copy @0x148007000)
+[window] 0x7048000000..0x7400000000 regions=66 occupied=8193 MB of 15232 MB free=7038 MB maxhole=7038 MB@0x7048000000 rev=ml787 (periodic)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x149be0000 used=0x1d18000/0x25000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x149be0000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[x64-data-imp] ml1245 importer pe=0x122d00000 IAT window 0x12484fcc8+0x1a98: 824 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x122d00000 IAT window 0x12484fcc8+0x1a98: 824 slot(s), 0 data import(s) bound
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x149d1b000 used=0x2147000/0x25000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x149d1b000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x14a144000 used=0x2278000/0x25000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x14a144000)
+[window] 0x122c00000..0x7805000000 regions=75955 occupied=462186 MB of 486948 MB free=41225 MB maxhole=16464 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=706 MB (peak 706) internal=676 MB compressed=28 MB external=93 MB reusable=1 MB (cycle=1)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x14a278000 used=0x2340000/0x25000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14a278000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x14a340000 used=0x2640000/0x25000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x14a340000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 5709 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 5709 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module xemu.exe (xemu.exe-a74761590f26a53e): 122D00000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[x64-data-imp] ml1245 importer pe=0x122d00000 IAT window 0x12484fcc8+0x338: 97 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x122d00000 IAT window 0x12484fcc8+0x338: 97 slot(s), 0 data import(s) bound
+D 24 Load module bcryptprimitives.dll (bcryptprimitives.dll-b0b370acd9046023): 71FE2E0000
+D 24 Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): 71FE230000
+D 24 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FE1B0000
+D 24 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 71FE0A0000
+[x64-data-imp] ml1245 importer pe=0x122d00000 IAT window 0x12484fcc8+0x338: 97 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x122d00000 IAT window 0x12484fcc8+0x338: 97 slot(s), 0 data import(s) bound
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14a0e9fd8 0x7c004d1000-0x7c004e0000
+[x64-data-imp] ml1245 importer pe=0x122d00000 IAT window 0x124850000+0x1000: 506 slot(s), 3 data import(s) bound
+[copy-verify] cfgmgr32.dll: OK, 4 .text pages executable (copy @0x14b244000)
+[copy-verify] shell32.dll: OK, 34 .text pages executable (copy @0x14b2c8000)
+[copy-verify] shlwapi.dll: OK, 8 .text pages executable (copy @0x14bc4c000)
+[copy-verify] shcore.dll: OK, 3 .text pages executable (copy @0x14bd00000)
+[copy-verify] userenv.dll: OK, 2 .text pages executable (copy @0x14bd84000)
+D 24 Load module d3d11.dll (d3d11.dll-8ad678a9894b5214): 71FC370000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[copy-verify] nvapi64.dll: OK, 45 .text pages executable (copy @0x14cbed000)
+[guest-log] file <container>/Documents/wine/drive_c/xemu-0.8.139-windows-x86_64/xemu.log
+[guest-log] #1 tid=0024 nvapi: Failed to resolve NvAPI_DRS_CreateApplication
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x71fbd00000-0x71fbdfc000
+[image-reload] unmapped image 0x71fbd00000+0xfc000: 1 pool copy marked
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x71fbd50000-0x71fbe00000
+[image-reload] unmapped image 0x71fbd50000+0xb0000: 1 pool copy marked
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[win-pos] #1 hwnd=0x2002a after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10024
+[win-name] #1 hwnd=0x2002a class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #2 hwnd=0x2002a after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10024
+[win-name] #2 hwnd=0x2002a class='OleMainThreadWndClass' text="" rev=ml853
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000000
+[vmode] synthesized CURRENT = 1416x656 @60Hz
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000000 -> 0
+[vdcfg] QueryDisplayConfig flags=0x2 -> 0, 0 paths 0 modes
+[vdcfg-mismatch] QueryDisplayConfig flags=0x2 answered success with 0 paths 0 modes (room for 1 paths 2 modes offered; 1 monitor(s) without a source skipped) after GetDisplayConfigBufferSizes said 1 paths 2 modes: a program that trusts the sizes call and reads the result finds no monitor; env.MADEIRA_VDCFG_PATH = 1 lists the virtual monitor's path
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000040
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000040 -> 0
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000080
+[vmode] synthesized CURRENT = 1416x656 @60Hz
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000080 -> 0
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x400000c0
+[jit-pool] image 0x71fbb00000+0x160000 (opengl32.dll) → pool 0x14cecc000 used=0x504c000/0x25000000 tramp+0x20000
+D 24 Load module OPENGL32.DLL (opengl32.dll-9fddefc25534079a): 71FBB00000
+[unixlib] opengl32 (winios WGL) (module 0x71fbb00000) -> 64-bit table (0x105999ad8)
+0030:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0030 status=00000001 caller=000000014A29E474
+[win-pos] #3 hwnd=0x10030 after=0x0 flags=0000003c vis={0,0,10,10} surface=0x105af4e98 rev=ml505 style=8c000000 visible=0 parent=0x10022
+[win-name] #3 hwnd=0x10030 class='SDL_app' text="" rev=ml853
+[win-pos] #4 hwnd=0x10032 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x105af4e98 rev=ml505 style=8c000000 visible=0 parent=0x10022
+[win-name] #4 hwnd=0x10032 class='IME' text="" rev=ml853
+E 30 [thr-term] rev=ml435 deinit #1 tid=0x30
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x105af4e98 rev=ml505 style=8c000000 visible=0 parent=0x10022
+[win-name] #5 hwnd=0x10032 class='IME' text="Default IME" rev=ml853
+[win-pos] #6 hwnd=0x10030 after=0x0 flags=00000018 vis={0,0,10,10} surface=0x105af4e98 rev=ml505 style=8c000000 visible=0 parent=0x10022
+[win-name] #6 hwnd=0x10030 class='SDL_app' text="SDL_app" rev=ml853
+0024:err:wgl:zink_init [winios-gl] zink Vulkan library: libMoltenVK.dylib
+0024:err:wgl:zink_init [winios-gl] ml1341 Metal compile timeout 20 s (MADEIRA_GL_COMPILE_TIMEOUT=0: MoltenVK's default, no limit)
+0024:err:wgl:shader_cache_init [winios-gl] ml1342 shader cache at Library/Caches/mesa-shader-cache/7c4686a0aeaa3367a9bd2c1c9500c396 (0 MB used, limit 256M; MADEIRA_GL_SHADER_CACHE=0 turns it off)
+[xp-names] m619995 "wine-x18-exc"
+[xp] 13:38:24.791 +0.53 dt=272 cpu=225 (thr 211) P=218 E=7 run=238 pgw=28.0 GHz P=3.12 E=1.87 Minst=2718 IPC=3.93 mJ=608 pin=494 rdKB=10700 fpMB=805
+[xp] 13:38:25.084 +0.82 dt=293 cpu=3 (thr 3) P=2 E=1 run=4 pgw=0.0 GHz P=2.79 E=1.45 Minst=11 IPC=1.69 mJ=3 pin=0 rdKB=0 fpMB=805
+[xp] 13:38:25.399 +1.14 dt=315 cpu=12 (thr 12) P=8 E=4 run=14 pgw=0.0 GHz P=2.95 E=1.30 Minst=61 IPC=2.19 mJ=12 pin=0 rdKB=0 fpMB=805
+0024:err:wgl:zink_init [winios-gl] zink: test context says zink Vulkan 1.4(Apple A15 GPU (MOLTENVK)) | 4.1 (Core Profile) Mesa 25.0.7
+0024:err:wgl:perf_init [winios-gl] ml1340 perf line on, once a second at most (MADEIRA_GL_PERF)
+0024:err:wgl:winios_OpenGLInit [winios-gl] desktop OpenGL (zink) driver ready (6 pixel formats)
+[win-name] #7 hwnd=0x10030 class='SDL_app' text="SDL_app" rev=ml853
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113ac9920 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x10030 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x10030 not drawn (presents through Metal)
+[win-name] #8 hwnd=0x20030 class='SDL_app' text="" rev=ml853
+[win-name] #11 hwnd=0x20030 class='SDL_app' text="" rev=ml853
+[jit-pool] image 0x71fba50000+0xb0000 (uxtheme.dll) → pool 0x14d04c000 used=0x5100000/0x25000000 tramp+0x4000
+D 24 Load module uxtheme.dll (uxtheme.dll-4e1d696344b97035): 71FBA50000
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x71fba50000-0x71fbb00000
+[image-reload] unmapped image 0x71fba50000+0xb0000: 1 pool copy marked
+[win-name] #12 hwnd=0x20030 class='SDL_app' text="" rev=ml853
+[win-name] #13 hwnd=0x20030 class='SDL_app' text="" rev=ml853
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113acae80 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x2003a presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x2003a not drawn (presents through Metal)
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x7027e30000-0x7027e31000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[free-delay] #1 release of 0x7028650000+0x420000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x7028a70000+0x420000 held for 2000 ms (2 in flight)
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113acaf40 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x20030 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x20030 not drawn (presents through Metal)
+[ptr-map] the picture is window hwnd=0x20030's client (388,88 640x480) on a 1416x656 screen: points on it go there (a swapchain window)
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113acb5a0 for a core 4.0 request (format 1, share 0x0)
+[guest-log] #2 tid=0024 GL_RENDERER: zink Vulkan 1.4(Apple A15 GPU (MOLTENVK))
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000100
+[vmode] synthesized CURRENT = 1416x656 @60Hz
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000140
+[jit-pool] image 0x71fba50000+0xb0000 (uxtheme.dll) → pool 0x14d04c000 used=0x5100000/0x25000000 tramp+0x4000
+D 24 Load module uxtheme.dll (uxtheme.dll-4e1d696344b97035): 71FBA50000
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x71fba50000-0x71fbb00000
+[image-reload] unmapped image 0x71fba50000+0xb0000: 1 pool copy marked
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113acaf40 for a compatibility 0.0 request (format 1, share 0x0)
+[ptr-map] off: points map to the whole screen (a swapchain window)
+[ptr-map] the picture is window hwnd=0x20030's client (388,88 640x480) on a 1416x656 screen: points on it go there (a window removed)
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113ac9b60 for a compatibility 0.0 request (format 1, share 0x0)
+[ptr-map] off: points map to the whole screen (a swapchain window)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000180
+[vmode] synthesized CURRENT = 1416x656 @60Hz
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x400001c0
+[jit-pool] image 0x71fba50000+0xb0000 (uxtheme.dll) → pool 0x14d04c000 used=0x5100000/0x25000000 tramp+0x4000
+D 24 Load module uxtheme.dll (uxtheme.dll-4e1d696344b97035): 71FBA50000
+[launch-view] dismissed reason=surface logs=0
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x71fba50000-0x71fbb00000
+[image-reload] unmapped image 0x71fba50000+0xb0000: 1 pool copy marked
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x7029070000-0x7029071000
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000200
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000240
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000240 -> 0
+[jit-pool] STALE image mapping purged on add: pe=0x71fba50000+0xb0000 jit=0x14d04c000 owner=0x0 (overlaps new image 0x71fba50000+0xb0000)
+[jit-pool] image 0x71fba50000+0xb0000 (uxtheme.dll) → pool 0x14d04c000 used=0x5100000/0x25000000 tramp+0x4000
+D 24 Load module uxtheme.dll (uxtheme.dll-4e1d696344b97035): 71FBA50000
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x71fba50000-0x71fbb00000
+[image-reload] unmapped image 0x71fba50000+0xb0000: 1 pool copy marked
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113b54e40 for a compatibility 0.0 request (format 1, share 0x0)
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x7029070000-0x7029071000
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113b55500 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x2004c presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x2004c not drawn (presents through Metal)
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113b54060 for a core 4.0 request (format 1, share 0x113b54ea0)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x40000280
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000280 -> 0
+[vkmt] tid=0024 OpenAdapterFromLuid luid=36030000:01000000 -> 0 hAdapter=0x400002c0
+[vkmt] tid=0024 CloseAdapter hAdapter=0x400002c0 -> 0
+[win-name] #50 hwnd=0x20052 class='SDL_app' text="" rev=ml853
+[jit-pool] STALE image mapping purged on add: pe=0x71fba50000+0xb0000 jit=0x14d04c000 owner=0x0 (overlaps new image 0x71fba50000+0xb0000)
+[jit-pool] image 0x71fba50000+0xb0000 (uxtheme.dll) → pool 0x14d04c000 used=0x5100000/0x25000000 tramp+0x4000
+D 24 Load module uxtheme.dll (uxtheme.dll-4e1d696344b97035): 71FBA50000
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x71fba50000-0x71fbb00000
+[image-reload] unmapped image 0x71fba50000+0xb0000: 1 pool copy marked
+[win-pos] #51 hwnd=0x20052 after=0xfffffffffffffffe flags=00001a1f vis={385,59,1031,571} surface=0x105af4e98 rev=ml505 style=06ca0000 visible=0 parent=0x10022
+[win-name] #51 hwnd=0x20052 class='SDL_app' text="" rev=ml853
+[win-pos] #52 hwnd=0x20052 after=0x0 flags=00001a3f vis={385,59,1031,571} surface=0x105af4e98 rev=ml505 style=06ca0000 visible=0 parent=0x10022
+[win-name] #52 hwnd=0x20052 class='SDL_app' text="" rev=ml853
+[win-pos] #53 hwnd=0x10058 after=0x0 flags=0000003c vis={0,0,10,10} surface=0x105af4e98 rev=ml505 style=8c000000 visible=0 parent=0x10022
+[win-name] #53 hwnd=0x10058 class='SDL_app' text="" rev=ml853
+[win-pos] #54 hwnd=0x10058 after=0x0 flags=00000018 vis={0,0,10,10} surface=0x105af4e98 rev=ml505 style=8c000000 visible=0 parent=0x10022
+[win-name] #54 hwnd=0x10058 class='SDL_app' text="SDL_app" rev=ml853
+[win-pos] #55 hwnd=0x10058 after=0x0 flags=0000181f vis={0,0,10,10} surface=0x105af4e98 rev=ml505 style=8c000000 visible=0 parent=0x10022
+[win-name] #55 hwnd=0x10058 class='SDL_app' text="SDL_app" rev=ml853
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113b55500 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x10058 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x10058 not drawn (presents through Metal)
+[winios-gl] zink target 10x10 for hwnd 0x10058
+0024:err:wgl:zink_surface_create [winios-gl] zink: window drawable 0x122b31ea0 for hwnd 0x20052 format 1
+[win-pos] #56 hwnd=0x20052 after=0x0 flags=0000181f vis={385,59,1031,571} surface=0x105af4e98 rev=ml505 style=06ca0000 visible=0 parent=0x10022
+[win-name] #56 hwnd=0x20052 class='SDL_app' text="" rev=ml853
+E 24 [iOS-xrem] via=section tracker=0x14a0e9fd8 0x7029070000-0x7029071000
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113b54840 for a compatibility 0.0 request (format 1, share 0x0)
+[winios] game window hwnd=0x20052 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x20052 not drawn (presents through Metal)
+[winios-gl] presenter for hwnd 0x20052 on layer 0x113222500
+[winios-gl] zink target 640x480 for hwnd 0x20052
+0024:err:wgl:zink_context_create [winios-gl] zink: context 0x113b547e0 for a core 4.0 request (format 1, share 0x113b54060)
+[guest-log] #3 tid=0024 GL shader type 36313 compilation failed: 0:3(24): error: maximum output vertices (3) exceeds GL_MAX_GEOMETRY_OUTPUT_VERTICES
+0024:err:msvcrt:_wassert (L"!\"GL shader compilation failed\"",L"../hw/xbox/nv2a/pgraph/gl/gpuprops.c",112)
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x3) syscalls=0 unix_calls=971
+[unwind] term ml661 begin rip=71fe130740 rsp=702580f558 window=[702580f558..702600f558) max=32
+[unwind] term ml661 #00 pc=71fe130740 rsp=702580f558  msvcrt.dll+0x90740
+[unwind] term ml662 #00 nv: rbx=1241283a0 rbp=14a8c1790 rsi=124128378 rdi=70 r12=1 r13=0 r14=0 r15=123dc3de0
+[unwind] term ml662   rbx=1241283a0: 2122474c 20736861 64657220 636f6d70 696c6174 696f6e20 6661696c 65642200
+[unwind] term ml662   rbp=14a8c1790: 480c4f26 70000000 980f0000 00000000 e00b4f26 70000000 0a000000 02000000
+[unwind] term ml661 #01 pc=123dacecc rsp=702580f560  qemu-system-i386w.exe+0x10acecc
+[unwind] term ml661 #02 pc=122f5a212 rsp=702580f5b0  qemu-system-i386w.exe+0x25a212
+[unwind] term ml661 #03 pc=122f5a250 rsp=702580f800  qemu-system-i386w.exe+0x25a250
+[unwind] term ml661 #04 pc=122f6276f rsp=702580fa60  qemu-system-i386w.exe+0x26276f
+[term-stack] ml660 sp+000:   ? 71fe130740  msvcrt.dll+0x90740
+[term-stack] ml660 sp+008:   ? 71fe130440  msvcrt.dll+0x90440
+[term-stack] ml660 sp+010:   ? 71fe130470  msvcrt.dll+0x90470
+[term-stack] ml660 sp+018:   ? 71fe130560  msvcrt.dll+0x90560
+[term-stack] ml660 sp+028:   ? 71fe130570  msvcrt.dll+0x90570
+[term-stack] ml660 sp+030:   ? 71fe130600  msvcrt.dll+0x90600
+[guest-log] #4 tid=0024 Assertion failed: !"GL shader compilation failed", file ../hw/xbox/nv2a/pgraph/gl/gpuprops.c, line 112
+[span-census] FREE #2 0x7c01410000+0x1000000 tid=0024 live=2 rev=ml435
+[vfree] ml842 # base=0x7c06010000 size=0x0 type=0x8000 tid=0024
+[span-census] FREE #3 0x7c06010000+0x1000000 tid=0024 live=1 rev=ml435
+[vfree] ml842 # base=0x7c0a810000 size=0x0 type=0x8000 tid=0024
+[span-census] FREE #4 0x7c0a810000+0x1000000 tid=0024 live=0 rev=ml435
+[vfree] ml842 # base=0x16cffc000 size=0x0 type=0x8000 tid=0024
+[jit-pool] tail FREE rx=0x16cffc000 size=0x4000 -> free-list rev=ml438
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x3) syscalls=0 unix_calls=977
+[unwind] term ml661 #05 pc=122d27422 rsp=702580fae0  qemu-system-i386w.exe+0x27422
+[unwind] term ml661 #06 pc=123ea6f29 rsp=702580fc80  qemu-system-i386w.exe+0x11a6f29
+[unwind] term ml661 #07 pc=122d010da rsp=702580fee0  qemu-system-i386w.exe+0x10da
+[unwind] term ml662 #07 nv: rbx=0 rbp=702580ffd0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0
+[unwind] term ml661 #08 pc=122d01436 rsp=702580ff80  qemu-system-i386w.exe+0x1436
+[unwind] term ml662 #08 nv: rbx=0 rbp=702580ffd0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0
+[unwind] term ml661 #09 pc=14a2a9b0c rsp=702580ffb0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+018:   ? 71fe130560  msvcrt.dll+0x90560
+[term-stack] ml660 sp+028:   ? 71fe130570  msvcrt.dll+0x90570
+[term-stack] ml660 sp+030:   ? 71fe130600  msvcrt.dll+0x90600
+[term-stack] ml660 sp+038:   ? 71fe130610  msvcrt.dll+0x90610
+[term-stack] ml660 sp+040:   ? 71fe1306e0  msvcrt.dll+0x906e0
+[term-stack] ml660 sp+168: CALL 71fe132280  msvcrt.dll+0x92280
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(3)
+[Wine ntdll/server] process_exit_wrapper(3)
+[WineProc] Wine exited with code 3 (caught by longjmp)
+[WineProc] stopping wineserver...
+[xp] 13:38:25.700 +1.44 dt=301 cpu=120 (thr 24) P=116 E=4 run=129 pgw=16.2 GHz P=3.12 E=1.63 Minst=1095 IPC=2.97 mJ=287 pin=301 rdKB=6196 fpMB=884
+[xp] 13:38:26.026 +1.76 dt=325 cpu=12 (thr 12) P=1 E=12 run=18 pgw=0.0 GHz P=0.99 E=0.95 Minst=11 IPC=0.91 mJ=1 pin=0 rdKB=0 fpMB=882
+[13:38:26.053] [INFO] [session] length=3s play=0s frames=0 stalls=0/0s peak=886MB limit=4095MB thermal=serious lpm=0 api=D3D11/64 res=1416x656 cap=60 game=xemu
+[frontend] returned to library
+[footprint] rev=ml358 phys=892 MB (peak 892) internal=622 MB compressed=235 MB external=138 MB reusable=1 MB (cycle=2)
+[xp] 13:38:26.344 +2.07 dt=306 cpu=474 (thr 449) P=143 E=331 run=485 pgw=0.9 GHz P=2.64 E=1.91 Minst=3098 IPC=3.07 mJ=327 pin=1 rdKB=64 fpMB=892
+[footprint] rev=ml1060 fast phys=892 MB compressed=235 MB internal=622 MB
+[13:38:27.776] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=888 MB (peak 892) internal=613 MB compressed=246 MB external=140 MB reusable=1 MB (cycle=3)
+[footprint] rev=ml358 phys=888 MB (peak 892) internal=613 MB compressed=246 MB external=140 MB reusable=1 MB (cycle=4)
+[footprint] rev=ml358 phys=881 MB (peak 892) internal=606 MB compressed=246 MB external=140 MB reusable=5 MB (cycle=5)
+[footprint] rev=ml358 phys=881 MB (peak 892) internal=606 MB compressed=246 MB external=140 MB reusable=5 MB (cycle=6)
+[hwinput] keyboard focus: elsewhere (responder)
+[xp] 13:38:36.365 +12.10 dt=334 cpu=65 (thr 79) P=49 E=16 run=77 pgw=7.4 GHz P=2.92 E=1.48 Minst=434 IPC=2.60 mJ=106 pin=111 rdKB=1888 fpMB=887
+[footprint] rev=ml358 phys=887 MB (peak 892) internal=612 MB compressed=246 MB external=148 MB reusable=5 MB (cycle=7)
+[xp] 13:38:36.696 +12.43 dt=333 cpu=171 (thr 175) P=43 E=128 run=211 pgw=3.0 GHz P=1.80 E=1.08 Minst=378 IPC=1.75 mJ=34 pin=38 rdKB=740 fpMB=887
+[xp] 13:38:36.983 +12.72 dt=287 cpu=25 (thr 25) P=18 E=7 run=28 pgw=0.8 GHz P=2.01 E=1.43 Minst=110 IPC=2.43 mJ=15 pin=18 rdKB=176 fpMB=887
+8 rdKB=740 fpMB=887
+[13:38:36.985] [xp] 13:38:36.983 +12.72 dt=287 cpu=25 (thr 25) P=18 E=7 run=28 pgw=0.8 GHz P=2.01 E=1.43 Minst=110 IPC=2.43 mJ=15 pin=18 rdKB=176 fpMB=887
+[xp] 13:38:37.279 +13.01 dt=286 cpu=231 (thr 209) P=24 E=207 run=253 pgw=1.7 GHz P=2.09 E=1.82 Minst=1180 IPC=2.76 mJ=61 pin=6 rdKB=336 fpMB=889
+[13:38:37.279] [xp] 13:38:37.279 +13.01 dt=286 cpu=231 (thr 209) P=24 E=207 run=253 pgw=1.7 GHz P=2.09 E=1.82 Minst=1180 IPC=2.76 mJ=61 pin=6 rdKB=336 fpMB=889

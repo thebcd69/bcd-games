@@ -216,9 +216,9 @@ struct AutoTuneGlueChecks {
 
         // The launch file: the candidate under the game's own lines, a key the user sets is left out.
         var forced = s
-        forced.kept = ["vram-mb = 4096"]   // as if kept before the user set vram-mb
+        forced.kept = ["vram-mb = 4096", "env.BCD_EPIC_HOST_START = 1"]
         AutoTune.save(forced, game.windowsPath)
-        AutoTune.exportLayer(for: game)
+        let exported = AutoTune.exportLayer(for: game)
         let text = (try? String(contentsOf: launch, encoding: .utf8)) ?? ""
         expect(String(cString: getenv("MADEIRA_CFG_GAME")) == launch.path, "MADEIRA_CFG_GAME names the launch file")
         expect(text.hasPrefix("# BCD auto-tune, attempt"), "the launch file says what it is")
@@ -226,10 +226,16 @@ struct AutoTuneGlueChecks {
                "its comment lines say nothing of Madeira")
         expect(text.contains("env.MADEIRA_CAGE_RELEASE = 1\n"), "it carries the candidate")
         expect(!text.contains("vram-mb = 4096"), "a key the game's own file sets is never added")
+        expect(exported["env.BCD_EPIC_HOST_START"] == "1" && exported["vram-mb"] == "3072",
+               "the launch caller sees the exported host-start trial and the resolved value of the user's key")
         if let c = text.range(of: "env.MADEIRA_CAGE_RELEASE = 1"), let own = text.range(of: "vram-mb = 3072") {
             expect(c.lowerBound < own.lowerBound, "the game's own lines come after it, so they win")
         } else { expect(false, "the game's own lines are in the launch file") }
         expect(LogStore.shared.lines.contains { $0.hasPrefix("[autotune] Test Game: this session adds") }, "the launch says what it adds")
+        let explicitHostOff = LibraryEntry(windowsPath: game.windowsPath, title: game.title, desktop: nil,
+                                           gameConfigText: "env.BCD_EPIC_HOST_START = 0")
+        expect(AutoTune.exportLayer(for: explicitHostOff)["env.BCD_EPIC_HOST_START"] == nil,
+               "a user's host-start choice keeps the Auto-Tune trial out of the launch layer")
         AutoTune.save(s, game.windowsPath)
 
         // Not eligible: the Desktop.

@@ -39,11 +39,22 @@ fn = m.group(0) if m else ""
 check("the cut is keyed: pool-window-cut, and only when the window was not held",
       'MadeiraConfig.gameValue("pool-window-cut")' in src and "if windowCutOn && !windowHeld {" in src)
 check("the uncut hole is plugged only after a cut and only for a single pool", "if holesCut && pairA == nil, let target" in src)
+cut_plug = src[src.index("if holesCut && pairA == nil, let target"):src.index("// ml1040: the debugger allocates first-fit.")]
+expr = re.search(r"let plugSize = ([^\n]+)", cut_plug)
+check("the claimed, recorded and released spans use the same clipped size",
+      all(part in cut_plug for part in ("vm_allocate(mach_task_self_, &a, vm_size_t(plugSize)",
+                                       "plugs.append((a, vm_size_t(plugSize)))",
+                                       "releasePoolMapping(a, vm_size_t(plugSize))")))
 check("catalog entry pool-window-cut (default 0)", '"pool-window-cut": {' in (root / "build/tools/gen-config-catalog.py").read_text())
 
 swiftc = shutil.which("swiftc")
 if swiftc and fn:
-    prog = "import Foundation\ntypealias vm_address_t = UInt64\nenum StikJITHelper {\n" + fn + "}\n" + r'''
+    plug_calculation = expr.group(1) if expr else "h.size"  # The former implementation claimed the whole run.
+    prog = "import Foundation\ntypealias vm_address_t = UInt64\nenum StikJITHelper {\n" + fn + "}\n" + f'''
+func plug(_ h: (base: vm_address_t, size: vm_address_t), target: (base: vm_address_t, size: vm_address_t)) -> vm_address_t {{
+    {plug_calculation}
+}}
+''' + r'''
 let MB: UInt64 = 1 << 20
 let W: UInt64 = 0x140000000, WS: UInt64 = 0x8000000
 var fails = 0
@@ -65,6 +76,13 @@ expect(small.isEmpty, "a 16MB piece below and a <64MB piece above are dropped")
 let away: [(base: vm_address_t, size: vm_address_t)] = [(0x100000000, 256 * MB), (0x160000000, 300 * MB)]
 let same = StikJITHelper.cutHolesAroundWindow(away, windowBase: W, windowSize: WS)
 expect(same.count == 2 && same[0].base == away[0].base && same[0].size == away[0].size && same[1].base == away[1].base, "untouched holes unchanged")
+// HBT38J: the 561 MB original run begins 4 MB below its selected landing site.
+let original: (base: vm_address_t, size: vm_address_t) = (0x147c00000, 561 * MB)
+let landing: (base: vm_address_t, size: vm_address_t) = (0x148000000, 557 * MB)
+let prefix = plug(original, target: landing)
+expect(prefix == 4 * MB && original.base + prefix == landing.base, "HBT38J: leave all 557 MB of landing space open")
+expect(landing.size >= 544 * MB, "HBT38J: the request still fits after plugging")
+expect(plug(away[0], target: landing) == away[0].size, "a disjoint lower hole is still fully plugged")
 if fails == 0 { print("cut-ok") }
 exit(fails == 0 ? 0 : 1)
 '''

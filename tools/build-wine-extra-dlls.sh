@@ -240,12 +240,18 @@ fi
 # Wine's mscms imports lcms2 (the arm64ec configure has LCMS2_PE_LIBS), shlwapi and advapi32, which ship.
 OPTIN_WANT="dxva2 evr xpsprint sfc sfc_os tbs twinapi.appcore mfasfsrcsnk wmvdecod wmadmod oledlg fwpuclnt sensapi ddraw msi mspatcha odbccp32 sxs rstrtmgr glu32 tdh gamingtcui qwave msvproc xinputuap httpapi dxdiagn msvcp_win bluetoothapis gameinput ntdsapi mfplay avicap32 coremessaging mscms"
 OPT=""
+MSI_WORKER="programs/msiexec/arm64ec-windows/msiexec.exe"
+BUILD_MSI_WORKER=0
 if [ "${MADEIRA_OPTIN_BUILD:-1}" != 0 ]; then
     for d in $OPTIN_WANT; do
         [ -d "$R/wine/dlls/$d" ] || continue
         shipped "$d" && continue
         targets="$targets dlls/$d/arm64ec-windows/$d.dll"; OPT="$OPT $d"
     done
+    if [ ! -f "$SHIP/msiexec-dual.exe" ] || [ "$STALE_EXTRAS" = 1 ]; then
+        targets="$targets $MSI_WORKER"
+        BUILD_MSI_WORKER=1
+    fi
 fi
 # madeira-bcd: setupapi-optin.dll, a patched copy of a DLL that IS shipped, so it cannot use the OPT list
 # above (which skips shipped names). Wine's setupapi has no lock round its device node table and
@@ -259,6 +265,12 @@ fi
 SDL=""
 if [ "${MADEIRA_SETUPAPI_BUILD:-1}" != 0 ] && [ -f "$R/wine/dlls/setupapi/devinst.c" ] && [ -f "$SHIP/setupapi.dll" ]; then
     SDL=setupapi
+fi
+# The ARM64EC device-notification guard is selected by MADEIRA_OPTIN_DLLS=sechost.
+# Keep the existing ARM64EC and native ARM64 DLLs in the normal farms.
+SECHOST=""
+if [ -f "$R/wine/dlls/sechost/service.c" ] && [ -f "$SHIP/sechost.dll" ]; then
+    SECHOST="dlls/sechost/arm64ec-windows/sechost.dll"
 fi
 # madeira-bcd (round 624, agent E2 S2b): dcomp-optin.dll, a patched copy of a DLL that IS shipped (the shipped dcomp.dll is Wine's
 # stub: every DCompositionCreateDevice answers E_NOTIMPL). tools/patch-wine-dcomp-null.py gives DCompositionCreateDevice a device
@@ -301,7 +313,7 @@ ECC=""
 if [ "${MADEIRA_EC_CMD_BUILD:-1}" != 0 ] && [ -f "$R/wine/programs/cmd/wcmdmain.c" ] && [ ! -e "$SHIP/cmd.exe" ]; then
     targets="$targets programs/cmd/arm64ec-windows/cmd.exe"; ECC=cmd
 fi
-[ -n "$todo$OGL$XI$WGI$UCX$NTS$XSE$FBT$ZMP$WER$WTY$OPT$SDL$DCO$CMB$KUD$ECC" ] || { echo "nothing to build"; exit 0; }
+[ -n "$todo$OGL$XI$WGI$SECHOST$UCX$NTS$XSE$FBT$ZMP$WER$WTY$OPT$SDL$DCO$CMB$KUD$ECC" ] || { echo "nothing to build"; exit 0; }
 
 # The cached tree may have disabled winegstreamer because macOS has no
 # GStreamer headers. Only its real PE frontend is needed here; the iOS unix
@@ -386,6 +398,18 @@ if [ -n "$DXD" ]; then
     fi
 fi
 [ -n "$targets" ] && make -C "$B" -k -j"$JOBS" $targets > "$B.build.log" 2>&1
+if [ "$BUILD_MSI_WORKER" = 1 ]; then
+    # Keep the ARM64EC program under a distinct name so the normal farm does
+    # not replace the existing i386 msiexec links on ordinary sessions.
+    if [ -f "$B/$MSI_WORKER" ] &&
+       "$MINGW/llvm-readobj" --file-headers "$B/$MSI_WORKER" | grep -q 'IMAGE_FILE_MACHINE_ARM64EC' &&
+       python3 "$R/tools/wine-fresh-pe.py" finish "$B/$MSI_WORKER" "$SHIP/msiexec-dual.exe.tmp" "$MINGW/llvm-strip" &&
+       mv "$SHIP/msiexec-dual.exe.tmp" "$SHIP/msiexec-dual.exe"; then
+        echo "::notice::native ARM64EC msiexec-dual.exe built from the Wine pin"
+    else
+        echo "::warning::no new ARM64EC msiexec-dual.exe built"
+    fi
+fi
 git -C "$R/wine" checkout -- dlls/msvcrt/main.c dlls/xinput1_3/main.c dlls/d2d1/dc_render_target.c \
     dlls/windows.gaming.input/provider.c dlls/windows.gaming.input/main.c
 for d in $undelayed; do git -C "$R/wine" checkout -- "dlls/$d/Makefile.in"; done
@@ -592,6 +616,27 @@ PY
     fi
     git -C "$R/wine" checkout -- dlls/setupapi/devinst.c
     rm -f "$sa" "$B"/dlls/setupapi/arm64ec-windows/*.o
+fi
+if [ -n "$SECHOST" ]; then
+    (
+        source="$R/wine/dlls/sechost/service.c"
+        object="$B/${SECHOST%/*}/service.o"
+        binary="$B/$SECHOST"
+        variant="$SHIP/sechost-optin.dll.tmp"
+        backup="$(mktemp)" || exit 1
+        cp -p "$source" "$backup" || exit 1
+        trap 'cp -p "$backup" "$source"; rm -f "$backup" "$object" "$binary" "$variant"' EXIT
+        python3 "$R/tools/patch-wine-sechost-notify.py" "$R/wine" &&
+        rm -f "$object" "$binary" &&
+        make -C "$B" -j"$JOBS" "$SECHOST" >"$B.sechost.log" 2>&1 &&
+        python3 "$R/tools/wine-fresh-pe.py" finish "$binary" "$variant" "$MINGW/llvm-strip" --keep-symbols &&
+        LC_ALL=C grep -aqF '[sechost-notify] notification handle is outside the live list' "$variant" &&
+        "$MINGW/llvm-readobj" --file-headers "$variant" | grep -q 'IMAGE_FILE_MACHINE_ARM64EC' &&
+        diff -q <("$MINGW/llvm-readobj" --coff-exports "$SHIP/sechost.dll" | sed -n -E '/^[[:space:]]+(Ordinal|Name):/p') \
+                <("$MINGW/llvm-readobj" --coff-exports "$variant" | sed -n -E '/^[[:space:]]+(Ordinal|Name):/p') &&
+        mv "$variant" "$SHIP/sechost-optin.dll" &&
+        echo "::notice::ARM64EC sechost-optin.dll includes the device-notification guard"
+    ) || echo "::warning::sechost-optin.dll did not build or did not match sechost.dll exports"
 fi
 # madeira-bcd: dcomp-optin.dll (see DCO above), from the restored tree. The patched device.c includes dcomp.h, which widl makes from
 # include/dcomp.idl (and its two imports) in a make of its own first: the object's dependencies were computed from the stub, so a

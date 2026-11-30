@@ -1,0 +1,290 @@
+[12:59:21.138] [INFO] Checking entitlements...
+[12:59:21.139] [INFO] [build] v0.1.721 (721)
+[12:59:21.140] [INFO] [device] model=iPhone13,4 idiom=phone os=iOS Version 27.0.1 (Build 24A446) ram=5689MB available=4074MB cores=6
+[12:59:21.140] [INFO] [device] address-map=[0x10212c000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[12:59:21.141] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[12:59:21.157] [INFO] [device] settings: low-power=0 thermal=fair screen=1284x2778@3.0x max-fps=60 utc-offset=-03:00 free-disk=159GB stikdebug-url=0
+[12:59:21.161] [INFO] [device] gpu="Apple A14 GPU" family=apple7 argument-buffers=tier2 mesh=1 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[12:59:23.957] [INFO] [bcd-ui] play local
+[12:59:23.962] [INFO] Requesting JIT with Built-in StikJIT...
+[12:59:23.987] [INFO] [jit-shortcut] run input=start cellular
+[12:59:26.645] [INFO] [bcd] library launch setup_universe_sandbox_35.2.2_(64bit)_(83153).exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[12:59:26.674] [INFO] Running full Wine sequence...
+[12:59:26.674] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x10212c000,0x8000000000) 512GB available=4060MB low-power=0 thermal=fair
+[12:59:26.676] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[12:59:26.677] [INFO] [launch-step] d3d9-x64 begin
+[12:59:26.678] [INFO] [launch-step] game-setup begin
+[12:59:26.688] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[12:59:26.688] [INFO] Allocating 896MB JIT pool via debugger...
+[12:59:26.689] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[12:59:26.689] [INFO] [jit-debugger] attached=1 at the pool request
+[12:59:26.689] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=1
+[12:59:26.690] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[12:59:26.692] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 592MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[12:59:26.692] [INFO] [jit-pool] request A: size=592MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[12:59:28.270] [INFO] [jit-pool] request A answered after 1577 ms
+[12:59:28.270] [INFO] RX pool at 0x148000000
+[12:59:28.297] [OK] JIT pool ready (debugger still attached).
+[12:59:28.298] [INFO] BRK suspension lasted 1.61s
+[12:59:28.301] [INFO] Detaching debugger...
+[12:59:28.306] [OK] Debugger detached.
+[12:59:28.307] [OK] [early-detach] rev=ml524 took 7 ms
+[12:59:29.156] [INFO] [session] length=2s partial=1 play=0s frames=0 stalls=0/0s peak=626MB limit=4095MB thermal=fair lpm=0 res=1416x656 cap=60 game=setup universe sandbox 35.2.2 (64bit) (83153)
+[12:59:29.249] [INFO] Starting wineserver...
+[phase] wine-start             t+  2.612s rev=ml526
+[12:59:29.300] [wineserver] send_client_fd: fd=38 handle=0x3a2 msg_fd_unix=35 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/ef2183c801483c9c.cfg (read)
+[WineProc] PE probe: machine=0x14c (i386: WoW64)
+[WineProc] Target exe: C:\Program Files\setup_universe_sandbox_35.2.2_(64bit)_(83153).exe (bundle=aarch64-windows)
+[hwinput] keyboard focus: program (app active)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[wow-window] session armed: a 32-bit process is expected
+[wow-window] B=0x7100000000: reserved exactly 4GB; guard BORROWED from the pre-existing PROT_NONE region at 0x7200000000
+[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard borrowed)
+[wow-window] adopted placeholder B=0x7100000000..0x7200000000 guard=borrowed
+[wow-window] reserved B=0x7100000000..0x7200000000 (slot 0) guard=borrowed
+[wow-window] main-process window reserved (i386 main image)
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x717ffe0000 size=0x10000 type=0x2000 prot=0x1 tid=0000 | req_hint=0x717ffe0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 LIMIT-VIOLATED base=0x717fde0000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x7fffffff limit=0x7fffffff  <== RESULT EXCEEDS THE REQUESTED LIMIT
+[valloc] ml959 # base=0x717ffc0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x717ffc0000 zero_bits=0x0 limit=0x0
+[wow-window] slot 0 B=0x7100000000 bound to peb=0x717ffd0000
+[12:59:29.777] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x717ffd0000 master=36 reply=41/42 wait=43/44 rev=ml586
+[Wine init_process] reply_pipe=42, sending init_first_thread...
+[12:59:29.777] [Wine init_process] reply_pipe=42, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=3457 MB + phys_footprint=638 MB = 4096 MB (hw.memsize says 5689 MB)
+ml992: clamping reported physical memory 5689 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x118000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x70ffef0000+0x110000 (ntdll.dll) → pool 0x148004000 used=0x11c000/0x25000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148004000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=437 peb=0x717ffd0000
+[jit-pool] image 0x70ffe80000+0x70000 (wow64.dll) → pool 0x14811c000 used=0x190000/0x25000000 tramp+0x4000
+[copy-verify] wow64.dll: OK, 5 .text pages executable (copy @0x14811c000)
+ml992: clamping reported physical memory 5689 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[file-fail] ml665 #1 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\windows\system32\wow64cpu.dll
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"\\??\\C:\\windows\\system32\\wow64cpu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:wow:load_cpu_dll CPU backend wow64cpu.dll not available, falling back to the platform default xtajit.dll
+[data-align] libwow64fex.dll shifted +0x2000 so .data lands on a 16KB page
+[window] 0x7048000000..0x7400000000 regions=137 occupied=12293 MB of 15232 MB free=2938 MB maxhole=2938 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x70ffab0000+0x3c4000 (libwow64fex.dll) → pool 0x148192000 used=0x55e000/0x25000000 tramp+0x4000
+[copy-verify] libwow64fex.dll: OK, 121 .text pages executable (copy @0x148192000)
+ml957: libwow64fex.dll backing 0x70ffab0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[jit-pool] image 0x70ff990000+0x120000 (ucrtbase.dll) → pool 0x14855c000 used=0x680000/0x25000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 39 .text pages executable (copy @0x14855c000)
+[jit-pool] image 0x70ff8f0000+0xa0000 (KERNEL32.dll) → pool 0x148680000 used=0x728000/0x25000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148680000)
+[jit-pool] image 0x70ff780000+0x170000 (kernelbase.dll) → pool 0x148728000 used=0x8a8000/0x25000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148728000)
+ml992: clamping reported physical memory 5689 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[jit-pool] image 0x70ff700000+0x80000 (wow64win.dll) → pool 0x1488a8000 used=0x92c000/0x25000000 tramp+0x4000
+[copy-verify] wow64win.dll: OK, 8 .text pages executable (copy @0x1488a8000)
+[jit-pool] image 0x70ff670000+0x90000 (win32u.dll) → pool 0x14892c000 used=0x9c0000/0x25000000 tramp+0x4000
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14892c000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[bigres] tid=0024 #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x717ffd0000 total=256 MB
+E [wow64-ctor] madeira-bcd: Threads@0x148519ee0 max_load_factor=1 bucket_count=0 size=0 (1 = the static initialiser ran)
+[free-delay] #1 release of 0x7025120000+0x100000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x7025220000+0x200000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x7025420000+0x400000 held for 2000 ms (3 in flight)
+[free-delay] #4 release of 0x7025820000+0x800000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x7026020000+0xfd0000 held for 2000 ms (5 in flight)
+[free-delay] #6 release of 0x7026ff0000+0xfd0000 held for 2000 ms (6 in flight)
+[window] 0x11e160000..0x7805000000 regions=76054 occupied=466348 MB of 487022 MB free=37138 MB maxhole=16464 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[free-delay] #7 release of 0x7027fc0000+0xfd0000 held for 2000 ms (7 in flight)
+[fex-arena] r669 fill (periodic): 16 MB in 2 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +32 MB, largest free gap 16352 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[free-delay] #8 release of 0x7028f90000+0xfd0000 held for 2000 ms (8 in flight)
+[footprint] rev=ml358 phys=651 MB (peak 651) internal=508 MB compressed=140 MB external=79 MB reusable=0 MB (cycle=1)
+[unixlib] libwow64fex.dll (module 0x70ffab0000) -> 64-bit table (0x105d8e568)
+E [jit-pool] wow64 exec allocations restricted to RX [0x148000000, 0x16d000000) (WriteOffset=0x6eb8000000, SIZE=25000000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16cffc000 size=0x4000 tail_resv=0x4000 head_used=0x9c0000/0x25000000
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module setup_universe_sandbox_35.2.2_(64bit)_(83153).exe (setup_universe_sandbox_35.2.2_(64bit)_(83153).exe-59cc93c3ec88846f): 7100400000
+D 24 Load module ntdll.dll (ntdll.dll-3903096a822cf148): 71FFF40000
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16bffc000 size=0x1000000 tail_resv=0x1004000 head_used=0x9c0000/0x25000000
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14851a018 0x7100110000-0x7100113000
+D 24 Load module kernel32.dll (kernel32.dll-3a7c334be0310591): 717BED0000
+D 24 Load module kernelbase.dll (kernelbase.dll-1ba254728b491761): 717BC40000
+E 24 [iOS-xrem] via=section tracker=0x14851a018 0x7100110000-0x7100111000
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=437 peb=0x717ffd0000
+D 24 Load module oleaut32.dll (oleaut32.dll-ed26e11611298257): 717BB80000
+D 24 Load module ole32.dll (ole32.dll-4257e6e02f815e20): 717BAD0000
+D 24 Load module cryptbase.dll (cryptbase.dll-e477656070760f95): 717B500000
+D 24 Load module coml2.dll (coml2.dll-735e54df165b1ac4): 717B4D0000
+D 24 Load module comctl32.dll (comctl32.dll-8c5c2d137aa9daab): 717B390000
+D 24 Load module imm32.dll (imm32.dll-d32574d786286712): 717B360000
+E 24 [iOS-xrem] via=section tracker=0x14851a018 0x7110000000-0x7110082000
+E 24 [iOS-xrem] via=section tracker=0x14851a018 0x7110000000-0x7110082000
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[gdi-shared] session table 0x702d020000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"D:\\windows\\systdm32\\thell320dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x7100400000-0x7100401000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x710041b000-0x7100439000
+[exc-disp] dispatch tid=0024 code=0eedfade flags=1 addr=0x717bc52f79 pc=148135be8 nparams=7 p0=40c5bd p1=160f540
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] box (null) / L"Path not fpund.": main exe base 00400000 size 0x39000
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0x84: return into exe at rva 0xed15
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0xac: return into exe at rva 0x11f17
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0xb4: return into exe at rva 0xc5bd
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0x1a4: return into exe at rva 0xc5bd
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0x1c4: return into exe at rva 0xc5bd
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xecc5: e5 5d c3 55 8b ec 6a 00 33 c0 55 68 2b ed 40 00
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xecd5: 64 ff 30 64 89 20 e8 a8 41 ff ff 8b 15 34 6e 40
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xece5: 00 e8 41 4c ff ff 84 c0 75 26 6a 10 a1 0c 2c 41
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xecf5: 00 8b 80 2c 01 00 00 50 8d 45 fc e8 2f d6 ff ff
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xed05: 8b 45 fc e8 27 60 ff ff 50 6a 00 e8 03 7c ff ff
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xed15: 33 c0 5a 59 59 64 89 10 68 32 ed 40 00 8d 45 fc
+D 24 Load module uxtheme.dll (uxtheme.dll-4e14896345bfe479): 717B320000
+E 24 [iOS-xrem] via=section tracker=0x14851a018 0x717b320000-0x717b34e000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=0000003c vis={147,101,477,406} surface=0x1057c5c90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #1 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-pos] #2 hwnd=0x10030 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x1057c5c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #2 hwnd=0x10030 class='IME' text="" rev=ml853
+[win-pos] #3 hwnd=0x10030 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x1057c5c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #3 hwnd=0x10030 class='IME' text="Default IME" rev=ml853
+[win-pos] #4 hwnd=0x10028 after=0x0 flags=00000018 vis={147,101,477,406} surface=0x1057c5c90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #4 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=00000014 vis={12,33,36,59} surface=0x0 rev=ml505 style=40000003 visible=0 parent=0x10028
+[win-name] #5 hwnd=0x10032 class='Static' text="" rev=ml853
+[win-pos] #6 hwnd=0x10032 after=0x1 flags=00000010 vis={12,33,36,59} surface=0x0 rev=ml505 style=40000003 visible=0 parent=0x10028
+[win-name] #6 hwnd=0x10032 class='Static' text="" rev=ml853
+D 24 Load module uxtheme.dll (uxtheme.dll-4e14896345bfe479): 717B320000
+[win-name] #7 hwnd=0x10032 class='Static' text="" rev=ml853
+[win-name] #8 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-name] #12 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-name] #16 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-name] #20 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-name] #53 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #54 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #55 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #56 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #57 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #58 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #59 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #60 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #62 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #63 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-name] #70 hwnd=0x30036 class='Wine IME' text="" rev=ml853
+[win-pos] #71 hwnd=0x1003c after=0x0 flags=0000001c vis={51,48,103,74} surface=0x0 rev=ml505 style=50030001 visible=0 parent=0x10028
+[win-name] #71 hwnd=0x1003c class='Button' text="OK" rev=ml853
+[win-pos] #72 hwnd=0x10028 after=0x0 flags=00001967 vis={630,271,785,385} surface=0x130c21ec0 rev=ml505 style=94c801c4 visible=1 parent=0x10020
+[win-name] #72 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[xp-names] m669234 "wine-x18-exc"
+[xp] 12:59:30.415 +0.58 dt=252 cpu=47 (thr 47) P=45 E=2 run=52 pgw=0.3 GHz P=2.84 E=1.30 Minst=390 IPC=3.00 mJ=106 pin=15 rdKB=32 fpMB=685
+[xp] 12:59:30.666 +0.83 dt=251 cpu=9 (thr 10) P=0 E=9 run=19 pgw=0.0 GHz P=0.86 E=0.64 Minst=7 IPC=1.12 mJ=0 pin=0 rdKB=0 fpMB=685
+[launch-view] dismissed reason=surface logs=0
+[xp] 12:59:30.957 +1.12 dt=290 cpu=55 (thr 54) P=0 E=55 run=67 pgw=0.0 GHz P=0.00 E=0.80 Minst=40 IPC=0.92 mJ=1 pin=0 rdKB=0 fpMB=685
+[xp] 12:59:31.241 +1.40 dt=285 cpu=11 (thr 11) P=0 E=11 run=18 pgw=0.0 GHz P=0.00 E=1.07 Minst=11 IPC=0.97 mJ=0 pin=0 rdKB=0 fpMB=683
+[xp] 12:59:31.561 +1.72 dt=320 cpu=12 (thr 12) P=0 E=12 run=20 pgw=0.0 GHz P=0.00 E=0.67 Minst=9 IPC=1.06 mJ=0 pin=0 rdKB=0 fpMB=683
+[xp] 12:59:31.837 +2.00 dt=275 cpu=13 (thr 13) P=0 E=13 run=21 pgw=0.0 GHz P=0.00 E=0.66 Minst=10 IPC=1.21 mJ=0 pin=0 rdKB=0 fpMB=683
+[guest-stk] sp+0x78 0x14829d770 = libwow64fex.dll+0x10b770
+[guest-stk] sp+0x188 0x1481a9304 = libwow64fex.dll+0x17304
+[guest-stk] sp+0x1b0 0x1483754f9 = libwow64fex.dll+0x1e34f9
+[guest-stk] sp+0x1c0 0x1481a9170 = libwow64fex.dll+0x17170
+[guest-stk] sp+0x3c8 0x14829aabc = libwow64fex.dll+0x108abc
+[guest-stk] sp+0x428 0x14829aa40 = libwow64fex.dll+0x108a40
+[guest-stk] sp+0x548 0x14829aa38 = libwow64fex.dll+0x108a38
+[footprint] rev=ml358 phys=687 MB (peak 687) internal=500 MB compressed=185 MB external=81 MB reusable=0 MB (cycle=2)
+[hwinput] keyboard focus: elsewhere (app inactive)
+[footprint] rev=ml358 phys=687 MB (peak 687) internal=222 MB compressed=464 MB external=82 MB reusable=0 MB (cycle=3)
+[12:59:34.237] [INFO] [session] length=7s partial=1 play=0s frames=0 stalls=0/0s peak=691MB limit=4095MB thermal=fair lpm=0 res=1416x656 cap=60 game=setup universe sandbox 35.2.2 (64bit) (83153)
+[13:01:08.690] [INFO] detach-wait: presents=0 running=1 elapsed=99s
+[footprint] rev=ml358 phys=685 MB (peak 687) internal=220 MB compressed=463 MB external=82 MB reusable=2 MB (cycle=4)
+[freeze] alive t+99s beats=1 gaps=1 iter=22 gen=1 threads=21 resident=305MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16dcd2220 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16dd5ab30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16e58c9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16e6a6b30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16e732a50 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "AudioSession - RootQueue" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_timedwait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x58 sp=0x16e7bef20 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x717ffd0000 modules=9 first=setup_universe_sandbox_35.2.2_(64bit)_(@0x7100400000
+[thread-sample] ml876 b1 "" teb=0x717ffc0000 cpu=0% RUN pc=libsystem_kernel.dylib`swtch_pri+0x8 lr=libsystem_pthread.dylib`cthread_yield+0x24 sp=0x703811f800 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x141b pc=0x1489588c4 user-sp=0x703891efd0 user-cand=[ ]
+[hwinput] keyboard focus: program (app active)
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=685 MB (peak 687) internal=220 MB compressed=463 MB external=82 MB reusable=2 MB (cycle=5)
+[srv-input] btn msg=0x201 at (771,283) hit win=00010028 thread=0x130d47600
+[srv-input] btn msg=0x201 at (771,283) hit win=00010028 thread=0x130d47600
+[srv-input] btn msg=0x201 at (771,283) hit win=00010028 thread=0x130d47600
+[win-pos] #73 hwnd=0x10028 after=0x0 flags=000018bf vis={630,271,785,385} surface=0x1057c5c90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #73 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-pos] #74 hwnd=0x10028 after=0x0 flags=0000181f vis={630,271,785,385} surface=0x1057c5c90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #74 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[win-pos] #75 hwnd=0x10028 after=0x0 flags=0000181f vis={630,271,785,385} surface=0x1057c5c90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #75 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[vfree] ml842 # base=0x7026020000 size=0x0 type=0x8000 tid=0024
+[vfree] ml842 # base=0x7025820000 size=0x0 type=0x8000 tid=0024
+[vfree] ml842 # base=0x7025420000 size=0x0 type=0x8000 tid=0024
+[vfree] ml842 # base=0x7025220000 size=0x0 type=0x8000 tid=0024
+[win-pos] #76 hwnd=0x10028 after=0x0 flags=0000181f vis={630,271,785,385} surface=0x1057c5c90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #76 hwnd=0x10028 class='#32770' text="Error" rev=ml853
+[vfree] ml842 # base=0x7101510000 size=0x0 type=0x8000 tid=0024
+E 24 [iOS-xrem] via=aligned #2 tracker=0x14851a018 0x7101510000-0x7101650000
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x1) syscalls=0 unix_calls=213
+[term-stack] no FEX state on this thread (cpuarea=0x0)
+[term-stack] 32-bit terminate eip=002a0000 esp=00c3fe90 ebp=00c3fea4 eax=0000002c ecx=00c3fedc edx=fff8f360 ebx=00000000 esi=00000001 edi=00400000 (WoW64's saved registers at this system call; window 0x7100000000, teb32 7ffc2000, 20 modules)
+[term-stack] 32-bit sp+000: ret fff8e5ac ntdll.dll+0x4e5ac (an indirect call before it)
+[term-stack] 32-bit sp+004: ret fff6bf50 ntdll.dll+0x2bf50 (a direct call before it)
+[term-stack] 32-bit sp+018: ret 7bee8c4e kernel32.dll+0x18c4e (a direct call before it)
+[term-stack] 32-bit sp+02c: ret 00404693 setup_universe_sandbox+0x4693 (a direct call before it)
+[term-stack] 32-bit sp+044: ret 004046b6 setup_universe_sandbox+0x46b6 (a direct call before it)
+[term-stack] 32-bit sp+048: ret 00411f26 setup_universe_sandbox+0x11f26 (a direct call before it)
+[vfree] ml842 # base=0x7c01311000 size=0xf000 type=0x4000 tid=0024
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x1) syscalls=0 unix_calls=213
+[term-stack] 32-bit sp+0c4: ret 7bef40c0 kernel32.dll+0x240c0 (an indirect call before it)
+[term-stack] 32-bit sp+0cc: ret fff8f493 ntdll.dll+0x4f493 (an indirect call before it)
+[term-stack] 32-bit sp+0d0: ret fff8f493 ntdll.dll+0x4f493 (an indirect call before it)
+[term-stack] 32-bit sp+0dc: ret fff8f493 ntdll.dll+0x4f493 (an indirect call before it)
+[term-stack] 32-bit sp+0f0: ret fff8fe44 ntdll.dll+0x4fe44 (a direct call before it)
+[term-stack] 32-bit sp+124: ret fff8fe04 ntdll.dll+0x4fe04 (a direct call before it)
+[term-stack] 32-bit terminate: 256 of 256 stack dwords read, 12 return address(es)
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(1)
+[Wine ntdll/server] process_exit_wrapper(1)
+[WineProc] Wine exited with code 1 (caught by longjmp)
+[WineProc] stopping wineserver...
+[13:01:12.178] [INFO] [session] length=105s play=0s frames=0 stalls=0/0s peak=691MB limit=4095MB thermal=fair lpm=0 res=1416x656 cap=60 game=setup universe sandbox 35.2.2 (64bit) (83153)
+[frontend] returned to library
+[footprint] rev=ml358 phys=689 MB (peak 689) internal=225 MB compressed=463 MB external=83 MB reusable=2 MB (cycle=6)
+[hwinput] keyboard focus: elsewhere (app inactive)
+[hwinput] mouse focus: elsewhere (app inactive)
+[13:01:13.049] [INFO] [autotune] setup universe sandbox 35.2.2 (64bit) (83153): crashed at stage 3 after 105 s; matched gog-installer-started-as-game; status known; next nothing; read bcd-log.txt (1828 lines; gog-installer-started-as-game from line 206)
+[13:01:13.980] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=685 MB (peak 689) internal=204 MB compressed=481 MB external=88 MB reusable=6 MB (cycle=7)
+[footprint] rev=ml358 phys=687 MB (peak 689) internal=204 MB compressed=481 MB external=88 MB reusable=6 MB (cycle=8)
+[xp] 13:01:27.124 +117.29 dt=328 cpu=46 (thr 46) P=0 E=45 run=51 pgw=0.0 GHz P=0.91 E=1.43 Minst=99 IPC=1.52 mJ=4 pin=0 rdKB=0 fpMB=691
+[xp] 13:01:27.452 +117.61 dt=328 cpu=38 (thr 38) P=0 E=38 run=42 pgw=0.0 GHz P=0.00 E=1.00 Minst=58 IPC=1.55 mJ=2 pin=0 rdKB=0 fpMB=691
+[xp] 13:01:27.705 +117.87 dt=254 cpu=86 (thr 86) P=38 E=48 run=116 pgw=0.0 GHz P=1.32 E=1.26 Minst=145 IPC=1.31 mJ=20 pin=0 rdKB=0 fpMB=691
+[xp] 13:01:27.993 +118.15 dt=287 cpu=16 (thr 16) P=1 E=15 run=20 pgw=0.0 GHz P=0.96 E=1.56 Minst=25 IPC=1.01 mJ=1 pin=0 rdKB=0 fpMB=691
+[xp] 13:01:28.287 +118.43 dt=277 cpu=275 (thr 256) P=18 E=257 run=285 pgw=1.5 GHz P=1.97 E=1.77 Minst=1196 IPC=2.44 mJ=53 pin=19 rdKB=356 fpMB=693
+[13:01:28.287] [xp] 13:01:28.287 +118.43 dt=277 cpu=275 (thr 256) P=18 E=257 run=285 pgw=1.5 GHz P=1.97 E=1.77 Minst=1196 IPC=2.44 mJ=53 pin=19 rdKB=356 fpMB=693

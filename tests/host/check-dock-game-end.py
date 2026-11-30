@@ -183,6 +183,35 @@ let conhost = ended("C:\\windows\\system32\\conhost.exe", 0, ago: 7)
         require(R.hostCrashed(DockProcessTable(processes: [dockhost])) == false && R.hostCrashed(DockProcessTable(processes: [hostCrash])),
                 "only a host gone with an error status counts as crashed")
 
+        // Reignbreaker 43K3DK. The game played and quit with zero, then the Dock host crashed after recording game-over.
+        let re = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Reignbreaker\\Reignbreaker.exe"
+        let cleanGame = ended(re, 0, ago: 28, lived: 295)
+        let crashedDock = ended("C:\\windows\\system32\\dockhost.exe", 0xC0000005, ago: 16)
+        let crashedState = DockHostState(gameRan: true, gameOver: true, finished: false)
+        require(verdict([cleanGame, crashedDock], host: crashedState) == .cleanExitAfterHostCrash(file: "reignbreaker.exe", lived: 295),
+                "43K3DK: a clean exit followed by the Dock host crashing still closes the finished session")
+        require(verdict([cleanGame, crashedDock], host: hostDone) == .none,
+                "a normal host report leaves the existing clean-exit path alone")
+        require(verdict([cleanGame, crashedDock, runs("C:\\windows\\system32\\dockhost.exe")], host: crashedState) == .none,
+                "a restarted system Dock host keeps the existing path")
+        let cleanDockLater = ended("C:\\windows\\system32\\dockhost.exe", 0, ago: 8)
+        require(verdict([cleanGame, crashedDock, cleanDockLater], host: crashedState) == .none,
+                "an older crash followed by a clean host exit is not a shutdown crash")
+        let olderCrash = ended("C:\\windows\\system32\\dockhost.exe", 0xC0000005, ago: 29)
+        require(verdict([cleanGame, olderCrash], host: crashedState) == .none,
+                "a host crash before the game left does not end a clean game")
+        require(verdict([cleanGame, hostCrash], host: crashedState) == .none,
+                "a recent host crash has its own grace period")
+        require(verdict([cleanGame, crashedDock, runs(game)], host: crashedState) == .none
+                && verdict([cleanGame, crashedDock, runs("")], host: crashedState) == .none,
+                "a live game or a live unknown process blocks the new clean-exit path")
+        require(verdict([cleanGame, crashedDock], untracked: 1, host: crashedState) == .wait(status: 0, file: "reignbreaker.exe", why: "untracked-process")
+                && verdict([cleanGame, crashedDock], complete: false, host: crashedState) == .wait(status: 0, file: "reignbreaker.exe", why: "table-incomplete"),
+                "the new path requires a complete process table with no untracked spawns")
+        let noGameOver = DockHostState(gameRan: true, gameOver: false, finished: false)
+        require(verdict([cleanGame, crashedDock], host: noGameOver) == .wait(status: 0, file: "reignbreaker.exe", why: "host-still-counts-the-game"),
+                "the host must have counted the game over")
+
         // ---- anything of the game still running keeps the session
         require(verdict([dockhost, ended(dying, 0xC0000005, ago: 60), runs(game)]) == .wait(status: 0xC0000005, file: "dyinglightgame.exe", why: "game-still-runs"),
                 "a launcher's relaunch (another program of the game runs): wait, however long ago the first ended")
@@ -920,6 +949,10 @@ require('if DockGameEndRules.isCrash(status) {' in watch
         < watch.index('DispatchQueue.global(qos: .userInitiated).async { _ = wine_session_dock_game_quit(Int32(bitPattern: status)) }'),
         'a crash status ends the session as before; any other status (after Close) through the quit call, off the main queue')
 require('(the player had asked to close)' in watch, 'the [dock-game-end] line says the player had asked')
+clean_after_crash = watch[watch.index('case .cleanExitAfterHostCrash(let file, let lived):'):]
+require('[dock-clean-end]' in clean_after_crash and 'wine_session_dock_game_quit(0)' in clean_after_crash
+        and 'endedByDockShortExit' not in clean_after_crash and 'wine_session_dock_game_ended' not in clean_after_crash,
+        'a game that played and then quit still ends with status zero and no short-exit hint')
 # round 625 (N-S18): a short clean exit before any frame
 require('let rendered = !MadeiraConfig.flag("MADEIRA_DOCK_SHORT_EXIT_END") || madeira_get_present_count() >= launchPresent + 3' in watch
         and 'anyStatus: asked, rendered: rendered)' in watch,

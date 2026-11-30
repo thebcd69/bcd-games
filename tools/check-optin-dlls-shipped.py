@@ -25,7 +25,7 @@ GL_LINE = re.compile(r'gl-backend\s*=\s*(zink|gles)\s*$', re.I)
 # Round 630 (agent G2 S18): a name the app provides as a link to a DLL BCD already ships, not as <name>-optin.dll
 # (WineProcessBridge.m: a game that lists dbgcore gets dbgcore.dll -> arm64ec-windows/dbghelp.dll). For these the shipped
 # target is what must be in DIR.
-LINKED = {'dbgcore': 'dbghelp.dll'}
+LINKED = {'dbgcore': 'dbghelp.dll', 'msiexec-dual': 'msiexec-dual.exe'}
 # M1-S10 (build 708): icuin.dll, which BCD builds, imports icuuc.dll (Qt6Core.dll imports both, and Windows' own pair is the same); a list or rule that names
 # icuin without icuuc still needs both files in DIR, whether or not the app also links icuuc for it (WineProcessBridge.m: icuin brings icuuc, as evr brings dxva2).
 IMPLIES = {'icuin': ('icuuc',)}
@@ -37,6 +37,9 @@ def wanted(recs_path, rules_path):
     def add(line, who):
         if GL_LINE.match(line.strip()):
             names.setdefault('opengl32', set()).add(who)
+        if line.strip() == 'env.MADEIRA_MSIEXEC_DUAL_ARCH = 1':
+            for n in ('msiexec-dual', 'msi', 'mspatcha', 'odbccp32', 'sxs', 'rstrtmgr'):
+                names.setdefault(n, set()).add(who)
         m = LINE.match(line.strip())
         if m:
             for n in re.split(r'[,; ]+', m.group(1).strip().lower()):

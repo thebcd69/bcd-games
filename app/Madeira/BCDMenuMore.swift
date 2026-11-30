@@ -623,7 +623,7 @@ import os
     /// Turns the picture upside down: the camera goes to the other side. The screen is locked to landscape for it (a flat device would
     /// otherwise turn back at once), and goes back to following the device when the session ends.
     private static func flipScreen() {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
         let side: BCDInterfaceSide
         switch scene?.interfaceOrientation {

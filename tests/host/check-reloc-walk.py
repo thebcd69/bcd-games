@@ -190,6 +190,7 @@ static int walk_first_new( char *rw_image, size_t image_size, unsigned int reloc
     char *block = reloc_data;
     int fixup_count = 0;
     void *image_base = rw_image;
+    const char *sc_mod = ios_reloc_name( image_base, image_size );
 @FIRST@
     return fixup_count;
 }

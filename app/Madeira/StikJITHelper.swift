@@ -617,8 +617,7 @@ enum StikJITHelper {
             } else {
                 if krWin == KERN_SUCCESS { releasePoolMapping(winAddr, vm_size_t(exeWinSize)) }
                 LogStore.shared.log("ml1034: could NOT reserve the executable window (kr=\(krWin)) BEFORE "
-                    + "RX - something else already holds 0x140000000; a non-relocatable image will be "
-                    + "displaced and its absolute pointers will be stale", level: .error)
+                    + "RX. A fixed-base executable may be unable to use its preferred address.", level: .error)
                 // ml1097: NAME the occupant. The ml1095 build hit this on every launch
                 // (0x140000000+88MB taken before the image-load constructor ran)
                 // and nothing said what it was.
@@ -632,22 +631,30 @@ enum StikJITHelper {
                         vm_region_64(mach_task_self_, &pa, &ps, VM_REGION_BASIC_INFO_64, $0, &pcnt, &pobj)
                     }
                 }
-                var depth: natural_t = 0
-                var sinfo = vm_region_submap_info_data_64_t()
-                var scnt = mach_msg_type_number_t(MemoryLayout<vm_region_submap_info_data_64_t>.size / MemoryLayout<Int32>.size)
-                var sa = vm_address_t(exeWinBase)
-                var ss: vm_size_t = 0
-                _ = withUnsafeMutablePointer(to: &sinfo) {
-                    $0.withMemoryRebound(to: Int32.self, capacity: Int(scnt)) {
-                        vm_region_recurse_64(mach_task_self_, &sa, &ss, &depth, $0, &scnt)
+                // vm_region_64 can return the next region after an empty address.
+                if pkr == KERN_SUCCESS, ps > 0, pa < exeWinBase + exeWinSize,
+                   pa >= exeWinBase || ps > exeWinBase - pa {
+                    let probe = max(pa, exeWinBase)
+                    var depth: natural_t = 0
+                    var sinfo = vm_region_submap_info_data_64_t()
+                    var scnt = mach_msg_type_number_t(MemoryLayout<vm_region_submap_info_data_64_t>.size / MemoryLayout<Int32>.size)
+                    var sa = probe
+                    var ss: vm_size_t = 0
+                    _ = withUnsafeMutablePointer(to: &sinfo) {
+                        $0.withMemoryRebound(to: Int32.self, capacity: Int(scnt)) {
+                            vm_region_recurse_64(mach_task_self_, &sa, &ss, &depth, $0, &scnt)
+                        }
                     }
+                    var dl = Dl_info()
+                    let named = dladdr(UnsafeRawPointer(bitPattern: probe), &dl) != 0
+                    let image = named && dl.dli_fname != nil ? String(cString: dl.dli_fname) : "(no dyld image)"
+                    LogStore.shared.log(String(format: "ml1097: executable window intersects region 0x%lx+%lu bytes at offset 0x%lx "
+                                               + "prot=%d/%d user_tag=%u share=%d resident=%u pages; %@",
+                                               Int(pa), Int(ps), Int(probe - exeWinBase), pinfo.protection, pinfo.max_protection,
+                                               sinfo.user_tag, Int(sinfo.share_mode), sinfo.pages_resident, image), level: .error)
+                } else {
+                    LogStore.shared.log("ml1097: no intersecting region from the executable-window probe (kr=\(pkr))", level: .error)
                 }
-                var dl = Dl_info()
-                let named = dladdr(UnsafeRawPointer(bitPattern: UInt(exeWinBase)), &dl) != 0
-                let image = named && dl.dli_fname != nil ? String(cString: dl.dli_fname) : "(no dyld image)"
-                LogStore.shared.log(String(format: "ml1097: occupant of 0x140000000: region 0x%lx+%luMB prot=%d/%d (kr=%d) user_tag=%u share=%d resident=%u pages; %@",
-                                           Int(pa), Int(ps >> 20), pinfo.protection, pinfo.max_protection, pkr,
-                                           sinfo.user_tag, Int(sinfo.share_mode), sinfo.pages_resident, image), level: .error)
             }
         }
 
@@ -933,13 +940,16 @@ enum StikJITHelper {
             // fits the pool would still win first-fit and cover the window, so plug it for the duration of the request.
             if holesCut && pairA == nil, let target = holes.first(where: { $0.size >= vm_address_t(poolSize) }) {
                 for h in uncutHoles where h.base < target.base && h.size >= vm_address_t(poolSize) {
+                    // madeira-bcd 2026-11-29 (HBT38J): an uncut run can contain the target after the cut.
+                    // Reserve only its prefix in that case so the debugger can still land at the target.
+                    let plugSize = min(h.size, target.base - h.base)
                     var a = h.base
-                    let claimResult = vm_allocate(mach_task_self_, &a, vm_size_t(h.size), 0 /* FIXED */)
+                    let claimResult = vm_allocate(mach_task_self_, &a, vm_size_t(plugSize), 0 /* FIXED */)
                     if claimResult == KERN_SUCCESS && a == h.base {
-                        plugs.append((a, vm_size_t(h.size)))
+                        plugs.append((a, vm_size_t(plugSize)))
                         LogStore.shared.log(String(format: "ml1036: pool-window-cut: plugged uncut hole 0x%lx+%luMB so first-fit lands at 0x%lx",
-                                                   Int(h.base), Int(h.size >> 20), Int(target.base)))
-                    } else if a != h.base && (!taggedPool || claimResult == KERN_SUCCESS) { releasePoolMapping(a, vm_size_t(h.size)) }
+                                                   Int(h.base), Int(plugSize >> 20), Int(target.base)))
+                    } else if a != h.base && (!taggedPool || claimResult == KERN_SUCCESS) { releasePoolMapping(a, vm_size_t(plugSize)) }
                 }
             }
             // ml1040: the debugger allocates first-fit. If a LOWER hole also fits

@@ -22133,6 +22133,47 @@ static HRESULT STDMETHODCALLTYPE device_EnqueueMakeResident(ID3D12Device10 *This
     if (!fence) return E_INVALIDARG;
     return fence_Signal(fence, value);   /* resident already; complete the request at once */
 }
+/* madeira-bcd: the Metal backing of these objects already exists. Like
+ * EnqueueMakeResident above, the opt-in can complete without moving memory.
+ * The D3D12 API accepts the owning heap for placed and reserved resources. */
+/* make-resident-test:begin */
+static int mad_make_resident_on(void) {
+    static volatile LONG on = -1;
+    if (on < 0) {
+        LONG enabled = mad_cfg_int_pe("d3d12-make-resident", 0) ? 1 : 0;   /* opt-in: acknowledge already-backed objects in MakeResident */
+        if (InterlockedCompareExchange(&on, enabled, -1) == -1 && enabled)
+            d3d12_log("[madeira-d3d12] d3d12-make-resident = 1 (opt-in)\n");
+    }
+    return on > 0;
+}
+static HRESULT STDMETHODCALLTYPE device_MakeResident(ID3D12Device10 *This, UINT count, ID3D12Pageable *const *objects) {
+    struct mad_device *device = (struct mad_device *)This;
+
+    if (!mad_make_resident_on()) return stub_ID3D12Device10_MakeResident(This, count, objects);
+    if (device->device_lost) return DXGI_ERROR_DEVICE_REMOVED;
+    if (count && !objects) return E_INVALIDARG;
+    for (UINT i = 0; i < count; ++i) {
+        ID3D12Pageable *obj = objects[i];
+        const void *vtbl;
+        if (!obj) return E_INVALIDARG;
+        vtbl = obj->lpVtbl;
+        if (vtbl == &g_res_vtbl) {
+            struct mad_resource *resource = (struct mad_resource *)obj;
+            if (resource->owner != device || resource->placed_heap || resource->reserved_bytes || resource->borrowed)
+                return E_INVALIDARG;
+        } else if (vtbl == &g_memheap_vtbl) {
+            if (((struct mad_memheap *)obj)->device != device) return E_INVALIDARG;
+        } else if (vtbl == &g_heap_vtbl) {
+            if (((struct mad_heap *)obj)->owner != device) return E_INVALIDARG;
+        } else if (vtbl == &g_qheap_vtbl) {
+            if (((struct mad_queryheap *)obj)->device != device) return E_INVALIDARG;
+        } else {
+            return E_INVALIDARG;
+        }
+    }
+    return S_OK;
+}
+/* make-resident-test:end */
 static void STDMETHODCALLTYPE device_RemoveDevice(ID3D12Device10 *This) {
     struct mad_device *d = (struct mad_device *)This;
     d3d12_log("[madeira-d3d12] RemoveDevice requested by the application\n");
@@ -22567,6 +22608,7 @@ static void build_vtables(void) {
     g_device_vtbl.GetCopyableFootprints1             = device_GetCopyableFootprints1;
     g_device_vtbl.CreateCommandQueue1                = device_CreateCommandQueue1;
     g_device_vtbl.SetResidencyPriority               = device_SetResidencyPriority;
+    g_device_vtbl.MakeResident                       = device_MakeResident;
     g_device_vtbl.EnqueueMakeResident                = device_EnqueueMakeResident;
     g_device_vtbl.RemoveDevice                       = device_RemoveDevice;
     g_device_vtbl.SetBackgroundProcessingMode        = device_SetBackgroundProcessingMode;

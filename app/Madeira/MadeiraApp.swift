@@ -40,6 +40,7 @@ struct MadeiraApp: App {
         // endpoint when BCD enters the background, which the "audio" background mode would otherwise keep alive.
         BackgroundRun.shared.start()
         LibraryController.duoNavigation = BCDDuoFeatures.active   // the native Duo interface's direction repeat; false everywhere else
+        BCDTVOutputLive.install()   // TV mode (BCDTVOutputLive.swift): a game alone on an external display; nothing runs without one
     }
 
     var body: some Scene {

@@ -77,6 +77,14 @@ struct AutoTuneRule: Codable {
     /// disk-full refusal, or its disk use is 90 % of the cap or more. A rule with true is skipped when the stats line says the cap was far
     /// (a larger file changes nothing: the memory that filled the limit was not the guest's); a log without the stats line passes.
     var swapCapHit: Bool?
+    /// A late log from JIT-pool setup may already contain an answer to the last debugger request.
+    var unansweredJITPoolRequest: Bool?
+    /// Wine prints an eight-digit instruction address for a fault in a 32-bit process.
+    var requires32BitFaultPC: Bool?
+    /// An address-window setting cannot work when every measured refusal had less VA than it needs.
+    var wowFreeVAMinMB: Int?
+    var requiresObservedFrames: Bool?
+    var requiresQwaveLoaderThread: Bool?
     /// May replace a line auto-tune kept earlier with the same key (a larger swap file
     /// after the first was not enough). Never a key the user sets.
     var upgrade: Bool?
@@ -190,6 +198,9 @@ struct AutoTuneLogFacts: Codable, Equatable {
     var returnedToLibrary = false
     var exitStatus: UInt32?
     var unhandled = 0
+    var fault32BitPC = false
+    var largestWOWFreeVAMB: Int?
+    var qwaveLoaderFailed = false
     /// madeira-bcd (round 630, agent O2 S6; No More Room in Hell N6EG31, X8FMD9): in a Dock session, the game's window came up
     /// ("[launch-view] dismissed reason=game-window"), and the unhandled exceptions and error exits counted before it (the Dock's Steam
     /// client crashing at its start, before the game needed it): those are not the game's.
@@ -330,6 +341,9 @@ struct AutoTuneLogFacts: Codable, Equatable {
     var jitDebuggerUnanswered = false
     var jitPoolFailed = false
     var wineNeverStarted: Bool { jitDebuggerUnanswered && jitPoolFailed }
+    var jitPoolRequestRegion: String?
+    var jitPoolReplySeen: Bool?
+    var jitPoolRequestAnswered: Bool { jitPoolReplySeen == true && jitPoolRequestRegion == nil }
 
     /// The session summary line BCD writes when a session ends, or when the app goes to the background ("[session] length=1234s play=1180s
     /// frames=71234 avg=58.7 low1=41.2 ..." in BCDSessionCore.swift): the whole numbers of the newest one in the log. A replay and the log
@@ -428,6 +442,7 @@ final class AutoTuneLogScanner {
     /// NtTerminateProcess(exit_code=0xc0000135) and "child exited with code -1073741515" lines are still to come and do not count.
     private var missingProgramTerminates = 0
     private var missingProgramChildExits = 0
+    private var qwaveImportThreads: Set<UInt32> = []
 
     init(signals: [AutoTuneSignal], pairFilter: Bool = true) {
         usePairs = pairFilter
@@ -550,8 +565,14 @@ final class AutoTuneLogScanner {
         // LogUploadCore.commentLines) are a person's text, never the game's: Alan Wake 778A58's comment quoted a shader message and matched
         // dxmt-d3d9-vs-ps-interface ("FIX-FAILED") although the log has no such failure. The app's own live log never has these lines.
         if l.count >= Self.mUserComment.count, Self.mUserComment.indices.allSatisfy({ l[$0] == Self.mUserComment[$0] }) { return }
-        if !sinceLaunch.isEmpty, Self.find(l, Self.mLibraryLaunch) != nil {
+        if Self.find(l, Self.mLibraryLaunch) != nil {
             for i in sinceLaunch { counts[i] = 0 }
+            facts.jitPoolRequestRegion = nil
+            facts.jitPoolReplySeen = nil
+            facts.fault32BitPC = false
+            facts.largestWOWFreeVAMB = nil
+            qwaveImportThreads.removeAll(keepingCapacity: true)
+            facts.qwaveLoaderFailed = false
         }
         let filtered = usePairs
         if filtered {
@@ -744,6 +765,10 @@ final class AutoTuneLogScanner {
     private static let mExitReport = Array("[exit-report] status=0x".utf8)
     private static let mClosedBeforePicture = Array("[exit-report] the game closed by itself before it showed a picture".utf8)
     private static let mUnhandled = Array("Unhandled exception".utf8)
+    private static let mWinePageFault = Array("wine: Unhandled page fault on ".utf8)
+    private static let mFaultPC = Array(" at address ".utf8)
+    private static let mWOWFreeVARefusal = Array("[wow-window] refused: map too small (".utf8)
+    private static let mWOWFreeVAUnits = Array(" MB free VA; a window needs 4096 MB plus ".utf8)
     private static let mRootFrame = Array("ACCEPTING terminal root frame".utf8)
     /// madeira-bcd (round 626): Metal's own assertion (an API misuse it does not survive, e.g. "Command encoder released without
     /// endEncoding" after BCD ended a faulted encode thread) and the abort trap the app took after it.
@@ -773,6 +798,7 @@ final class AutoTuneLogScanner {
     private static let mWowRwxPlainUnset = Array("[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset)".utf8)
     private static let mUnityCrashHandler32 = Array("UnityCrashHandler32.exe".utf8)
     private static let mBcCensusTotal = Array("[bc-census] ml653   TOTAL logical BC bytes = ".utf8)
+    private static let mJITPoolRequest = Array("[jit-pool] request ".utf8)
     private static let mJitDebuggerUnanswered = Array("[jit-debugger] the pool request was not answered".utf8)
     private static let mJitPoolFailed = Array("JIT pool allocation FAILED".utf8)
     private static let mLaunchView = Array("[launch-view] dismissed reason=".utf8)
@@ -790,6 +816,8 @@ final class AutoTuneLogScanner {
     /// madeira-bcd (round 626, agent P S3): a native plugin's import that was not found (the log doubles each backslash), and the
     /// program's own exit with code 1 after it (pluginImportMissing).
     private static let mImportDllLibrary = Array("err:module:import_dll Library ".utf8)
+    private static let mLoaderImport = Array("err:module:loader_init Importing dlls for".utf8)
+    private static let mLoaderImportFailed = Array("failed, status c0000135".utf8)
     private static let mPluginsDir = Array("\\\\Plugins\\\\".utf8)
     private static let mNotFoundEnd = Array(") not found".utf8)
     private static let mExitOne = Array("NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x1)".utf8)
@@ -924,6 +952,19 @@ final class AutoTuneLogScanner {
         if S.find(l, S.mUnhandled) != nil || S.find(l, S.mRootFrame) != nil {
             if !facts.cleanMainExit { facts.unhandled += 1 } else if facts.childrenPending { facts.childUnhandled += 1 }
         }
+        if !facts.fault32BitPC, S.find(l, S.mWinePageFault) != nil,
+           let address = S.find(l, S.mFaultPC) {
+            // kernelbase prints ExceptionAddress with %p, padded to the faulting process's pointer width.
+            let start = address + S.mFaultPC.count
+            let end = start + 8
+            facts.fault32BitPC = l.count > end && l[end] == 0x20 && l[start..<end].allSatisfy {
+                (0x30...0x39).contains($0) || (0x41...0x46).contains($0) || (0x61...0x66).contains($0)
+            }
+        }
+        if S.find(l, S.mWOWFreeVAUnits) != nil,
+           let free = S.number(l, after: S.mWOWFreeVARefusal).flatMap(Int.init(exactly:)) {
+            facts.largestWOWFreeVAMB = max(facts.largestWOWFreeVAMB ?? 0, free)
+        }
         if !facts.metalAssertion, S.find(l, S.mMetalAssertion) != nil { facts.metalAssertion = true }
         else if facts.metalAssertion, facts.unhandled == 0, S.find(l, S.mTaskExcBreakpoint) != nil { facts.unhandled = 1 }
         if S.find(l, S.mRuntimeError) != nil || S.find(l, S.mUE4Crash) != nil { facts.runtimeErrorDialog = true }
@@ -946,6 +987,22 @@ final class AutoTuneLogScanner {
         if !facts.pluginImportMissing, S.find(l, S.mImportDllLibrary) != nil, S.find(l, S.mPluginsDir) != nil, S.find(l, S.mNotFoundEnd) != nil {
             facts.pluginImportMissing = true
         }
+        if !facts.qwaveLoaderFailed {
+            // The Discord plug-in's missing qwave can be harmless. Attribute a loader failure
+            // only to the thread that actually reported that missing import.
+            if let at = S.find(l, S.mImportDllLibrary), at > 0, l[at - 1] == 0x3a,
+               S.find(l, S.mNotFoundEnd) != nil,
+               let tid = UInt32(String(decoding: l[..<(at - 1)], as: UTF8.self), radix: 16),
+               String(decoding: l[(at + S.mImportDllLibrary.count)...].prefix(10), as: UTF8.self)
+                 .lowercased().hasPrefix("qwave.dll ") {
+                qwaveImportThreads.insert(tid)
+            } else if !qwaveImportThreads.isEmpty, let at = S.find(l, S.mLoaderImport), at > 0, l[at - 1] == 0x3a,
+                      S.find(l, S.mLoaderImportFailed) != nil,
+                      let tid = UInt32(String(decoding: l[..<(at - 1)], as: UTF8.self), radix: 16),
+                      qwaveImportThreads.contains(tid) {
+                facts.qwaveLoaderFailed = true
+            }
+        }
         if facts.pluginImportMissing, !facts.cleanMainExit, S.find(l, S.mExitOne) != nil {
             facts.errorExits += 1; facts.lastErrorExitAfterFrame = facts.frameSeen
         }
@@ -966,6 +1023,22 @@ final class AutoTuneLogScanner {
         if !facts.wowRwxPlainUnset, S.find(l, S.mWowRwxPlainUnset) != nil { facts.wowRwxPlainUnset = true }
         if !facts.unityCrashHandler32, S.find(l, S.mUnityCrashHandler32) != nil { facts.unityCrashHandler32 = true }
         if let v = S.number(l, after: S.mBcCensusTotal), v > 0 { facts.bcCensusKB = Int(min(v, 1 << 40)) }
+        // madeira-bcd 2026-11-29 (FRBZJT): distinguish an answered request and a later stop during mapping.
+        // A reply to A cannot settle a later request for B.
+        if let marker = S.find(l, S.mJITPoolRequest) {
+            let start = marker + S.mJITPoolRequest.count
+            let fields = String(decoding: l[start...], as: UTF8.self).split(separator: " ", maxSplits: 1)
+            if fields.count == 2 {
+                let region = fields[0]
+                if region.hasSuffix(":"), fields[1].hasPrefix("size=") {
+                    facts.jitPoolRequestRegion = String(region.dropLast())
+                } else if fields[1].hasPrefix("answered after "),
+                          facts.jitPoolRequestRegion == nil || facts.jitPoolRequestRegion == String(region) {
+                    facts.jitPoolRequestRegion = nil
+                    facts.jitPoolReplySeen = true
+                }
+            }
+        }
         if !facts.jitDebuggerUnanswered, S.find(l, S.mJitDebuggerUnanswered) != nil { facts.jitDebuggerUnanswered = true }
         if !facts.jitPoolFailed, S.find(l, S.mJitPoolFailed) != nil { facts.jitPoolFailed = true }
         if !facts.steamClientCrashSeen, S.find(l, S.mSteamErrorReporterGate) != nil { facts.steamClientCrashSeen = true }
@@ -1297,7 +1370,14 @@ enum AutoTuneEngine {
                                memoryPct: memoryPct, freeDiskGB: f.freeDiskGB, swapCapHit: swapCapHit, bcCensusPct: bcCensusPct)
         var report = r
         if f.monoMissing && report.failed { report.monoMissing = true }
-        report.matched = rules.filter { matches($0, report: r, counts: scanner.counts, signals: signals) }
+        report.matched = rules.filter { rule in
+            if rule.unansweredJITPoolRequest == true && f.jitPoolRequestAnswered { return false }
+            if rule.requires32BitFaultPC == true && !f.fault32BitPC { return false }
+            if let minimum = rule.wowFreeVAMinMB, let free = f.largestWOWFreeVAMB, free < minimum { return false }
+            if rule.requiresObservedFrames == true && r.presents == 0 && (f.sessionPlaySeconds ?? 0) == 0 { return false }
+            if rule.requiresQwaveLoaderThread == true && !f.qwaveLoaderFailed { return false }
+            return matches(rule, report: r, counts: scanner.counts, signals: signals)
+        }
             .sorted { ($0.priority, $0.id) < ($1.priority, $1.id) }
             .map(\.id)
         // madeira-bcd (round 580): a run that did not get far, with no crash, no quit and no sign of any known failure, whose log ends

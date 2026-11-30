@@ -301,7 +301,7 @@ enum BCDSessionLinePlace {
 enum BCDSessionInsets {
     static func of(_ geo: GeometryProxy) -> EdgeInsets {
         var insets = geo.safeAreaInsets
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
         if let window = scene?.windows.first(where: \.isKeyWindow) ?? scene?.windows.first {
             let edges = window.safeAreaInsets

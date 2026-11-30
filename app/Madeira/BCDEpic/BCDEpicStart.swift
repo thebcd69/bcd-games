@@ -155,9 +155,9 @@ extension BCDEpic {
 
     // MARK: After the launch profile is set (hook B)
 
-    /// Right after `LibraryEntry.configureLaunch`: for an Epic game with a ticket, the program the session starts becomes BCD Host, which
+    /// After the launch configuration is exported: for an Epic game with a ticket, the program the session starts becomes BCD Host, which
     /// reads the request written here; for any other start nothing changes (and a request path left in the environment goes).
-    func applyLaunch(_ entry: LibraryEntry) {
+    func applyLaunch(_ entry: LibraryEntry, launchLayer: [String: String]) {
         unsetenv("BCD_HOST_REQUEST")
         LibraryEntry.clearEpicHostStart()   // a hold of an earlier start never reaches this one
         guard let record = record(forEntry: entry.id) else { return }
@@ -173,7 +173,9 @@ extension BCDEpic {
             return
         }
         do {
-            try startThroughHost(entry, record: record, credentials: held.credentials)
+            let holdHost = launchLayer["env.BCD_EPIC_HOST_START"].map { $0 != "0" }
+                ?? Self.flag("BCD_EPIC_HOST_START", entry: entry, fallback: Self.hostStartDefault)
+            try startThroughHost(entry, record: record, credentials: held.credentials, holdHost: holdHost)
         } catch {
             BCDEpicHostFiles.cleanup(base: Self.folder, drive: LibraryModel.drive, report: false)
             unsetenv("BCD_HOST_REQUEST")
@@ -185,7 +187,7 @@ extension BCDEpic {
         }
     }
 
-    private func startThroughHost(_ entry: LibraryEntry, record: BCDEpicInstallRecord, credentials: BCDEpicCredentials) throws {
+    private func startThroughHost(_ entry: LibraryEntry, record: BCDEpicInstallRecord, credentials: BCDEpicCredentials, holdHost: Bool) throws {
         let drive = LibraryModel.drive
         var ovtWindows: String?
         var tokenText: String?
@@ -237,7 +239,7 @@ extension BCDEpic {
         // The second configureLaunch (LibraryEntry.applyEnvironment, on the launch worker) put the game's program back in builds 590 to 597; with
         // env.BCD_EPIC_HOST_START = 1 in the game's config the host's values are held for it to set again. Off, nothing changes.
         hostHeld = false
-        if Self.flag("BCD_EPIC_HOST_START", entry: entry, fallback: Self.hostStartDefault) {
+        if holdHost {
             hostHeld = true   // round 669 (agent E S2): for sessionEnded and the start line
             LibraryEntry.holdEpicHostStart(entry: entry.id, exe: desktop ? "explorer.exe" : Self.hostProgram,
                                            args: desktop ? "/desktop=shell,\(entry.resolution) \"\(Self.hostProgram)\" --epic" : "--epic",

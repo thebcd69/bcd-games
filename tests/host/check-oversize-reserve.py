@@ -146,7 +146,7 @@ static int fake_mprotect(void *a, size_t l, int p) { (void)a; (void)l; (void)p; 
 @PAT@
 static SIZE_T ios_fft_arena_size;
 #define IOS_OVERSIZE_SLOTS 8
-static struct { uintptr_t base; SIZE_T real, size; } ios_oversize[IOS_OVERSIZE_SLOTS];
+static struct { uintptr_t base; SIZE_T real, size; void *peb; } ios_oversize[IOS_OVERSIZE_SLOTS];
 static unsigned ios_oversize_n;
 static pthread_mutex_t ios_oversize_lock = PTHREAD_MUTEX_INITIALIZER;
 /* a model allocator: one hole of `hole` bytes at `hole_base`; refuses a size above it, an alignment it cannot give, or a hint */
@@ -168,6 +168,9 @@ static NTSTATUS allocate_virtual_memory(void **ret, SIZE_T *size_ptr, ULONG type
 static int ios_oversize_virtual_on( void ) { return 0; }
 static NTSTATUS ios_vres_place( void **ret, SIZE_T *size_ptr, ULONG protect, SIZE_T want, SIZE_T real, SIZE_T floor )
 { (void)ret; (void)size_ptr; (void)protect; (void)want; (void)real; (void)floor; return STATUS_NO_MEMORY; }
+static void *ios_jit_current_peb( void ) { return NULL; }
+static void *ios_oversize_spread( void *base, SIZE_T real, ULONG type, ULONG protect, void *peb )
+{ (void)real; (void)type; (void)protect; (void)peb; return base; }
 static void ios_oversize_tail_census( ULONG_PTR b, SIZE_T real, SIZE_T full ) { (void)b; (void)real; (void)full; }
 @REALLOC@
 @FAILED@

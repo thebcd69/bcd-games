@@ -77,7 +77,7 @@ final class BCDRadialWindow: UIWindow {
     }
 
     private func show(title: String) {
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+        guard let scene = UIApplication.shared.bcdAppScenes
                 .first(where: { $0.activationState == .foregroundActive }) else { return }
         let w = BCDRadialWindow(windowScene: scene)
         w.windowLevel = .normal + 104   // over the key bar (+103), the keyboard (+102) and the touch controls (+101)

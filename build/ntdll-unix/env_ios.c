@@ -102,6 +102,15 @@ const WCHAR system_dir[] = {'\\','?','?','\\','C',':','\\','w','i','n','d','o','
 
 static CPTABLEINFO unix_cp = { CP_UTF8, 4, '?', 0xfffd, '?', '?' };
 
+static char *nls_extra_candidate( const char *dir, const char *name )
+{
+    char *extra;
+    if (asprintf( &extra, "%s/nls/extra/%s.nls", dir, name ) == -1) return NULL;
+    if (!access( extra, R_OK )) return extra;
+    free( extra );
+    return NULL;
+}
+
 /* madeira-bcd, modified by BCD 2026-10-23: env.MADEIRA_NLS_EXTRA = 1 lets a code page table that is not in nls/ come from
  * nls/extra/ (Wine's own c_932, c_936, c_949, c_950, c_874 and c_1250 ... c_1258, which BCD ships there). Without the
  * switch a request for such a table fails exactly as before (STATUS_OBJECT_NAME_NOT_FOUND from NtGetNlsSectionPtr, so
@@ -115,8 +124,7 @@ static char *nls_extra_path( const char *dir, const char *name, char *path )
     char *extra;
 
     if (!e || strcmp( e, "1" ) || !access( path, R_OK )) return path;
-    if (asprintf( &extra, "%s/nls/extra/%s.nls", dir, name ) == -1) return path;
-    if (access( extra, R_OK )) { free( extra ); return path; }
+    if (!(extra = nls_extra_candidate( dir, name ))) return path;
     if (reports++ < 16) dprintf( 2, "[nls-extra] %s.nls comes from nls/extra (MADEIRA_NLS_EXTRA=1)\n", name );
     free( path );
     return extra;
@@ -2695,8 +2703,14 @@ NTSTATUS WINAPI NtGetNlsSectionPtr( ULONG type, ULONG id, void *unknown, void **
             /* madeira-bcd: log only. Which code page tables were asked for and not found (a few lines per session). */
             static unsigned int missing_reports;
             if (type == NLS_SECTION_CODEPAGE && missing_reports++ < 8)
-                dprintf( 2, "[nls-missing] code page %u has no table (status %08x); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables\n",
-                         id, (unsigned int)status );
+            {
+                char name[16], *extra;
+                snprintf( name, sizeof(name), "c_%03u", id );
+                extra = nls_extra_candidate( build_dir ? build_dir : data_dir, name );
+                dprintf( 2, "[nls-missing] code page %u has no table (status %08x); extra table %s\n",
+                         id, (unsigned int)status, extra ? "available with env.MADEIRA_NLS_EXTRA = 1" : "unavailable" );
+                free( extra );
+            }
             return status;
         }
         attr.Attributes = OBJ_OPENIF | OBJ_PERMANENT;

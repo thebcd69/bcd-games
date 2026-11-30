@@ -636,8 +636,8 @@ import os
     /// (the game's sheet) closes first, so what the work shows (the session, an alert, an
     /// existing screen) comes up over BCD's interface itself. At most a second's wait.
     private func settled(_ work: @escaping () -> Void, tries: Int = 0) {
-        let presented = UIApplication.shared.connectedScenes
-            .compactMap { ($0 as? UIWindowScene)?.keyWindow?.rootViewController?.presentedViewController }.first
+        let presented = UIApplication.shared.bcdAppScenes
+            .compactMap { $0.keyWindow?.rootViewController?.presentedViewController }.first
         guard presented != nil, tries < 20 else { work(); return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.settled(work, tries: tries + 1) }
     }

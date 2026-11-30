@@ -283,12 +283,11 @@ func winiosPhase(_ name: String) {
 
     func recoverUnfinished() {
         let phase = BCDStartPhase.take()   // read and removed here; the [session] line below names it when a marker is found
-        // madeira-bcd (round 624, agent N S16; 0ZHPYJ): "pool-alloc-begin" is written before the JIT memory request and "pool-ready" as soon
-        // as it returns, failed or not; a run whose last phase is the first never came back from it (the process is stopped while the
-        // debugger serves it). Said once, with or without a marker (the question may be turned off).
+        // madeira-bcd 2026-11-29 (M908P4): this phase spans the debugger requests, mapping and pool setup.
+        // Even when an earlier request answered, the app can still stop before pool-ready. Report the phase once.
         if let phase, phase.name == "pool-alloc-begin", Date().timeIntervalSince1970 - phase.at < 86400 {
-            LogStore.shared.log("[jit-pool] the last run ended inside the JIT memory request (\(max(0, Int(Date().timeIntervalSince1970 - phase.at)) / 60) min ago); told once")
-            MemoryRightsNotice.shared.lastStartStoppedInPoolRequest()
+            LogStore.shared.log("[jit-pool] the last run ended during JIT pool setup (\(max(0, Int(Date().timeIntervalSince1970 - phase.at)) / 60) min ago); told once")
+            MemoryRightsNotice.shared.lastStartStoppedDuringPoolSetup()
         }
         guard let url = Self.markerURL, let data = try? Data(contentsOf: url) else { return }
         // One question per session, whatever the answer: the marker goes now.
@@ -379,7 +378,7 @@ func winiosPhase(_ name: String) {
 
     /// The root screen's controller when nothing is presented over it.
     static func presenter() -> UIViewController? {   // not private: the debug run's question (BCDHelpLive.swift) uses it
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
         guard let root = scene?.keyWindow?.rootViewController, root.presentedViewController == nil else { return nil }
         return root
@@ -423,7 +422,7 @@ func winiosPhase(_ name: String) {
     }
 
     private static func topAnywhere() -> UIViewController? {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         var top = (scenes.first { $0.activationState == .foregroundActive } ?? scenes.first)?.keyWindow?.rootViewController
         while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
         return top

@@ -42,7 +42,14 @@ pb = src.find("/* fp-chain backtrace of the faulting thread", pa)
 probes = src[pa:pb]
 check("the findblock, bucketscan and nullfp probes read only through the helper",
       pa > 0 and pb > pa and "*(volatile uint64_t *)" not in probes and "*(volatile uint8_t  *)" not in probes
-      and "cp[-" not in probes and probes.count("ios_exc_read64(") == 13)   # findblock 2, bucketscan 1 + 6, nullfp 4
+      and "cp[-" not in probes and probes.count("ios_exc_read64(") == 12)   # findblock 2, bucketscan 1 + 6, nullfp 3
+target_probe = probes[probes.index("/* [nullfp-probe]"):]
+check("GMSNZ4: the null target diagnostic reads both adjacent instructions together",
+      "uint64_t adrp_pc = (uint64_t)state.__lr - 0x10;" in target_probe
+      and "ios_exc_read64( adrp_pc, &pair )" in target_probe and "0x1c" not in target_probe)
+check("the caller address is used only for a verified 64-bit load to x11 using the ADRP register",
+      "if (code_ok && is_adrp && is_ldr && base_reg != 31 && base_reg == ((ldr_i >> 5) & 31))" in target_probe
+      and "((ldr_i >> 22) & 0x3ff) == 0x3e5 && (ldr_i & 31) == 11" in target_probe)
 
 cc = shutil.which("clang") or shutil.which("cc")
 if not cc or sys.platform != "darwin":

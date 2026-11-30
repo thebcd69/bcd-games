@@ -50,6 +50,7 @@ while True:
             break
     i += 1
 block = bridge[block_open:i + 1]
+msi_block = bridge[bridge.index("            BOOL dualMsiLinked = NO;"):start]
 tools = re.findall(r'"([a-z0-9]+\.exe)"', block.split("};")[0])
 check("26 tools, sorted, none of msiexec, regsvr32, rundll32, sc, net, schtasks, shutdown",
       len(tools) == 26 and tools == sorted(tools)
@@ -68,7 +69,7 @@ HARNESS = r'''#import <Foundation/Foundation.h>
 #include <unistd.h>
 static void run(NSString *bundlePath, NSString *sys32Dir, BOOL has_i386_set) {
     NSFileManager *fm = [NSFileManager defaultManager];
-''' + block + r'''
+''' + msi_block + block + r'''
 }
 int main(int argc, char **argv) {
     @autoreleasepool {
@@ -103,11 +104,17 @@ if clang:
             (sys32 / "sort.exe").symlink_to(t / "gone" / "sort.exe")                  # a dangling link that is not BCD's: stays
             (sys32 / "reg.exe").symlink_to(t / "Old.app" / "i386-windows" / "reg.exe")  # BCD's link from an earlier install: made again
 
-            def run(on, have_i386="1"):
+            def run(on, have_i386="1", legacy_msi=None, dual_msi=None):
                 env = dict(**__import__("os").environ)
                 env.pop("MADEIRA_SYSTEM32_X86_TOOLS", None)
+                env.pop("MADEIRA_MSIEXEC_SYSTEM32", None)
+                env.pop("MADEIRA_MSIEXEC_DUAL_ARCH", None)
                 if on is not None:
                     env["MADEIRA_SYSTEM32_X86_TOOLS"] = on
+                if legacy_msi is not None:
+                    env["MADEIRA_MSIEXEC_SYSTEM32"] = legacy_msi
+                if dual_msi is not None:
+                    env["MADEIRA_MSIEXEC_DUAL_ARCH"] = dual_msi
                 return subprocess.run([str(exe), str(bundle), str(sys32), have_i386], capture_output=True, text=True, env=env)
 
             def link(name):
@@ -133,6 +140,33 @@ if clang:
                   and "%d of BCD's links removed" % len(want_linked) in out.stderr, out.stderr)
             out = run("1", have_i386="0")
             check("without the i386 farm nothing is linked", not any((sys32 / n).is_symlink() for n in want_linked), out.stderr)
+            msi32 = bundle / "i386-windows/msiexec.exe"
+            msi64 = bundle / "arm64ec-windows/msiexec-dual.exe"
+            msiDLL = msi64.with_name("msi-optin.dll")
+            msi64.parent.mkdir()
+            for worker in (msi32, msi64, msiDLL):
+                worker.write_text("MZ")
+            wow = t / "syswow64"
+            wow.mkdir()
+            wow_link = wow / "msiexec.exe"
+            wow_link.symlink_to(msi32)
+            out = run("0", legacy_msi="1")
+            check("legacy mode still links the i386 MSI tool", out.returncode == 0 and link("msiexec.exe") == str(msi32), out.stderr)
+            out = run("0", legacy_msi="1", dual_msi="1")
+            check("dual MSI mode selects the ARM64EC worker and keeps syswow64 i386",
+                  out.returncode == 0 and link("msiexec.exe") == str(msi64) and wow_link.readlink() == msi32
+                  and "[msiexec-dual]" in out.stderr, out.stderr)
+            out = run("0", legacy_msi="1", dual_msi="0")
+            check("disabling dual mode restores the legacy MSI link", link("msiexec.exe") == str(msi32), out.stderr)
+            msiDLL.unlink()
+            out = run("0", legacy_msi="1", dual_msi="1")
+            check("a missing 64-bit MSI DLL falls back to the legacy link", link("msiexec.exe") == str(msi32), out.stderr)
+            msiDLL.write_text("MZ")
+            (sys32 / "msiexec.exe").unlink()
+            (sys32 / "msiexec.exe").write_text("managed by the user")
+            out = run("0", legacy_msi="1", dual_msi="1")
+            check("dual mode preserves an existing user-provided worker",
+                  (sys32 / "msiexec.exe").read_text() == "managed by the user", out.stderr)
 else:
     print("note: no clang; the block was not run")
 

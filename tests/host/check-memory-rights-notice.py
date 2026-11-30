@@ -66,16 +66,16 @@ check('static let failureNote = "This install lacks the increased memory limit, 
 notice = rights[rights.index("@MainActor final class MemoryRightsNotice"):]
 start = notice[notice.index("    func start() {"):]
 start = start[:start.index("\n    }\n") + 7]
-stopped = notice[notice.index("    func lastStartStoppedInPoolRequest() {"):]
+stopped = notice[notice.index("    func lastStartStoppedDuringPoolSetup() {"):]
 stopped = stopped[:stopped.index("\n    }\n") + 7]
 recover = (app / "BCDSessionRecorderLive.swift").read_text()
 recover = recover[recover.index("    func recoverUnfinished() {"):]
 check('static let poolStopTitle = "The last start stopped early"' in notice
-      and 'static let poolStopWords = "Last time BCD stopped while JIT was being set up for the game: its JIT memory request did not come back. "' in notice
+      and 'static let poolStopWords = "Last time BCD stopped before its JIT memory was ready for the game. "' in notice
       and "if let words = poolStop {" in start and start.index("if let words = poolStop {") < start.index("MemoryRights.due(")
       and "title = Self.poolStopTitle" in start and start.index('title = "Memory limit"') < start.index("MemoryRights.due(")
       and "if message == nil { title = Self.poolStopTitle; message = Self.poolStopWords }" in stopped,
-      "round 624 (N S16): a run that never came back from the JIT memory request is told once, in this box with its own title, before "
+      "round 624 (N S16): a run that stopped during pool setup is told once, in this box with its own title, before "
       "and never together with the memory-limit words; told at once if the library is already up and the box is free")
 # Round 630 (agent A1 S6; YKKBBN): a copy signed without get-task-allow is told at the first library screen, after a pool stop and
 # before the memory-limit words; a debuggable copy (or unknown flags, which count as debuggable) sees nothing new.
@@ -85,7 +85,7 @@ check("if !SigningStatus.current.debuggable {" in start and "message = SigningSt
       "round 630 (A1 S6): a copy that cannot use JIT is told when the library first appears, not only at Play")
 check('if let phase, phase.name == "pool-alloc-begin", Date().timeIntervalSince1970 - phase.at < 86400 {' in recover
       and recover.index('phase.name == "pool-alloc-begin"') < recover.index("guard let url = Self.markerURL")
-      and "MemoryRightsNotice.shared.lastStartStoppedInPoolRequest()" in recover and "[jit-pool] the last run ended inside the JIT memory request" in recover,
+      and "MemoryRightsNotice.shared.lastStartStoppedDuringPoolSetup()" in recover and "[jit-pool] the last run ended during JIT pool setup" in recover,
       "... the next start finds it by the phase file alone (pool-alloc-begin, under a day old), with or without a session marker, and logs it")
 check(not any(w in code(rights) for w in ("refuse", "throw", "return false")) and "MemoryRights" not in
       code((app / "ContentView.swift").read_text()), "nothing is refused: no start path reads it")

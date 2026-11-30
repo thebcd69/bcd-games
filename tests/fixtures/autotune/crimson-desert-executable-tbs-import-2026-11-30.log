@@ -1,0 +1,295 @@
+[03:43:03.653] [INFO] Checking entitlements...
+[03:43:03.653] [INFO] [build] v0.1.721 (721)
+[03:43:03.654] [INFO] [device] model=iPhone18,2 idiom=phone os=iOS Version 27.3 (Build 24C5049f) ram=11695MB available=8164MB cores=6
+[03:43:03.654] [INFO] [device] address-map=[0x104820000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[03:43:03.656] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[03:43:03.663] [INFO] [device] settings: low-power=0 thermal=nominal screen=1320x2868@3.0x max-fps=120 utc-offset=-07:00 free-disk=6GB stikdebug-url=1
+[03:43:03.669] [INFO] [device] gpu="Apple A19 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[03:43:04.946] [INFO] [steam-start] app=3321460 launch-entries=2 programs=3 source=steam
+[03:43:07.115] [INFO] Requesting JIT with Built-in StikJIT...
+[03:43:10.553] [INFO] [steam-start] app=3321460 launch-entries=2 programs=3 source=steam
+[03:44:00.395] [INFO] [steam-start] app=3321460 direct source=steam args=1 folder=steam
+[03:44:00.404] [INFO] [autotune] Crimson Desert Enhanced: this session adds pool-window-cut = 1; env.MADEIRA_GDI_SHARED_SECTION = 1 (trying gdi-table-32bit-child)
+[03:44:00.405] [INFO] [bcd] library launch Crimson Desert: avx=1 wine-vcrt=1 nvidia=1 game-config=1 metalfx=off lc=0
+[03:44:00.413] [INFO] [exe-window] CrimsonDesert.exe is a fixed-base image ending 320MB above 0x140000000: the executable window is widened to 320MB for this session (exe-window-auto; exe-window-mb in the game's file overrides)
+[03:44:00.439] [INFO] Running full Wine sequence...
+[03:44:00.440] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x104820000,0x8000000000) 512GB available=8138MB low-power=0 thermal=nominal
+[03:44:00.443] [INFO] [game-cfg] desktop.theme=dark env.FEX_SMCCHECKS=full env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_GDI_SHARED_SECTION=1 pool-window-cut=1
+[03:44:00.443] [INFO] [launch-step] d3d9-x64 begin
+[03:44:00.443] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/D3D12/Vulkan
+[03:44:00.443] [INFO] [launch-step] game-setup begin
+[03:44:00.457] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[03:44:00.460] [INFO] D3D9 frontend: MADEIRA_D3D9=native via bcd.cfg d3d9
+[03:44:00.461] [INFO] Allocating 1152MB JIT pool (BRK will suspend process)...
+[03:44:00.462] [INFO] Allocating 1152MB JIT pool via debugger...
+[03:44:00.462] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[03:44:00.462] [INFO] [jit-debugger] attached=1 at the pool request
+[03:44:00.462] [INFO] [jit-age] attach age=51s source=enable-jit method=builtin thermal=0
+[03:44:00.463] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[03:44:00.463] [OK] [exe-window] executable window widened to [0x140000000,+320MB) for this game (exe-window-auto)
+[03:44:00.464] [ERR] ml1036: no hole fits a 1152MB pool — SHRINKING to 368MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[03:44:00.464] [ERR] ⚠️ SMALL JIT POOL (368MB) on this launch: expect ~1 s freezes in heavy games. Quit and relaunch the app for a smooth session.
+[03:44:00.464] [INFO] [jit-pool] request A: size=368MB attempt=0 attach-age=51s source=enable-jit method=builtin
+[03:44:00.934] [INFO] [jit-pool] request A answered after 469 ms
+[03:44:00.934] [INFO] RX pool at 0x154000000
+[03:44:00.943] [OK] JIT pool ready (debugger still attached).
+[03:44:00.943] [INFO] BRK suspension lasted 0.48s
+[03:44:00.945] [INFO] Detaching debugger...
+[03:44:00.949] [OK] Debugger detached.
+[03:44:00.951] [OK] [early-detach] rev=ml524 took 6 ms
+[03:44:00.951] [INFO] Starting wineserver...
+[phase] wine-start             t+  0.519s rev=ml526
+[03:44:00.981] [wineserver] send_client_fd: fd=43 handle=0x3a2 msg_fd_unix=40 proc=0020 tid=0000
+[steam-start] direct start: the game's own Steam identity (app 3321460) published
+[swap] ml1150 app: helper memory takes more (env.MADEIRA_POOL_MORE)
+[swap] ml1150 pool: regions of 512 MB, guard margin 1024 MB
+[swap] ml1150 pool: 12 x 512 MB registered, extension exited
+[swap] ml1150 pool: memory-pressure source with BCD's own limit events apart
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   pool-window-cut = 1
+[game-cfg]   desktop.theme = dark
+[madeira-env] game FEX_SMCCHECKS=full
+[WineProc] PE probe: machine=0xaa64
+[WineProc] Target exe: C:\windows\system32\cmd.exe (bundle=aarch64-windows)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[3] = C:\bcd-games\<uuid>.bat
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[swap] ml1150 pool: 12 regions, taking more (MADEIRA_POOL_MORE): takes stop below 1024 MB available (now 8325 MB) or at critical system pressure; reservations under the file's floor: off, 0 KB; FEX arena: off (MADEIRA_POOL_MARGIN_MB, MADEIRA_POOL_MIN_KB, MADEIRA_POOL_FEX)
+[valloc] ml959 # base=0x7197000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=41 reply=47/48 wait=49/50 rev=ml586
+[03:44:01.500] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=41 reply=47/48 wait=49/50 rev=ml586
+[03:44:01.500] [Wine init_process] reply_pipe=48, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=3321460
+ml992: os_proc_available_memory=7760 MB + phys_footprint=431 MB = 8192 MB (hw.memsize says 11695 MB)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+ml985: preferred base 0x140000000+0xa0000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0xa0000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0xa4000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x1201a0000+0xa0000 (?) → pool 0x154004000 used=0xa8000/0x17000000 tramp+0x4000
+[copy-verify] ?: OK, 7 .text pages executable (copy @0x154004000)
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcf0000+0x110000 (ntdll.dll) → pool 0x1540a8000 used=0x1c0000/0x17000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x1540a8000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 297)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 297)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 297)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[jit-pool] image 0x71ffc50000+0xa0000 (KERNEL32.dll) → pool 0x1541c0000 used=0x268000/0x17000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x1541c0000)
+[jit-pool] image 0x71ffae0000+0x170000 (kernelbase.dll) → pool 0x154268000 used=0x3e8000/0x17000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x154268000)
+[window] 0x7048000000..0x7400000000 regions=99 occupied=13837 MB of 15232 MB free=1666 MB maxhole=1666 MB@0x719786c000 rev=ml787 (periodic)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71ff200000+0x8e0000 (shell32.dll) → pool 0x1543e8000 used=0xccc000/0x17000000 tramp+0x4000
+[copy-verify] shell32.dll: OK, 30 .text pages executable (copy @0x1543e8000)
+[jit-pool] image 0x71ff170000+0x90000 (shlwapi.dll) → pool 0x154ccc000 used=0xd60000/0x17000000 tramp+0x4000
+[copy-verify] shlwapi.dll: OK, 8 .text pages executable (copy @0x154ccc000)
+[window] 0x12e400000..0x7977000000 regions=47332 occupied=468041 MB of 492684 MB free=47026 MB maxhole=22384 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=452 MB (peak 452) internal=452 MB compressed=0 MB external=120 MB reusable=19 MB (cycle=1)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[free-delay] #1 release of 0x7197e10000+0x100000 held for 2000 ms (1 in flight)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[gdi-shared] session table 0x7198060000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\start.exe" cmdline=L"C:\\windows\\system32\\start.exe \"\\\"\\\"\" \"C:\\windows\\system32\\services.exe\""
+[phase] spawn:L"C:\\windows\\system32\\start.exe" t+  1.142s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\start.exe \"\\\"\\\"\" \"C:\\windows\\system32\\services.exe\"" (fd=83, unixdir=85, dup_unixdir=89) cwd=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\"
+[Wine child thread] calling wine_ios_child_main...
+[jit-pool] image 0x11f830000+0x70000 (?) → pool 0x1554ac000 used=0x1520000/0x17000000 tramp+0x4000
+002c:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[copy-verify] shcore.dll: OK, 3 .text pages executable (copy @0x1561d8000)
+[copy-verify] advapi32.dll: OK, 9 .text pages executable (copy @0x15623c000)
+[copy-verify] sechost.dll: OK, 4 .text pages executable (copy @0x1562d0000)
+[copy-verify] ucrtbase.dll: OK, 39 .text pages executable (copy @0x156334000)
+002c:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\services.exe" cmdline=L"\"C:\\windows\\system32\\services.exe\" "
+[phase] spawn:L"C:\\windows\\system32\\services.exe" t+  1.182s rev=ml526
+002c:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\windows\\system32\\services.exe\" " (fd=99, unixdir=100, dup_unixdir=104) cwd=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\"
+[Wine child thread] calling wine_ios_child_main...
+[jit-pool] image 0x120c00000+0x60000 (?) → pool 0x156924000 used=0x2988000/0x17000000 tramp+0x4000
+0034:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+002c:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=172
+[term-stack] no FEX state on this thread (cpuarea=0x0)
+002c:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x0) syscalls=0 unix_calls=175
+[term-stack] no FEX state on this thread (cpuarea=0x0)
+002c:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0): closing child fd_socket=88
+[pool-freechk] POISONED AT FREE off=0x14ac000 size=0x74000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x1520000 size=0x118000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x1638000 size=0xa8000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x28b0000 size=0x74000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x281c000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x2744000 size=0xd8000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x16e0000 size=0x180000 cur=0x3 max=0x3  <== narrowed during the module's life
+[Wine ntdll/server] process_exit_wrapper(0)
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\start.exe" cmdline=L"C:\\windows\\system32\\start.exe \"\\\"\\\"\" \"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe\" PlatformServiceType=Steam -dx11 -nosplash -windowed"
+[phase] spawn:L"C:\\windows\\system32\\start.exe" t+  1.199s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\start.exe \"\\\"\\\"\" \"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe\" PlatformServiceType=Steam -dx11 -nosplash -windowed" (fd=96, unixdir=94, dup_unixdir=111) cwd=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\"
+[Wine child thread] calling wine_ios_child_main...
+[jit-pool] image 0x120c60000+0x70000 (?) → pool 0x1570ac000 used=0x3120000/0x17000000 tramp+0x4000
+[copy-verify] ?: OK, 1 .text pages executable (copy @0x1570ac000)
+003c:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+0034:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+0034:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[nls-getptr] type=11 id=20127 peb=0x10d830000
+003c:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe" cmdline=L"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe\" PlatformServiceType=Steam -dx11 -nosplash -windowed"
+[phase] spawn:L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe" t+  1.250s rev=ml526
+003c:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe\" PlatformServiceType=Steam -dx11 -nosplash -windowed" (fd=86, unixdir=118, dup_unixdir=135) cwd=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\"
+[Wine child thread] calling wine_ios_child_main...
+ml985: map_image_view size=0x13d05000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0 charact=0x23 limits=0x10000..0x73fffeffff
+[x64-image] L"\\??\\C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe" 0x140000000+0x13d05000: the JIT pool has 296 MB free for the 317 MB copy: running it from the loaded image (NOCOPY fallback; MADEIRA_X64_IMAGE_NOCOPY_AUTO=0 turns it off)
+[x64-image] #1 0x140000000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #2 0x140000000+0x57a4000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #3 0x1457a4000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #4 0x1457a4000+0x4000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #5 0x147774000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+003c:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=360
+[term-stack] no FEX state on this thread (cpuarea=0x0)
+003c:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0): closing child fd_socket=105
+[pool-freechk] POISONED AT FREE off=0x30ac000 size=0x74000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x3184000 size=0x118000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x46a0000 size=0x74000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x460c000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x4534000 size=0xd8000 cur=0x3 max=0x3  <== narrowed during the module's life
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7197000320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0x10d834000
+[nls-getptr] type=11 id=437 peb=0x10d834000
+[Wine ntdll/server] process_exit_wrapper(0)
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0)
+[WineProc] Wine exited with code 0 (caught by longjmp)
+[WineProc] madeira-bcd: the main process exited but 2 child process(es) it started still run (services.exe crimsondesert.exe) -- a launcher started the game; the session goes on until they exit (MADEIRA_WAIT_CHILDREN=0 ends it with the main process)
+[srv-kill] kill_process pid=0020 violent=0 threads: 0024 rev=ml586
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[nls-getptr] type=11 id=20127 peb=0x10d834000
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 4C FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 4C Add image SMC interval: 147C78000 - 15385B070
+D 4C Load module CrimsonDesert.exe (crimsondesert.exe-3b1702f54f2cf49f): 140000000
+D 4C Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FBC20000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x10d834000
+[nls-getptr] type=11 id=437 peb=0x10d834000
+[valloc] ml959 # base=0x7c005d0000 size=0x10000 type=0x1000 prot=0x4 tid=004c | req_hint=0x7c005d0000 zero_bits=0x0 limit=0x0
+D 4C Load module USER32.dll (user32.dll-7d4349728057d260): 71FA090000
+D 4C Load module gdi32.dll (gdi32.dll-c5970f8a59a953f3): 71F9FA0000
+D 4C Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): 71F9EF0000
+D 4C Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71F9E70000
+[x64-image] #19 0x1457a4000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #20 0x1457a4000+0x4000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #21 0x1457a4000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #22 0x1457a4000+0x4000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #23 0x1457a4000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #24 0x1457a4000+0x4000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[valloc] ml959 # base=0x719d8c0000 size=0x100000 type=0x2000 prot=0x4 tid=004c | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x719d8c0000 size=0x10000 type=0x1000 prot=0x4 tid=004c | req_hint=0x719d8c0000 zero_bits=0x0 limit=0x0
+[copy-verify] vcruntime140.dll: OK, 1 .text pages executable (copy @0x15a890000)
+D 4C Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71F8010000
+[x64-data-imp] ml1245 importer pe=0x71f7fe0000 IAT window 0x71f7ffb000+0x280: 78 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71f7fe0000 IAT window 0x71f7ffb000+0x280: 78 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71f7fe0000 IAT window 0x71f7ffb000+0x280: 78 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71f7fe0000 IAT window 0x71f7ffb000+0x280: 78 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71f7f90000 IAT window 0x71f7fc9000+0x258: 65 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71f7f90000 IAT window 0x71f7fc9000+0x258: 65 slot(s), 0 data import(s) bound
+ml985: map_image_view size=0x4a3b000 base=0x6ffff7c00000 info_base=0x180000000 map_addr=0x6ffff7c00000 flags=0x4 charact=0x2022 limits=0x10000..0x73fffeffff
+[x64-data-imp] ml1245 importer pe=0x71f33f0000 IAT window 0x71f7e01000+0x1000: 221 slot(s), 3 data import(s) bound
+[vfree] ml842 # base=0x7c005d1000 size=0xf000 type=0x4000 tid=004c
+[x64-data-imp] ml1245 importer pe=0x71f1d70000 IAT window 0x71f3348000+0x1000: 228 slot(s), 3 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71f1d00000 IAT window 0x71f1d5e000+0x1000: 207 slot(s), 5 data import(s) bound
+D 4C Load module d3d11.dll (d3d11.dll-8ad678a9894b5214): 71F16A0000
+[xp] 03:44:02.102 +0.56 dt=259 cpu=257 (thr 257) P=257 E=0 run=260 pgw=5.8 GHz P=4.18 E=1.76 Minst=5499 IPC=5.11 mJ=1415 pin=117 rdKB=2160 fpMB=1107
+[jit-pool] image 0x71f0a70000+0x90000 (dnsapi.dll) → pool 0x1629cc000 used=0xea60000/0x17000000 tramp+0x4000
+D 4C Load module dnsapi.dll (dnsapi.dll-2edb73fb7e267a8a): 71F0A70000
+[jit-pool] image 0x71f09f0000+0x80000 (nsi.dll) → pool 0x162a60000 used=0xeae4000/0x17000000 tramp+0x4000
+D 4C Load module nsi.dll (nsi.dll-4a9d70fb6c86a57d): 71F09F0000
+[jit-pool] image 0x71f0970000+0x80000 (pdh.dll) → pool 0x162ae4000 used=0xeb68000/0x17000000 tramp+0x4000
+D 4C Load module pdh.dll (pdh.dll-4f292aa0ee1a15c1): 71F0970000
+[jit-pool] image 0x71f08c0000+0xa2000 (sl.interposer.dll) → pool 0x162b6b000 used=0xec13000/0x17000000 tramp+0x0
+D 4C Load module sl.interposer.dll (sl.interposer.dll-f3566d63824c1d03): 71F08C0000
+[valloc] ml959 # base=0x719d8d0000 size=0x10000 type=0x1000 prot=0x4 tid=004c | req_hint=0x719d8d0000 zero_bits=0x0 limit=0x0
+[x64-data-imp] ml1245 importer pe=0x71f08c0000 IAT window 0x71f0934000+0x8f8: 269 slot(s), 5 data import(s) bound
+004c:err:module:load_dll [dll-missing] rev=ml336 #1 L"tbs.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+004c:err:module:import_dll Library tbs.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe") not found
+[jit-pool] image 0x71f06b0000+0x210000 (wininet.dll) → pool 0x162c10000 used=0xee24000/0x17000000 tramp+0x4000
+D 4C Load module wininet.dll (wininet.dll-7ef66a985cac5fca): 71F06B0000
+[jit-pool] image 0x71f0620000+0x90000 (mpr.dll) → pool 0x162e24000 used=0xeeb8000/0x17000000 tramp+0x4000
+D 4C Load module mpr.dll (mpr.dll-09cefd52a3669014): 71F0620000
+004c:err:module:loader_init Importing dlls for L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Crimson Desert\\bin64\\CrimsonDesert.exe" failed, status c0000135
+004c:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000135) syscalls=0 unix_calls=1305
+[term-stack] rip=0 stack=[71fa2b0000..71fa2f0000]
+[term-stack] g0-7: 0 0 0 0 0 0 0 0
+[term-stack] g8-15: 0 0 0 0 0 0 0 0
+[unwind] term ml661 begin rip=0 rsp=0 window=[0..800000) max=32
+[unwind] term ml661 #00 pc=0 rsp=0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] no readable stack candidate produced hits
+[Wine ntdll/server] process_exit_wrapper(-1073741515): closing child fd_socket=131
+[srv-kill] kill_thread tid=004c pid=0048 violent=0 rev=ml586
+[jit-pool] RECLAIM peb=0x10d834000: 2 FEX code buffer(s) 0x1004000 bytes retired to the carve free-list, reusable after 3s once no thread runs in them (madeira-bcd)
+[jit-pool] RECLAIM peb=0x10d834000: 61 ranges 0xa79c000 bytes freed (grace 3s), 61 mappings tombstoned, 1 anon aliases cleared; bump=0xeeb8000 freelist=99
+[Wine ntdll/server] process_exit_wrapper(-1073741515)
+[Wine child thread] child exited with code -1073741515
+[xp] 03:44:02.404 +0.87 dt=302 cpu=99 (thr 24) P=98 E=1 run=101 pgw=12.9 GHz P=4.10 E=1.12 Minst=2169 IPC=5.38 mJ=554 pin=674 rdKB=11168 fpMB=1125
+[xp] 03:44:02.703 +1.17 dt=299 cpu=7 (thr 7) P=0 E=7 run=9 pgw=0.0 GHz P=0.00 E=0.83 Minst=11 IPC=1.93 mJ=0 pin=0 rdKB=0 fpMB=1125
+[xp] 03:44:03.010 +1.47 dt=307 cpu=6 (thr 6) P=0 E=6 run=8 pgw=0.0 GHz P=0.00 E=0.82 Minst=11 IPC=2.20 mJ=0 pin=0 rdKB=0 fpMB=1125
+[xp] 03:44:03.330 +1.79 dt=320 cpu=5 (thr 5) P=0 E=5 run=7 pgw=0.0 GHz P=0.00 E=0.82 Minst=8 IPC=1.98 mJ=0 pin=0 rdKB=0 fpMB=1125
+[footprint] rev=ml358 phys=1135 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=2)
+[xp] 03:44:03.581 +2.04 dt=251 cpu=16 (thr 16) P=0 E=16 run=16 pgw=0.0 GHz P=0.00 E=1.00 Minst=21 IPC=1.30 mJ=1 pin=0 rdKB=0 fpMB=1135
+[swap] ml1077 stats: 0 MB file-backed now (peak 0), 0 extents, file used 0 of 4096 MB, backs 0 releases 0 unbacks 0 refused 0 | coverage classic: disk 0 MB of 4096 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[footprint] rev=ml1060 fast phys=1135 MB compressed=0 MB internal=1134 MB
+[footprint] rev=ml358 phys=1135 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=3)
+[footprint] rev=ml358 phys=1134 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=4)
+[footprint] rev=ml358 phys=1134 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=5)
+[footprint] rev=ml358 phys=1134 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=6)
+[hwinput] keyboard focus: program (responder)
+[hwinput] keyboard focus: elsewhere (app inactive)
+[hwinput] mouse focus: elsewhere (app inactive)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=1% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b5de220 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16b80aac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16bd809e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16be9ab30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16bfbab30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b6f2fc0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b896fc0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b9aeb30 NATIVE (no FEX state) sp-cand=[ ]
+[hwinput] keyboard focus: program (app active)
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=1135 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=12)
+[footprint] rev=ml358 phys=1135 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=13)
+[footprint] rev=ml358 phys=1135 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=14)
+[footprint] rev=ml358 phys=1135 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=15)
+[03:44:31.111] [INFO] detach-wait: presents=0 running=1 elapsed=30s
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=18 resident=1369MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml358 phys=1135 MB (peak 1135) internal=1134 MB compressed=0 MB external=215 MB reusable=19 MB (cycle=16)
+[xp] 03:44:32.643 +31.10 dt=260 cpu=13 (thr 12) P=0 E=13 run=15 pgw=0.0 GHz P=0.00 E=0.85 Minst=19 IPC=1.77 mJ=1 pin=0 rdKB=0 fpMB=1135
+[xp] 03:44:32.935 +31.40 dt=292 cpu=11 (thr 11) P=0 E=11 run=14 pgw=0.0 GHz P=0.00 E=0.85 Minst=25 IPC=2.58 mJ=1 pin=0 rdKB=0 fpMB=1135
+[hwinput] keyboard focus: elsewhere (app inactive)
+[hwinput] mouse focus: elsewhere (app inactive)
+[xp] 03:44:33.206 +31.67 dt=271 cpu=26 (thr 26) P=0 E=26 run=55 pgw=0.0 GHz P=0.00 E=1.40 Minst=48 IPC=1.29 mJ=3 pin=0 rdKB=0 fpMB=1135
+[xp] 03:44:33.497 +31.96 dt=291 cpu=9 (thr 8) P=0 E=9 run=10 pgw=0.0 GHz P=0.00 E=2.44 Minst=22 IPC=1.08 mJ=2 pin=0 rdKB=0 fpMB=1135
+[xp] 03:44:33.753 +32.21 dt=255 cpu=3 (thr 3) P=0 E=3 run=4 pgw=0.0 GHz P=0.00 E=2.20 Minst=8 IPC=1.08 mJ=1 pin=0 rdKB=0 fpMB=1135
+[03:44:33.875] [INFO] [session] length=33s partial=1 play=0s frames=0 stalls=0/0s peak=1135MB limit=6143MB thermal=nominal lpm=0 api=D3D11/D3D12/Vulkan/64 res=1408x648 cap=60 game=Crimson Desert Enhanced
+[xp] 03:44:34.020 +32.48 dt=268 cpu=69 (thr 67) P=2 E=67 run=112 pgw=0.0 GHz P=2.51 E=2.26 Minst=265 IPC=1.70 mJ=16 pin=0 rdKB=0 fpMB=1135
+[footprint] rev=ml358 phys=1135 MB (peak 1135) internal=1134 MB compressed=0 MB external=214 MB reusable=19 MB (cycle=17)

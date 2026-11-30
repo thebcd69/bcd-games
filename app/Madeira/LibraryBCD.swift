@@ -70,18 +70,19 @@ enum BCDLaunch {
     /// `sessionLog: false` for a Steam game started through Madeira Dock: the
     /// native side names that log after the program Valve's client starts
     /// (process_ios.c, madeira_steam_session_log).
-    static func applyLibrary(_ entry: LibraryEntry, sessionLog: Bool = true) {
+    @discardableResult
+    static func applyLibrary(_ entry: LibraryEntry, sessionLog: Bool = true) -> [String: String] {
         if entry.desktop == true {
             applyExtras(avx: false, wineVCRT: false, nvidia: false, profile: nil)
             LogStore.shared.startSessionLog(program: "explorer.exe")
-            return
+            return [:]
         }
         let path = entry.windowsPath
         let profile = GameProfile(windowsPath: path)
         applyExtras(avx: LibraryPrefs.avx(path), wineVCRT: LibraryPrefs.wineVCRT(path),
                     nvidia: LibraryPrefs.nvidia(path), profile: profile)
         // madeira-bcd: auto-tune's lines for a game it tunes (AutoTune.swift); off, nothing.
-        if AutoTune.enabled { AutoTune.exportLayer(for: entry) }
+        let launchLayer = AutoTune.enabled ? AutoTune.exportLayer(for: entry) : [:]
         LibraryPrefs.markPlayed(entry.title)
         let program = path.split(separator: "\\").last.map(String.init) ?? path
         LogStore.shared.log("[bcd] library launch \(program): avx=\(LibraryPrefs.avx(path) ? 1 : 0) "
@@ -91,11 +92,12 @@ enum BCDLaunch {
                             // bind failures were all LiveContainer installs); appended last, so readers of the fields before it are unchanged.
                             + " lc=\(getenv("LC_HOME_PATH") != nil ? 1 : 0)")
         if sessionLog { LogStore.shared.startSessionLog(program: program) }
-        // Round 677 (the owner's decision, agent S1 S1-S2): a library start measures the game's folder too (a Dock start does it again in
-        // ContentView.startDock, with its install folder). exe-window-auto = 0 in the game's file or bcd.cfg turns it off; an exe-window-mb
-        // of the game's own wins in allocatePool. Only a folder under C:\ that is not C:\ itself.
+        // A direct start measures the executable's folder. The Dock resolves the installed game's folder in
+        // ContentView.startDock. A Dock entry's path already points to a folder, so probing its parent would include
+        // neighboring Steam games (JDM65A). An explicit exe-window-mb still takes priority in allocatePool.
         StikJITHelper.exeWindowAutoMB = 0
-        if StikJITHelper.exeWindowAutoWanted(profile.get("exe-window-auto") ?? MadeiraConfig.get("exe-window-auto")),
+        if entry.steamAppID == nil || entry.startsSteamGameDirectly,
+           StikJITHelper.exeWindowAutoWanted(profile.get("exe-window-auto") ?? MadeiraConfig.get("exe-window-auto")),
            let exe = LibraryEntry.hostURL(ofWindowsPath: entry.launchWindowsPath) {
             let folder = exe.deletingLastPathComponent()
             if folder.standardizedFileURL.path != LibraryEntry.hostDrive.standardizedFileURL.path,
@@ -108,6 +110,7 @@ enum BCDLaunch {
         // Round 677 (the owner's decision, agent S1 S1-S8): Wine's wintypes.dll for a program that imports the WinRT buffer API set.
         BCDWinTypesAuto.prepare(folder: LibraryEntry.hostURL(ofWindowsPath: entry.launchWindowsPath)?.deletingLastPathComponent(),
                                 gameValue: profile.get("env.MADEIRA_WINTYPES"))
+        return launchLayer
     }
 
     /// The size that MetalFX 1.5x brings back to this screen's shape at 720

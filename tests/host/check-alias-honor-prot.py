@@ -42,8 +42,8 @@ a = src.index("static int ios_alias_honor_prot_on(void)")
 helpers = src[a:src.index("#endif", a)]
 dec_start = src.index("int aliased = ios_alias_honor_prot_on()")
 decision = src[dec_start:src.index("++wr_seen;", dec_start)]
-check("the decision lines are the old condition with !aliased added",
-      "int stripped = (is_write && (want & PROT_WRITE) && !aliased &&\n                                    host_prot >= 0 && !(host_prot & VM_PROT_WRITE));" in decision)
+check("the decision requires tracked Wine protection and respects an intentional alias",
+      "int stripped = (is_write && want > 0 && (want & PROT_WRITE) && !aliased &&\n                                    host_prot >= 0 && !(host_prot & VM_PROT_WRITE));" in decision)
 check("the log line names the new case and keeps the old texts",
       'aliased ? "(intentional alias protection, MADEIRA_ALIAS_HONOR_PROT)" :' in src
       and 'stripped ? "<== HOST STRIPPED WRITE" : "(not a strip)"' in src and "rev=ml552" in src)
@@ -101,16 +101,16 @@ int main( void )
         {
             int w, want, host;
             for (w = 0; w < 2; w++)
-                for (want = 0; want <= 7; want++)
+                for (want = -1; want <= 7; want++)
                     for (host = -1; host <= 7; host++)
                     {
                         int got = new_stripped( addrs[i], w, want, host ), old = old_stripped( w, want, host );
-                        if (v && expect_alias[i]) T( got == 0 );
+                        if (want < 0 || (v && expect_alias[i])) T( got == 0 );
                         else T( got == old );
                     }
         }
     }
-    puts( fails ? "FAILED" : "ok: key off = the old decision for every input; key on spares exactly the executable aliases" );
+    puts( fails ? "FAILED" : "ok: keep the valid protection decisions and skip untracked pages or protected aliases" );
     return fails != 0;
 }
 '''

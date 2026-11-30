@@ -256,7 +256,8 @@ static struct world make(uint64_t rip, uint64_t rsp, uint64_t pc_off, uint64_t l
 int main(int argc, char **argv)
 {
     const char *s = argc > 1 ? argv[1] : "";
-    if (!strcmp(s, "hlt") || !strcmp(s, "cap") || !strcmp(s, "dedupe")) {
+    if (!strcmp(s, "hlt") || !strcmp(s, "hlt-low-ret") || !strcmp(s, "hlt-unreadable") ||
+        !strcmp(s, "cap") || !strcmp(s, "dedupe")) {
         struct world w = make(0, 0, 0x4e8, 0x274);
         uint64_t rip = w.mod + 0x4f0, ret = w.mod + 0x192, rsp = w.stack + 0x100;
         static const unsigned char junk[] = { 0xd5,0xdc,0xca,0xa3,0xbc,0x48,0x89,0x7c,0x24,0x10,0x55,0x48,0x8b,0xec,0x48,0x83 };
@@ -264,7 +265,8 @@ int main(int argc, char **argv)
         memcpy((void *)rip, junk, sizeof(junk));
         memset((void *)(rip - 32), 0xcc, 32);
         memcpy((void *)(ret - sizeof(callsite)), callsite, sizeof(callsite));
-        w64(rsp, ret);
+        w64(rsp, !strcmp(s, "hlt-low-ret") ? 0x10 : ret);
+        if (!strcmp(s, "hlt-unreadable")) rsp = 0x30;
         w64(w.frame + 0x18, rip); w64(w.frame + 0x40, rsp);
         ios_ajan2_fault_diag(&w.st, 0, EXC_BAD_INSTRUCTION, 0xd4400000UL);
         if (!strcmp(s, "dedupe")) {
@@ -296,7 +298,7 @@ int main(int argc, char **argv)
         ios_ajan2_fault_diag(&w.st, 0, EXC_BAD_INSTRUCTION, 0xd4400000UL);
         ios_ajan2_fault_diag(&w.st, 0, 3 /* EXC_ARITHMETIC */, 0);
         fputs("benign-done\n", stdout);
-    } else if (!strcmp(s, "noexec32")) {
+    } else if (!strcmp(s, "noexec32") || !strcmp(s, "noexec32-low-ret") || !strcmp(s, "noexec32-unreadable")) {
         struct world w = make(0x00401000UL, 0x00300ff0UL, 0x354, 0x1d8);
         uint64_t win = alloc(0x500000);
         static SYSTEM_DLL_INIT_BLOCK blk;
@@ -308,9 +310,12 @@ int main(int argc, char **argv)
         pLdrSystemDllInitBlock = &blk;
         w32(w.pool + 0x350, 0x52800001); w32(w.pool + 0x354, 0xf9400021);               /* the NoExec thunk */
         memcpy((void *)(win + 0x401000), "\x8b\xff\x55\x8b\xec\x83\xec\x08\x53\x56\x57\x33\xdb\x89\x5d\xfc", 16);
-        w32(win + 0x300ff0, 0x00402ab5);                                                /* [RSP] = return address */
+        w32(win + 0x300ff0, !strcmp(s, "noexec32-low-ret") ? 0x10 : 0x00402ab5);        /* [RSP] = return address */
         memcpy((void *)(win + 0x402ab5 - 7), "\xff\x15\x10\x20\x40\x00\x59", 7);
-        w64(w.frame + 0x18, 0x00401000UL); w64(w.frame + 0x40, 0x00300ff0UL);
+        w64(w.frame + 0x18, 0x00401000UL);
+        w64(w.frame + 0x40, !strcmp(s, "noexec32-unreadable") ? 0 : 0x00300ff0UL);
+        if (!strcmp(s, "noexec32-unreadable"))
+            assert(mach_vm_protect(mach_task_self(), win, 0x1000, FALSE, VM_PROT_NONE) == KERN_SUCCESS);
         ios_ajan2_fault_diag(&w.st, (uintptr_t)&teb, EXC_BAD_ACCESS, 0);
         fprintf(stdout, "win=%llx\n", (unsigned long long)win);
     } else if (!strcmp(s, "noexec64")) {
@@ -455,6 +460,16 @@ with tempfile.TemporaryDirectory(prefix='guest-fail-diag-') as directory:
           len(err) > 3 and 'ntdll_handle=0xffe90000' in err[3] and 'RIP equals pKiUserExceptionDispatcher' in err[3],
           err[3] if len(err) > 3 else '')
     check('noexec32: 4 lines', len(err) == 4, r.stderr)
+
+    # Round 722, Sleeping Dogs 091TS7. The old diagnostic conflated a small read value with a failed stack read.
+    for mode in ("hlt", "noexec32"):
+        r = run(exe, mode + "-low-ret")
+        check(mode + ": a readable small word prints its value without reading preceding bytes",
+              "[RSP]=0x10" in r.stderr and "preceding bytes unavailable" in r.stderr
+              and "[RSP] not readable" not in r.stderr and "bytes before it" not in r.stderr, r.stderr)
+        r = run(exe, mode + "-unreadable")
+        check(mode + ": a failed stack read still reports unreadable",
+              "[RSP] not readable" in r.stderr and "[RSP]=" not in r.stderr, r.stderr)
 
     # --- round 630 (agent U S2): a 64-bit program's branch below 4 GB is not a 32-bit guest
     r = run(exe, 'noexec64')

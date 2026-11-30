@@ -33,6 +33,9 @@ import UIKit
 ///   -BCDOrientationLock landscape|landscape-camera-left|landscape-camera-right   the screen orientation lock of a game's session
 ///                                             (BCDOrientation.swift), turned on 2 s after the screen is up; -BCDOrientationRelease <seconds>
 ///                                             turns it off that long after that. It names the same lock and app delegate as the app's.
+///   -BCDTVShow 1                              TV mode (BCDTVOutput.swift): an external display (Simulator: I/O > External Displays)
+///                                             shows a sample picture instead of the mirrored screen; -BCDTVToggle <seconds> switches
+///                                             between the two that often
 @main
 struct BCDPreviewApp: App {
     @UIApplicationDelegateAdaptor(BCDOrientationDelegate.self) private var orientationDelegate
@@ -67,6 +70,21 @@ struct BCDPreviewApp: App {
         BCDAddGameSource.backend = BCDAddGameSample()
         BCDWorkshopSource.backend = BCDWorkshopSample()   // -BCDTab workshop[-<game id>[-browse|-card]] (BCDWorkshopSample.swift)
         BCDLauncherSample.prepare(defaults.string(forKey: "BCDSection"))   // the launchers' chips (Battle.net, EA app) on sample data
+        Self.previewTV(show: defaults.bool(forKey: "BCDTVShow"), every: defaults.double(forKey: "BCDTVToggle"))
+    }
+
+    /// -BCDTVShow / -BCDTVToggle: whether an external display shows TV mode's window (a game's picture in the app) or the mirrored screen.
+    private static func previewTV(show: Bool, every seconds: Double) {
+        BCDTVOutput.shared.onLog = { print($0); fflush(stdout) }
+        BCDTVOutput.shared.showsPicture = show
+        guard seconds > 0 else { return }
+        func flip() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+                BCDTVOutput.shared.showsPicture.toggle()
+                flip()
+            }
+        }
+        flip()
     }
 
     var body: some Scene {

@@ -7,7 +7,7 @@
 the file as argument), a second run changes nothing, a moved function refuses it by name; it adds only the guard; the real function, cut from the patched file
 and run on the host with a stub tree control: with a NULL pane it returns TRUE and calls nothing, with a pane it unadvises, releases and clears it as before; with
 llvm-mingw and the full tree's build-i386 (the Mac) the patched file compiles for the i386 PE build with its own flags, no error and no warning.
-WHERE THIS REACHES: no CI step applies the patch (the crashing 64-bit shell32.dll is a committed binary); see the night-round note W-WINE.md (A4-S5).
+The macOS harness also checks the production bridge's native ARM64 opt-in and its failed symlink replacement.
 """
 from pathlib import Path
 import importlib.util
@@ -111,6 +111,79 @@ int main(int argc, char **argv)
 
         r = pe(patched, "ebrowser")
         check("the patched ebrowser.c compiles for the i386 PE build with the build's flags (no error, no warning)", r.returncode == 0 and not r.stderr.strip(), r.stderr[-800:])
+
+if sys.platform == "darwin":
+    bridge = (root / "app/Madeira/WineProcessBridge.m").read_text()
+    start = bridge.index("/* madeira-bcd (2026-11-30): Explorer's native shell32")
+    end = bridge.index("/* madeira-bcd: env.MADEIRA_OPTIN_DLLS", start)
+    selection = r'''
+#import <Foundation/Foundation.h>
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int replace_link(const char *src, const char *dst)
+{
+    if (getenv("FAIL_LINK_REPLACE")) { errno = EACCES; return -1; }
+    return rename(src, dst);
+}
+
+int main(int argc, char **argv)
+{
+    @autoreleasepool {
+        NSFileManager *fm = [NSFileManager defaultManager];
+        NSString *prefix = @(argv[1]), *mode = @(argv[2]);
+        NSString *bundlePath = [prefix stringByAppendingPathComponent:@"bundle"];
+        NSString *sys32Dir = [prefix stringByAppendingPathComponent:@"drive_c/windows/system32"];
+        NSString *sysAA64 = [prefix stringByAppendingPathComponent:@"drive_c/windows/sysaa64"];
+        NSString *sysX64 = [prefix stringByAppendingPathComponent:@"drive_c/windows/sysx64"];
+        NSString *aaDir = [bundlePath stringByAppendingPathComponent:@"aarch64-windows"];
+        NSString *stock = [aaDir stringByAppendingPathComponent:@"shell32.dll"];
+        NSString *ec = [bundlePath stringByAppendingPathComponent:@"arm64ec-windows/shell32.dll"];
+        NSString *variant = [aaDir stringByAppendingPathComponent:@"shell32-navpane.dll"];
+        BOOL use_arm64ec = [mode isEqualToString:@"mixed"];
+        for (NSString *dir in @[sys32Dir, sysAA64, sysX64, aaDir])
+            if (![fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil]) return 1;
+        if (![mode isEqualToString:@"missing"] && ![fm createFileAtPath:variant contents:[NSData data] attributes:nil]) return 2;
+        if (![mode isEqualToString:@"off"]) setenv("MADEIRA_SHELL32_NAVPANE", "1", 1);
+        if ([mode isEqualToString:@"replace-fails"]) setenv("FAIL_LINK_REPLACE", "1", 1);
+        NSString *sys32Stock = use_arm64ec ? ec : stock;
+        if ([mode isEqualToString:@"custom"]) sys32Stock = @"/custom/shell32.dll";
+        NSArray *dirs = @[sysAA64, sys32Dir, sysX64];
+        NSArray *old = @[stock, sys32Stock, ec];
+        for (NSUInteger i = 0; i < dirs.count; i++)
+            if (![fm createSymbolicLinkAtPath:[dirs[i] stringByAppendingPathComponent:@"shell32.dll"]
+                         withDestinationPath:old[i] error:nil]) return 3;
+#define rename replace_link
+        @SELECTION@
+#undef rename
+        BOOL nativeSelected = [mode isEqualToString:@"native"] || use_arm64ec || [mode isEqualToString:@"custom"];
+        NSArray *expected = @[nativeSelected ? variant : stock,
+                              [mode isEqualToString:@"native"] ? variant : sys32Stock, ec];
+        for (NSUInteger i = 0; i < dirs.count; i++) {
+            NSString *actual = [fm destinationOfSymbolicLinkAtPath:[dirs[i] stringByAppendingPathComponent:@"shell32.dll"] error:nil];
+            if (![actual isEqualToString:expected[i]]) return 4;
+            if ([fm contentsOfDirectoryAtPath:dirs[i] error:nil].count != 1) return 5;
+        }
+    }
+    return 0;
+}'''.replace("@SELECTION@", bridge[start:end])
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        source, exe = d / "shell32.m", d / "check-shell32"
+        source.write_text(selection)
+        build = subprocess.run(["clang", "-fobjc-arc", "-framework", "Foundation", str(source), "-o", str(exe)],
+                               capture_output=True, text=True)
+        check("the production bridge's ARM64 shell32 selection builds", build.returncode == 0, build.stderr)
+        if build.returncode == 0:
+            env = dict(os.environ)
+            env.pop("MADEIRA_SHELL32_NAVPANE", None)
+            env.pop("FAIL_LINK_REPLACE", None)
+            for mode in ("off", "native", "mixed", "custom", "missing", "replace-fails"):
+                run = subprocess.run([str(exe), str(d / mode), mode], capture_output=True, text=True, env=env)
+                check(f"shell32 link selection preserves the expected files ({mode})", run.returncode == 0,
+                      (run.returncode, run.stderr))
 
 print("PASS: navpane null guard" if ok else "FAIL: navpane null guard")
 sys.exit(0 if ok else 1)

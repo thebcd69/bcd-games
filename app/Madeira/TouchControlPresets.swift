@@ -691,7 +691,7 @@ final class ControlPresetsModel: ObservableObject {
 
     /// The landscape screen the overlay is laid out on.
     static func currentScreen() -> ControlPresetScreen {
-        let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let window = UIApplication.shared.bcdAppScenes
             .flatMap(\.windows).first { $0.isKeyWindow }
         guard let window, window.bounds.width > 0 else { return .referencePhone }
         let i = window.safeAreaInsets

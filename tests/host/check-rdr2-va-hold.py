@@ -63,7 +63,7 @@ typedef uint64_t mach_vm_address_t, mach_vm_size_t;
 typedef int *vm_region_info_t, *vm_region_recurse_info_t, *task_info_t;
 typedef struct { int protection; } vm_region_basic_info_data_64_t;
 typedef struct { int protection; } vm_region_submap_info_data_64_t;
-typedef struct { unsigned long long max_address; } task_vm_info_data_t;
+typedef struct { unsigned long long min_address, max_address; } task_vm_info_data_t;
 #define KERN_SUCCESS 0
 #define KERN_NO_SPACE 3
 #define MACH_PORT_NULL 0
@@ -138,7 +138,13 @@ static kern_return_t mach_vm_region_recurse(int t, mach_vm_address_t *a, mach_vm
                                             vm_region_recurse_info_t i, mach_msg_type_number_t *c)
 { (void)t; (void)a; (void)s; (void)d; (void)i; (void)c; return 1; }
 static kern_return_t task_info(int t, int f, task_info_t out, mach_msg_type_number_t *c)
-{ (void)t; (void)f; (void)c; ((task_vm_info_data_t *)out)->max_address = 0x8000000000ull; return KERN_SUCCESS; }
+{
+    (void)t; (void)f; (void)c;
+    task_vm_info_data_t *info = (task_vm_info_data_t *)out;
+    info->min_address = 0;
+    info->max_address = 0x8000000000ull;
+    return KERN_SUCCESS;
+}
 static void *anon_mmap_tryfixed(void *start, size_t size, int prot, int flags)
 { (void)size; (void)prot; (void)flags; return start; }
 static int cfg_jumbo_mb;

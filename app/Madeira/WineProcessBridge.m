@@ -2768,15 +2768,32 @@ static void *wine_process_thread(void *arg) {
              * this session: a 64-bit program that runs "msiexec" from PATH then finds it, and Wine starts it as WoW64
              * (Paradox's launcher stub, build 585: "exec: msiexec: executable file not found in %PATH%"). Without the
              * variable a link BCD made earlier is removed. A real file or any other link named msiexec.exe is left alone. */
+            BOOL dualMsiLinked = NO;
             {
                 NSString *msiDst = [sys32Dir stringByAppendingPathComponent:@"msiexec.exe"];
                 NSString *msiSrc = [[bundlePath stringByAppendingPathComponent:@"i386-windows"] stringByAppendingPathComponent:@"msiexec.exe"];
+                NSString *msiEC = [bundlePath stringByAppendingPathComponent:@"arm64ec-windows/msiexec-dual.exe"];
+                const char *msiDual = getenv("MADEIRA_MSIEXEC_DUAL_ARCH");
                 const char *msiWant = getenv("MADEIRA_MSIEXEC_SYSTEM32");
                 struct stat msiSt;
                 const BOOL msiThere = lstat(msiDst.fileSystemRepresentation, &msiSt) == 0;
                 NSString *msiCur = (msiThere && S_ISLNK(msiSt.st_mode)) ? [fm destinationOfSymbolicLinkAtPath:msiDst error:nil] : nil;
-                const BOOL msiOurs = msiCur != nil && [msiCur hasSuffix:@"/i386-windows/msiexec.exe"];
-                if (msiWant && strcmp(msiWant, "1") == 0 && has_i386_set && [fm fileExistsAtPath:msiSrc]) {
+                const BOOL msiOurs = [msiCur hasSuffix:@"/i386-windows/msiexec.exe"] ||
+                                     [msiCur hasSuffix:@"/arm64ec-windows/msiexec-dual.exe"];
+                /* madeira-bcd (2026-11-30): the MSI workers choose their pipe by pointer width. Keep
+                 * syswow64's i386 worker and opt in to an ARM64EC worker in system32 for the x64 action. */
+                if (msiDual && !strcmp(msiDual, "1") && has_i386_set && [fm fileExistsAtPath:msiSrc] &&
+                    [fm fileExistsAtPath:msiEC] &&
+                    [fm fileExistsAtPath:[bundlePath stringByAppendingPathComponent:@"arm64ec-windows/msi-optin.dll"]] &&
+                    (!msiThere || msiOurs)) {
+                    NSString *tmp = [msiDst stringByAppendingFormat:@".%@.tmp", NSUUID.UUID.UUIDString];
+                    if ([fm createSymbolicLinkAtPath:tmp withDestinationPath:msiEC error:nil]) {
+                        dualMsiLinked = rename(tmp.fileSystemRepresentation, msiDst.fileSystemRepresentation) == 0;
+                        if (!dualMsiLinked) [fm removeItemAtPath:tmp error:nil];
+                    }
+                    if (dualMsiLinked) dprintf(STDERR_FILENO, "[msiexec-dual] system32 is ARM64EC, syswow64 stays i386\n");
+                }
+                if (!dualMsiLinked && msiWant && strcmp(msiWant, "1") == 0 && has_i386_set && [fm fileExistsAtPath:msiSrc]) {
                     if (!msiThere || msiOurs) {
                         [fm removeItemAtPath:msiDst error:nil];
                         const BOOL ok = [fm createSymbolicLinkAtPath:msiDst withDestinationPath:msiSrc error:nil];
@@ -2784,7 +2801,7 @@ static void *wine_process_thread(void *arg) {
                     } else {
                         dprintf(STDERR_FILENO, "[msiexec64] system32\\msiexec.exe exists and is not BCD's: left alone\n");
                     }
-                } else if (msiOurs) {
+                } else if (!dualMsiLinked && msiOurs) {
                     [fm removeItemAtPath:msiDst error:nil];
                     dprintf(STDERR_FILENO, "[msiexec64] removed BCD's system32\\msiexec.exe link (not asked for this session)\n");
                 }
@@ -3283,6 +3300,32 @@ static void *wine_process_thread(void *arg) {
                 }
             }
 
+            /* madeira-bcd (2026-11-30): Explorer's native shell32 folds its failed navigation-pane create into
+             * the same destroy path as a live pane. The separate ARM64 variant guards that NULL pointer.
+             * The per-session farm relink restores the normal ARM64 links at the next launch. */
+            {
+                const char *navpane = getenv("MADEIRA_SHELL32_NAVPANE");
+                if (navpane && !strcmp(navpane, "1")) {
+                    NSString *aaDir = [bundlePath stringByAppendingPathComponent:@"aarch64-windows"];
+                    NSString *stock = [aaDir stringByAppendingPathComponent:@"shell32.dll"];
+                    NSString *patched = [aaDir stringByAppendingPathComponent:@"shell32-navpane.dll"];
+                    if ([fm fileExistsAtPath:patched]) {
+                        NSString *sysAA64 = [prefix stringByAppendingPathComponent:@"drive_c/windows/sysaa64"];
+                        NSArray<NSString *> *dirs = use_arm64ec ? @[sysAA64] : @[sysAA64, sys32Dir];
+                        for (NSString *dir in dirs) {
+                            NSString *dst = [dir stringByAppendingPathComponent:@"shell32.dll"];
+                            NSString *present = [fm destinationOfSymbolicLinkAtPath:dst error:nil];
+                            if (![present isEqualToString:stock]) continue;
+                            NSString *tmp = [dst stringByAppendingFormat:@".%@.tmp", NSUUID.UUID.UUIDString];
+                            if (![fm createSymbolicLinkAtPath:tmp withDestinationPath:patched error:nil]) continue;
+                            if (rename(tmp.fileSystemRepresentation, dst.fileSystemRepresentation) == 0)
+                                dprintf(STDERR_FILENO, "[shell32-navpane] linked native ARM64 guard in %s\n", dir.lastPathComponent.UTF8String);
+                            else [fm removeItemAtPath:tmp error:nil];
+                        }
+                    }
+                }
+            }
+
             /* madeira-bcd: env.MADEIRA_OPTIN_DLLS = dxva2,evr (comma or semicolon separated) runs each
              * listed <name>-optin.dll that this build ships (tools/build-wine-extra-dlls.sh, OPTIN_WANT)
              * as <name>.dll, as MADEIRA_WER and MADEIRA_WINTYPES above. Fort Solis and DRAGON BALL
@@ -3308,6 +3351,7 @@ static void *wine_process_thread(void *arg) {
                     }
                 }
                 if ([wanted containsObject:@"evr"]) [wanted addObject:@"dxva2"];
+                if (dualMsiLinked) [wanted addObjectsFromArray:@[@"msi", @"mspatcha", @"odbccp32", @"sxs", @"rstrtmgr"]];
                 if ([wanted containsObject:@"sfc"]) [wanted addObject:@"sfc_os"];
                 /* madeira-bcd (M1-S10, build 708): BCD's icuin.dll (ICU's i18n library) imports icuuc.dll, so listing icuin brings icuuc, as evr brings dxva2. */
                 if ([wanted containsObject:@"icuin"]) [wanted addObject:@"icuuc"];

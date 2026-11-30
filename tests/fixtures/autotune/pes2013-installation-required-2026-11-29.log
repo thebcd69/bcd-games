@@ -1,0 +1,287 @@
+[01:24:46.269] [INFO] Checking entitlements...
+[01:24:46.270] [INFO] [build] v0.1.721 (721)
+[01:24:46.271] [INFO] [device] model=iPhone12,1 idiom=phone os=iOS Version 27.0.1 (Build 24A446) ram=3851MB available=2331MB cores=6
+[01:24:46.271] [INFO] [device] address-map=[0x100764000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[01:24:46.272] [INFO] [device] signing: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[01:24:46.290] [INFO] [device] settings: low-power=0 thermal=serious screen=828x1792@2.0x max-fps=60 utc-offset=+07:00 free-disk=16GB stikdebug-url=1
+[01:24:46.294] [INFO] [device] gpu="Apple A13 GPU" family=apple6 argument-buffers=tier2 mesh=0 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=no-mesh x64=ok
+[01:25:08.791] [INFO] [bcd-ui] play local
+[01:25:08.798] [INFO] Requesting JIT with StikDebug...
+[01:25:08.826] [INFO] Opening StikDebug to enable JIT...
+[01:25:14.516] [INFO] [bcd] library launch pes2013.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[01:25:14.575] [INFO] Running full Wine sequence...
+[01:25:14.576] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100764000,0x8000000000) 512GB available=2322MB low-power=0 thermal=serious
+[01:25:14.580] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[01:25:14.580] [INFO] [launch-step] d3d9-x64 begin
+[01:25:15.902] [INFO] [launch-step] game-setup begin
+[01:25:15.922] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[01:25:16.330] [INFO] Allocating 896MB JIT pool via debugger...
+[01:25:16.331] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[01:25:16.333] [INFO] [jit-debugger] attached=1 at the pool request
+[01:25:16.333] [INFO] [jit-age] attach age=1s source=enable-jit method=stikdebug thermal=2
+[01:25:16.338] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[01:25:16.345] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[01:25:16.346] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=1s source=enable-jit method=stikdebug
+[01:25:23.080] [INFO] [jit-pool] request A answered after 6733 ms
+[01:25:23.082] [INFO] RX pool at 0x148000000
+[01:25:23.144] [OK] JIT pool ready (debugger still attached).
+[01:25:23.146] [INFO] BRK suspension lasted 6.82s
+[01:25:23.152] [INFO] Detaching debugger...
+[01:25:23.161] [OK] Debugger detached.
+[01:25:23.163] [OK] [early-detach] rev=ml524 took 11 ms
+[01:25:23.166] [INFO] Starting wineserver...
+[phase] wine-start             t+  7.333s rev=ml526
+[01:25:23.257] [wineserver] send_client_fd: fd=37 handle=0x3a2 msg_fd_unix=34 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/89563a1a28cd8413.cfg (read)
+[WineProc] PE probe: machine=0x14c (i386: WoW64)
+[WineProc] Target exe: C:\[INDapk.com] Pro Evolution Soccer 2013\pes2013.exe (bundle=aarch64-windows)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[wow-window] session armed: a 32-bit process is expected
+[wow-window] B=0x7100000000: reserved exactly 4GB; guard BORROWED from the pre-existing PROT_NONE region at 0x7200000000
+[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard borrowed)
+[wow-window] adopted placeholder B=0x7100000000..0x7200000000 guard=borrowed
+[wow-window] reserved B=0x7100000000..0x7200000000 (slot 0) guard=borrowed
+[wow-window] main-process window reserved (i386 main image)
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x717ffe0000 size=0x10000 type=0x2000 prot=0x1 tid=0000 | req_hint=0x717ffe0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 LIMIT-VIOLATED base=0x717fde0000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x7fffffff limit=0x7fffffff  <== RESULT EXCEEDS THE REQUESTED LIMIT
+[valloc] ml959 # base=0x717ffc0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x717ffc0000 zero_bits=0x0 limit=0x0
+[wow-window] slot 0 B=0x7100000000 bound to peb=0x717ffd0000
+[01:25:24.238] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x717ffd0000 master=35 reply=40/41 wait=42/43 rev=ml586
+[Wine init_process] reply_pipe=41, sending init_first_thread...
+[01:25:24.238] [Wine init_process] reply_pipe=41, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=1659 MB + phys_footprint=688 MB = 2348 MB (hw.memsize says 3851 MB)
+ml992: clamping reported physical memory 3851 MB -> 2348 MB (jetsam kills us at the limit regardless of installed RAM)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x118000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x70ffef0000+0x110000 (ntdll.dll) → pool 0x148004000 used=0x11c000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148004000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=850 peb=0x717ffd0000
+[jit-pool] image 0x70ffe80000+0x70000 (wow64.dll) → pool 0x14811c000 used=0x190000/0x27000000 tramp+0x4000
+[copy-verify] wow64.dll: OK, 5 .text pages executable (copy @0x14811c000)
+ml992: clamping reported physical memory 3851 MB -> 2348 MB (jetsam kills us at the limit regardless of installed RAM)
+[file-fail] ml665 #2 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\windows\system32\wow64cpu.dll
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"\\??\\C:\\windows\\system32\\wow64cpu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:wow:load_cpu_dll CPU backend wow64cpu.dll not available, falling back to the platform default xtajit.dll
+[data-align] libwow64fex.dll shifted +0x2000 so .data lands on a 16KB page
+[jit-pool] image 0x70ffab0000+0x3c4000 (libwow64fex.dll) → pool 0x148192000 used=0x55e000/0x27000000 tramp+0x4000
+[copy-verify] libwow64fex.dll: OK, 121 .text pages executable (copy @0x148192000)
+[window] 0x7048000000..0x7400000000 regions=136 occupied=12293 MB of 15232 MB free=2938 MB maxhole=2938 MB@0x7048000000 rev=ml787 (periodic)
+ml957: libwow64fex.dll backing 0x70ffab0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[jit-pool] image 0x70ff990000+0x120000 (ucrtbase.dll) → pool 0x14855c000 used=0x680000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 39 .text pages executable (copy @0x14855c000)
+[jit-pool] image 0x70ff8f0000+0xa0000 (KERNEL32.dll) → pool 0x148680000 used=0x728000/0x27000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148680000)
+[jit-pool] image 0x70ff780000+0x170000 (kernelbase.dll) → pool 0x148728000 used=0x8a8000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148728000)
+ml992: clamping reported physical memory 3851 MB -> 2348 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[jit-pool] image 0x70ff700000+0x80000 (wow64win.dll) → pool 0x1488a8000 used=0x92c000/0x27000000 tramp+0x4000
+[copy-verify] wow64win.dll: OK, 8 .text pages executable (copy @0x1488a8000)
+[jit-pool] image 0x70ff670000+0x90000 (win32u.dll) → pool 0x14892c000 used=0x9c0000/0x27000000 tramp+0x4000
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14892c000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[bigres] tid=0024 #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x717ffd0000 total=256 MB
+E [wow64-ctor] madeira-bcd: Threads@0x148519ee0 max_load_factor=1 bucket_count=0 size=0 (1 = the static initialiser ran)
+[window] 0x11b000000..0x77f7000000 regions=80117 occupied=466304 MB of 486848 MB free=36783 MB maxhole=16240 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 16 MB in 2 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +32 MB, largest free gap 16352 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=719 MB (peak 719) internal=504 MB compressed=213 MB external=82 MB reusable=2 MB (cycle=1)
+[free-delay] #1 release of 0x7027120000+0x100000 held for 2000 ms (1 in flight)
+[unixlib] libwow64fex.dll (module 0x70ffab0000) -> 64-bit table (0x1043c6568)
+E [jit-pool] wow64 exec allocations restricted to RX [0x148000000, 0x16f000000) (WriteOffset=0x6eb8000000, SIZE=27000000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16effc000 size=0x4000 tail_resv=0x4000 head_used=0x9c0000/0x27000000
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Add image SMC interval: 7101C61000 - 7101C9A000
+D 24 Load module pes2013.exe (pes2013.exe-8f3a19489327a669): 7100400000
+D 24 Load module ntdll.dll (ntdll.dll-3903096a822cf148): 71FFF40000
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16dffc000 size=0x1000000 tail_resv=0x1004000 head_used=0x9c0000/0x27000000
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14851a018 0x7100110000-0x7100113000
+E 24 [dep-off] DEP disabled for this process: a committed readable page becomes executable when the guest first branches into it
+D 24 Load module kernel32.dll (kernel32.dll-3a7c334be0310591): 717BED0000
+D 24 Load module kernelbase.dll (kernelbase.dll-1ba254728b491761): 717BC40000
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=850 peb=0x717ffd0000
+D 24 Load module d3d9.dll (d3d9.dll-23c8601a8f2a1907): 717BC10000
+D 24 Load module USER32.dll (user32.dll-7d7be972813d3c6f): 717BA50000
+D 24 Load module DINPUT8.dll (dinput8.dll-fa6b38149532b2f5): 717A480000
+E 24 [iOS-xins] tracker=0x14851a018 WININET.dll sec=0x717a221000-0x717a254f6c
+D 24 Load module WININET.dll (wininet.dll-7ed1ba985dddf7c5): 717A220000
+D 24 Load module nsi.dll (nsi.dll-4a95f0fb6d3cda13): 7179FE0000
+[xp-names] m871039 "wine-x18-exc"
+[xp] 01:25:24.963 +0.59 dt=318 cpu=241 (thr 240) P=240 E=1 run=247 pgw=23.1 GHz P=1.83 E=1.35 Minst=1498 IPC=3.39 mJ=218 pin=10 rdKB=33760 fpMB=768
+E 24 [iOS-xrem] via=section tracker=0x14851a018 0x7110000000-0x7110082000
+E 24 [iOS-xrem] via=section tracker=0x14851a018 0x7110000000-0x7110082000
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[gdi-shared] session table 0x7027570000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=83 p1=717bc2129d
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=2 p1=717bc210a0
+[unixlib] opengl32 (GL-absent stub table) (module 0x717b300000) -> wow64 table (0x1043ce568)
+D 24 Load module uxtheme.dll (uxtheme.dll-4e14896345bfe479): 7179FA0000
+E 24 [iOS-xrem] via=section tracker=0x14851a018 0x7179fa0000-0x7179fce000
+D 24 Load module rld.dll (rld.dll-cf7de725f5b2e4b2): 7179F70000
+D 24 Load module USERENV.dll (userenv.dll-d2f37a236912f99c): 7179F50000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x7100400000-0x7100401000
+[xp] 01:25:25.281 +0.91 dt=318 cpu=299 (thr 301) P=293 E=6 run=306 pgw=15.3 GHz P=1.77 E=1.67 Minst=1695 IPC=3.21 mJ=231 pin=129 rdKB=3276 fpMB=770
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x717bf00000-0x717bf01000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x71013d4000-0x71013d5000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x71013d4000-0x71013d5000
+[xp] 01:25:25.568 +1.19 dt=287 cpu=293 (thr 291) P=292 E=1 run=295 pgw=0.0 GHz P=1.86 E=1.43 Minst=1783 IPC=3.28 mJ=257 pin=0 rdKB=0 fpMB=772
+[free-delay] #2 release of 0x7102ef0000+0x100000 held for 2000 ms (2 in flight)
+E 24 [iOS-xrem] via=aligned #2 tracker=0x14851a018 0x7102ef0000-0x7102ff0000
+D 24 Load module d3d9-emulated.dll (d3d9-emulated.dll-cd2c723313987afd): 7179BF0000
+[stale-heal]   3 slot(s) in the copy of 0x70ffab0000 (libwow64fex.dll) -> 0x148073294 for peb=0x717ffd0000 (owner=0x0 mapper=0x717ffd0000)
+D 24 Load module winemetal.dll (winemetal.dll-5ddc5096156fc810): 7179BD0000
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000000
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000000 -> 0
+[vkmt] tid=0024 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000040
+[vkmt] tid=0024 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000080
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000080 -> 0
+[vkmt] tid=0024 CreateDevice hAdapter=0x40000040 -> 0 hDevice=0x400000c0
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[win-pos] #1 hwnd=0x2002a after=0x0 flags=4000003c vis={10,10,142,48} surface=0x103dfdc90 rev=ml505 style=04cf0000 visible=0 parent=0x10024
+[win-name] #1 hwnd=0x2002a class='WineD3D_OpenGL' text="" rev=ml853
+[win-pos] #2 hwnd=0x10034 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x103dfdc90 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #2 hwnd=0x10034 class='IME' text="" rev=ml853
+[win-pos] #3 hwnd=0x10034 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x103dfdc90 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #3 hwnd=0x10034 class='IME' text="Default IME" rev=ml853
+[win-pos] #4 hwnd=0x2002a after=0x0 flags=40000018 vis={10,10,142,48} surface=0x103dfdc90 rev=ml505 style=04cf0000 visible=0 parent=0x10024
+[win-name] #4 hwnd=0x2002a class='WineD3D_OpenGL' text="WineD3D fake window" rev=ml853
+0024:err:d3d:wined3d_adapter_gl_init Failed to get a GL context for adapter 02D94530.
+[vkmt] tid=0024 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000100
+[vkmt] tid=0024 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000140
+[vkmt] tid=0024 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000180
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000180 -> 0
+[vkmt] tid=0024 CreateDevice hAdapter=0x40000140 -> 0 hDevice=0x400001c0
+[vmode] synthesized CURRENT = 1416x656 @60Hz
+[vmode] synthesized CURRENT = 1416x656 @60Hz
+[vmode] synthesized CURRENT = 1416x656 @60Hz
+[free-delay] #3 release of 0x7103a00000+0x390000 held for 2000 ms (3 in flight)
+E 24 [iOS-xrem] via=aligned #3 tracker=0x14851a018 0x7103a00000-0x7103d90000
+[free-delay] #4 release of 0x7103d90000+0x390000 held for 2000 ms (4 in flight)
+E 24 [iOS-xrem] via=aligned #4 tracker=0x14851a018 0x7103d90000-0x7104120000
+[free-delay] #5 release of 0x71031f0000+0x810000 held for 2000 ms (5 in flight)
+E 24 [iOS-xrem] via=aligned #5 tracker=0x14851a018 0x71031f0000-0x7103a00000
+[vkmt] tid=0024 DestroyDevice hDevice=0x400001c0 -> 0
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000140 -> 0
+[vmode] synthesized CURRENT = 1416x656 @60Hz
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] box L"Pro Evolution Soccer 2013" / L"Pro Evolution Soccer 2013 has not been installed.": main exe base 00400000 size 0x1861000
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0x84: return into exe at rva 0xe1db54
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0x188: return into exe at rva 0xde5cf
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0x194: return into exe at rva 0xde5d8
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0x1b8: return into exe at rva 0xddc23
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] stack+0x1f4: return into exe at rva 0xe1e35e
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xe1db04: bf 1c ce 4f 01 8d 4c 24 28 c7 84 24 58 01 00 00
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xe1db14: 04 00 00 00 e8 53 f5 ff ff 39 68 18 72 05 8b 40
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xe1db24: 04 eb 03 83 c0 04 8b 8c 24 d0 00 00 00 39 ac 24
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xe1db34: e4 00 00 00 73 07 8d 8c 24 d0 00 00 00 8b 15 14
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xe1db44: c8 9b 01 83 ca 10 52 50 51 53 ff 15 f4 43 3d 01
+0024:err:dialog:madeira_msgbox_origin [msgbox-origin] code rva 0xe1db54: 39 6c 24 40 72 11 8b 44 24 2c 3b c3 74 09 50 e8
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[win-pos] #5 hwnd=0x3002a after=0x0 flags=0000003c vis={147,101,477,406} surface=0x103dfdc90 rev=ml505 style=84c801c4 visible=0 parent=0x10024
+[win-name] #5 hwnd=0x3002a class='#32770' text="" rev=ml853
+[win-pos] #6 hwnd=0x20034 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x103dfdc90 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #6 hwnd=0x20034 class='IME' text="" rev=ml853
+[win-name] #7 hwnd=0x20034 class='IME' text="Default IME" rev=ml853
+[win-name] #8 hwnd=0x3002a class='#32770' text="" rev=ml853
+[win-name] #12 hwnd=0x3002a class='#32770' text="" rev=ml853
+[win-name] #16 hwnd=0x3002a class='#32770' text="" rev=ml853
+[win-name] #20 hwnd=0x3002a class='#32770' text="" rev=ml853
+[win-name] #24 hwnd=0x3002a class='#32770' text="" rev=ml853
+[win-name] #67 hwnd=0x3002a class='#32770' text="Pro Evolution Soccer 2013" rev=ml853
+[win-name] #74 hwnd=0x3003a class='Wine IME' text="" rev=ml853
+[win-pos] #75 hwnd=0x10040 after=0x0 flags=0000001c vis={138,48,190,74} surface=0x0 rev=ml505 style=50030001 visible=0 parent=0x3002a
+[win-name] #75 hwnd=0x10040 class='Button' text="OK" rev=ml853
+[win-pos] #76 hwnd=0x3002a after=0x0 flags=00001967 vis={543,271,872,385} surface=0x10a0d5200 rev=ml505 style=94c801c4 visible=1 parent=0x10024
+[win-name] #76 hwnd=0x3002a class='#32770' text="Pro Evolution Soccer 2013" rev=ml853
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[xp] 01:25:25.861 +1.49 dt=293 cpu=212 (thr 212) P=209 E=2 run=221 pgw=3.8 GHz P=2.02 E=1.34 Minst=1253 IPC=2.95 mJ=231 pin=25 rdKB=2672 fpMB=788
+[launch-view] dismissed reason=surface logs=0
+[xp] 01:25:26.162 +1.79 dt=301 cpu=44 (thr 42) P=3 E=42 run=53 pgw=0.0 GHz P=0.98 E=0.92 Minst=31 IPC=0.77 mJ=3 pin=0 rdKB=0 fpMB=788
+[guest-stk] sp+0x188 0x1481a9304 = libwow64fex.dll+0x17304
+[guest-stk] sp+0x1b0 0x1483754f9 = libwow64fex.dll+0x1e34f9
+[guest-stk] sp+0x1c0 0x1481a9170 = libwow64fex.dll+0x17170
+[guest-stk] sp+0x3c8 0x14829aabc = libwow64fex.dll+0x108abc
+[guest-stk] sp+0x428 0x14829aa40 = libwow64fex.dll+0x108a40
+[guest-stk] sp+0x548 0x14829aa38 = libwow64fex.dll+0x108a38
+[xp] 01:25:26.489 +2.11 dt=326 cpu=41 (thr 41) P=0 E=41 run=54 pgw=0.0 GHz P=0.00 E=0.74 Minst=26 IPC=0.87 mJ=1 pin=0 rdKB=0 fpMB=788
+[footprint] rev=ml358 phys=788 MB (peak 788) internal=540 MB compressed=245 MB external=84 MB reusable=2 MB (cycle=2)
+[hwinput] keyboard focus: program (program cursor)
+[footprint] rev=ml358 phys=787 MB (peak 788) internal=541 MB compressed=245 MB external=84 MB reusable=2 MB (cycle=3)
+[srv-input] btn msg=0x201 at (714,365) hit win=0003002a thread=0x11a02e100
+[srv-input] btn msg=0x201 at (714,365) hit win=0003002a thread=0x11a02e100
+[srv-input] btn msg=0x201 at (714,365) hit win=0003002a thread=0x11a02e100
+[win-pos] #77 hwnd=0x3002a after=0x0 flags=000018bf vis={543,271,872,385} surface=0x103dfdc90 rev=ml505 style=84c801c4 visible=0 parent=0x10024
+[win-name] #77 hwnd=0x3002a class='#32770' text="Pro Evolution Soccer 2013" rev=ml853
+[win-pos] #78 hwnd=0x3002a after=0x0 flags=0000181f vis={543,271,872,385} surface=0x103dfdc90 rev=ml505 style=84c801c4 visible=0 parent=0x10024
+[win-name] #78 hwnd=0x3002a class='#32770' text="Pro Evolution Soccer 2013" rev=ml853
+[win-pos] #79 hwnd=0x3002a after=0x0 flags=0000181f vis={543,271,872,385} surface=0x103dfdc90 rev=ml505 style=84c801c4 visible=0 parent=0x10024
+[win-name] #79 hwnd=0x3002a class='#32770' text="Pro Evolution Soccer 2013" rev=ml853
+[win-pos] #80 hwnd=0x3002a after=0x0 flags=0000181f vis={543,271,872,385} surface=0x103dfdc90 rev=ml505 style=84c801c4 visible=0 parent=0x10024
+[win-name] #80 hwnd=0x3002a class='#32770' text="Pro Evolution Soccer 2013" rev=ml853
+[vfree] ml842 # base=0x7c015e1000 size=0xf000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c015e1000 size=0xf000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c015e1000 size=0xf000 type=0x4000 tid=0024
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=425
+[term-stack] 32-bit sp+000: ret fff8e5ac ntdll.dll+0x4e5ac (an indirect call before it)
+[term-stack] 32-bit sp+004: ret fff6bf50 ntdll.dll+0x2bf50 (a direct call before it)
+[term-stack] 32-bit sp+018: ret 7bee8c4e kernel32.dll+0x18c4e (a direct call before it)
+[term-stack] 32-bit sp+02c: ret 004d8e15 pes2013.exe+0xd8e15 (an indirect call before it)
+[term-stack] 32-bit sp+038: ret 004d9002 pes2013.exe+0xd9002 (a direct call before it)
+[term-stack] 32-bit sp+07c: ret 004d902b pes2013.exe+0xd902b (a direct call before it)
+info:  [d3d9-last] dump (process detach): ring disabled -- set MADEIRA_D3D9_LAST=1 in Documents/madeira-env.txt to record the last 64 D3D9 calls (it costs one emulated locked RMW per call, which is why it is off by default)
+[vfree] ml842 # base=0x7c01461000 size=0xf000 type=0x4000 tid=0024
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=3a p1=710249fc04
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=2 p1=717bc210a0
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x0) syscalls=0 unix_calls=428
+[term-stack] 32-bit sp+090: ret 004d815e pes2013.exe+0xd815e (a direct call before it)
+[term-stack] 32-bit sp+114: ret 7bef40c0 kernel32.dll+0x240c0 (an indirect call before it)
+[term-stack] 32-bit sp+11c: ret fff8f493 ntdll.dll+0x4f493 (an indirect call before it)
+[term-stack] 32-bit sp+120: ret fff8f493 ntdll.dll+0x4f493 (an indirect call before it)
+[term-stack] 32-bit sp+12c: ret fff8f493 ntdll.dll+0x4f493 (an indirect call before it)
+[term-stack] 32-bit sp+140: ret fff8fe44 ntdll.dll+0x4fe44 (a direct call before it)
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0)
+[WineProc] Wine exited with code 0 (caught by longjmp)
+[WineProc] stopping wineserver...
+[01:25:30.573] [INFO] [session] length=16s play=0s frames=0 stalls=0/0s peak=788MB limit=2347MB thermal=serious lpm=0 api=D3D9/DirectDraw/32 res=1416x656 cap=60 game=pes2013
+[frontend] returned to library
+[footprint] rev=ml358 phys=787 MB (peak 788) internal=541 MB compressed=244 MB external=85 MB reusable=5 MB (cycle=4)
+[01:25:32.604] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=761 MB (peak 788) internal=527 MB compressed=233 MB external=87 MB reusable=6 MB (cycle=5)
+[footprint] rev=ml358 phys=761 MB (peak 788) internal=527 MB compressed=233 MB external=88 MB reusable=6 MB (cycle=6)
+[hwinput] keyboard focus: elsewhere (responder)
+[footprint] rev=ml358 phys=766 MB (peak 788) internal=456 MB compressed=309 MB external=110 MB reusable=8 MB (cycle=7)
+[footprint] rev=ml358 phys=767 MB (peak 788) internal=456 MB compressed=309 MB external=110 MB reusable=8 MB (cycle=8)
+[footprint] rev=ml358 phys=767 MB (peak 788) internal=457 MB compressed=309 MB external=111 MB reusable=8 MB (cycle=9)
+[xp] 01:25:41.142 +16.77 dt=288 cpu=65 (thr 66) P=58 E=7 run=71 pgw=8.9 GHz P=1.89 E=1.63 Minst=185 IPC=1.52 mJ=62 pin=55 rdKB=1516 fpMB=767
+[xp] 01:25:41.431 +17.06 dt=289 cpu=63 (thr 63) P=9 E=55 run=65 pgw=0.5 GHz P=1.21 E=1.17 Minst=100 IPC=1.35 mJ=8 pin=3 rdKB=40 fpMB=767
+[xp] 01:25:41.687 +17.31 dt=256 cpu=32 (thr 31) P=0 E=32 run=34 pgw=0.0 GHz P=0.00 E=0.83 Minst=29 IPC=1.10 mJ=1 pin=0 rdKB=0 fpMB=767
+[xp] 01:25:41.959 +17.58 dt=272 cpu=121 (thr 121) P=45 E=77 run=149 pgw=4.5 GHz P=1.96 E=1.33 Minst=163 IPC=0.86 mJ=36 pin=21 rdKB=452 fpMB=767
+[xp] 01:25:42.270 +17.90 dt=311 cpu=28 (thr 28) P=20 E=8 run=35 pgw=0.3 GHz P=1.31 E=1.64 Minst=48 IPC=1.23 mJ=9 pin=2 rdKB=48 fpMB=767
+[01:25:42.600] [xp] 01:25:42.599 +18.22 dt=329 cpu=315 (thr 315) P=44 E=271 run=346 pgw=2.6 GHz P=1.39 E=1.72 Minst=1019 IPC=1.94 mJ=84 pin=24 rdKB=536 fpMB=768

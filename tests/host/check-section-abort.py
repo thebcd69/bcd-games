@@ -53,7 +53,7 @@ def function(head):
 start = src.index('#ifdef WINE_IOS\n/* A thread killed inside an uninterrupted section')
 helpers = src[start:src.index('#endif\n', start) + len('#endif\n')]
 send_request = function('static unsigned int send_request( const struct __server_request_info *req )')
-read_reply = function('static BOOL read_reply_data( void *buffer, size_t size )')
+read_reply = function('static BOOL read_reply_data( void *buffer, size_t size, const char *part )')
 wait_reply = function('static inline unsigned int wait_reply( struct __server_request_info *req )')
 call_unlocked = function('unsigned int server_call_unlocked( void *req_ptr )')
 enter = function('void server_enter_uninterrupted_section( pthread_mutex_t *mutex, sigset_t *sigset )')
@@ -71,6 +71,10 @@ require('if (ios_defer_section_abort()) return STATUS_THREAD_IS_TERMINATING;\n#e
         'send_request: EPIPE outside a section still exits at once')
 require('if (ios_defer_section_abort()) return FALSE;\n#endif\n    /* the server closed the connection; time to die... */\n    abort_thread(0);' in read_reply,
         'read_reply_data: EOF outside a section still exits at once')
+require('if (read_error == EFAULT)' in read_reply and '"[reply-read-fault] part=%s dst=%p bytes=%zu\\n", part, buffer, size' in read_reply
+        and read_reply.index('errno = read_error;') < read_reply.index('server_protocol_perror("read")')
+        and 'sizeof(req->u.reply), "header"' in wait_reply and 'reply_size, "payload"' in wait_reply,
+        'reply read EFAULT distinguishes header and payload and preserves errno')
 require(call_unlocked.index('IOS_SECTION_ABORT') < call_unlocked.index('send_request( req )'),
         'server_call_unlocked: a killed thread sends nothing more')
 require(leave.index('mutex_unlock( mutex );') < leave.index('pthread_sigmask( SIG_SETMASK, sigset, NULL );') < leave.index('abort_thread( 0 );'),

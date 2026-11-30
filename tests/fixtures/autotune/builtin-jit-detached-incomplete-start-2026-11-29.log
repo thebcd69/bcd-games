@@ -1,0 +1,40 @@
+[00:30:28.583] [INFO] Checking entitlements...
+[00:30:28.583] [INFO] [build] v0.1.721 (721)
+[00:30:28.584] [INFO] [device] model=iPhone19,4 idiom=phone os=iOS Version 27.3 (Build 24C5049f) ram=11569MB available=3355MB cores=6
+[00:30:28.584] [INFO] [device] address-map=[0x100178000,0x7180000000) 454GB increased-memory=0 extended-va=0
+[00:30:28.584] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=365d left=364d profile-get-task-allow=1 profile-increased-memory=0 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[00:30:28.591] [INFO] [device] settings: low-power=0 thermal=nominal screen=1398x2034@3.0x max-fps=120 utc-offset=+01:00 free-disk=63GB stikdebug-url=0
+[00:30:28.594] [INFO] [device] gpu="Apple A20 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[00:30:52.680] [INFO] Requesting JIT with Built-in StikJIT...
+[00:31:12.685] [INFO] [autotune] Super Battle Golf: no layer this start (kept 0, candidate [], layer 0 line(s), held back by the player's own keys [], launch file ok)
+[00:31:12.687] [INFO] [bcd] library launch Super Battle Golf: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[00:31:12.783] [INFO] [madeira-dock] launch option 0
+[00:31:12.784] [INFO] [madeira-dock] launch option 0 entry: program=Super Battle Golf.exe arguments="" oslist=windows osarch=64 type=default dlc=0 beta=0 workingDir=0
+[00:31:12.788] [INFO] [dock-launch] friends=0
+[00:31:12.788] [INFO] [dock-launch] user-arguments=0
+[00:31:12.789] [INFO] [dock-launch] image-retire=1
+[00:31:12.789] [INFO] [dock-launch] image-map-guard=1
+[00:31:12.789] [INFO] [dock-offline] enabled=1 network=up request=0 account-saved=0 game-started-online=0
+[00:31:12.792] [INFO] [dock-installers] app=4069520 scripts=0 programs=0
+[00:31:12.837] [INFO] [madeira-dock] starting the host for app 4069520; Valve's client authenticates and authorizes the launch
+[00:31:12.845] [INFO] Running full Wine sequence...
+[00:31:12.845] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100178000,0x7180000000) 454GB available=3302MB low-power=0 thermal=nominal
+[00:31:12.846] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[00:31:12.846] [INFO] [launch-step] d3d9-x64 begin
+[00:31:12.848] [INFO] [launch-step] game-setup begin
+[00:31:12.852] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[00:31:12.852] [INFO] Allocating 896MB JIT pool via debugger...
+[00:31:12.852] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[00:31:12.852] [INFO] [jit-debugger] attached=1 at the pool request
+[00:31:12.852] [INFO] [jit-age] attach age=18s source=enable-jit method=builtin thermal=0
+[00:31:12.852] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[00:31:12.853] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 448MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[00:31:12.853] [ERR] ⚠️ SMALL JIT POOL (448MB) on this launch: expect ~1 s freezes in heavy games. Quit and relaunch the app for a smooth session.
+[00:31:12.854] [INFO] [jit-pool] request A: size=448MB attempt=0 attach-age=18s source=enable-jit method=builtin
+[00:31:13.310] [INFO] [jit-pool] request A answered after 456 ms
+[00:31:13.310] [INFO] RX pool at 0x123b5c000
+[00:31:13.321] [OK] JIT pool ready (debugger still attached).
+[00:31:13.321] [INFO] BRK suspension lasted 0.47s
+[00:31:13.323] [INFO] Detaching debugger...
+[00:31:13.327] [OK] Debugger detached.
+[00:31:13.329] [OK] [early-detach] rev=ml524 took 6 ms

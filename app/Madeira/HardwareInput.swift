@@ -1267,7 +1267,7 @@ final class HardwareInput: ObservableObject {
             // hover while the pointer was pinned and the request stays up, so the route stayed blocked. An app switch ends the lock too:
             // look again a moment later, when a deactivation has arrived.
             if Self.lockEndRelease, wasGranted, !granted, pointerLocked, appActive, baseFocused {
-                lockRefusalLogged = true   // not a refusal: the "iPadOS locks only a full-screen scene" line does not belong here
+                lockRefusalLogged = true   // A previously granted lock ended with Escape.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
                     guard let self, self.pointerLocked, !self.lockGranted, self.appActive, self.baseFocused else { return }
                     self.pointerOver = true
@@ -1280,8 +1280,8 @@ final class HardwareInput: ObservableObject {
         if pointerLocked, !granted, !lockRefusalLogged,
            CACurrentMediaTime() - lockRequestedAt >= Self.lockAnswerWindow {
             lockRefusalLogged = true
-            log("pointer lock requested but not granted by iPadOS (\(Self.sceneShape(scene))): iPadOS locks only "
-                + "a full-screen scene. A program that hides its cursor and draws its own follows the pointer "
+            log("pointer lock requested but not granted by iPadOS (\(Self.sceneShape(scene))). Check whether "
+                + "iPadOS considers this scene full-screen. A program that hides its cursor and draws its own follows the pointer "
                 + "instead (env.MADEIRA_POINTER_FOLLOW=\(followMode.rawValue)); one that reads motion keeps "
                 + "relative moves")
         }
@@ -1812,7 +1812,9 @@ final class HardwareInput: ObservableObject {
     /// in the view, so the program's cursor lagged the pointer by the ratio of
     /// the two sizes and never reached the far edges.
     private func guestPoint(_ p: CGPoint, in view: UIView) -> (x: Int32, y: Int32) {
-        if Self.desktopMode {
+        // TV mode (BCDTVOutputLive.swift): the compositor is laid out on the external display, so a point on the device maps
+        // through the device-view fallback below instead of the compositor's own mapping.
+        if Self.desktopMode && !BCDTVOutputLive.pictureOnTV {
             let w = view.convert(p, to: nil)
             var px: Int32 = 0, py: Int32 = 0
             if winios_desktop_point_from_window(Double(w.x), Double(w.y), &px, &py) != 0 { return (px, py) }
@@ -2432,8 +2434,7 @@ enum PointerLock {
     }
 
     private static func allWindows() -> [UIWindow] {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
+        UIApplication.shared.bcdAppScenes
             .flatMap { $0.windows }
     }
 

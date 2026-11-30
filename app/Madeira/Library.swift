@@ -417,11 +417,15 @@ struct LibraryEntry: Codable, Identifiable {
     /// entry itself says nothing (startServices unset).
     static let rockstarLauncherPrograms: Set<String> = ["playgtav.exe", "playrdr2.exe", "rdr2.exe", "rdr2launcher.exe", "playgtaiv.exe",
                                                        "rockstar-games-launcher.exe"]
+    var canUseRockstarServicesSetting: Bool {
+        startServices == nil && steamAppID == nil && desktop != true
+            && Self.rockstarLauncherPrograms.contains(launchWindowsPath.split(whereSeparator: { $0 == "\\" || $0 == "/" }).last.map { $0.lowercased() } ?? "")
+    }
     var wantsRockstarServices: Bool {
-        guard startServices == nil, steamAppID == nil, desktop != true,
-              Self.rockstarLauncherPrograms.contains(launchWindowsPath.split(whereSeparator: { $0 == "\\" || $0 == "/" }).last.map { $0.lowercased() } ?? "")
-        else { return false }
-        return (MadeiraConfig.gameValue("env.MADEIRA_ROCKSTAR_LOCAL_SERVICES") ?? MadeiraConfig.get("env.MADEIRA_ROCKSTAR_LOCAL_SERVICES")) == "1"
+        guard canUseRockstarServicesSetting else { return false }
+        let key = "env.MADEIRA_ROCKSTAR_LOCAL_SERVICES"
+        let entryValue = MadeiraConfig.parse(config ?? "")[key].flatMap { $0.isEmpty ? nil : $0 }
+        return (MadeiraConfig.gameValue(key) ?? entryValue ?? MadeiraConfig.get(key)) == "1"
     }
     /// ml1163: where startServices writes its batch file, one per entry.
     var servicesScriptPath: String { "C:\\bcd-games\\\(id.uuidString).bat" }
@@ -589,17 +593,21 @@ struct LibraryEntry: Codable, Identifiable {
                 throw LibraryError.message("Pick a working folder that exists on drive C:, for example C:\\Games\\Some Game.")
             }
         }
-        // validate() is the last step of a launch that can refuse it
-        // (ContentView.launchLibraryEntry), so the services batch is written
-        // here: a batch that cannot be written stops the launch with a message.
-        if let script = servicesScript {
-            guard let url = Self.hostURL(ofWindowsPath: servicesScriptPath) else { return }
-            do {
-                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try script.write(to: url, atomically: true, encoding: .utf8)
-            } catch {
-                throw LibraryError.message("\(servicesScriptPath) could not be saved: \(error.localizedDescription)")
-            }
+        // The local Rockstar option can come from the launch profile or Auto-Tune.
+        // ContentView prepares that batch once the effective profile is exported.
+        if !canUseRockstarServicesSetting { try prepareServicesScript() }
+    }
+
+    func prepareServicesScript() throws {
+        guard let script = servicesScript else { return }
+        guard let url = Self.hostURL(ofWindowsPath: servicesScriptPath) else {
+            throw LibraryError.message("\(servicesScriptPath) is unavailable.")
+        }
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try script.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            throw LibraryError.message("\(servicesScriptPath) could not be saved: \(error.localizedDescription)")
         }
     }
 
@@ -1624,7 +1632,7 @@ final class LibraryModel: ObservableObject {
 
     /// The view controller a question goes on: the front scene's key window's, past what it already presents.
     private static func topController() -> UIViewController? {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
         var top = scene?.keyWindow?.rootViewController
         while let presented = top?.presentedViewController, !presented.isBeingDismissed { top = presented }
@@ -1850,6 +1858,10 @@ final class LibraryModel: ObservableObject {
                 // (no error box, and auto-tune reads the end as the player's quit).
                 DispatchQueue.global(qos: .userInitiated).async { _ = wine_session_dock_game_quit(Int32(bitPattern: status)) }
             }
+        case .cleanExitAfterHostCrash(let file, let lived):
+            endedByDockGame = true
+            LogStore.shared.log("[dock-clean-end] \(file) quit normally after \(Int(lived)) s and the Dock host crashed during shutdown. Ending the session.")
+            DispatchQueue.global(qos: .userInitiated).async { _ = wine_session_dock_game_quit(0) }
         }
     }
     /// madeira-bcd (round 580, BCD Dock: the launch failed and no game ran): the host finished with a failure and Valve's
@@ -2174,6 +2186,9 @@ enum GameConfigNotes {
                            + "(and it only changes a program that another program starts, not the one BCD starts first)")
             } else if key == "env.MADEIRA_SPAWN_SWAP", value.trimmingCharacters(in: .whitespaces).isEmpty {
                 out.append("env.MADEIRA_SPAWN_SWAP has no value; write it as env.MADEIRA_SPAWN_SWAP = launcher.exe=game.exe")
+            } else if value.range(of: #"^(?:[+-]?[0-9]+|0[xX][0-9a-fA-F]+)[ \t]+.*\benv\.(?:MADEIRA|BCD)_[A-Z0-9_]+[ \t]*="#,
+                                  options: .regularExpression) != nil {
+                out.append("The value for \(key) appears to contain another setting. Put each setting on its own line.")
             }
         }
         return out
@@ -2797,7 +2812,7 @@ enum LibraryKeyboard {
     static func show() {
         // MADEIRA_FRONTEND_KEYBOARD=0: the game view's own keyboard instead.
         if !MadeiraConfig.flag("MADEIRA_FRONTEND_KEYBOARD") { MetalBackedView.toggleKeyboard(); return }
-        guard window == nil, let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) else { return }
+        guard window == nil, let scene = UIApplication.shared.bcdAppScenes.first(where: { $0.activationState == .foregroundActive }) else { return }
         previous = scene.windows.first(where: { $0.isKeyWindow })
         let w = LibraryKeyboardWindow(windowScene: scene)
         w.windowLevel = .normal + 102; w.backgroundColor = .clear

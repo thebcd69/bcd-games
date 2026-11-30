@@ -95,6 +95,9 @@ else:
           'if (!e || strcmp( e, "1" ) || !access( path, R_OK )) return path;' in func('nls_extra_path'))
     check('it logs [nls-extra] (16 lines at most) and, log only, [nls-missing] for a code page not found (8 at most)',
           'reports++ < 16' in func('nls_extra_path') and 'missing_reports++ < 8' in src and '"[nls-missing] code page %u has no table' in src)
+    check('the missing-table message uses the same optional table lookup as the loader',
+          'extra = nls_extra_candidate( build_dir ? build_dir : data_dir, name );' in src
+          and 'extra ? "available with env.MADEIRA_NLS_EXTRA = 1" : "unavailable"' in src)
     bridge = Path(os.environ.get('NLS_BRIDGE') or (root / 'app/Madeira/WineProcessBridge.m')).read_text()
     check('the switch ends with the session (WineProcessBridge.m unsets it; a later game must not see the tables)',
           'unsetenv("MADEIRA_NLS_EXTRA");' in bridge)
@@ -124,6 +127,11 @@ int main(int argc, char **argv)
 {
     unsigned i;
     data_dir = argv[1]; build_dir = NULL;
+    char *available = nls_extra_candidate( data_dir, "c_936" );
+    char *absent = nls_extra_candidate( data_dir, "c_10000" );
+    printf( "candidate936=%s\ncandidate10000=%s\n", available ? "available" : "unavailable", absent ? "available" : "unavailable" );
+    free( available );
+    free( absent );
     show( "cp1252", NLS_SECTION_CODEPAGE, 1252 );
     show( "cp437", NLS_SECTION_CODEPAGE, 437 );
     show( "cp936", NLS_SECTION_CODEPAGE, 936 );
@@ -137,7 +145,7 @@ int main(int argc, char **argv)
     for (i = 0; i < 40; i++) { char *p = get_nls_file_path( NLS_SECTION_CODEPAGE, 936 ); free( p ); }
     return 0;
 }
-'''.replace('@FUNCS@', func('nls_extra_path') + '\n' + func('get_nls_file_path'))
+'''.replace('@FUNCS@', func('nls_extra_candidate') + '\n' + func('nls_extra_path') + '\n' + func('get_nls_file_path'))
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp).resolve()
         d = tmp / 'app'
@@ -164,6 +172,7 @@ int main(int argc, char **argv)
             same = {k: base + '/' + v for k, v in (('cp1252', 'c_1252.nls'), ('cp437', 'c_437.nls'), ('cp936', 'c_936.nls'),
                     ('cp932', 'c_932.nls'), ('cp1254', 'c_1254.nls'), ('cp999', 'c_999.nls'), ('casemap', 'l_intl.nls'),
                     ('sortkeys', 'sortdefault.nls'), ('nfc', 'normnfc.nls'), ('idna', 'normidna.nls'))}
+            same.update(candidate936='available', candidate10000='unavailable')
             for value in (None, '', '0', 'yes', '11', ' 1', '1 '):
                 got, err = run(value)
                 check('switch %s: every path is the one it always was, and nothing is logged' % ('unset' if value is None else repr(value)),

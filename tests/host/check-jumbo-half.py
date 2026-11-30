@@ -251,5 +251,94 @@ check("the catalog documents env.MADEIRA_JUMBO_HALF (default 0; values 0, 1, 2)"
       'ConfigOption(key: "env.MADEIRA_JUMBO_HALF", title: "Give a too-large probe reservation half its size", '
       'kind: .int, defaultValue: "0"' in cat and '2 (build 652)' in cat)
 
+if cc:
+    init = src[src.index("void ios_jumbo_holdback_init( void )"):]
+    init = init[:init.index("\n}\n") + 3]
+    hold = r'''
+#include <assert.h>
+#include <errno.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+
+typedef uint64_t mach_vm_address_t, mach_vm_size_t;
+typedef unsigned mach_msg_type_number_t, natural_t;
+typedef void *task_info_t, *vm_region_recurse_info_t;
+typedef struct { int unused; } vm_region_submap_info_data_64_t;
+typedef struct { mach_vm_address_t min_address, max_address; } task_vm_info_data_t;
+#define TASK_VM_INFO 1
+#define TASK_VM_INFO_COUNT 4
+#define VM_REGION_SUBMAP_INFO_COUNT_64 1
+#define KERN_SUCCESS 0
+#ifndef MAP_NORESERVE
+# define MAP_NORESERVE 0
+#endif
+#define MB (1ull << 20)
+#define FLOOR 0x100000000ull
+#define CEILING 0x458000000ull
+static uintptr_t ios_jumbo_hold_base;
+static size_t ios_jumbo_hold_keep, ios_jumbo_hold_size;
+static unsigned attempts;
+static int no_room, off;
+static int mach_task_self(void) { return 1; }
+static long long madeira_cfg_int(const char *key, long long fallback)
+{
+    return !off && !strcmp(key, "jumbo-mb") ? 1536 : fallback;
+}
+static int task_info(int task, int kind, task_info_t info, unsigned *count)
+{
+    *(task_vm_info_data_t *)info = (task_vm_info_data_t){ FLOOR, CEILING };
+    return KERN_SUCCESS;
+}
+static int mach_vm_region_recurse(int task, mach_vm_address_t *base, mach_vm_size_t *size,
+                                 natural_t *depth, vm_region_recurse_info_t info, unsigned *count)
+{
+    if (*base <= FLOOR) {
+        *base = FLOOR;
+        *size = 0x3e8000000ull - FLOOR;
+        return KERN_SUCCESS;
+    }
+    if (*base < CEILING) {
+        *base = no_room ? 0x438000000ull : 0x448000000ull;
+        *size = CEILING - *base;
+        return KERN_SUCCESS;
+    }
+    return 1;
+}
+static void *anon_mmap_tryfixed(void *start, size_t size, int prot, int flags)
+{
+    attempts++;
+    if ((uintptr_t)start < FLOOR || (uintptr_t)start > CEILING - size) return MAP_FAILED;
+    assert(prot == PROT_NONE);
+    return start;
+}
+@INIT@
+int main(int argc, char **argv)
+{
+    off = !strcmp(argv[1], "off");
+    no_room = !strcmp(argv[1], "no-room");
+    ios_jumbo_holdback_init();
+    if (off || no_room) return attempts != 0 || ios_jumbo_hold_size != 0;
+    return !(attempts == 1 && ios_jumbo_hold_base == 0x3e8000000ull &&
+             ios_jumbo_hold_size == 1536 * MB);
+}
+'''.replace("@INIT@", init)
+    with tempfile.TemporaryDirectory() as tmp:
+        hold_c, hold_exe = Path(tmp) / "hold.c", Path(tmp) / "hold"
+        hold_c.write_text(hold)
+        result = subprocess.run([cc, "-Wall", "-Werror", str(hold_c), "-o", str(hold_exe)],
+                                capture_output=True, text=True)
+        check("the production holdback initializer compiles", result.returncode == 0)
+        if result.returncode:
+            print(result.stderr[-2000:])
+        else:
+            for mode in ("limited", "no-room", "off"):
+                result = subprocess.run([str(hold_exe), mode], capture_output=True, text=True)
+                check("the opt-in holdback considers only the real task map (" + mode + ")", result.returncode == 0)
+                if result.returncode:
+                    print(result.stderr[-2000:])
+
 print("PASS: jumbo half" if ok else "FAILED: jumbo half")
 sys.exit(0 if ok else 1)

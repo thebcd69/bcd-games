@@ -78,7 +78,7 @@ import UIKit
     /// pixels (iPhone 13 Pro: 18 MB; SE: 6 MB; iPad Pro 13-inch: 34 MB). Enough for Home's art and
     /// a screen of the library to be there when the player switches between them.
     static var budget: Int {
-        let screen = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first
+        let screen = UIApplication.shared.bcdAppScenes.map(\.screen).first
         let pixels = screen.map { $0.nativeBounds.width * $0.nativeBounds.height } ?? 1170 * 2532
         return Int(pixels * 4 * 1.5)
     }

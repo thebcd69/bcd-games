@@ -88,6 +88,12 @@ final class MetalHostView: UIView {
         metalLayer.drawableSize = CGSize(width: 800, height: 600)
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    /// TV mode (BCDTVOutputLive.swift): an external display shows the game while it is shown here, and mirrors the device
+    /// otherwise (the library, Dock's home). Without an external display this changes nothing.
+    override var isHidden: Bool {
+        didSet { if isHidden != oldValue { BCDTVOutputLive.pictureShown(!isHidden) } }
+    }
 }
 
 /// Touches on the game view outside the on-screen controls reach the program as
@@ -328,6 +334,23 @@ final class MetalBackedView: UIView {
     /// is logged when the result changes.
     private func applyDisplayMode(reason: String) {
         guard let w = window else { return }
+        if let tv = BCDTVOutputLive.window {
+            // TV mode (BCDTVOutputLive.swift): the picture fills the external display in the session's Fit / Aspect / Fill /
+            // Stretch; the compositor's frame is the TV's bounds (compositorFrame) and the desktop rect is the same rect.
+            let g = GameSurfaceLayout.rect(guest: guestSize(), aspect: drawableAspect(), bounds: tv.bounds, mode: effectiveDisplayMode())
+            let r = CGRect(x: g.minX, y: g.minY, width: max(g.width, 1), height: max(g.height, 1))
+            MetalHostView.shared.frame = r
+            winios_set_desktop_rect(r.minX, r.minY, r.width, r.height, 1)
+            let guest = guestSize(), mode = effectiveDisplayMode()
+            let line = String(format: "mode=%@ guest=%.0fx%.0f tv=%.0fx%.0f -> rect=(%.0f,%.0f %.0fx%.0f)",
+                              mode.rawValue, guest.width, guest.height, tv.bounds.width, tv.bounds.height,
+                              r.minX, r.minY, r.width, r.height)
+            if line != Self.lastApplied {
+                Self.lastApplied = line
+                fputs("[display] apply reason=\(reason) \(line)\n", stderr)
+            }
+            return
+        }
         let r = gameRect()
         MetalHostView.shared.frame = convert(r, to: w)
         // The desktop compositor lays the guest display out in the same rect,
@@ -367,6 +390,47 @@ final class MetalBackedView: UIView {
     ]
     static func observeModeChanges() { _ = observers }
 
+    /// The frame (in its window's points) the Windows compositor lays the guest display out in: this view's game area on the
+    /// device, or the external display's bounds in TV mode (the compositor is then in the TV's window).
+    private func compositorFrame(in w: UIWindow) -> CGRect {
+        if let tv = BCDTVOutputLive.window { return tv.bounds }
+        return convert(surfaceArea, to: w)
+    }
+
+    /// TV mode (BCDTVOutputLive.swift): the picture went to an external display or came back. The live view lays it out
+    /// again and shows or hides its "on the TV" line.
+    static func tvChanged() {
+        guard let v = keyboardTarget else { return }
+        v.updateTVNote()
+        v.setNeedsLayout()
+        v.layoutIfNeeded()
+        refreshDisplayMode(reason: BCDTVOutputLive.window == nil ? "tv-off" : "tv-on")
+    }
+
+    /// While the game is on an external display, a quiet line where it would be on the device; made the first time.
+    private var tvNote: UILabel?
+
+    private func updateTVNote() {
+        let onTV = BCDTVOutputLive.window != nil
+        if onTV && tvNote == nil {
+            let note = UILabel()
+            note.text = "Playing on the external display.\nThe touch controls work here; drag to move the pointer."
+            note.numberOfLines = 0
+            note.textAlignment = .center
+            note.font = .preferredFont(forTextStyle: .footnote)
+            note.textColor = UIColor(white: 1, alpha: 0.45)
+            note.isUserInteractionEnabled = false
+            insertSubview(note, at: 0)
+            tvNote = note
+        }
+        tvNote?.isHidden = !onTV
+        if onTV, let note = tvNote {
+            let area = surfaceArea.insetBy(dx: 24, dy: 24)
+            let size = note.sizeThatFits(CGSize(width: max(area.width, 1), height: .greatestFiniteMagnitude))
+            note.frame = CGRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height)
+        }
+    }
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
         guard let w = window else { return }   // detach: leave the host be
@@ -384,16 +448,18 @@ final class MetalBackedView: UIView {
             v = s.superview
         }
         let host = MetalHostView.shared
-        if host.superview !== w {
+        let home = BCDTVOutputLive.window ?? w   // TV mode: the picture stays on the external display
+        if host.superview !== home {
             host.removeFromSuperview()
-            w.addSubview(host)
+            home.addSubview(host)
         }
         FoldTabletop.shared.attach(to: self)
         applyDisplayMode(reason: "attach")
+        updateTVNote()
         // S2 desktop mode: the winios compositor renders the wine virtual
         // desktop aspect-fit inside THIS placeholder's area, exactly like
         // the games' Metal layer — never over the whole phone screen.
-        let full = convert(surfaceArea, to: w)
+        let full = compositorFrame(in: w)
         winios_set_compositor_frame(full.minX, full.minY, full.width, full.height)
         if BCDDuoFeatures.active, LibraryModel.shared.activeEntry?.desktop == true,
            !LibraryModel.shared.desktopHome {
@@ -417,7 +483,8 @@ final class MetalBackedView: UIView {
         if let w = window {
             FoldTabletop.shared.update()
             applyDisplayMode(reason: "layout")
-            let full = convert(surfaceArea, to: w)
+            if tvNote != nil { updateTVNote() }
+            let full = compositorFrame(in: w)
             winios_set_compositor_frame(full.minX, full.minY, full.width, full.height)
             if BCDFoldable.active { BCDFoldableLive.layoutPass(self, in: w) }   // madeira-bcd foldable (experimental, BCDFoldableLive.swift): only on the foldable iPhone with its switch on; re-frames the control window when the scene's size changes without a rotation
         }
@@ -476,6 +543,10 @@ final class MetalBackedView: UIView {
     private let F_MDOWN: UInt32 = 0x20, F_MUP: UInt32 = 0x40
 
     private var touchPointerMode: Bool { InputSettings.shared.touchMode }
+    /// TV mode (BCDTVOutputLive.swift): the game is on an external display, so nothing is under a finger on the device. Tap to
+    /// click and the direct launch's Windows touch give way to the trackpad path below (drag moves the pointer, tap clicks);
+    /// mouse-look and a desktop session's trackpad stay as they are.
+    private var onTV: Bool { BCDTVOutputLive.window != nil }
 
     private func tmResetGesture() {
         tmDownPoints.removeAll()
@@ -740,8 +811,8 @@ final class MetalBackedView: UIView {
         if !padGesture && padBegins(touches, event) { padGesture = true }   // madeira-bcd (2026-11-20): iPhone Duo's touchpad below the fold
         let pad = padGesture
         guard let touches = pad ? touches : tmgFilter(touches, .began) else { return }
-        if touchPointerMode && !pad { touchModeBegan(touches); return }
-        guard pad || desktopMode || !InputSettings.shared.directTouch else {
+        if touchPointerMode && !pad && !onTV { touchModeBegan(touches); return }
+        guard pad || onTV || desktopMode || !InputSettings.shared.directTouch else {
             guard let t = touches.first else { return }
             let (x, y) = mapTouch(t)
             winios_post_touch_down(x, y)
@@ -789,8 +860,8 @@ final class MetalBackedView: UIView {
         if HardwareInput.shared.interceptTouches(touches, event, .moved) { return }
         let pad = padGesture   // madeira-bcd (2026-11-20): iPhone Duo's touchpad below the fold
         guard let touches = pad ? touches : tmgFilter(touches, .moved) else { return }
-        if touchPointerMode && !pad { touchModeMoved(touches, event); return }
-        guard pad || desktopMode || !InputSettings.shared.directTouch else {
+        if touchPointerMode && !pad && !onTV { touchModeMoved(touches, event); return }
+        guard pad || onTV || desktopMode || !InputSettings.shared.directTouch else {
             guard let t = touches.first else { return }
             let (x, y) = mapTouch(t)
             winios_post_touch_move(x, y)
@@ -874,8 +945,8 @@ final class MetalBackedView: UIView {
         let pad = padGesture   // madeira-bcd (2026-11-20): iPhone Duo's touchpad below the fold, until its last finger lifts
         defer { if pad && activeTouches(event).isEmpty { padGesture = false } }
         guard let touches = pad ? touches : tmgFilter(touches, .ended) else { return }
-        if touchPointerMode && !pad { touchModeEnded(touches, event); return }
-        guard pad || desktopMode || !InputSettings.shared.directTouch else {
+        if touchPointerMode && !pad && !onTV { touchModeEnded(touches, event); return }
+        guard pad || onTV || desktopMode || !InputSettings.shared.directTouch else {
             guard let t = touches.first else { return }
             let (x, y) = mapTouch(t)
             winios_post_touch_up(x, y)
@@ -922,8 +993,8 @@ final class MetalBackedView: UIView {
         let pad = padGesture   // madeira-bcd (2026-11-20): iPhone Duo's touchpad below the fold; a cancel ends the gesture
         defer { if pad { padGesture = false } }
         guard let touches = pad ? touches : tmgFilter(touches, .cancelled) else { return }
-        if touchPointerMode && !pad { touchModeCancelled(touches); return }
-        guard pad || desktopMode || !InputSettings.shared.directTouch else {
+        if touchPointerMode && !pad && !onTV { touchModeCancelled(touches); return }
+        guard pad || onTV || desktopMode || !InputSettings.shared.directTouch else {
             guard let t = touches.first else { return }
             let (x, y) = mapTouch(t)
             winios_post_touch_up(x, y)
@@ -1576,10 +1647,21 @@ struct ContentView: View {
         // before the launch is set up, so nothing after it can stop the start and leave the account held. Any other entry goes straight on.
         guard BCDSteamDesktopLive.preLaunch(&entry, retry: { startLibraryEntry($0) }) else { return }
         entry.configureLaunch()
-        if BCDEpic.enabled { BCDEpic.shared.applyLaunch(entry) }   // madeira-bcd (2026-10-22): an Epic game's signed-in start goes through BCD Host (BCDEpicStart.swift)
         // madeira-bcd: the game's own options (LibraryBCD.swift); this run's
         // log is named below, by upstream's rule (the program a launch starts).
-        BCDLaunch.applyLibrary(entry, sessionLog: false)
+        let launchLayer = BCDLaunch.applyLibrary(entry, sessionLog: false)
+        if entry.canUseRockstarServicesSetting && !BCDSteamDesktopLive.isSession(entry) {
+            do { try entry.prepareServicesScript() }
+            catch {
+                unsetenv("MADEIRA_CFG_GAME")
+                library.error = error.localizedDescription
+                logStore.log("[launch-preflight] local services script failed: \(error.localizedDescription)", level: .error)
+                return
+            }
+            entry.configureLaunch()
+            if entry.wantsRockstarServices { logStore.log("[rockstar-services] prepared local batch from the launch profile") }
+        }
+        if BCDEpic.enabled { BCDEpic.shared.applyLaunch(entry, launchLayer: launchLayer) }
         exportBCDDesktopProfile(entry)
         if let line = DesktopGDISection.apply(entry) { logStore.log(line) }
         // This run's log under the program's name too (Documents/logs). A Steam game started
@@ -3154,7 +3236,7 @@ enum TouchControlsHost {
     private static var window: ControlsWindow?
 
     static func attach() {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         guard let scene = scenes.first(where: { $0.activationState == .foregroundActive })
                         ?? scenes.first else { return }
         if window == nil {

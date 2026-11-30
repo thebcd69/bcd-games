@@ -391,6 +391,7 @@ BRIDGE_H = r'''
 #include <unistd.h>
 static void run_blocks(NSFileManager *fm, NSString *bundlePath, NSString *prefix, NSString *sys32Dir, BOOL use_arm64ec)
 {
+    const BOOL dualMsiLinked = NO;  /* The notification here concerns only fresh runtime DLL selection. */
 @BLOCK@
 }
 int main(int argc, char **argv)

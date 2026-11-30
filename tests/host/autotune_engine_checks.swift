@@ -209,6 +209,92 @@ struct AutoTuneEngineChecks {
                 == [AutoTuneSignal(has: ["[present] ml1175"]), AutoTuneSignal(has: ["[present] ml1175"], sinceLaunch: true)],
                "sinceLaunch keeps a signal of its own")
 
+        // Round 722. FRBZJT answered A and stopped later. An unanswered B is a different case.
+        let jitWait = "jit-pool-request-unanswered"
+        let jitRules = rules.filter { $0.id == jitWait }
+        let jitSignals = AutoTuneEngine.signals(jitRules)
+        let jitStart = "[jit-pool] path: debugger (attached at the pool request)\n[jit-age] attach age=4s\n"
+        let poolA = "[jit-pool] request A: size=512MB attempt=0 attach-age=4s source=game method=builtin\n"
+        let replyA = "[jit-pool] request A answered after 700 ms\n"
+        let poolB = "[jit-pool] request B: size=256MB attempt=0 attach-age=5s source=game method=builtin\n"
+        let replyB = "[jit-pool] request B answered after 700 ms\n"
+        let poolC = "[jit-pool] request C: size=367MB attempt=- attach-age=29s source=enable-jit method=builtin\n"
+        let replyC = "[jit-pool] request C answered after 500 ms\n"
+        func pendingJIT(_ lines: String) -> Bool {
+            let scan = AutoTuneLogScanner(signals: jitSignals)
+            scan.feed(Data(lines.utf8))
+            scan.finish()
+            let end = AutoTuneSessionEnd(sawProcess: true, quitRequested: false, seconds: 3, killed: false)
+            return AutoTuneEngine.report(end, scan, rules: jitRules, signals: jitSignals).matched.contains(jitWait)
+        }
+        expect(pendingJIT(jitStart + poolA), "an unanswered A still matches the JIT waiting rule")
+        expect(!pendingJIT(jitStart + poolA + replyA), "a stop after a reply to A is not an unanswered request")
+        expect(pendingJIT(jitStart + poolA + replyA + poolB), "a later unanswered B remains visible after A's reply")
+        expect(pendingJIT(jitStart + poolA + replyA + poolB + replyA), "a reply to A cannot complete B")
+        expect(!pendingJIT(jitStart + poolA + replyA + poolB + replyB), "a stop after the reply to B does not match")
+        expect(pendingJIT(jitStart + poolA + "[prev-tail] " + replyA), "a quoted earlier reply does not answer the current JIT request")
+        expect(pendingJIT(jitStart + poolA + replyA + poolC), "a later request for region C remains unanswered")
+        expect(!pendingJIT(jitStart + poolA + replyA + poolC + replyC), "the answer for region C clears it")
+
+        let wildFault = "x86-wild-fault-diag"
+        let wildRules = rules.filter { $0.id == wildFault }
+        let wildSignals = AutoTuneEngine.signals(wildRules)
+        let wowChild = "[wow-window] session armed: a 32-bit process is expected\n"
+        let pc32 = "wine: Unhandled page fault on read access to BF800000 at address 0162BC23 (thread 0024), starting debugger...\n"
+        let pc64 = "wine: Unhandled page fault on read access to 0000000000000000 at address 00000070FC9CA5D8 (thread 0110), starting debugger...\n"
+        func wildFaultMatches(_ lines: String) -> Bool {
+            let scan = AutoTuneLogScanner(signals: wildSignals)
+            scan.feed(Data(lines.utf8))
+            scan.finish()
+            let end = AutoTuneSessionEnd(sawProcess: true, quitRequested: false, seconds: 3, killed: false)
+            return AutoTuneEngine.report(end, scan, rules: wildRules, signals: wildSignals).matched.contains(wildFault)
+        }
+        expect(!wildFaultMatches(wowChild + pc64), "a WOW child cannot make a 64-bit fault 32-bit")
+        expect(wildFaultMatches(wowChild + pc32), "the 32-bit fault retains the dump recommendation")
+        expect(wildFaultMatches(wowChild + pc64 + pc32), "a separate 64-bit fault cannot hide a 32-bit fault")
+        expect(!wildFaultMatches(wowChild + pc32 + "[bcd] library launch Game: avx=0\n" + pc64), "a past launch's fault does not count")
+
+        let wowThreshold = "wow-window-min-free-gb"
+        let wowRules = rules.filter { $0.id == wowThreshold }
+        let wowSignals = AutoTuneEngine.signals(wowRules)
+        let reserveFailure = "BOOT FAILED at stage 'guest-window-reserve'\n"
+        func refusedVA(_ free: Int) -> String {
+            "[wow-window] refused: map too small (\(free) MB free VA; a window needs 4096 MB plus MADEIRA_WOW_MIN_FREE_GB=8 left over)\n"
+        }
+        func wowThresholdMatches(_ lines: String) -> Bool {
+            let scan = AutoTuneLogScanner(signals: wowSignals)
+            scan.feed(Data((lines + reserveFailure).utf8))
+            scan.finish()
+            let end = AutoTuneSessionEnd(sawProcess: true, quitRequested: false, seconds: 3, killed: false)
+            return AutoTuneEngine.report(end, scan, rules: wowRules, signals: wowSignals).matched.contains(wowThreshold)
+        }
+        expect(!wowThresholdMatches(refusedVA(6143)), "4 GiB plus 2 GiB cannot fit in 6143 MiB")
+        expect(wowThresholdMatches(refusedVA(6144)), "6144 MiB reaches the threshold")
+        expect(wowThresholdMatches(refusedVA(6488) + refusedVA(4869)), "one observed attempt could fit with lower threshold")
+        let oldRefusal = "[wow-window] refused: map too small (7.2 GB free VA; a window needs 4096 MB plus MADEIRA_WOW_MIN_FREE_GB=8 left over)\n"
+        expect(wowThresholdMatches(oldRefusal), "a legacy refusal without the MB measurement keeps the existing rule")
+        expect(!wowThresholdMatches(refusedVA(6488) + "[bcd] library launch Game: avx=0\n" + refusedVA(4869)),
+               "an earlier launch's free VA cannot qualify the current attempt")
+
+        let qwave = "qwave-dll-optin-main-import"
+        let qwaveRules = rules.filter { $0.id == qwave }
+        let qwaveSignals = AutoTuneEngine.signals(qwaveRules)
+        let qwaveImport = "0024:err:module:import_dll Library QWAVE.DLL (which is needed by L\"C:\\game\\discord_partner_sdk.dll\") not found\n"
+        let mainLoader = "0024:err:module:loader_init Importing dlls for L\"C:\\game\\Game.exe\" failed, status c0000135\n"
+        let reporterLoader = "00a8:err:module:loader_init Importing dlls for L\"C:\\game\\CrashReportClient.exe\" failed, status c0000135\n"
+        func qwaveMatches(_ lines: String) -> Bool {
+            let scan = AutoTuneLogScanner(signals: qwaveSignals)
+            scan.feed(Data(lines.utf8))
+            scan.finish()
+            let end = AutoTuneSessionEnd(sawProcess: true, quitRequested: false, seconds: 3, killed: false)
+            return AutoTuneEngine.report(end, scan, rules: qwaveRules, signals: qwaveSignals).matched.contains(qwave)
+        }
+        expect(qwaveMatches(qwaveImport + mainLoader), "the same thread's missing import and loader exit offer qwave")
+        expect(!qwaveMatches(qwaveImport + reporterLoader), "another thread's loader error cannot blame the qwave import")
+        expect(!qwaveMatches(mainLoader + qwaveImport), "an import after the loader error cannot cause it")
+        expect(!qwaveMatches(qwaveImport + "[bcd] library launch Another game: avx=0\n" + mainLoader),
+               "qwave evidence from another launch does not count")
+
         // 12b. The quit line freezes the crash evidence seen so far.
         let qsig: [AutoTuneSignal] = []
         let crashFirst = AutoTuneLogScanner(signals: qsig)

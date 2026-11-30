@@ -15,7 +15,7 @@ WAEQRS, 9B60CH = 5VGNK5, E07N6M = JVFX4W, W7Z1Y7, RHF21M ...). The cause is Stik
    never comes back), "[jit-age] ... method= thermal=", the trail record's context (method, attach age, source, LiveContainer, iOS, footprint), and a
    main-queue watch that says "[jit-brk-wait]" and puts JITRequestRules.stalledWords on the starting screen when 30 s passed (only if the main
    thread still runs: G10 saw a UI line 20 s into a stalled request, A2/A4/A5 say nothing runs; the line tells which).
-3. The player's words (MemoryRights.poolStopWords) name the two risk factors the data shows.
+3. The next-start notice (MemoryRights.poolStopWords) covers any stop before the pool was ready. It points to Settings and Logs.
 
 1. Swift, JITRequestRules compiled and driven. 2. The trail with a context compiled and driven. 3. Source pins and the preview's copies.
 """
@@ -195,10 +195,10 @@ require(swift_words(rules, 'static let waitWords = ') == swift_words(preview, 's
 
 # ------------------------------------------------------------------ the player's words
 words = swift_words(rights, 'static let poolStopWords = ')
-require(words.startswith('Last time BCD stopped while JIT was being set up for the game: its JIT memory request did not come back. ')
-        and 'StikDebug stops answering far more often when the phone is hot' in words and 'The built-in way answers these requests faster than StikDebug.' in words
-        and 'press Play soon after JIT turns on' in words,
-        'MemoryRights.poolStopWords keeps its first sentence and its advice and names the heat state')
+require(words.startswith('Last time BCD stopped before its JIT memory was ready for the game. ')
+        and 'Check Settings › JIT, then try starting the game again.' in words
+        and 'send a log from Settings › Logs' in words and 'request did not come back' not in words,
+        'MemoryRights.poolStopWords describes incomplete setup and points to the JIT settings and logs')
 require('python3 tests/host/check-jit-pool-wait.py' in workflow, 'CI runs this check')
 
 print(f'\n{"PASS" if failures == 0 else "FAIL"}: jit pool wait ({failures} failure(s))')

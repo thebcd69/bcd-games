@@ -275,12 +275,15 @@ enum JITShortcutFile {
     /// needed and blocks until Madeira is back (or `timeout` passes). Nothing draws
     /// yet at that point, so the moment in the background is safe.
     nonisolated static func restoreBlocking(timeout: TimeInterval = 30) {
+        LogStore.shared.log("[jit-shortcut] launch restore check begin")
         let finished = DispatchSemaphore(value: 0)
         DispatchQueue.main.async {
             MainActor.assumeIsolated { shared.restoreIfNeeded { finished.signal() } }
         }
         if finished.wait(timeout: .now() + timeout) == .timedOut {
             LogStore.shared.log("[jit-shortcut] done did not return within \(Int(timeout)) s; continuing", level: .error)
+        } else {
+            LogStore.shared.log("[jit-shortcut] launch restore check complete")
         }
     }
 

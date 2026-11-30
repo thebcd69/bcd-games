@@ -73,6 +73,9 @@ ENGINE_BOUND |= {"BCDHUDLive.swift", "BCDSessionRecorderLive.swift", "BCDScreens
 # The screen orientation lock (BCDOrientation.swift: the choice, the rule and the UIKit lock, built into the preview; its
 # engine side BCDOrientationLive.swift, which names LibraryEntry and MadeiraConfig, stays out).
 ENGINE_BOUND |= {"BCDOrientationLive.swift"}
+# TV mode (BCDTVOutput.swift: the external display's scene and window, built into the preview; its engine side
+# BCDTVOutputLive.swift, which names MetalHostView and MadeiraConfig, stays out).
+ENGINE_BOUND |= {"BCDTVOutputLive.swift"}
 
 # The in-game layer (BCDSession.swift and its views): its engine side stays out; its screens are
 # -BCDTab ingame-menu|starting|overlay, with variants (app/BCDPreview/BCDPreviewSession.swift).

@@ -713,7 +713,7 @@ static unsigned int send_request( const struct __server_request_info *req )
  * Read data from the reply buffer; helper for wait_reply.
  * Returns FALSE only when a killed thread's exit is deferred (iOS).
  */
-static BOOL read_reply_data( void *buffer, size_t size )
+static BOOL read_reply_data( void *buffer, size_t size, const char *part )
 {
     int ret;
 
@@ -730,13 +730,19 @@ static BOOL read_reply_data( void *buffer, size_t size )
         if (errno == EPIPE) break;
 #ifdef WINE_IOS
         {
+            int read_error = errno;
             int bad_fd = ntdll_get_thread_data()->reply_fd;
             void *teb = NtCurrentTeb();
             uint64_t x18_val;
             __asm__ volatile("mov %0, x18" : "=r"(x18_val));
             dprintf(STDERR_FILENO, "[Wine FATAL] read_reply_data: reply_fd=%d teb=%p x18=0x%llx errno=%d fd_socket=%d\n",
-                    bad_fd, teb, (unsigned long long)x18_val, errno, fd_socket);
+                    bad_fd, teb, (unsigned long long)x18_val, read_error, fd_socket);
+            if (read_error == EFAULT)
+                dprintf( STDERR_FILENO, "[reply-read-fault] part=%s dst=%p bytes=%zu\n", part, buffer, size );
+            errno = read_error;
         }
+#else
+        (void)part;
 #endif
         server_protocol_perror("read");
     }
@@ -757,9 +763,9 @@ static BOOL read_reply_data( void *buffer, size_t size )
  */
 static inline unsigned int wait_reply( struct __server_request_info *req )
 {
-    if (!read_reply_data( &req->u.reply, sizeof(req->u.reply) )) return STATUS_THREAD_IS_TERMINATING;
+    if (!read_reply_data( &req->u.reply, sizeof(req->u.reply), "header" )) return STATUS_THREAD_IS_TERMINATING;
     if (req->u.reply.reply_header.reply_size &&
-        !read_reply_data( req->reply_data, req->u.reply.reply_header.reply_size ))
+        !read_reply_data( req->reply_data, req->u.reply.reply_header.reply_size, "payload" ))
         return STATUS_THREAD_IS_TERMINATING;
     return req->u.reply.reply_header.error;
 }

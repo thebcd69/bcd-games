@@ -245,14 +245,15 @@ enum AutoTune {
     // MARK: Hooks
 
     /// H1, BCDLaunch.applyLibrary after applyExtras: a tuned game's lines go under its own file.
-    static func exportLayer(for entry: LibraryEntry) {
+    @discardableResult
+    static func exportLayer(for entry: LibraryEntry) -> [String: String] {
         guard enabled, eligible(entry), isOn(entry.windowsPath) else {
             // Round 707 (agent M1 S6; Spider-Man Remastered XDV91N: a verdict named its next lines and the next start had none, and the log
             // could not say why): a game auto-tune knows but whose own switch is off says so.
             if enabled, eligible(entry), !state(entry.windowsPath).attempts.isEmpty {
                 LogStore.shared.log("[autotune] \(entry.title): auto-tune is off for this game: no layer this start")
             }
-            return
+            return [:]
         }
         let path = entry.windowsPath
         // Night round 2026-11-11 (agent T3 S7): the verdict about the last session of this game may still be being written. The lead did
@@ -280,7 +281,7 @@ enum AutoTune {
                                     + "\(layer.count) line(s), held back by the player's own keys \(held), launch file "
                                     + (launchURL == nil ? "unavailable" : "ok") + ")")
             }
-            return
+            return [:]
         }
         let profile = GameProfile(windowsPath: path)
         var own = profile.text
@@ -310,8 +311,10 @@ enum AutoTune {
             setenv("MADEIRA_CFG_GAME", launch.path, 1)
             LogStore.shared.log("[autotune] \(entry.title): this session adds \(lines.joined(separator: "; "))"
                                 + (s.candidateRule.map { " (trying \($0))" } ?? ""))
+            return MadeiraConfig.parse(text)
         } catch {
             LogStore.shared.log("[autotune] \(entry.title): the launch file could not be written, the game runs without its lines", level: .error)
+            return [:]
         }
     }
 

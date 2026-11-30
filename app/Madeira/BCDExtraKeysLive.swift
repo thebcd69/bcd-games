@@ -68,7 +68,7 @@ final class BCDExtraKeysWindow: UIWindow {
 
     func show() {
         guard window == nil,
-              let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+              let scene = UIApplication.shared.bcdAppScenes
                 .first(where: { $0.activationState == .foregroundActive }) else { return }
         let w = BCDExtraKeysWindow(windowScene: scene)
         w.windowLevel = .normal + 103   // over the keyboard window (+102) and the touch controls (+101)

@@ -1310,6 +1310,19 @@ static BOOL g_desk_rect_set;
 #define WINIOS_PX_TO_PT_Y (g_px_to_pt_y > 0 ? g_px_to_pt_y : g_px_to_pt)
 static CGRect g_comp_frame;              /* presentation area (window coords), from Swift */
 static BOOL g_comp_frame_set;
+/* TV mode (BCDTVOutput.swift, 2026-11-26): the external display's window while a TV shows the game; nil = the app's own key
+ * window (the device's screen), as always. The compositor lives in the same window as the game's Metal host view. */
+static __weak UIWindow *g_picture_window;
+
+/* main thread only. The window the compositor goes in: the TV's while TV mode has one, else the key window as before. */
+static UIWindow *winios_host_window(void) {
+    UIWindow *tv = g_picture_window;
+    if (tv) return tv;
+    for (UIWindow *w in UIApplication.sharedApplication.windows) {
+        if (w.isKeyWindow) return w;
+    }
+    return UIApplication.sharedApplication.windows.firstObject;
+}
 
 /* Library.swift (round 625, the owner's item 29): 1 when this is a Windows desktop session (the compositor draws the windows,
  * title bars included; in a game session BCD shows the swapchain's picture alone, so a frame is never seen), and the shown
@@ -1411,6 +1424,25 @@ void winios_set_compositor_frame(double x, double y, double w, double h) {
         g_comp_frame_set = YES;
         winios_layout_compositor();
     });
+}
+
+/* TV mode (BCDTVOutputLive.swift): the compositor follows the game's picture into the external display's window (`window`
+ * non-NULL) and back to the device's key window (NULL). Swift sends the new frame (winios_set_compositor_frame) right after. */
+void winios_set_picture_window(void *window) {
+    UIWindow *w = (__bridge UIWindow *)window;
+    dispatch_block_t move = ^{
+        g_picture_window = w;
+        if (!g_compositor_view) return;
+        UIWindow *target = winios_host_window();
+        if (!target || g_compositor_view.superview == target) return;
+        [g_compositor_view removeFromSuperview];
+        [target addSubview:g_compositor_view];
+        fprintf(stderr, "[winios] compositor moved to the %s\n", w ? "external display" : "device's screen");
+        fflush(stderr);
+        winios_layout_compositor();
+    };
+    if (NSThread.isMainThread) move();
+    else dispatch_async(dispatch_get_main_queue(), move);
 }
 
 /* Library front end (Library.swift): a desktop session's compositor view sits
@@ -1667,11 +1699,7 @@ static void winios_ensure_compositor(void) {
      * Metal layer (2026-07-06 Thumper regression). */
     if (!desk && !winios_game_windows_enabled()) return;
     if (!desk) {
-        UIWindow *win = nil;
-        for (UIWindow *w in UIApplication.sharedApplication.windows) {
-            if (w.isKeyWindow) { win = w; break; }
-        }
-        if (!win) win = UIApplication.sharedApplication.windows.firstObject;
+        UIWindow *win = winios_host_window();
         if (!win) return;
         if (!g_layers) g_layers = [NSMutableDictionary new];
         if (!g_px_rects) g_px_rects = [NSMutableDictionary new];
@@ -1696,11 +1724,7 @@ static void winios_ensure_compositor(void) {
         }
         return;
     }
-    UIWindow *win = nil;
-    for (UIWindow *w in UIApplication.sharedApplication.windows) {
-        if (w.isKeyWindow) { win = w; break; }
-    }
-    if (!win) win = UIApplication.sharedApplication.windows.firstObject;
+    UIWindow *win = winios_host_window();
     if (!win) return;
     g_layers = [NSMutableDictionary new];
     g_px_rects = [NSMutableDictionary new];

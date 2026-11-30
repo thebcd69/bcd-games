@@ -361,7 +361,7 @@ struct BCDLiveFrontEnd: View {
     /// Native setup/OS-owned prompts suspend shell input. Their permission flows stay on screen.
     private var externalPromptVisible: Bool {
         if jit.showSetup { return true }
-        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+        for scene in UIApplication.shared.bcdAppScenes {
             for window in scene.windows {
                 var controller = window.rootViewController
                 while let current = controller {

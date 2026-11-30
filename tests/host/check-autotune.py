@@ -91,7 +91,7 @@ HOOKS = {
         'AutoTune.enabled && AutoTune.isOn(windowsPath) && AutoTune.state(windowsPath).status == "found"   // madeira-bcd: BCD\'s interface shows a tuned game; off, nothing is read',
     ],
     "LibraryBCD.swift": [
-        "if AutoTune.enabled { AutoTune.exportLayer(for: entry) }",
+        "let launchLayer = AutoTune.enabled ? AutoTune.exportLayer(for: entry) : [:]",
         # BCDGameRekey (build 635): a game whose path changes (a move to or from an external drive) keeps its Auto-tune state file
         # and switch; files and keys are moved, nothing of Auto-tune runs.
         "(AutoTune.stateURL(old), AutoTune.stateURL(new))] {",
@@ -279,7 +279,7 @@ NOT_FROM_LAYER = {"metalfx-upscale", "fps-limit", "env.MADEIRA_PAD_MODE", "pool"
 LINE = re.compile(r"^([A-Za-z0-9._-]+) = (\S.*)$")
 FIELDS = {"id", "lines", "priority", "all", "any", "none", "outcomes", "session", "api", "ramMinMB", "ramMaxMB",
           "minStage", "maxStage", "maxBuild", "imageMaxMB", "exeMaxMB", "exeMinMB", "memoryMinPct", "upgrade", "listUpgrade", "listUpgradeFailure", "noRetry", "reason",
-          "evidence", "fixedIn", "noFix", "evaluateWhenRan", "ranOnly", "swapCapHit", "partialUserKeys", "bcCensusMinPct", "lead", "whenPlayed"}
+          "evidence", "fixedIn", "noFix", "evaluateWhenRan", "ranOnly", "swapCapHit", "partialUserKeys", "bcCensusMinPct", "lead", "whenPlayed", "unansweredJITPoolRequest", "requires32BitFaultPC", "wowFreeVAMinMB", "requiresObservedFrames", "requiresQwaveLoaderThread"}
 ids = [r["id"] for r in rules]
 check("rule ids are unique", len(ids) == len(set(ids)))
 for r in rules:
@@ -310,6 +310,15 @@ for r in rules:
     if "swapCapHit" in r and r["swapCapHit"] is not True:
         # Round 630 (agent T2 S12): a rule that needs the swap file to have reached its cap says true; there is no "false".
         bad.append("swapCapHit is true when present")
+    if "unansweredJITPoolRequest" in r and r["unansweredJITPoolRequest"] is not True:
+        bad.append("unansweredJITPoolRequest is true when present")
+    if "requires32BitFaultPC" in r and r["requires32BitFaultPC"] is not True:
+        bad.append("requires32BitFaultPC is true when present")
+    if "wowFreeVAMinMB" in r and (type(r["wowFreeVAMinMB"]) is not int or r["wowFreeVAMinMB"] < 4096):
+        bad.append("wowFreeVAMinMB is at least the 4096 MB window")
+    for k in ("requiresObservedFrames", "requiresQwaveLoaderThread"):
+        if k in r and r[k] is not True:
+            bad.append(f"{k} is true when present")
     if r.get("exeMinMB") is not None and r.get("exeMaxMB") is not None and r["exeMinMB"] > r["exeMaxMB"]:
         bad.append("exeMinMB above exeMaxMB")
     for k in ("memoryMinPct", "bcCensusMinPct"):

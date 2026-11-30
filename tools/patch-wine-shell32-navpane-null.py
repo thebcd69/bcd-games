@@ -11,9 +11,8 @@ window is destroyed `navpane_on_wm_destroy` calls INameSpaceTreeControl2_TreeUna
 of the aarch64 shell32.dll of build 651. Only the folder-window process dies, when the player closes the window; the Desktop and the game go on. The code adds
 `if (!This->navpane.pnstc2) return TRUE;`, the guard the function needs on Windows too for a failed create.
 
-WHERE THIS REACHES: nothing yet. The crashing binary is the COMMITTED 64-bit shell32.dll (app/Madeira/aarch64-windows/shell32.dll, the Explorer's), no CI step
-rebuilds it, and the i386 farm's shell32 never shows the crash. build/wine-pe/build-modules.sh can rebuild shell32 for arm64ec-windows only; the aarch64 set has
-no build script. So this script is for whoever rebuilds the committed shell32 (see the night-round note W-WINE.md, A4-S5); no CI step applies it.
+tools/build-wine-fresh-dlls.sh applies this to the pinned Wine source and packages the ARM64 rebuild as shell32-navpane.dll.
+MADEIRA_SHELL32_NAVPANE=1 selects the rebuild for the native ARM64 links for that session.
 Idempotent; fails by name when the function moved.
 Usage: patch-wine-shell32-navpane-null.py WINE-DIR | path/to/wine/dlls/shell32/ebrowser.c
 """

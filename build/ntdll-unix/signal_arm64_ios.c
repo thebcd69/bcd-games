@@ -2680,7 +2680,7 @@ static void ios_ajan2_entry_fail( const arm_thread_state64_t *st, uintptr_t teb,
     static volatile uint64_t last_rip;
     uint64_t frame = st->__x[28], rip = 0, rsp = 0, gbase = 0, ret = 0, pc = __darwin_arm_thread_state64_get_pc( *st );
     char nrip[120], nret[120], before[112], at[112], call[112];
-    int n, wow32;
+    int n, wow32, ret_read = 0;
 
     if (reports >= 2 || !ios_ajan2_pc_is_jit( pc )) return;
     if (frame < 0x100000 || frame >= 0x800000000000ULL ||
@@ -2711,14 +2711,15 @@ static void ios_ajan2_entry_fail( const arm_thread_state64_t *st, uintptr_t teb,
         if (gbase)
         {
             uint32_t r32 = 0;
-            if (ios_ajan2_read( gbase + rsp, &r32, 4 )) ret = r32;
+            ret_read = ios_ajan2_read( gbase + rsp, &r32, 4 );
+            if (ret_read) ret = r32;
         }
     }
     else
     {
         ios_ajan2_name( nrip, sizeof(nrip), rip );
-        if (ios_ajan2_read( rsp, &ret, 8 )) ios_ajan2_name( nret, sizeof(nret), ret );
-        else snprintf( nret, sizeof(nret), "(stack unreadable)" );
+        ret_read = ios_ajan2_read( rsp, &ret, 8 );
+        if (ret_read) ios_ajan2_name( nret, sizeof(nret), ret );
     }
 
     dprintf( STDERR_FILENO,
@@ -2735,14 +2736,18 @@ static void ios_ajan2_entry_fail( const arm_thread_state64_t *st, uintptr_t teb,
         ios_ajan2_hexdump( before, sizeof(before), gbase + rip - 32, 32 );
         ios_ajan2_hexdump( at, sizeof(at), gbase + rip, 16 );
         dprintf( STDERR_FILENO, "[entry-fail]   guest bytes -32..-1: %s| +0..+15: %s\n", before, at );
-        if (ret >= 32)
+        /* madeira-bcd 2026-11-29: a small return word can be read even when no preceding bytes can be dumped. */
+        if (!ret_read)
+            dprintf( STDERR_FILENO, "[entry-fail]   [RSP] not readable (RSP=0x%llx)\n", (unsigned long long)rsp );
+        else if (ret < 32)
+            dprintf( STDERR_FILENO, "[entry-fail]   [RSP]=0x%llx %s (preceding bytes unavailable)\n",
+                     (unsigned long long)ret, nret );
+        else
         {
             ios_ajan2_hexdump( call, sizeof(call), gbase + ret - 32, 32 );
             dprintf( STDERR_FILENO, "[entry-fail]   [RSP]=0x%llx %s  bytes before it (the call): %s\n",
                      (unsigned long long)ret, nret, call );
         }
-        else
-            dprintf( STDERR_FILENO, "[entry-fail]   [RSP] not readable (RSP=0x%llx)\n", (unsigned long long)rsp );
     }
     if (kind == 2)
     {
@@ -8029,31 +8034,28 @@ skip_reclaim_band: ;
                                 dprintf(STDERR_FILENO, "[mach_exc] lr PE: %s+0x%llx (va=0x%llx)\n",
                                         ios_pe_module_name(mod), (unsigned long long)(va - mod),
                                         (unsigned long long)va);
-                            /* [nullfp-probe] When the fault is #arm64x_check_call with x11=0,
-                             * the EC indirect-call TARGET is null. The caller pattern is
-                             *   lr-0x1c: adrp xN, PAGE ;  lr-0xc: ldr x11,[xN,#OFF] ;  lr-4: blr x8
-                             * Decode adrp+ldr to recover the target-global address, then read it
-                             * from BOTH the pool COPY and the PE mapping. pool==0 && PE!=0 => the
-                             * pool copy's .data was never relocated/synced (same class as the NLS
-                             * casemap bug); both==0 => the static-init that populates it never ran. */
+                            /* [nullfp-probe] Read the target global for the adjacent ADRP/LDR
+                             * pair in the ARM64EC caller (GMSNZ4). An intervening instruction
+                             * could change the base register. Compare the pool and PE values
+                             * only when the pair identifies the same address. */
                             if (cnt <= 3 && va && (uintptr_t)state.__x[11] == 0 &&
                                 (uintptr_t)state.__lr >= 0x100000000ULL)
                             {
                                 uint64_t lr_rva = va - mod;
                                 uint64_t pool_base = (uint64_t)state.__lr - lr_rva;
-                                uint64_t w_adrp = 0, w_ldr = 0;   /* round 626 (P S8): the caller's code read checked, as everything below */
-                                int code_ok = ios_exc_read64( (uint64_t)state.__lr - 0x1c, &w_adrp ) && ios_exc_read64( (uint64_t)state.__lr - 0xc, &w_ldr );
-                                uint32_t adrp_i = code_ok ? (uint32_t)w_adrp : 0;   /* lr-0x1c */
-                                uint32_t ldr_i  = code_ok ? (uint32_t)w_ldr : 0;    /* lr-0xc  */
+                                uint64_t adrp_pc = (uint64_t)state.__lr - 0x10;
+                                uint64_t pair = 0;
+                                int code_ok = ios_exc_read64( adrp_pc, &pair );
+                                uint32_t adrp_i = (uint32_t)pair, ldr_i = (uint32_t)(pair >> 32);
+                                unsigned base_reg = adrp_i & 31;
                                 int is_adrp = ((adrp_i >> 24) & 0x9f) == 0x90;
-                                int is_ldr  = ((ldr_i  >> 22) & 0x3ff) == 0x3e5; /* LDR imm,64 unsigned */
-                                if (is_adrp && is_ldr)
+                                int is_ldr  = ((ldr_i >> 22) & 0x3ff) == 0x3e5 && (ldr_i & 31) == 11;
+                                if (code_ok && is_adrp && is_ldr && base_reg != 31 && base_reg == ((ldr_i >> 5) & 31))
                                 {
                                     int64_t immlo = (adrp_i >> 29) & 0x3;
                                     int64_t immhi = (adrp_i >> 5) & 0x7ffff;
                                     int64_t imm = (immhi << 2) | immlo;
                                     if (imm & (1LL << 20)) imm |= ~((1LL << 21) - 1);
-                                    uint64_t adrp_pc = (uint64_t)state.__lr - 0x1c;
                                     uint64_t page = (adrp_pc & ~0xfffULL) + ((uint64_t)imm << 12);
                                     uint64_t off  = (uint64_t)((ldr_i >> 10) & 0xfff) << 3;
                                     uint64_t g_pool = page + off;
@@ -8070,7 +8072,7 @@ skip_reclaim_band: ;
                                 }
                                 else
                                     dprintf(STDERR_FILENO,
-                                        "[nullfp-probe] caller not adrp+ldr: adrp_i=0x%08x ldr_i=0x%08x lr_rva=0x%llx mod=%s\n",
+                                        "[nullfp-probe] no verified adjacent adrp+ldr: adrp_i=0x%08x ldr_i=0x%08x lr_rva=0x%llx mod=%s\n",
                                         adrp_i, ldr_i, (unsigned long long)(va - mod), ios_pe_module_name(mod));
                             }
                         }
@@ -16061,7 +16063,8 @@ static void bus_handler( int signal, siginfo_t *siginfo, void *sigcontext )
                     static unsigned long wr_seen, wr_healed;
                     /* madeira-bcd (S19 step 1): env.MADEIRA_ALIAS_HONOR_PROT = 1 leaves an executable alias alone, see above */
                     int aliased = ios_alias_honor_prot_on() && ios_addr_in_exec_alias( (uintptr_t)siginfo->si_addr );
-                    int stripped = (is_write && (want & PROT_WRITE) && !aliased &&
+                    /* A negative result means Wine does not own a tracked view at this address. */
+                    int stripped = (is_write && want > 0 && (want & PROT_WRITE) && !aliased &&
                                     host_prot >= 0 && !(host_prot & VM_PROT_WRITE));
                     ++wr_seen;
                     if (wr_seen <= 12 || (wr_seen % 4096) == 0)

@@ -822,7 +822,7 @@ struct BCDTouchLayoutPicker: View {
 /// clear of the notch, the Dynamic Island and the home indicator.
 enum BCDTouchSafeArea {
     @MainActor static func insets() -> EdgeInsets {
-        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        let windows = UIApplication.shared.bcdAppScenes.flatMap(\.windows)
         let i = (windows.first { $0.isKeyWindow } ?? windows.first)?.safeAreaInsets ?? .zero
         return EdgeInsets(top: i.top, leading: i.left, bottom: i.bottom, trailing: i.right)
     }

@@ -1,0 +1,821 @@
+[08:38:18.413] [INFO] Checking entitlements...
+[08:38:18.414] [INFO] [build] v0.1.721 (721)
+[08:38:18.414] [INFO] [device] model=iPhone18,1 idiom=phone os=iOS Version 27.0.1 (Build 24A446) ram=11722MB available=6120MB cores=6
+[08:38:18.414] [INFO] [device] address-map=[0x102c20000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[08:38:18.415] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=5d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[08:38:18.424] [INFO] [device] settings: low-power=0 thermal=nominal screen=1206x2622@3.0x max-fps=120 utc-offset=+07:00 free-disk=9GB stikdebug-url=0
+[08:38:18.427] [INFO] [device] gpu="Apple A19 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[08:39:00.009] [INFO] Requesting JIT with Built-in StikJIT...
+[08:39:02.759] [INFO] [bcd-ui] play local
+[08:39:02.784] [INFO] [bcd] library launch tlou-i.exe: avx=1 wine-vcrt=0 nvidia=1 game-config=1 metalfx=off lc=0
+[08:39:02.878] [INFO] Session log: logs/tlou-i.exe-2026-11-27_08-39-02.txt
+[08:39:02.901] [INFO] Running full Wine sequence...
+[08:39:02.901] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x102c20000,0x8000000000) 512GB available=8156MB low-power=0 thermal=nominal
+[08:39:02.904] [INFO] [game-cfg] d3d12-binding-tier=3 d3d12-device9=1 d3d12-fl-12-1=1 d3d12-pipeline-library=1 d3d12-pso-cached-blob=1 d3d12-typed-uav-load=1 dxil-loop-guard=0ce675ed7672ae5c,f29c8ad0554fb5d1,04433266053a3aea,fab3cc183c227c6c dxil-target-latest=1 encoder-labels=1 env.MADEIRA_BIG_HINT_EXACT=3 env.MADEIRA_CAGE_RELEASE=2 env.MADEIRA_DIALOG_CODE_DUMP=1 env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_GDI_SHARED_SECTION=1 env.MADEIRA_JUMBO_CODE_DUMP=1 env.MADEIRA_MFC_DOCK=1 env.MADEIRA_NVAPI_DEVICE_ID=2544 env.MADEIRA_SWAP_HEAT=1 env.MADEIRA_WOW_MIN_FREE_GB=2 env.MADEIRA_X64_IMAGE_NOCOPY=1 heap-backing=2 lossless-scaling=1 low-graphics-tip=1 mempool-mb=4096 msc-unbounded-retry=1 pso-lazy-libs=1 pso-placeholder=1 quiet-log=1 replay-split=1 swap-mb=2048 swap-min-mb=1 swap-mode=2 view-census=1 vram-mb=2304
+[08:39:02.904] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/D3D12
+[08:39:02.910] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[08:39:02.910] [INFO] Allocating 896MB JIT pool via debugger...
+[08:39:02.910] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[08:39:02.910] [INFO] [jit-debugger] attached=1 at the pool request
+[08:39:02.911] [INFO] [jit-age] attach age=1s source=enable-jit method=builtin thermal=0
+[08:39:02.911] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[08:39:02.913] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 592MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[08:39:02.913] [INFO] [jit-pool] request A: size=592MB attempt=0 attach-age=1s source=enable-jit method=builtin
+[08:39:03.623] [INFO] [jit-pool] request A answered after 709 ms
+[08:39:03.623] [INFO] RX pool at 0x148000000
+[08:39:03.638] [OK] JIT pool ready (debugger still attached).
+[08:39:03.638] [INFO] BRK suspension lasted 0.73s
+[08:39:03.645] [OK] Debugger detached.
+[08:39:03.647] [OK] [early-detach] rev=ml524 took 6 ms
+[08:39:03.651] [INFO] Starting wineserver...
+[phase] wine-start             t+  0.769s rev=ml526
+[08:39:03.679] [wineserver] send_client_fd: fd=39 handle=0x3a2 msg_fd_unix=36 proc=0020 tid=0000
+[swap] ml1150 app: helper memory takes more (env.MADEIRA_POOL_MORE)
+[swap] ml1150 pool: regions of 512 MB, guard margin 1024 MB
+[swap] ml1150 pool: 8 x 512 MB registered, extension exited
+[swap] ml1150 pool: memory-pressure source with BCD's own limit events apart
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   d3d12-fl-12-1 = 1
+[game-cfg]   d3d12-device9 = 1
+[game-cfg]   replay-split = 1
+[game-cfg]   d3d12-binding-tier = 3
+[game-cfg]   d3d12-pipeline-library = 1
+[game-cfg]   quiet-log = 1
+[game-cfg]   encoder-labels = 1
+[game-cfg]   dxil-loop-guard = 0ce675ed7672ae5c,f29c8ad0554fb5d1,04433266053a3aea,fab3cc183c227c6c
+[game-cfg]   view-census = 1
+[game-cfg]   lossless-scaling = 1
+[game-cfg]   low-graphics-tip = 1
+[madeira-env] game MADEIRA_X64_IMAGE_NOCOPY=1
+[madeira-env] game MADEIRA_BIG_HINT_EXACT=3
+[WineProc] Target exe: C:\The Last of Us\tlou-i.exe (bundle=arm64ec-windows)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] MADEIRA_MFC_DOCK=1: an ARM64EC session already links MFC into system32: nothing linked into sysx64
+[cage] holdback NOT reserved (MADEIRA_CAGE_RELEASE=2): 0x7200000000+0x1ffff0000 is free for the guest band and the host from the start; its first page stays a guard
+[swap] ml1150 pool: 8 regions, taking more (MADEIRA_POOL_MORE): takes stop below 1024 MB available (now 8206 MB) or at critical system pressure; reservations under the file's floor: off, 0 KB; FEX arena: off (MADEIRA_POOL_MARGIN_MB, MADEIRA_POOL_MIN_KB, MADEIRA_POOL_FEX)
+[valloc] ml959 # base=0x7125000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[swap] ml1077 backed 0x73ffdf0000+0x200000 (whole reservation, ml1257) (file off 8796093022208 MB): 2 MB in 1 extents, peak 2 MB, 0 refused
+[valloc] ml959 # base=0x73ffdf0000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x73fffd0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x73fffd0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x73fffe0000 master=37 reply=43/44 wait=45/46 rev=ml586
+[08:39:04.252] [fdtrace] pipes tid=0000 peb=0x73fffe0000 master=37 reply=43/44 wait=45/46 rev=ml586
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7547 MB + phys_footprint=644 MB = 8192 MB (hw.memsize says 11722 MB)
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+ml985: map_image_view size=0x8451000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x100010000..0x73fffeffff
+ml985: preferred base 0x140000000+0x8451000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x8454000 rev=ajan5-motor
+[x64-image] L"\\??\\C:\\The Last of Us\\tlou-i.exe" 0x12b090000+0x8451000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[x64-image] #1 0x12b090000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #2 0x12b090000+0x291c000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #3 0x12d9ac000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #4 0x12d9ac000+0x4000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #5 0x133220000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] image 0x73ffcc0000+0x130000 (ntdll.dll) → pool 0x148004000 used=0x13c000/0x25000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x148004000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7125000320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0x73fffe0000
+[nls-getptr] type=11 id=850 peb=0x73fffe0000
+[window] 0x7048000000..0x7400000000 regions=31 occupied=3616 MB of 15232 MB free=11663 MB maxhole=8168 MB@0x7200004000 rev=ml787 (periodic)
+[jit-pool] image 0x73fe890000+0x421000 (libarm64ecfex.dll) → pool 0x14813f000 used=0x56b000/0x25000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14813f000)
+[jit-pool] image 0x73fe760000+0x130000 (ucrtbase.dll) → pool 0x148568000 used=0x69c000/0x25000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x148568000)
+[jit-pool] image 0x73fe6a0000+0xc0000 (kernel32.dll) → pool 0x14869c000 used=0x764000/0x25000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14869c000)
+[jit-pool] image 0x73fe3b0000+0x2f0000 (kernelbase.dll) → pool 0x148764000 used=0xa64000/0x25000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x148764000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[swap] ml1077 backed 0x7125960000+0x100000 (whole reservation, ml1257) (file off 8796093022210 MB): 3 MB in 2 extents, peak 3 MB, 0 refused
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x73fffe0000
+[window] 0x12b08c000..0x7905000000 regions=75906 occupied=458199 MB of 490911 MB free=53271 MB maxhole=20560 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 4 MB in 3 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +8 MB, largest free gap 16376 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=716 MB (peak 716) internal=715 MB compressed=0 MB external=85 MB reusable=11 MB (cycle=1)
+[swap] ml1077 backed 0x7125dd0000+0x24c000 (whole reservation, ml1257) (file off 8796093022211 MB): 5 MB in 3 extents, peak 5 MB, 0 refused
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module tlou-i.exe (tlou-i.exe-dbd56cc461b8b9c5): 12B090000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 73FFCC0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x73fffe0000
+[nls-getptr] type=11 id=850 peb=0x73fffe0000
+[jit-pool] image 0x73fe230000+0x120000 (winmm.dll) → pool 0x148a68000 used=0xb8c000/0x25000000 tramp+0x4000
+[copy-verify] winmm.dll: OK, 9 .text pages executable (copy @0x148a68000)
+D 24 Load module WINMM.dll (winmm.dll-115ae751355fb7b9): 73FE230000
+D 24 Load module user32.dll (user32.dll-7d4349728057d260): 73FE010000
+D 24 Load module gdi32.dll (gdi32.dll-c5970f8a59a953f3): 73FDF20000
+D 24 Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): 73FDE70000
+[swap] ml1077 backed 0x7126050000+0x100000 (whole reservation, ml1257) (file off 8796093022213 MB): 6 MB in 4 extents, peak 6 MB, 0 refused
+[file-fail] ml665 #39 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\The Last of Us\WININET.dll
+E 24 [iOS-xins] tracker=0x14850dfd8 WININET.dll sec=0x73fd5e0000-0x73fd61b029
+E 24 [iOS-xins] tracker=0x14850dfd8 WININET.dll sec=0x73fd620000-0x73fd620f90
+D 24 Load module WININET.dll (wininet.dll-7ef66a985cac5fca): 73FD5D0000
+E 24 [iOS-xins] tracker=0x14850dfd8 WININET.dll sec=0x73fd5e0000-0x73fd61b029
+E 24 [iOS-xins] tracker=0x14850dfd8 WININET.dll sec=0x73fd620000-0x73fd620f90
+E 24 [img-map] ml710 #19 intervals-only WININET.dll base=0x73fd5d0000
+[copy-verify] bcrypt.dll: OK, 4 .text pages executable (copy @0x14a41c000)
+[x64-image] L"\\??\\C:\\The Last of Us\\GFSDK_Aftermath_Lib.x64.dll" 0x73fc720000+0x240000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] L"\\??\\C:\\windows\\system32\\VCRUNTIME140_1.dll" 0x73fc3a0000+0xc000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 73FBDC0000
+[x64-image] L"\\??\\C:\\The Last of Us\\bink2w64.dll" 0x73fbd50000+0x69000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[copy-verify] cfgmgr32.dll: OK, 4 .text pages executable (copy @0x14b264000)
+[x64-image] L"\\??\\C:\\The Last of Us\\steam_api64.dll" 0x73fb600000+0x294000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+D 24 Add image SMC interval: 73FB601000 - 73FB7A7000
+D 24 Add image SMC interval: 73FB7A7000 - 73FB883000
+D 24 Add image SMC interval: 73FB601000 - 73FB7A7000
+D 24 Add image SMC interval: 73FB7A7000 - 73FB883000
+[x64-image] L"\\??\\C:\\The Last of Us\\EOSSDK-Win64-Shipping.dll" 0x73fa130000+0x139d000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+D 24 Load module EOSSDK-Win64-Shipping.dll (eossdk-win64-shipping.dll-d8c76b2c634e016e): 73FA130000
+[gdi-shared] session table 0x71262d0000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-getptr] type=11 id=10000 peb=0x73fffe0000
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:ios_eager_delay_resolve [ec-eager-delay:ldrload] L"WININET.dll" -> secur32.dll: resolved=10 failed=0
+0024:err:module:ios_eager_delay_resolve [ec-eager-delay:ldrload] L"WININET.dll" -> crypt32.dll: resolved=7 failed=0
+0024:err:module:ios_eager_delay_resolve [ec-eager-delay:ldrload] L"WININET.dll" -> iphlpapi.dll: resolved=1 failed=0
+E 24 [iOS-xrem] via=protect tracker=0x14850dfd8 0x73fb874000-0x73fb875000
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x73f9350000 size=0x1000 type=0x3000 protect=0x40
+E 24 [iOS-xrem] via=section tracker=0x14850dfd8 0x71264e0000-0x71264e1000
+E 24 [iOS-xrem] via=section tracker=0x14850dfd8 0x71264e0000-0x71264e1000
+E 24 [iOS-xrem] via=section tracker=0x14850dfd8 0x71264e0000-0x71264e1000
+E 24 [iOS-xrem] via=section tracker=0x14850dfd8 0x71264e0000-0x71264e1000
+E 24 [iOS-xrem] via=section tracker=0x14850dfd8 0x71264e0000-0x71264e1000
+[xp-names] m22022 "wine-x18-exc"
+[xp] 08:39:04.955 +0.61 dt=294 cpu=266 (thr 266) P=266 E=0 run=270 pgw=16.2 GHz P=4.17 E=1.86 Minst=4739 IPC=4.26 mJ=1436 pin=209 rdKB=13192 fpMB=849
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #1 handle=00000000000000C4 status=00000000 native_pc=00000073FFD22DAC is_ec=1 -> returned rip=00000073FFD22DAC rsp=0000007126CE0000 flags=00100003
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x16bffc000 size=0x1000000 -> free-list rev=ml438
+[big-hint] r646 SLOTS left at 1 GB: the loop's return 0x12b443d99 is not at rva 0x3b3d89 of the main image 0x12b090000 (another exe or version)
+[jumbo#1] +0ms tid=16d6c7000 wtid=0024 peb=0x73fffe0000 nrip=0x73fe434f00 grip=0x0 size=0x8000000000 (524288 MB) hint=0x1000000000 -> 0x0 st=0xc0000018 | granted=0 MB ok=0 fail=1
+[alloc-fail] ml814 #1 status=c0000018 hint=0x1000000000 size=0x8000000000 type=0x2000 protect=0x4 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #1 NtAllocateVirtualMemory status=c0000018 proc=tlou-i.exe tid=0024 size=0x8000000000 type=0x2000 prot=0x4 hint=0x1000000000 zb=0x0 hits=1 rev=ajan5-rockstar
+[big-hint] r635 GRANTED 0x7400000000 +524288 MB prot=0x4 at the moved base: the first 32768 MB are real, the rest on paper
+[jumbo#2] +1ms tid=16d6c7000 wtid=0024 peb=0x73fffe0000 nrip=0x12b443d99 grip=0x0 size=0x8000000000 (524288 MB) hint=0x7400000000 -> 0x7400000000 st=0x0 | granted=524288 MB ok=1 fail=1
+[swap] ml1077 backed 0x7400000000+0x142400000 (file off 0 MB): 5162 MB in 5 extents, peak 5162 MB, 0 refused
+[swap] ml1077 backed 0x7580000000+0x44400000 (file off 8796093022214 MB): 6254 MB in 6 extents, peak 6254 MB, 0 refused
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\The Last of Us\\crs-handler.exe" cmdline=L".\\crs-handler.exe --no-identify-client-via-url --no-upload-annotations --kill-timeout=30 --locale=en \"--app-name=The Last of Us Part I\" --app-logo=./crs-prompt-logo.png --database=./.crashdata --metrics-dir=./.crashdata --url=https://upload.studiocrs.playstation.com/crashrecorder/rest/"...
+[phase] spawn:L"C:\\The Last of Us\\crs-handler.exe" t+  2.155s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L".\\crs-handler.exe --no-identify-client-via-url --no-upload-annotations --kill-timeout=30 --locale=en \"--app-name=The Last of Us Part I\" --app-logo=./crs-prompt-logo.png --database=./.crashdata --metrics-dir=./.crashdata --url=https://upload.studiocrs.playstation.com/crashrecorder/rest/"... (fd=142, unixdir=144, dup_unixdir=148) cwd=L"C:\\The Last of Us\\"
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 30 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[alias-own] ml640 #1 0x73f9350000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14b9e4000 rw=0x70039e4000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[free-delay] #1 release of 0x7127cf0000+0x100000 held for 2000 ms (1 in flight)
+[copy-verify] version.dll: OK, 1 .text pages executable (copy @0x14e164000)
+[xp] 08:39:05.232 +0.89 dt=277 cpu=264 (thr 140) P=261 E=4 run=270 pgw=10.4 GHz P=4.16 E=2.47 Minst=4678 IPC=4.28 mJ=1361 pin=216 rdKB=5036 fpMB=1044
+0034:err:win:ios_child_desktop_fixup [child-desktop] pid=002c peb=0x11ad74000 tid=0034: no desktop window (status 0xc0000008, thread desktop 0x14); registered the desktop/message classes for this process; retry 0 -> top_window=0x10020 msg_window=0x10022
+[guest-log] file <container>/Documents/wine/drive_c/users/mobile/Saved Games/The Last of Us Part I/log.txt
+[guest-log] #1 tid=0024 monitor
+[image-reload] unmapped image 0x73f6920000+0xb0000: 1 pool copy marked
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=0000003c vis={0,0,132,38} surface=0x1062b9c90 rev=ml505 style=04c00000 visible=0 parent=0x10020
+[win-name] #1 hwnd=0x10028 class='crashpad_SessionEndWatcher' text="" rev=ml853
+[win-pos] #2 hwnd=0x1002c after=0x0 flags=0000003c vis={0,0,1,1} surface=0x1062b9c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #2 hwnd=0x1002c class='IME' text="" rev=ml853
+[win-pos] #3 hwnd=0x1002c after=0x0 flags=00000018 vis={0,0,1,1} surface=0x1062b9c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #3 hwnd=0x1002c class='IME' text="Default IME" rev=ml853
+[win-pos] #4 hwnd=0x10028 after=0x0 flags=00000018 vis={0,0,132,38} surface=0x1062b9c90 rev=ml505 style=04c00000 visible=0 parent=0x10020
+[win-name] #4 hwnd=0x10028 class='crashpad_SessionEndWatcher' text="" rev=ml853
+[image-reload] unmapped image 0x73f6230000+0x20000: 1 pool copy marked
+[vmode] synthesized CURRENT = 1408x648 @60Hz
+[image-reload] unmapped image 0x73f6160000+0xb0000: 1 pool copy marked
+[win-pos] #5 hwnd=0x10034 after=0x0 flags=8000003c vis={0,0,1920,1080} surface=0x1062b9c90 rev=ml505 style=04cf0000 visible=0 parent=0x10020
+[win-name] #5 hwnd=0x10034 class='T1X' text="" rev=ml853
+[win-pos] #6 hwnd=0x1003c after=0x0 flags=0000003c vis={0,0,1,1} surface=0x1062b9c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #6 hwnd=0x1003c class='IME' text="" rev=ml853
+[win-name] #7 hwnd=0x1003c class='IME' text="Default IME" rev=ml853
+[image-reload] unmapped image 0x73f6150000+0xc0000: 1 pool copy marked
+[free-delay] #2 release of 0x71481a0000+0x7d0000 held for 2000 ms (2 in flight)
+[x64-image] L"\\??\\C:\\The Last of Us\\sl.interposer.dll" 0x73f61a0000+0x6a000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[xp] 08:39:05.484 +1.14 dt=252 cpu=403 (thr 168) P=304 E=98 run=445 pgw=13.2 GHz P=3.97 E=2.54 Minst=5864 IPC=4.02 mJ=1291 pin=271 rdKB=14348 fpMB=1455
+[alias-own] ml640 #2 0x73f9350000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14b9e4000 rw=0x70039e4000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+0024:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType <ip>.<ip>.1.4
+0024:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType <ip>.<ip>.1.4
+[swap] ml1150 pool: decommit 0x71475f0000+0x70000 zeroed in place (1)
+[swap] ml1150 pool: decommit 0x7147670000+0x10000 zeroed in place (2)
+[x64-image] L"\\??\\C:\\The Last of Us\\sl.common.dll" 0x73f5f50000+0x97000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[vkmt] tid=0024 D3DKMTEnumAdapters2 -> 0, 0 adapters (registered GPU is not in the list; env.MADEIRA_KMT_ADAPTER = 1 lists it)
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=e3040000:01000000 -> 0 hAdapter=0x40000000
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000000 -> 0
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"drvstore.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #4 L"devobj.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+info:  [nvapi] query 0x0150e828 NvAPI_Initialize
+info:  [nvapi] NvAPI_Initialize -> 0
+0024:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType <ip>.<ip>.1.4
+0024:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType <ip>.<ip>.1.4
+[swap] ml1150 pool: decommit 0x7147800000+0x10000 zeroed in place (6)
+[swap] ml1150 pool: decommit 0x71477f0000+0x10000 zeroed in place (7)
+[swap] ml1150 pool: decommit 0x71477e0000+0x10000 zeroed in place (8)
+[x64-image] L"\\??\\C:\\The Last of Us\\sl.dlss.dll" 0x73f5c40000+0x2d000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+0024:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType <ip>.<ip>.1.4
+0024:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType <ip>.<ip>.1.4
+[x64-image] L"\\??\\C:\\The Last of Us\\sl.nis.dll" 0x73f5b50000+0xe2000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+0024:err:module:load_dll [dll-missing] rev=ml336 #5 L"atiadlxx.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #6 L"atiadlxy.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[vkmt] tid=0024 OpenAdapterFromLuid luid=e3040000:01000000 -> 0 hAdapter=0x40000040
+0024:err:module:load_dll [dll-missing] rev=ml336 #7 L"drvstore.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #8 L"devobj.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+info:  [nvapi] NvAPI_Initialize -> 0
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "[madeira-d3d12] D3D12CreateDevice(adapter=000000712611CC40, feature level 0xc200, create)."
+[madeira-d3d12] D3D12CreateDevice(adapter=000000712611CC40, feature level 0xc200, create)
+[madeira-d3d12] D3D12CreateDevice(adapter=000000712611CC40, feature level 0xc200, create)
+[madeira-d3d12] D3D12CreateDevice(adapter=000000712611CC40, feature level 0xc100, create)
+[madeira-d3d12] D3D12CreateDevice(adapter=000000712611CC40, feature level 0xc100, create)
+[madeira-d3d12] d3d12-pipeline-library = 1 (opt-in): CreatePipelineLibrary makes a library that keeps no pipeline (loads answer not-found, stores are accepted and forgotten)
+[madeira-d3d12] d3d12-pipeline-library = 1 (opt-in): CreatePipelineLibrary makes a library that keeps no pipeline (loads answer not-found, stores are accepted and forgotten)
+[d3d12-caps] binding-tier=3 (d3d12-binding-tier): OPTIONS reports ResourceBindingTier 3
+[d3d12-caps] binding-tier=3 (d3d12-binding-tier): OPTIONS reports ResourceBindingTier 3
+[d3d12-caps] ml1970 typed-uav-load-additional=1 (opt-in)
+[d3d12-caps] ml1970 typed-uav-load-additional=1 (opt-in)
+[guest-log] #2 tid=0024 -[ GPU Adapter Info ]------------------------------------------------
+[guest-log] #3 tid=0024     Number of Adapters          : 1
+[guest-log] #4 tid=0024     Number of Supported Adapters: 1
+[guest-log] #5 tid=0024     1. Apple A19 Pro GPU [used]
+[guest-log] #6 tid=0024             Graphics Preemption : dma
+[guest-log] #7 tid=0024             Dedicated GPU       : 1
+[guest-log] #8 tid=0024           + PSO Driver InProc Cache   - No       [not required    ]
+[guest-log] #9 tid=0024           + PSO Driver Disk Cache     - No       [not required    ]
+[guest-log] #10 tid=0024 -[ NVIDIA Driver Info ]----------------------------------------------
+[madeira-d3d12] D3D12CreateDevice(adapter=000000712611CC40, feature level 0xc100, create)
+[madeira-d3d12] D3D12CreateDevice(adapter=000000712611CC40, feature level 0xc100, create)
+[vkmt] tid=0024 D3DKMTEnumAdapters2(NULL) -> 0, room for 34 adapters (size query)
+[vkmt] tid=0024 D3DKMTEnumAdapters2 -> 0, 0 adapters (registered GPU is not in the list; env.MADEIRA_KMT_ADAPTER = 1 lists it)
+[madeira-d3d12] command queue: type 0
+[madeira-d3d12] command queue: type 0
+[madeira-d3d12] command queue: type 2
+[madeira-d3d12] command queue: type 2
+[madeira-d3d12] command queue: type 2
+[madeira-d3d12] command queue: type 2
+[xp] 08:39:05.754 +1.41 dt=270 cpu=257 (thr 243) P=254 E=3 run=264 pgw=8.5 GHz P=3.98 E=2.20 Minst=4863 IPC=4.78 mJ=1181 pin=222 rdKB=4824 fpMB=1558
+[xp] 08:39:06.057 +1.71 dt=294 cpu=312 (thr 298) P=304 E=8 run=321 pgw=0.8 GHz P=3.99 E=2.48 Minst=7524 IPC=6.10 mJ=1744 pin=2 rdKB=208 fpMB=1558
+[xp] 08:39:06.315 +1.97 dt=267 cpu=261 (thr 274) P=260 E=1 run=266 pgw=0.0 GHz P=3.80 E=1.19 Minst=6059 IPC=6.13 mJ=1237 pin=0 rdKB=0 fpMB=1558
+[footprint] rev=ml358 phys=1572 MB (peak 1572) internal=1677 MB compressed=0 MB external=163 MB reusable=11 MB (cycle=2)
+[swap] ml1077 stats: 7861 MB file-backed now (peak 7861), 233 extents, file used 5156 of 131072 MB, backs 255 releases 233 unbacks 200 refused 0 | coverage broad: disk 0 MB of 2048 cap, reservations 217, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 5146 MB (peak 5156), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 2715 MB in use (peak 2715), 254 takes, 0 guarded, 12 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 7393 MB available
+[madeira-d3d12] pso-lazy-libs = 1: a lazy pipeline's shader libraries are let go once it is created and read back from the shader cache at its first draw
+[madeira-d3d12] pso-lazy-libs = 1: a lazy pipeline's shader libraries are let go once it is created and read back from the shader cache at its first draw
+[madeira-d3d12] dxil-target-latest = 1: shaders are converted for family 1010 and iOS 26.0 (device reports apple10=1)
+[madeira-d3d12] dxil-target-latest = 1: shaders are converted for family 1010 and iOS 26.0 (device reports apple10=1)
+[madeira-d3d12] msc-unbounded-retry = 1: a DXIL shader the converter refuses with code 4 is converted again with its root signature's unbounded ranges given a size (2048 samplers, 1000000 other descriptors)
+[madeira-d3d12] msc-unbounded-retry = 1: a DXIL shader the converter refuses with code 4 is converted again with its root signature's unbounded ranges given a size (2048 samplers, 1000000 other descriptors)
+E F0 [thr-term] rev=ml435 deinit #1 tid=0xf0
+[madeira-d3d12] shader cache: 1 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 1 hits, 0 misses, 0 stored
+E F4 [thr-term] rev=ml435 deinit #2 tid=0xf4
+[bigres] tid=0024 #1 size=0x10200000 (258 MB) type=0x3000 prot=0x4 hint=0x0 peb=0x73fffe0000 total=258 MB
+[winios] game window hwnd=0x10034 presents through Metal; its GDI surface is not drawn
+[ptr-map] the picture is window hwnd=0x10034's client (4,30 1408x648) on a 1408x648 screen: points on it go there (a swapchain window)
+[bigres] tid=0024 #2 size=0x3e000000 (992 MB) type=0x3000 prot=0x4 hint=0x0 peb=0x73fffe0000 total=1250 MB
+[bigres] tid=00a0 #3 size=0x3e000000 (992 MB) type=0x3000 prot=0x4 hint=0x0 peb=0x73fffe0000 total=2242 MB
+[swap] ml1077 backed 0x71e2b60000+0x4200000 (whole reservation, ml1257) (file off 6148 MB): 10185 MB in 241 extents, peak 10185 MB, 0 refused
+[swap] ml1077 backed 0x7700000000+0x85c00000 (file off 2098 MB): 10185 MB in 243 extents, peak 10185 MB, 0 refused
+[swap] ml1077 backed 0x77c0000000+0x2e000000 (file off 4238 MB): 10185 MB in 244 extents, peak 10185 MB, 0 refused
+[madeira-d3d12] ml1057 live GPU backing (estimated) total=2510MB: tex-RT=109MB/133 (peak 109) tex-DS=0MB/0 (peak 0) tex-UAV=0MB/2 (peak 0) tex-sampled=0MB/11 (peak 0) tex-MSAA=0MB/0 (peak 0) buf-private=66MB/123 (peak 66) buf-shared=2333MB/31 (peak 2333)
+[madeira-d3d12] ml1057 live GPU backing (estimated) total=2510MB: tex-RT=109MB/133 (peak 109) tex-DS=0MB/0 (peak 0) tex-UAV=0MB/2 (peak 0) tex-sampled=0MB/11 (peak 0) tex-MSAA=0MB/0 (peak 0) buf-private=66MB/123 (peak 66) buf-shared=2333MB/31 (peak 2333)
+[madeira-d3d12] ml1060 shader libraries created: 1, 0 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] metal-gap: Metal 4040 MB = standalone textures 135 (110 MB as Metal sizes them, 109 MB estimated) + texture heaps 64 MB + application heaps 1411 MB + buffers 2400 MB + argument ring chunks 0 (0 MB) + the rest 55 MB; frees waiting for the GPU: 0
+[madeira-d3d12] metal-gap: Metal 4040 MB = standalone textures 135 (110 MB as Metal sizes them, 109 MB estimated) + texture heaps 64 MB + application heaps 1411 MB + buffers 2400 MB + argument ring chunks 0 (0 MB) + the rest 55 MB; frees waiting for the GPU: 0
+[madeira-d3d12] tex-defer = 1: a released texture is kept until two more command buffers have completed (build 666)
+[madeira-d3d12] tex-defer = 1: a released texture is kept until two more command buffers have completed (build 666)
+[madeira-d3d12] d3d12-pso-cached-blob = 1 (opt-in): GetCachedBlob answers a 16-byte blob
+[madeira-d3d12] d3d12-pso-cached-blob = 1 (opt-in): GetCachedBlob answers a 16-byte blob
+[win-name] #13 hwnd=0x20042 class='Wine IME' text="" rev=ml853
+[win-pos] #14 hwnd=0x20042 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x1062b9c90 rev=ml505 style=84000000 visible=0 parent=0x10020
+[win-name] #14 hwnd=0x20042 class='Wine IME' text="" rev=ml853
+[win-pos] #15 hwnd=0x20042 after=0x10034 flags=0000181b vis={0,0,1,1} surface=0x1062b9c90 rev=ml505 style=84000000 visible=0 parent=0x10020
+[win-name] #15 hwnd=0x20042 class='Wine IME' text="" rev=ml853
+[win-pos] #16 hwnd=0x10034 after=0x0 flags=80001967 vis={0,0,1416,682} surface=0x11da21e00 rev=ml505 style=94000000 visible=1 parent=0x10020
+[win-name] #16 hwnd=0x10034 class='T1X' text="The Last of Us? Part I " rev=ml853
+[x64-image] L"\\??\\C:\\The Last of Us\\CChromaEditorLibrary64.dll" 0x73f5740000+0x65000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] L"\\??\\C:\\windows\\system32\\mfc140u.dll" 0x73f51d0000+0x56d000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+0094:err:module:load_dll [dll-missing] rev=ml336 #9 L"RzChromaSDK64.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0094:err:module:load_dll [dll-missing] rev=ml336 #10 L"RzChromaSDK64.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[08:39:08.237] [INFO] Game is presenting (#1, splash) — early detach in 20s
+[madeira-ir] dxil-loop-guard: 4 shader hash(es) get their loops capped at 65536 iterations
+[launch-view] dismissed reason=present logs=0
+[footprint] rev=ml358 phys=3494 MB (peak 3494) internal=2179 MB compressed=0 MB external=310 MB reusable=10 MB (cycle=3)
+[footprint] rev=ml1060 fast phys=3495 MB compressed=0 MB internal=2179 MB
+[xp-api-top] 08:39:09.028 4096 samples: kernelbase.dll+0x6db54=516759/s kernelbase.dll+0x6c248=512968/s ntdll.dll+0x23c0c=509934/s ntdll.dll+0x68970=4929/s ntdll.dll+0x71aac=4550/s kernelbase.dll+0x6d204=1137/s msvcp140.dll+0x7a24c=758/s d3d12.dll+0x5fb00=379/s msvcp140.dll+0x77bf0=379/s msvcp140.dll+0x7a228=379/s ucrtbase.dll+0x34148=379/s ucrtbase.dll+0x627fc=379/s
+E 128 [thr-term] rev=ml435 deinit #3 tid=0x128
+[footprint] rev=ml1060 fast phys=3521 MB compressed=0 MB internal=2232 MB
+E 12C [thr-term] rev=ml435 deinit #4 tid=0x12c
+[footprint] rev=ml1060 fast phys=3616 MB compressed=0 MB internal=2348 MB
+E 130 [thr-term] rev=ml435 deinit #5 tid=0x130
+E 134 [thr-term] rev=ml435 deinit #6 tid=0x134
+[xp-api-top] 08:39:10.202 4096 samples: kernel32.dll+0x26678=1852659/s ntdll.dll+0x6886c=1733591/s ntdll.dll+0x71aac=877173/s kernelbase.dll+0x6d204=3277/s msvcp140.dll+0x7a228=2185/s msvcp140.dll+0x77bf0=1092/s msvcp140.dll+0x7a24c=1092/s kernelbase.dll+0x68958=1092/s ucrtbase.dll+0x34148=1092/s ucrtbase.dll+0x62e08=1092/s
+00a4:err:module:load_dll [dll-missing] rev=ml336 #11 L"hkCompatFormats.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[footprint] rev=ml358 phys=3622 MB (peak 3622) internal=2357 MB compressed=2 MB external=434 MB reusable=7 MB (cycle=4)
+[madeira-d3d12] shader cache: 1000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 1000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 2000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 2000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 3000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 3000 hits, 0 misses, 0 stored
+[xp-api-top] 08:39:11.325 4096 samples: kernel32.dll+0x26678=2246801/s ntdll.dll+0x6784c=671611/s ntdll.dll+0x67dcc=647321/s ntdll.dll+0x71aac=426285/s ntdll.dll+0x71d04=250184/s ucrtbase.dll+0x627fc=100802/s kernelbase.dll+0x6a4b0=98373/s ntdll.dll+0x6886c=95944/s ntdll.dll+0x680ec=91087/s ucrtbase.dll+0x61610=88658/s ntdll.dll+0x68e44=80156/s ntdll.dll+0x68970=49794/s ucrtbase.dll+0x62e08=40078/s kernelbase.dll+0x6a524=12145/s kernelbase.dll+0x6d204=12145/s ntdll.dll+0x68788=9716/s msvcp140.dll+0x7a228=6072/s msvcp140.dll+0x7a24c=4858/s kernelbase.dll+0x237ec=4858/s kernelbase.dll+0x6c3e4=4858/s kernelbase.dll+0x22b7c=3643/s kernel32.dll+0x26660=3643/s d3d12.dll+0x537b4=2429/s d3d12.dll+0x61ffc=2429/s d3d12.dll+0x6a570=2429/s d3d12.dll+0x6a5bc=2429/s d3d12.dll+0x6a5c8=2429/s msvcp140.dll+0x78220=2429/s
+[madeira-d3d12] shader cache: 4000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 4000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 5000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 5000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 6000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 6000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 7000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 7000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 8000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 8000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 9000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 9000 hits, 0 misses, 0 stored
+[swap] ml1150 pool: decommit 0x714d290000+0x40000 zeroed in place (1024)
+[xp-api-top] 08:39:12.447 4096 samples: kernel32.dll+0x26678=2271209/s ntdll.dll+0x67dcc=688923/s ntdll.dll+0x6784c=672951/s ntdll.dll+0x71aac=271523/s ntdll.dll+0x71d04=76665/s ntdll.dll+0x68e44=72406/s ntdll.dll+0x6886c=66017/s ntdll.dll+0x680ec=62823/s kernelbase.dll+0x6a4b0=47916/s ucrtbase.dll+0x61610=14907/s ntdll.dll+0x68970=12778/s ucrtbase.dll+0x627fc=10648/s ntdll.dll+0x68788=9583/s d3d12.dll+0x6a5bc=8518/s kernelbase.dll+0x6d204=8518/s kernelbase.dll+0x6c3e4=7454/s ntdll.dll+0x68bc8=7454/s kernel32.dll+0x26660=6389/s kernelbase.dll+0x237ec=5324/s ucrtbase.dll+0x62e08=5324/s d3d12.dll+0x537b4=4259/s msvcp140.dll+0x7a228=4259/s d3d12.dll+0x6a570=3194/s d3d12.dll+0x6a5c8=3194/s msvcp140.dll+0x7a24c=3194/s kernelbase.dll+0x22b7c=3194/s d3d12.dll+0x5b264=2130/s d3d12.dll+0x65fac=2130/s
+[madeira-d3d12] shader cache: 10000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 10000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 11000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 11000 hits, 0 misses, 0 stored
+[footprint] rev=ml358 phys=3352 MB (peak 3622) internal=1541 MB compressed=662 MB external=842 MB reusable=6 MB (cycle=5)
+[free-delay] #3 release of 0x716a760000+0xfd0000 held for 2000 ms (1 in flight)
+[free-delay] #4 release of 0x716b730000+0xfd0000 held for 2000 ms (2 in flight)
+[free-delay] #5 release of 0x716c700000+0xfd0000 held for 2000 ms (3 in flight)
+[free-delay] #6 release of 0x716d6d0000+0xfd0000 held for 2000 ms (4 in flight)
+[free-delay] #7 release of 0x716e6a0000+0xfd0000 held for 2000 ms (5 in flight)
+[free-delay] #8 release of 0x716f670000+0xfd0000 held for 2000 ms (6 in flight)
+[madeira-d3d12] shader cache: 12000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 12000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 13000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 13000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 14000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 14000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 15000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 15000 hits, 0 misses, 0 stored
+[madeira-d3d12] metal-gap: Metal 3155 MB = standalone textures 145 (123 MB as Metal sizes them, 122 MB estimated) + texture heaps 128 MB + application heaps 1411 MB + buffers 1426 MB + argument ring chunks 2 (0 MB) + the rest 66 MB; frees waiting for the GPU: 0
+[madeira-d3d12] metal-gap: Metal 3155 MB = standalone textures 145 (123 MB as Metal sizes them, 122 MB estimated) + texture heaps 128 MB + application heaps 1411 MB + buffers 1426 MB + argument ring chunks 2 (0 MB) + the rest 66 MB; frees waiting for the GPU: 0
+[madeira-d3d12] shader cache: 16000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 16000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 17000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 17000 hits, 0 misses, 0 stored
+[mip0] r#1937 232x108x1 dx34 flags 0x4: MipLevels 0 (D3D12: the full chain, 8 levels) -> 1 level(s); GetDesc answers 0 (bcd.cfg mip0-full = 1 resolves it)
+[mip0] r#1937 232x108x1 dx34 flags 0x4: MipLevels 0 (D3D12: the full chain, 8 levels) -> 1 level(s); GetDesc answers 0 (bcd.cfg mip0-full = 1 resolves it)
+[swap] ml1077 backed 0x7422600000+0x100000 (file off 8796093025327 MB): 9325 MB in 276 extents, peak 10207 MB, 0 refused
+[dns] madeira-bcd begin #1 "pss-cloud.net" "(null)" family=2 flags=0x0 type=0
+[madeira-d3d12] shader cache: 18000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 18000 hits, 0 misses, 0 stored
+info:  [monitor-identity] ml1190 using user32 primary=0x10001 (DXMT_WSI_MONITOR_IDENTITY)
+[win-pos] #17 hwnd=0x10034 after=0x0 flags=80000816 vis={0,0,1408,648} surface=0x11da21e00 rev=ml505 style=94000000 visible=1 parent=0x10020
+[win-name] #17 hwnd=0x10034 class='T1X' text="The Last of Us? Part I " rev=ml853
+[ptr-map] off: points map to the whole screen (window frame)
+[hwinput] keyboard focus: program (program cursor)
+[mip0] r#1985 232x108x1 dx34 flags 0x4: MipLevels 0 (D3D12: the full chain, 8 levels) -> 1 level(s); GetDesc answers 0 (bcd.cfg mip0-full = 1 resolves it)
+[mip0] r#1985 232x108x1 dx34 flags 0x4: MipLevels 0 (D3D12: the full chain, 8 levels) -> 1 level(s); GetDesc answers 0 (bcd.cfg mip0-full = 1 resolves it)
+[madeira-d3d12] command queue: type 2
+[madeira-d3d12] command queue: type 2
+[dns] madeira-bcd end #1 "pss-cloud.net" = 0 after 213 ms (6 result(s))
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=49712 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[madeira-d3d12] shader cache: 19000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 19000 hits, 0 misses, 0 stored
+[mem-burst] rev=624 +290 MB in 254 ms phys=3725 internal=1424 compressed=958 other=1343 | guest commits since the last sample: n=1078, 381 MB, biggest 8 MB tid=0168 | swap backed=6117 MB | pool head=106 MB tail=144 MB
+[footprint] rev=ml1060 fast phys=3725 MB compressed=958 MB internal=1424 MB
+[rb-tex] madeira-bcd new readback #1: fmt 55 116x54 level 0 (texture 116x54, 1 mips)
+[rb-tex] madeira-bcd new readback #2: fmt 13 116x54 level 0 (texture 116x54, 1 mips)
+[rb-tex] madeira-bcd new readback #3: fmt 55 232x108 level 0 (texture 232x108, 1 mips)
+[rb-tex] madeira-bcd new readback #4: fmt 13 232x108 level 0 (texture 232x108, 1 mips)
+[madeira-d3d12] helper kernels: ready (library 1, indirect tessellation kernel 1, probe kernel 1, ring 1, CPU-visible)
+[madeira-d3d12] helper kernels: ready (library 1, indirect tessellation kernel 1, probe kernel 1, ring 1, CPU-visible)
+[rb-tex] madeira-bcd new readback #5: fmt 123 512x1 level 0 (texture 512x1, 1 mips)
+[rb-tex] madeira-bcd new readback #10: fmt 260 464x216 level 0 (texture 464x216, 1 mips)
+[madeira-d3d12] shader cache: 20000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 20000 hits, 0 misses, 0 stored
+[win-pos] #18 hwnd=0x10048 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #18 hwnd=0x10048 class='__wine_xinput_devnotify' text="" rev=ml853
+[win-pos] #19 hwnd=0x10048 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #19 hwnd=0x10048 class='__wine_xinput_devnotify' text="" rev=ml853
+0170:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0170 status=00000001 caller=00000001486C2474
+[swap] ml1150 pool: decommit 0x716ad60000+0x20000 zeroed in place (2048)
+[xp-api-top] 08:39:13.737 4096 samples: kernelbase.dll+0x68f50=1639539/s d3d12.dll+0x58478=741781/s kernel32.dll+0x26678=556038/s ntdll.dll+0x68970=547704/s ntdll.dll+0x67dcc=191696/s ntdll.dll+0x6886c=177408/s ntdll.dll+0x680ec=175027/s ntdll.dll+0x71aac=158358/s ntdll.dll+0x6784c=107159/s d3d12.dll+0x5a568=75012/s d3d12.dll+0x5fb00=59533/s d3d12.dll+0x5782c=51198/s d3d12.dll+0x69240=26195/s ntdll.dll+0x68e44=26195/s d3d12.dll+0x5efd0=25004/s ntdll.dll+0x71d04=22623/s d3d12.dll+0x65b70=20241/s ucrtbase.dll+0x61610=19051/s d3d12.dll+0x5ef1c=17860/s d3d12.dll+0x61708=17860/s d3d12.dll+0x5b248=13097/s d3d12.dll+0x60130=10716/s d3d12.dll+0x6304c=9525/s d3d12.dll+0x5a260=8335/s d3d12.dll+0x649a8=8335/s kernelbase.dll+0x6a524=8335/s ucrtbase.dll+0x34148=8335/s kernelbase.dll+0x6a4b0=7144/s
+[srv-conn-done] dport=443 event=OUT err=0 fd=652 peer=YES path=REAL-kernel-completion rev=ml576
+[footprint] rev=ml1060 fast phys=3806 MB compressed=978 MB internal=1432 MB
+00a0:err:module:load_dll [dll-missing] rev=ml336 #12 L"RzChromaSDK64.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[swap] ml1077 backed 0x7427900000+0x100000 (file off 8796093026237 MB): 9334 MB in 326 extents, peak 10207 MB, 0 refused
+[madeira-d3d12] ml1151 UAV clear value 0xdead001a 0xdead001a 0xdead001a 0xdead001a: exact pattern buffer 32 of 32
+[madeira-d3d12] ml1151 UAV clear value 0xdead001a 0xdead001a 0xdead001a 0xdead001a: exact pattern buffer 32 of 32
+[footprint] rev=ml358 phys=3850 MB (peak 3850) internal=1320 MB compressed=1065 MB external=1042 MB reusable=0 MB (cycle=6)
+[footprint] rev=ml1060 fast phys=3850 MB compressed=1064 MB internal=1324 MB
+[madeira-d3d12] shader cache: 21000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 21000 hits, 0 misses, 0 stored
+00a8:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\cmd.exe" t+ 12.010s rev=ml526
+00a8:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber" (fd=407, unixdir=409, dup_unixdir=414) cwd=L"C:\\The Last of Us\\"
+[jit-pool] image 0x137b50000+0x170000 (?) → pool 0x14eb84000 used=0x6cf8000/0x25000000 tramp+0x4000
+[xp-api-top] 08:39:14.954 4096 samples: kernel32.dll+0x26678=1046868/s kernelbase.dll+0x68f50=782288/s d3d12.dll+0x58478=704403/s ntdll.dll+0x67dcc=327576/s ntdll.dll+0x71aac=312686/s ntdll.dll+0x6784c=289779/s ntdll.dll+0x680ec=169515/s ntdll.dll+0x6886c=167224/s ntdll.dll+0x68970=99647/s ntdll.dll+0x71d04=95066/s d3d12.dll+0x5a568=77885/s d3d12.dll+0x5fb00=60705/s ntdll.dll+0x68e44=48106/s kernelbase.dll+0x6a4b0=36652/s ucrtbase.dll+0x61610=35506/s d3d12.dll+0x5782c=30925/s d3d12.dll+0x5efd0=28634/s ucrtbase.dll+0x627fc=25198/s ucrtbase.dll+0x62e08=20617/s d3d12.dll+0x69240=18326/s d3d12.dll+0x5ef1c=17181/s d3d12.dll+0x60130=12599/s d3d12.dll+0x61708=12599/s d3d12.dll+0x64fac=12599/s d3d12.dll+0x65a40=12599/s d3d12.dll+0x65b70=12599/s d3d12.dll+0x6105c=10308/s d3d12.dll+0x5ffd0=8018/s
+0184:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+ 12.076s rev=ml526
+I 184 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+0184:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\wmic.exe" cmdline=L"wmic path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\wmic.exe" t+ 12.159s rev=ml526
+[wow-window] session armed: a 32-bit process is expected
+0184:err:process:spawn_process spawn_process: creating child thread for L"wmic path win32_physicalmedia get SerialNumber" (fd=427, unixdir=428, dup_unixdir=758) cwd=L"C:\\The Last of Us\\"
+[wow-window] B=0x7100000000 REJECTED: the 4GB range is not free (OCCUPIED 0x70e5000000+0x20000000 prot=3/3 shared=0 (and the range continues past this region))
+[wow-window] B=0x7200000000: window body after failed reservations (OCCUPIED 0x7200000000+0x4000 prot=0/7 shared=0 (and the range continues past this region))
+[wow-window] B=0x7200000000 REJECTED: 4GB+guard unavailable and the page at 0x7300000000 is not an inaccessible neighbour (FREE: all 0x4000 bytes from 0x7300000000 are free, next region 0x73f3220000 (+0xf321c000 past the end) <-- iOS REFUSED A FREE RANGE)
+[wow-window] B=0x7a00000000: window body after failed reservations (OCCUPIED 0x7a00000000+0x8000000 prot=0/7 shared=0 (and the range continues past this region))
+[wow-window] B=0x7a00000000 REJECTED: 4GB+guard unavailable and the page at 0x7b00000000 is not an inaccessible neighbour (OCCUPIED 0x7b00000000+0xc00000 prot=3/3 shared=0)
+[wow-window] B=0x7900000000 REJECTED: the 4GB range is not free (OCCUPIED 0x7900000000+0x8000000 prot=0/7 shared=0 (and the range continues past this region))
+[wow-window] B=0x7800000000 REJECTED: the 4GB range is not free (OCCUPIED 0x7800000000+0xa00000 prot=3/7 shared=0 (and the range continues past this region))
+[wow-window] B=0x7700000000 REJECTED: 4GB+guard unavailable and the page at 0x7800000000 is not an inaccessible neighbour (OCCUPIED 0x7800000000+0xa00000 prot=3/7 shared=0)
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+0184:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\wmic.exe" cmdline=L"\"C:\\windows\\system32\\wmic.exe\" path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\wmic.exe" t+ 12.215s rev=ml526
+0184:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\windows\\system32\\wmic.exe\" path win32_physicalmedia get SerialNumber" (fd=427, unixdir=428, dup_unixdir=758) cwd=L"C:\\The Last of Us\\"
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+0184:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x6) syscalls=0 unix_calls=17310
+[unwind] term ml661 begin rip=14ed761bc rsp=7164f57d18 window=[7164f57d18..7165757d18) max=32
+[unwind] term ml661 #00 pc=14ed761bc rsp=7164f57d18  <no module — STOP>
+[unwind] term ml661 end
+[jit-pool] tail FREE rx=0x163ff4000 size=0x4000 -> free-list rev=ml438
+0184:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x6) syscalls=0 unix_calls=17316
+[unwind] term ml661 begin rip=14ed761bc rsp=7164f57d18 window=[7164f57d18..7165757d18) max=32
+[unwind] term ml661 #00 pc=14ed761bc rsp=7164f57d18  <no module — STOP>
+[unwind] term ml661 end
+0184:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(6)
+[Wine ntdll/server] process_exit_wrapper(6): closing child fd_socket=413
+[pool-freechk] POISONED AT FREE off=0x6b84000 size=0x174000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x88cc000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x8828000 size=0xa4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x8784000 size=0xa4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x868c000 size=0xf8000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x8464000 size=0x228000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x725c000 size=0x134000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x6e30000 size=0x42c000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x6cf8000 size=0x138000 cur=0x3 max=0x3  <== narrowed during the module's life
+[Wine ntdll/server] process_exit_wrapper(6)
+00a8:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\cmd.exe" t+ 12.274s rev=ml526
+00a8:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber" (fd=408, unixdir=409, dup_unixdir=413) cwd=L"C:\\The Last of Us\\"
+[jit-pool] image 0x17af50000+0x170000 (?) → pool 0x150950000 used=0x8ac4000/0x25000000 tramp+0x4000
+019c:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+I 19C FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x1000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x10000 tailgap=0x10000 stop=no-views-in-range | firstfail=0x70ffff0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x4000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x10000 tailgap=0x10000 stop=no-views-in-range | firstfail=0x70ffff0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[copy-verify] shcore.dll: OK, 3 .text pages executable (copy @0x151f60000)
+019c:err:process:spawn_process spawn_process: creating child thread for L"wmic path win32_physicalmedia get SerialNumber" (fd=757, unixdir=758, dup_unixdir=788) cwd=L"C:\\The Last of Us\\"
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+019c:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x6) syscalls=0 unix_calls=17766
+[jit-pool] tail FREE rx=0x163ff4000 size=0x4000 -> free-list rev=ml438
+019c:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x6) syscalls=0 unix_calls=17772
+019c:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(6)
+[Wine ntdll/server] process_exit_wrapper(6): closing child fd_socket=412
+[pool-freechk] POISONED AT FREE off=0x8950000 size=0x174000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0xa698000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0xa5f4000 size=0xa4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[Wine ntdll/server] process_exit_wrapper(6)
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[dns] madeira-bcd begin #2 "t1x-pc.api.wwsga.me" "(null)" family=2 flags=0x0 type=0
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[madeira-d3d12] shader cache: 22000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 22000 hits, 0 misses, 0 stored
+[dns] madeira-bcd end #2 "t1x-pc.api.wwsga.me" = 0 after 432 ms (6 result(s))
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=49713 dport=443 nb=0 ret=-1 plen=16 rev=ml478
+[madeira-d3d12] shader cache: 23000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 23000 hits, 0 misses, 0 stored
+[srv-conn-done] dport=443 event=OUT err=0 fd=422 peer=YES path=REAL-kernel-completion rev=ml576
+[madeira-d3d12] shader cache: 24000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 24000 hits, 0 misses, 0 stored
+[probe] draw-indexed 'MainVsGBuffer__Wrp' first record: 4596 1 0 0 0 (3031 ms old)
+[probe] draw-indexed 'MainVsGBuffer__Wrp' first record: 4596 1 0 0 0 (3031 ms old)
+[probe] dispatch 'CS_DeferredLighting' first record: 0 1 1 0 0 (3017 ms old)
+[probe] dispatch 'CS_DeferredLighting' first record: 0 1 1 0 0 (3017 ms old)
+[probe] dispatch 'CS_DeferredLighting' first record: 0 1 1 0 0 (3017 ms old)
+[probe] dispatch 'CS_DeferredLighting' first record: 0 1 1 0 0 (3017 ms old)
+[probe] dispatch 'CS_DeferredLighting' first record: 0 1 1 0 0 (3017 ms old)
+[probe] dispatch 'CS_DeferredLighting' first record: 0 1 1 0 0 (3017 ms old)
+[madeira-d3d12] shader cache: 25000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 25000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 26000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 26000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 27000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 27000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 28000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 28000 hits, 0 misses, 0 stored
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[madeira-d3d12] shader cache: 29000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 29000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 30000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 30000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 31000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 31000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 32000 hits, 0 misses, 0 stored
+[madeira-d3d12] metal-gap: Metal 3439 MB = standalone textures 263 (206 MB as Metal sizes them, 202 MB estimated) + texture heaps 256 MB + application heaps 1444 MB + buffers 1408 MB + argument ring chunks 472 (29 MB) + the rest 94 MB; frees waiting for the GPU: 0
+[madeira-d3d12] metal-gap: Metal 3439 MB = standalone textures 263 (206 MB as Metal sizes them, 202 MB estimated) + texture heaps 256 MB + application heaps 1444 MB + buffers 1408 MB + argument ring chunks 472 (29 MB) + the rest 94 MB; frees waiting for the GPU: 0
+[madeira-d3d12] shader cache: 35000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 36000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 36000 hits, 0 misses, 0 stored
+0098:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber"
+[jit-pool] image 0x17b450000+0x170000 (?) → pool 0x150558000 used=0x86cc000/0x25000000 tramp+0x4000
+[fex-arena] r652 peb=0x137b40000 ended 3686 ms ago holding 12 view(s), 34 MB of the emulator's arena (2777 of 16384 MB in views, 680 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[fex-arena] r652 peb=0x11b460000 ended 3421 ms ago holding 12 view(s), 34 MB of the emulator's arena (2777 of 16384 MB in views, 680 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+01c0:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+[swap] ml1077 backed 0x7165d10000+0x24c000 (whole reservation, ml1257) (file off 8796093026252 MB): 9239 MB in 332 extents, peak 10207 MB, 0 refused
+I 1C0 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+01c0:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x6) syscalls=0 unix_calls=21681
+[jit-pool] tail FREE rx=0x163ff4000 size=0x4000 -> free-list rev=ml438
+01c0:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x6) syscalls=0 unix_calls=21687
+[Wine ntdll/server] process_exit_wrapper(6): closing child fd_socket=791
+[Wine ntdll/server] process_exit_wrapper(6)
+0098:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber"
+[jit-pool] image 0x17c560000+0x170000 (?) → pool 0x152324000 used=0xa498000/0x25000000 tramp+0x4000
+01d8:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+I 1D8 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[copy-verify] win32u.dll: OK, 8 .text pages executable (copy @0x14ed24000)
+01d8:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x6) syscalls=0 unix_calls=22139
+[jit-pool] tail FREE rx=0x163ff4000 size=0x4000 -> free-list rev=ml438
+0098:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber"
+[jit-pool] image 0x17c8d0000+0x170000 (?) → pool 0x153a24000 used=0xbb98000/0x25000000 tramp+0x4000
+01f0:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+I 1F0 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[footprint] rev=ml1060 fast phys=4019 MB compressed=895 MB internal=1748 MB
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+01f0:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x6) syscalls=0 unix_calls=22600
+[jit-pool] tail FREE rx=0x163ff4000 size=0x4000 -> free-list rev=ml438
+01f0:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x6) syscalls=0 unix_calls=22606
+[vdcfg] QueryDisplayConfig flags=0x2 -> 0, 0 paths 0 modes
+[vdcfg-mismatch] QueryDisplayConfig flags=0x2 answered success with 0 paths 0 modes (room for 1 paths 2 modes offered; 1 monitor(s) without a source skipped) after GetDisplayConfigBufferSizes said 1 paths 2 modes: a program that trusts the sizes call and reads the result finds no monitor; env.MADEIRA_VDCFG_PATH = 1 lists the virtual monitor's path
+0098:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber"
+0098:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber" (fd=421, unixdir=423, dup_unixdir=801) cwd=L"C:\\The Last of Us\\"
+[jit-pool] image 0x17cc80000+0x170000 (?) → pool 0x155660000 used=0xd7d4000/0x25000000 tramp+0x4000
+0208:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+[exec-alloc] NtAllocateVirtualMemoryEx #16 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 208 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #9 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #17 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=850 peb=0x11ad80000
+0208:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\wmic.exe" cmdline=L"wmic path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\wmic.exe" t+ 16.744s rev=ml526
+0208:err:process:spawn_process spawn_process: creating child thread for L"wmic path win32_physicalmedia get SerialNumber" (fd=814, unixdir=815, dup_unixdir=819) cwd=L"C:\\The Last of Us\\"
+[footprint] rev=ml1060 fast phys=4064 MB compressed=867 MB internal=1821 MB
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+0208:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\wmic.exe" cmdline=L"\"C:\\windows\\system32\\wmic.exe\" path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\wmic.exe" t+ 16.804s rev=ml526
+0208:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\windows\\system32\\wmic.exe\" path win32_physicalmedia get SerialNumber" (fd=814, unixdir=815, dup_unixdir=819) cwd=L"C:\\The Last of Us\\"
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+0208:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x6) syscalls=0 unix_calls=23059
+[jit-pool] tail FREE rx=0x163ff4000 size=0x4000 -> free-list rev=ml438
+0208:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x6) syscalls=0 unix_calls=23065
+0208:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(6)
+[Wine ntdll/server] process_exit_wrapper(6)
+[madeira-d3d12] shader cache: 37000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 37000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 38000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 38000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 39000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 39000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 40000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 40000 hits, 0 misses, 0 stored
+[ios_audio] ml1230 pacing stream=0x11c0b1900 lead 60 ms: client wrote 10.08 s of audio in 10.01 s (100.7%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 0..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[ios_audio] ml1230 pacing stream=0x11c0b2600 lead 60 ms: client wrote 10.08 s of audio in 10.01 s (100.8%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 0..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[madeira-d3d12] shader cache: 41000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 41000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 42000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 42000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 43000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 43000 hits, 0 misses, 0 stored
+[footprint] rev=ml1060 fast phys=4090 MB compressed=831 MB internal=1885 MB
+[madeira-d3d12] shader cache: 44000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 44000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 45000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 45000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 46000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 46000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 47000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 47000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 48000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 48000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 49000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 49000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 50000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 50000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 51000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 51000 hits, 0 misses, 0 stored
+[footprint] rev=ml1060 fast phys=4113 MB compressed=829 MB internal=1913 MB
+[madeira-d3d12] metal-gap: Metal 3440 MB = standalone textures 272 (207 MB as Metal sizes them, 202 MB estimated) + texture heaps 256 MB + application heaps 1444 MB + buffers 1408 MB + argument ring chunks 478 (29 MB) + the rest 94 MB; frees waiting for the GPU: 0
+[madeira-d3d12] metal-gap: Metal 3440 MB = standalone textures 272 (207 MB as Metal sizes them, 202 MB estimated) + texture heaps 256 MB + application heaps 1444 MB + buffers 1408 MB + argument ring chunks 478 (29 MB) + the rest 94 MB; frees waiting for the GPU: 0
+[madeira-d3d12] shader cache: 52000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 52000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 53000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 53000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 54000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 54000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 55000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 55000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 56000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 56000 hits, 0 misses, 0 stored
+[thread-sample] ml876 b0 "" teb=0x0 cpu=1% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16d1de230 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16d636290 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=1% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16da0c9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[madeira-d3d12] shader cache: 57000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 57000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 58000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 58000 hits, 0 misses, 0 stored
+[footprint] rev=ml1060 fast phys=4144 MB compressed=824 MB internal=1922 MB
+[madeira-d3d12] shader cache: 59000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 59000 hits, 0 misses, 0 stored
+[thread-sample] ml876 b3 "wine-x18-exc" teb=0x0 cpu=1% RUN pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16da0c9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[madeira-d3d12] shader cache: 60000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 60000 hits, 0 misses, 0 stored
+[fex-arena] r652 peb=0x137af4000 ended 6604 ms ago holding 12 view(s), 34 MB of the emulator's arena (2652 of 16384 MB in views, 691 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[fex-arena] r652 peb=0x11ad80000 ended 5882 ms ago holding 12 view(s), 34 MB of the emulator's arena (2652 of 16384 MB in views, 691 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[fex-arena] r652 peb=0x137e18000 ended 6124 ms ago holding 12 view(s), 34 MB of the emulator's arena (2652 of 16384 MB in views, 691 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[fex-arena] r652 peb=0x137b4c000 ended 6371 ms ago holding 12 view(s), 34 MB of the emulator's arena (2652 of 16384 MB in views, 691 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[madeira-d3d12] shader cache: 61000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 61000 hits, 0 misses, 0 stored
+[probe] dispatch 'CS_DeferredLightingSunOnly' first record: 0 1 1 0 0 (3003 ms old)
+[probe] dispatch 'CS_DeferredLightingSunOnly' first record: 0 1 1 0 0 (3003 ms old)
+[probe] dispatch 'CS_DeferredLightingSunOnly' first record: 0 1 1 0 0 (3003 ms old)
+[probe] dispatch 'CS_DeferredLightingSunOnly' first record: 0 1 1 0 0 (3003 ms old)
+[probe] dispatch 'CS_DeferredLightingSunOnly' first record: 0 1 1 0 0 (3003 ms old)
+[probe] dispatch 'CS_DeferredLightingSunOnly' first record: 0 1 1 0 0 (3003 ms old)
+[probe] draw-indexed 'MainVsStandard__Wrp' first record: 672 1 0 0 0 (3002 ms old)
+[probe] draw-indexed 'MainVsStandard__Wrp' first record: 672 1 0 0 0 (3002 ms old)
+[probe] draw-indexed 'MainVsStandard__Wrp' first record: 3006 1 0 0 0 (3002 ms old)
+[probe] draw-indexed 'MainVsStandard__Wrp' first record: 3006 1 0 0 0 (3002 ms old)
+[madeira-d3d12] ml1060 shader libraries created: 58153, 939 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] shader cache: 62000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 62000 hits, 0 misses, 0 stored
+[madeira-d3d12] ml1060 shader libraries created: 59194, 958 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] ml1060 shader libraries created: 59194, 958 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+00a8:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\cmd.exe" cmdline=L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\cmd.exe" t+ 23.439s rev=ml526
+00a8:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\cmd.exe /c wmic path win32_physicalmedia get SerialNumber" (fd=423, unixdir=594, dup_unixdir=604) cwd=L"C:\\The Last of Us\\"
+[jit-pool] image 0x17d030000+0x170000 (?) → pool 0x150c9c000 used=0x8e10000/0x25000000 tramp+0x4000
+[nls-getptr] type=11 id=1252 peb=0x137e28000
+[nls-getptr] type=11 id=850 peb=0x137e28000
+[file-census] r624 11s: case-sensitive=1 full-path-tries=868 full-path-hits=607 component-lookups=1799 shortcut-hits=1277 misses=522 scans=522 entries-scanned=90424 us-in-lookup=236883 (2% of the window) slowest=1.984 ms ...mobile/Saved Games/The Last of Us Part I/users/6144/gamedata
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x156de4000)
+0230:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+ 23.488s rev=ml526
+[nls-getptr] type=11 id=20127 peb=0x137e28000
+[exec-alloc] NtAllocateVirtualMemoryEx #18 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 230 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #10 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #19 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x137e28000
+[nls-getptr] type=11 id=850 peb=0x137e28000
+[jit-pool] image 0x73e9610000+0x110000 (msvcrt.dll) → pool 0x1540c4000 used=0xc1d8000/0x25000000 tramp+0x4000
+D 230 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 73E9610000
+[jit-pool] image 0x73e93f0000+0x220000 (user32.dll) → pool 0x1513f0000 used=0x9618000/0x25000000 tramp+0x8000
+D 230 Load module user32.dll (user32.dll-7d4349728057d260): 73E93F0000
+[jit-pool] image 0x73e9300000+0xf0000 (gdi32.dll) → pool 0x155094000 used=0xd18c000/0x25000000 tramp+0x8000
+D 230 Load module gdi32.dll (gdi32.dll-c5970f8a59a953f3): 73E9300000
+[jit-pool] image 0x73e9260000+0xa0000 (win32u.dll) → pool 0x151064000 used=0x9108000/0x25000000 tramp+0x4000
+D 230 Load module win32u.dll (win32u.dll-e45aa71e43175410): 73E9260000
+[jit-pool] image 0x73e91c0000+0xa0000 (imm32.dll) → pool 0x14f140000 used=0x71e4000/0x25000000 tramp+0x4000
+D 230 Load module IMM32.dll (imm32.dll-d32ec4d784d2a68d): 73E91C0000
+[jit-pool] image 0x73e9140000+0x80000 (cryptbase.dll) → pool 0x15724c000 used=0xf2d0000/0x25000000 tramp+0x4000
+D 230 Load module cryptbase.dll (cryptbase.dll-e47fe560728c2647): 73E9140000
+0230:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\wmic.exe" cmdline=L"wmic path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\wmic.exe" t+ 23.579s rev=ml526
+0230:err:process:spawn_process spawn_process: creating child thread for L"wmic path win32_physicalmedia get SerialNumber" (fd=811, unixdir=812, dup_unixdir=816) cwd=L"C:\\The Last of Us\\"
+[Wine child thread] calling wine_ios_child_main...
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+0230:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\wmic.exe" cmdline=L"\"C:\\windows\\system32\\wmic.exe\" path win32_physicalmedia get SerialNumber"
+[phase] spawn:L"C:\\windows\\system32\\wmic.exe" t+ 23.635s rev=ml526
+0230:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\windows\\system32\\wmic.exe\" path win32_physicalmedia get SerialNumber" (fd=811, unixdir=812, dup_unixdir=816) cwd=L"C:\\The Last of Us\\"
+[Wine child thread] calling wine_ios_child_main...
+[wow-window] B=0x7900000000 REJECTED: the 4GB range is not free (OCCUPIED 0x7900000000+0x8000000 prot=0/7 shared=0 (and the range continues past this region))
+[wow-window] B=0x7800000000 REJECTED: the 4GB range is not free (OCCUPIED 0x7800000000+0xa00000 prot=3/7 shared=0 (and the range continues past this region))
+[wow-window] B=0x7700000000 REJECTED: 4GB+guard unavailable and the page at 0x7800000000 is not an inaccessible neighbour (OCCUPIED 0x7800000000+0xa00000 prot=3/7 shared=0)
+[wow-window] B=0x7600000000: window body after failed reservations (OCCUPIED 0x7600000000+0x7900000 prot=3/3 shared=0 (and the range continues past this region))
+[wow-window] B=0x7600000000 REJECTED: 4GB+guard unavailable and the page at 0x7700000000 is not an inaccessible neighbour (OCCUPIED 0x7700000000+0x3000000 prot=3/3 shared=0)
+[wow-window] B=0x7500000000: window body after failed reservations (OCCUPIED 0x74fb200000+0x8000000 prot=3/7 shared=0 (and the range continues past this region))
+[wow-window] B=0x7500000000 REJECTED: 4GB+guard unavailable and the page at 0x7600000000 is not an inaccessible neighbour (OCCUPIED 0x7600000000+0x7900000 prot=3/3 shared=0)
+[wow-window] B=0x7400000000: window body after failed reservations (OCCUPIED 0x7400000000+0x20400000 prot=3/3 shared=0 (and the range continues past this region))
+[wow-window] B=0x7400000000 REJECTED: 4GB+guard unavailable and the page at 0x7500000000 is not an inaccessible neighbour (OCCUPIED 0x74fb200000+0x8000000 prot=3/7 shared=0)
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x0 reserve=c0000017
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+no-teb:err:module:wine_ios_child_main [Wine child] boot FAILED at stage 'guest-window-reserve' for wine: guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)
+0230:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x6) syscalls=0 unix_calls=28622
+[jit-pool] tail FREE rx=0x163ff4000 size=0x4000 -> free-list rev=ml438
+0230:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x6) syscalls=0 unix_calls=28628
+0230:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(6)
+[Wine ntdll/server] process_exit_wrapper(6): closing child fd_socket=603
+[Wine ntdll/server] process_exit_wrapper(6)
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+[madeira-d3d12] shader cache: 63000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 63000 hits, 0 misses, 0 stored
+[va-scan] FAILED window=0x7025000000..0x7100000000 size=0x40000 align=0x10000 top-down tries=7 skips=7 below-floor=0 above-ceiling=0 | seen=0x7025000000..0x7100000000 views=0 maxgap=0x40000 tailgap=0x40000 stop=no-views-in-range | firstfail=0x70fffc0000 errno=17(File exists)   --> relaxing ceiling, retrying unclamped
+E 25C [thr-term] rev=ml435 deinit #29 tid=0x25c
+[footprint] rev=ml1060 fast phys=4175 MB compressed=751 MB internal=2070 MB
+E 248 [thr-term] rev=ml435 deinit #30 tid=0x248
+[madeira-d3d12] shader cache: 64000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 64000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 65000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 65000 hits, 0 misses, 0 stored
+[madeira-d3d12] ml1060 shader libraries created: 61606, 1002 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] ml1060 shader libraries created: 61606, 1002 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] metal-gap: Metal 3410 MB = standalone textures 223 (161 MB as Metal sizes them, 157 MB estimated) + texture heaps 256 MB + application heaps 1450 MB + buffers 1408 MB + argument ring chunks 478 (29 MB) + the rest 104 MB; frees waiting for the GPU: 99
+[madeira-d3d12] metal-gap: Metal 3410 MB = standalone textures 223 (161 MB as Metal sizes them, 157 MB estimated) + texture heaps 256 MB + application heaps 1450 MB + buffers 1408 MB + argument ring chunks 478 (29 MB) + the rest 104 MB; frees waiting for the GPU: 99
+E 254 [iOS-xrem] via=aligned #5376 tracker=0x14850dfd8 0x7179df0000-0x7179e00000
+E 258 [iOS-xrem] via=aligned #5440 tracker=0x14850dfd8 0x7179df0000-0x7179e30000
+[madeira-d3d12] shader cache: 66000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 66000 hits, 0 misses, 0 stored
+E 250 [iOS-xrem] via=aligned #5504 tracker=0x14850dfd8 0x7179e10000-0x7179e30000
+E 254 [iOS-xrem] via=aligned #5568 tracker=0x14850dfd8 0x7179e20000-0x7179e30000
+[08:39:28.463] [OK] Early detach: game presenting and settled
+E 250 [iOS-xrem] via=aligned #5632 tracker=0x14850dfd8 0x7179e20000-0x7179e40000
+[madeira-d3d12] shader cache: 67000 hits, 0 misses, 0 stored
+[madeira-d3d12] shader cache: 67000 hits, 0 misses, 0 stored
+[rip-profile] ml981 gen=1 threads=12 samples=2170 buckets=10 span=0x72d2fe6130 [0x12b44e630..0x73fe434760] top: 0x12bf45700=71% 0x73fe434740=27% 0x12bf44f80=0% 0x12bf45340=0% 0x12b44e600=0% 0x12bf45800=0% 0x12bf45440=0% 0x12b450000=0%
+[cpu-split] ml1123 gen=1 running samples=49: x64 JIT 12%, ARM64EC images 10%, native 77%
+[cpu-split] ml1123 image top (PE address/256): 0x73fe9ac200=2 0x73ffd28900=1 0x73ffd27900=1 0x73ffd27800=1
+[cpu-split] ml1123 native top: libsystem_kernel.dylib`mach_voucher_deallocate+0x8=33 libsystem_kernel.dylib`os_fault_with_payload+0x4=3 Madeira`__wine_syscall_dispatcher+0x30=2
+E 254 [iOS-xrem] via=aligned #5696 tracker=0x14850dfd8 0x7179e60000-0x7179e90000
+[big-hint] r644 slot 32 (0x7c00000000) first commit +0x4c0000 tid=0098: PAST THE REAL PART (the real part holds slots 0 to 31 of 1024 MB)
+[big-hint] r644 OUT OF ROOM: the game asked for slot 32 (+32768 MB) of its area, past the 32 GB BCD could give it (it uses a whole slot of 1024 MB for every memory area); it does not check the failure and would overwrite the emulator's memory, so it ends here (STATUS_NO_MEMORY)
+0098:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000017) syscalls=0 unix_calls=30750
+[unwind] term ml661 #08 pc=12c26df8e rsp=713456f8b0  t1x.exe+0x11ddf8e
+[unwind] term ml661 #09 pc=12cf03786 rsp=713456fc40  t1x.exe+0x1e73786
+[unwind] term ml661 #10 pc=12c243cb1 rsp=713456fc80  t1x.exe+0x11b3cb1
+[unwind] term ml662 #10 nv: rbx=0 rbp=713456ffc0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0
+[unwind] term ml661 #11 pc=12b45da66 rsp=713456fed0  t1x.exe+0x3cda66
+[unwind] term ml662 #11 nv: rbx=0 rbp=713456ffc0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0
+[unwind] term ml661 #12 pc=1487dc5c4 rsp=713456ffa0  <no module — STOP>
+[unwind] term ml661 end
+[Wine ntdll/server] process_exit_wrapper(-1073741801)
+[srv-kill] kill_process pid=0020 violent=0 threads: 0098 rev=ml586
+[fex-arena] r652 peb=0x137e28000 ended 3157 ms ago holding 12 view(s), 34 MB of the emulator's arena (2618 of 16384 MB in views, 700 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+0040:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "............................................"
+[apc-requeue] on (MADEIRA_APC_REQUEUE=0 restores dropping async I/O APCs for busy threads)
+[apc-requeue] #1 async I/O APC status=00000101 for busy thread 0048 -> waiting thread 0034
+E 4C [thr-term] rev=ml435 deinit #1 tid=0x4c
+E 48 [thr-term] rev=ml435 deinit #2 tid=0x48
+E 3C [thr-term] rev=ml435 deinit #3 tid=0x3c
+E 38 [thr-term] rev=ml435 deinit #4 tid=0x38
+[srv-kill] kill_thread tid=0044 pid=002c violent=1 rev=ml586
+[span-census] FREE #36 0x7c15800000+0x1000000 tid=0030 live=14 rev=ml435
+[span-census] FREE #37 0x7c11800000+0x1000000 tid=0030 live=13 rev=ml435
+[span-census] FREE #38 0x7c08c10000+0x1000000 tid=0030 live=12 rev=ml435
+[jit-pool] tail FREE rx=0x163ff8000 size=0x4000 -> free-list rev=ml438
+0030:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0): closing child fd_socket=147
+[Wine ntdll/server] process_exit_wrapper(0)
+[srv-kill] kill_thread tid=0030 pid=002c violent=0 rev=ml586
+[08:39:30.468] [INFO] Detaching debugger...
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=63 resident=3401MB dbg=DEBUGGED rev=ml525
+[WineProc] stopping wineserver...
+[08:39:34.409] [INFO] [session] length=31s play=22s frames=569 avg=26.2 low1=4.7 worst=994ms stalls=0/0s peak=4240MB limit=8191MB thermal=nominal lpm=0 api=D3D11/D3D12/64 res=1408x648 cap=30 game=The Last of Us™ Part I
+[08:39:34.416] [INFO] [exit-report] status=0xc0000017
+[frontend] returned to library
+0040:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0040 status=00000000 caller=000000014BA593D4
+[hwinput] keyboard focus: elsewhere (responder)
+[footprint] rev=ml358 phys=4036 MB (peak 4170) internal=2141 MB compressed=706 MB external=1278 MB reusable=0 MB (cycle=18)
+[footprint] rev=ml358 phys=4025 MB (peak 4170) internal=2142 MB compressed=706 MB external=1278 MB reusable=0 MB (cycle=19)
+[footprint] rev=ml358 phys=4025 MB (peak 4170) internal=2142 MB compressed=706 MB external=1280 MB reusable=0 MB (cycle=20)
+[xp-api-top] 08:39:43.965 330 samples: msvcp140.dll+0x7a228=3525/s msvcp140.dll+0x7a24c=3525/s kernel32.dll+0x26678=1789/s msvcp140.dll+0x77bf0=894/s msvcp140.dll+0x781bc=894/s msvcp140.dll+0x78220=894/s msvcp140.dll+0x790b4=894/s ucrtbase.dll+0x34108=894/s ucrtbase.dll+0x627fc=894/s ucrtbase.dll+0x34148=842/s ntdll.dll+0x71aac=474/s kernelbase.dll+0x6a524=368/s ntdll.dll+0x680ec=368/s ntdll.dll+0x6886c=368/s kernelbase.dll+0x68958=316/s ntdll.dll+0x6784c=210/s ntdll.dll+0x67dcc=210/s
+[footprint] rev=ml358 phys=4025 MB (peak 4170) internal=2142 MB compressed=706 MB external=1280 MB reusable=0 MB (cycle=21)
+[xp-api-top] 08:39:45.272 350 samples: msvcp140.dll+0x7a24c=3522/s msvcp140.dll+0x7a228=3473/s kernel32.dll+0x26678=1663/s msvcp140.dll+0x77bf0=881/s msvcp140.dll+0x781bc=881/s msvcp140.dll+0x790b4=881/s ucrtbase.dll+0x34108=881/s ucrtbase.dll+0x34148=881/s ucrtbase.dll+0x627fc=881/s msvcp140.dll+0x78220=832/s ntdll.dll+0x71aac=440/s kernelbase.dll+0x6a524=391/s ntdll.dll+0x680ec=391/s ntdll.dll+0x6886c=342/s kernelbase.dll+0x68958=294/s ntdll.dll+0x6784c=245/s ntdll.dll+0x67dcc=245/s
+[xp-api-top] 08:39:46.451 319 samples: msvcp140.dll+0x7a228=3584/s msvcp140.dll+0x7a24c=3475/s kernel32.dll+0x26678=1738/s msvcp140.dll+0x78220=923/s ucrtbase.dll+0x34148=923/s msvcp140.dll+0x77bf0=869/s msvcp140.dll+0x781bc=869/s msvcp140.dll+0x790b4=869/s ucrtbase.dll+0x34108=869/s ucrtbase.dll+0x627fc=869/s ntdll.dll+0x71aac=489/s ntdll.dll+0x680ec=380/s ntdll.dll+0x6886c=380/s kernelbase.dll+0x68958=326/s kernelbase.dll+0x6a524=326/s ntdll.dll+0x6784c=217/s ntdll.dll+0x67dcc=217/s
+[footprint] rev=ml358 phys=4030 MB (peak 4170) internal=2147 MB compressed=705 MB external=1289 MB reusable=0 MB (cycle=22)
+[xp-api-top] 08:39:47.706 342 samples: msvcp140.dll+0x7a24c=3568/s msvcp140.dll+0x7a228=3517/s kernel32.dll+0x26678=1784/s msvcp140.dll+0x77bf0=918/s msvcp140.dll+0x790b4=918/s ucrtbase.dll+0x627fc=918/s msvcp140.dll+0x781bc=867/s msvcp140.dll+0x78220=867/s ucrtbase.dll+0x34108=867/s ucrtbase.dll+0x34148=867/s ntdll.dll+0x71aac=459/s kernelbase.dll+0x6a524=408/s ntdll.dll+0x680ec=357/s ntdll.dll+0x6886c=357/s kernelbase.dll+0x68958=306/s ntdll.dll+0x6784c=255/s ntdll.dll+0x67dcc=204/s
+[xp-api-top] 08:39:48.920 329 samples: msvcp140.dll+0x7a228=3532/s msvcp140.dll+0x7a24c=3532/s kernel32.dll+0x26678=1740/s msvcp140.dll+0x781bc=896/s msvcp140.dll+0x78220=896/s ucrtbase.dll+0x34108=896/s ucrtbase.dll+0x34148=896/s msvcp140.dll+0x77bf0=844/s msvcp140.dll+0x790b4=844/s ucrtbase.dll+0x627fc=844/s ntdll.dll+0x71aac=474/s ntdll.dll+0x6886c=422/s kernelbase.dll+0x6a524=369/s ntdll.dll+0x680ec=369/s kernelbase.dll+0x68958=316/s ntdll.dll+0x67dcc=264/s ntdll.dll+0x6784c=211/s
+[footprint] rev=ml358 phys=4030 MB (peak 4170) internal=2148 MB compressed=705 MB external=1289 MB reusable=0 MB (cycle=23)
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16da0c9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[xp] 08:39:49.212 +44.87 dt=292 cpu=173 (thr 173) P=18 E=155 run=245 pgw=1.3 GHz P=1.60 E=1.69 Minst=939 IPC=3.23 mJ=36 pin=14 rdKB=468 fpMB=4030 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 0/0.0
+[xp] 08:39:49.497 +45.14 dt=277 cpu=300 (thr 284) P=9 E=291 run=305 pgw=0.0 GHz P=2.32 E=2.58 Minst=3320 IPC=4.29 mJ=154 pin=3 rdKB=84 fpMB=4034 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 0/0.0
+[thread-sample] ml876 b1 "" teb=0x0 cpu=58% RUN pc=libicucore.A.dylib`_ZN3icu12RegexMatcher7MatchAtExaR10UErrorCode+0x1620 lr=libicucore.A.dylib`_ZN3icu12RegexMatcher7MatchAtExaR10UErrorCode+0x8c sp=0x17b903ba0 NATIVE (unresolved: header unreadable) sp-cand=[ ]
+[thread-sample] ml876 b2 "" teb=0x0 cpu=89% RUN pc=CoreFoundation`<redacted>+0x60 lr=CoreFoundation`CFStringGetLength+0xac sp=0x17b903b10 NATIVE (unresolved: header unreadable) sp-cand=[ ]
+[xp] 08:39:49.817 +45.47 dt=329 cpu=331 (thr 347) P=7 E=323 run=338 pgw=0.1 GHz P=2.02 E=2.59 Minst=3578 IPC=4.20 mJ=166 pin=1 rdKB=148 fpMB=4039 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 0/0.0
+[xp] 08:39:50.108 +45.76 dt=290 cpu=295 (thr 295) P=6 E=289 run=301 pgw=0.0 GHz P=1.84 E=2.59 Minst=3142 IPC=4.14 mJ=146 pin=0 rdKB=0 fpMB=4045 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 0/0.0
+[xp-api-top] 08:39:50.108 321 samples: msvcp140.dll+0x7a228=3557/s msvcp140.dll+0x7a24c=3557/s kernel32.dll+0x26678=1671/s msvcp140.dll+0x77bf0=916/s msvcp140.dll+0x790b4=916/s ucrtbase.dll+0x34108=916/s ucrtbase.dll+0x627fc=916/s msvcp140.dll+0x781bc=862/s msvcp140.dll+0x78220=862/s ucrtbase.dll+0x34148=862/s ntdll.dll+0x71aac=485/s kernelbase.dll+0x6a524=377/s ntdll.dll+0x680ec=377/s kernelbase.dll+0x68958=323/s ntdll.dll+0x6886c=323/s ntdll.dll+0x67dcc=216/s ntdll.dll+0x6784c=162/s
+[thread-sample] ml876 b3 "" teb=0x0 cpu=94% RUN pc=libsystem_pthread.dylib`___chkstk_darwin+0x14 lr=libswiftCore.dylib`<redacted>+0x280 sp=0x17b903d40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[xp] 08:39:50.394 +46.05 dt=286 cpu=296 (thr 296) P=6 E=289 run=304 pgw=0.0 GHz P=1.92 E=2.59 Minst=2979 IPC=3.92 mJ=145 pin=0 rdKB=0 fpMB=4054 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 0/0.0
+[08:39:50.129] [thread-sample] ml876 b3 "" teb=0x0 cpu=94% RUN pc=libsystem_pthread.dylib`___chkstk_darwin+0x14 lr=libswiftCore.dylib`<redacted>+0x280 sp=0x17b903d40 NATIVE (no FEX state) sp-cand=[ ]
+[08:39:50.385] [thread-sample] ml876 burst done
+[08:39:50.394] [xp] 08:39:50.394 +46.05 dt=286 cpu=296 (thr 296) P=6 E=289 run=304 pgw=0.0 GHz P=1.92 E=2.59 Minst=2979 IPC=3.92 mJ=145 pin=0 rdKB=0 fpMB=4054 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 0/0.0

@@ -119,10 +119,16 @@ def main():
         if not d.is_dir():
             continue
         fresh = sorted(f for f in os.listdir(d) if re.fullmatch(r".+-fresh(-sync|-xsec)?\.(dll|exe|drv|cpl)", f))
+        navpane = "shell32-navpane.dll"
         if fresh and not (d / "ntdll-fresh.dll").is_file():
             problems.append("%s has fresh files but no ntdll-fresh.dll" % folder)
+        if (d / navpane).is_file():
+            if folder == "aarch64-windows":
+                fresh.append(navpane)
+            else:
+                problems.append("%s/%s must be in the native ARM64 folder" % (folder, navpane))
         for f in fresh:
-            m = re.fullmatch(r"(.+?)-fresh(-sync|-xsec)?\.(dll|exe|drv|cpl)", f)
+            m = re.fullmatch(r"(.+?)-(?:fresh(-sync|-xsec)?|navpane)\.(dll|exe|drv|cpl)", f)
             base = d / ("%s.%s" % (m.group(1), m.group(3)))
             if not base.is_file():
                 problems.append("%s/%s: the file it replaces (%s) is not in the folder" % (folder, f, base.name))

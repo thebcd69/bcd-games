@@ -8,7 +8,7 @@ ios_resolve_fex_exports (build/ntdll-unix/virtual_ios.c) named every ios_jit_map
 An entry whose image the game had unmapped (its refused netapi32/Kerberos loads, "[image-reload] unmapped image") keeps its pe_base on
 purpose; 1.3 s later the game's 64-bit helper started, the resolver read that base and took a BUS fault no guest handler could take.
 Now the loop skips entries marked unmapped and names the others with ios_pe_module_name_safe (every read through mach_vm_read_overwrite
-into a buffer). The other callers of ios_pe_module_name are unchanged.
+into a buffer). The protection path uses the same reader for its names.
 
 Checks: the loop's first statement skips a null, empty or unmapped entry, then names it safely; the safe reader and the original,
 cut from virtual_ios.c and compiled on the host (macOS), give the same name for a readable fake PE (and "?" for a bad header, a PE32
@@ -81,7 +81,7 @@ static void make_pe( unsigned char *b, uint16_t magic, uint32_t name_rva, const 
 int main( void )
 {
     char buf[72];
-    unsigned char *a = page( 1 ), *gone = page( 1 ), *two = page( 2 );
+    unsigned char *a = page( 1 ), *gone = page( 1 ), *two = page( 2 ), *split = page( 2 );
     int fails = 0;
 #define T(c) do { if (!(c)) { printf( "FAIL line %d: %s\n", __LINE__, #c ); fails++; } } while (0)
     make_pe( a, 0x20b, 0x300, "xtajit64.dll" );
@@ -100,6 +100,16 @@ int main( void )
     make_pe( two, 0x20b, PG + 0x10, NULL );                                                     /* the name on the next page ... */
     munmap( two + PG, PG );                                                                     /* ... which is gone */
     T( !strcmp( ios_pe_module_name_safe( two, 2 * PG, buf, sizeof(buf) ), "?" ) );
+    make_pe( split, 0x20b, PG - 4, "libcef.dll" );
+    T( !strcmp( ios_pe_module_name_safe( split, 2 * PG, buf, sizeof(buf) ), "libcef.dll" ) );
+    T( !strcmp( ios_pe_module_name_safe( split, 2 * PG, buf, 5 ), "?" ) );
+    T( mprotect( split + PG, PG, PROT_NONE ) == 0 );
+    T( !strcmp( ios_pe_module_name_safe( split, 2 * PG, buf, sizeof(buf) ), "?" ) );
+    {
+        uint32_t unavailable_export = PG;
+        memcpy( split + 0x80 + 0x88, &unavailable_export, 4 );
+        T( !strcmp( ios_pe_module_name_safe( split, 2 * PG, buf, sizeof(buf) ), "?" ) );
+    }
     puts( fails ? "FAILED" : "ok: the same names, \"?\" without a signal where the original would fault" );
     return fails != 0;
 }
@@ -141,6 +151,11 @@ check("R1 S8: ios_pe_module_name_safe is declared before the first of them (the 
 plain = [m.group(0) for m in re.finditer(r"ios_pe_module_name\(\s*(?:ios_jit_mappings\[\w+\]\.pe_base|m->pe_base)", SRC)]
 check("R1 S8: the only plain-load names left for a pe_base are the ones of an image in use this very moment: the child-ntdll copy (two) and the ec-hook scan (one, "
       "which reads the same view just before); a new one fails this check", len(plain) == 3, "\n".join(plain))
+protect = cut("static inline int mprotect_exec( void *base, size_t size, int unix_prot )")
+check("protection changes use caller-owned, bounded names for both diagnostics and the Social Club decision",
+      "ios_pe_module_name(" not in protect
+      and "ios_pe_module_name_safe( image_base, image_size, policy_name, sizeof(policy_name) )" in protect
+      and "ios_sc_refused_name( sc_mod )" in protect)
 
 rules = (root / "build/tools/autotune_rules.py").read_text()
 r = rules[rules.index('"id": "stale-heal-unmapped-image-crash"'):] if '"id": "stale-heal-unmapped-image-crash"' in rules else ""

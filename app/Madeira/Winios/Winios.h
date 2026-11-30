@@ -60,6 +60,9 @@ void winios_cancel_text(void);
  * dispatch inside. */
 void winios_set_compositor_frame(double x, double y, double w, double h);
 void winios_set_desktop_rect(double x, double y, double w, double h, int set);
+/* TV mode (BCDTVOutputLive.swift): the window the compositor lives in, a UIWindow (the external display's) or NULL for the
+ * device's key window, the default. Any thread. */
+void winios_set_picture_window(void *window);
 
 /* S2 trackpad pointer. (x, y) are ABSOLUTE wine-desktop pixels (the
  * Swift trackpad engine owns the cursor position); flags are raw

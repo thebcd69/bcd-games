@@ -47,6 +47,7 @@ virt_on = function('static int ios_oversize_virtual_on( void )')
 scan_bytes = function('static unsigned long long ios_oversize_scan_bytes( void )')
 reserve = function('static NTSTATUS ios_oversize_reserve( void **ret, SIZE_T *size_ptr, ULONG type, ULONG protect )')
 vres = function('static NTSTATUS ios_vres_place( void **ret, SIZE_T *size_ptr, ULONG protect, SIZE_T want, SIZE_T real, SIZE_T floor )')
+spread = function('static void *ios_oversize_spread( void *base, SIZE_T real, ULONG type, ULONG protect, void *peb )')
 census = function('static void ios_oversize_tail_census( ULONG_PTR b, SIZE_T real, SIZE_T full )\n{')
 note = function('static void ios_oversize_note_alloc( const void *addr, SIZE_T size, ULONG type )')
 nfree = function('static void ios_oversize_note_free( HANDLE process, const void *addr, ULONG type )')
@@ -115,6 +116,7 @@ typedef uintptr_t ULONG_PTR, UINT_PTR;
 typedef uint64_t UINT64;
 typedef size_t SIZE_T;
 typedef unsigned int ULONG, NTSTATUS, DWORD;
+typedef int BOOL;
 typedef unsigned short USHORT, WORD;
 typedef uint16_t WCHAR;
 typedef void *HANDLE;
@@ -174,31 +176,38 @@ static int range_free(ULONG_PTR b, SIZE_T s)
     return 1;
 }
 static int calls; static char calllog[8192]; static size_t callpos;
+static ULONG_PTR fail_free_at;
 static NTSTATUS allocate_virtual_memory( void **ret, SIZE_T *size_ptr, ULONG type, ULONG protect, ULONG_PTR limit_low, ULONG_PTR limit_high, ULONG_PTR align, ULONG attributes )
 {
     SIZE_T s = ROUND_SIZE(0, *size_ptr, page_mask);
     ULONG_PTR a, step = align ? align : 0x10000;
-    (void)protect; (void)limit_low; (void)limit_high; (void)attributes;
+    ULONG_PTR low = max(map_floor, limit_low);
+    ULONG_PTR end = limit_high ? min((ULONG_PTR)host_addr_space_limit, limit_high + 1) : (ULONG_PTR)host_addr_space_limit;
+    (void)protect; (void)attributes;
     calls++;
     callpos += (size_t)snprintf(calllog + callpos, sizeof(calllog) - callpos, "[%p+%zx t%x a%lx]", *ret, s, type, (unsigned long)align);
     if (*ret) { a = (ULONG_PTR)*ret; if (!range_free(a, s)) return STATUS_CONFLICTING_ADDRESSES; }
     else
     {
-        for (a = (map_floor + step - 1) & ~(step - 1); a + s <= (ULONG_PTR)host_addr_space_limit; a += step) if (range_free(a, s)) break;
-        if (a + s > (ULONG_PTR)host_addr_space_limit) return STATUS_NO_MEMORY;
+        for (a = (low + step - 1) & ~(step - 1); a + s <= end; a += step) if (range_free(a, s)) break;
+        if (a + s > end) return STATUS_NO_MEMORY;
     }
     addv(a, s, cur_peb);
     *ret = (void *)a; *size_ptr = s;
     return STATUS_SUCCESS;
 }
-static NTSTATUS NtFreeVirtualMemory( HANDLE process, void **addr, SIZE_T *size, ULONG type ) { (void)process; (void)size; (void)type; return delv((ULONG_PTR)*addr) ? 0 : 0xc0000019u; }
+static NTSTATUS NtFreeVirtualMemory( HANDLE process, void **addr, SIZE_T *size, ULONG type )
+{
+    (void)process; (void)size; (void)type;
+    return (ULONG_PTR)*addr != fail_free_at && delv((ULONG_PTR)*addr) ? 0 : 0xc0000019u;
+}
 static struct { uint64_t base; uint64_t size; unsigned tid; unsigned freed; unsigned inuse; } ios_steer[8];
 static unsigned ios_steer_n;
 static SIZE_T ios_fft_arena_size;
 #define IOS_OVERSIZE_MIN   0x1000000000ULL
 #define IOS_OVERSIZE_ALIGN 0x4000000UL
 #define IOS_OVERSIZE_SLOTS 8
-static struct { uintptr_t base; SIZE_T real, size; } ios_oversize[IOS_OVERSIZE_SLOTS];
+static struct { uintptr_t base; SIZE_T real, size; void *peb; } ios_oversize[IOS_OVERSIZE_SLOTS];
 static unsigned ios_oversize_n;
 static pthread_mutex_t ios_oversize_lock = PTHREAD_MUTEX_INITIALIZER;
 struct thread_env { struct { void *UniqueProcess, *UniqueThread; } ClientId; };
@@ -329,6 +338,24 @@ static void twice(void)
     printf("twice r1=%lx r2=%lx r3=%lx anchor=%lx\n", (unsigned long)(ULONG_PTR)r1, (unsigned long)(ULONG_PTR)r2, (unsigned long)(ULONG_PTR)r3,
            (unsigned long)ios_vres.base);
 }
+static void cyberpunk_spread(const char *mode)
+{
+    void *earlier = NULL, *anchor = NULL, *later = NULL;
+    SIZE_T s1 = A_size, s2 = B_size, s3 = C_size;
+    NTSTATUS status;
+    map_512(0x703c000000ULL);
+    if (ios_oversize_reserve(&earlier, &s1, MEM_RESERVE, PAGE_NOACCESS) ||
+        ios_oversize_reserve(&anchor, &s2, MEM_RESERVE, PAGE_NOACCESS)) abort();
+    if (!strcmp(mode, "blocked")) addv(0x7500000000ULL, 0x600000000ULL, NULL);
+    if (!strcmp(mode, "clear")) addv(0x7400000000ULL, 0x100000000ULL, NULL);
+    if (!strcmp(mode, "release-failed")) fail_free_at = 0x7400000000ULL;
+    if (!strcmp(mode, "foreign-anchor")) ios_vres.peb = NULL;
+    if (!strcmp(mode, "foreign-first")) find_view(earlier, 0)->ios_owner = NULL;
+    status = ios_oversize_reserve(&later, &s3, MEM_RESERVE, PAGE_NOACCESS);
+    printf("%s st=%x first=%lx anchor=%lx later=%lx nominal=%lx old=%d replacement=%d\n", mode, status,
+           (unsigned long)earlier, (unsigned long)anchor, (unsigned long)later, (unsigned long)s3,
+           !!find_view((void *)0x7400000000ULL, 0), !!find_view((void *)0x7500000000ULL, 0));
+}
 static void notes(void)
 {
     int i;
@@ -400,6 +427,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "iw")) { iw(); return 0; }
     if (!strcmp(argv[1], "plain")) { plain(argv[2], strtoull(argv[3], NULL, 16), atoi(argv[4])); return 0; }
     if (!strcmp(argv[1], "twice")) { twice(); return 0; }
+    if (!strcmp(argv[1], "spread")) { cyberpunk_spread(argv[2]); return 0; }
     if (!strcmp(argv[1], "notes")) { notes(); return 0; }
     if (!strcmp(argv[1], "none")) { none(); return 0; }
     if (!strcmp(argv[1], "steer")) { steer(); return 0; }
@@ -408,7 +436,7 @@ int main(int argc, char **argv)
     return 2;
 }
 '''
-funcs = '\n'.join((real_mb, min_fn, virt_on, scan_bytes, failed, steer_top, vres, reserve, census, note, nfree, hexfn, scan))
+funcs = '\n'.join((real_mb, min_fn, virt_on, scan_bytes, failed, steer_top, vres, spread, reserve, census, note, nfree, hexfn, scan))
 harness = harness.replace('@FUNCS@', funcs)
 with tempfile.TemporaryDirectory() as tmp:
     t = Path(tmp)
@@ -436,6 +464,19 @@ with tempfile.TemporaryDirectory() as tmp:
 
         old = 'oversize-reserve = 1\noversize-reserve-mb = 6144\n'
         new = old + 'oversize-reserve-virtual = 1\n'
+        cyberpunk = new + 'oversize-reserve-mb = 4096\noversize-reserve-min-mb = 16384\n'
+        for mode, option, expected in (
+                ('original', '', 'later=7400000000 nominal=800000000 old=1 replacement=0'),
+                ('overlap', 'oversize-reserve-spread = 1\n', 'later=7500000000 nominal=800000000 old=0 replacement=1'),
+                ('blocked', 'oversize-reserve-spread = 1\n', 'later=7400000000 nominal=800000000 old=1 replacement=1'),
+                ('release-failed', 'oversize-reserve-spread = 1\n', 'later=7400000000 nominal=800000000 old=1 replacement=0'),
+                ('foreign-anchor', 'oversize-reserve-spread = 1\n', 'later=7400000000 nominal=800000000 old=1 replacement=0'),
+                ('foreign-first', 'oversize-reserve-spread = 1\n', 'later=7400000000 nominal=800000000 old=1 replacement=0'),
+                ('clear', 'oversize-reserve-spread = 1\n', 'later=7500000000 nominal=800000000 old=1 replacement=1')):
+            r = run(['spread', mode], cyberpunk + option)
+            check('Cyberpunk 073NQQ topology ' + mode,
+                  r.returncode == 0 and 'st=0 first=703c000000 anchor=7b00000000' in r.stdout and expected in r.stdout,
+                  r.stdout + r.stderr[-1500:])
         for cfg, want in ((None, 'virt=0 scan=0'), (old, 'virt=0 scan=0'), ('oversize-reserve-virtual = 1\n', 'virt=0 scan=0'), (new, 'virt=1 scan=0'),
                           ('oversize-scan = 1\n', 'virt=0 scan=68719476736'), ('oversize-scan = 1\noversize-scan-mb = 70656\n', 'virt=0 scan=74088185856'),
                           ('oversize-scan-mb = 70656\n', 'virt=0 scan=0')):

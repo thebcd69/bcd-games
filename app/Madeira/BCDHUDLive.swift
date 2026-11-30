@@ -163,7 +163,8 @@ final class BCDHUDState: ObservableObject {
 
     init() {
         feed.avoid = { [weak self] viewport in self?.avoidRects(viewport) ?? [] }
-        feed.picture = { MetalHostView.shared.window == nil ? .zero : MetalHostView.shared.frame }
+        // TV mode (BCDTVOutputLive.swift): the picture is on the external display, so on the device the HUD has none to avoid.
+        feed.picture = { MetalHostView.shared.window == nil || BCDTVOutputLive.window != nil ? .zero : MetalHostView.shared.frame }
         feed.moved = { [weak self] place, screen in self?.state.drop(place, on: screen) }
         feed.finishedMoving = { [weak self] in self?.state.endMoving() }
         feed.relayout = { [weak self] in self?.render(now: bcd_frame_ticks_to_seconds(bcd_frame_now_ticks()), force: true) }
@@ -456,7 +457,7 @@ final class BCDHUDState: ObservableObject {
     /// The size of the window the game is in now (the foreground scene's own window), never the device's screen size: a window can be
     /// resized (Stage Manager) or swapped for another display (a folding phone) while a game runs.
     static func windowSize() -> CGSize {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
         let window = scene?.windows.first(where: \.isKeyWindow) ?? scene?.windows.first
         return window?.bounds.size ?? scene?.coordinateSpace.bounds.size ?? .zero

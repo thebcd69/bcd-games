@@ -197,7 +197,7 @@ final class BCDOrientationLock {
         let device = UIDevice.current
         if new.locked && !old.locked { device.beginGeneratingDeviceOrientationNotifications() }
         if new.locked { watchActivation() } else { unwatchActivation() }
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         for scene in scenes {
             for window in scene.windows { window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
             if let mask = new.mask ?? (old.locked ? device.orientation.interfaceMask : nil) {
@@ -230,7 +230,7 @@ final class BCDOrientationLock {
     /// matches is left alone, so a lock that works stays as it is. Nothing happens without a lock.
     func reassert(reason: String) {
         guard choice.locked, let mask = choice.mask else { return }
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         for scene in scenes {
             let raw = scene.interfaceOrientation.rawValue
             let fits = BCDOrientationRules.allows(mask: mask.rawValue, interfaceRaw: raw)
@@ -249,7 +249,7 @@ final class BCDOrientationLock {
 extension BCDWindowReport {
     /// The line for now. Main thread (it reads the scenes). Reads, logs nothing itself and changes nothing.
     @MainActor static func current() -> String {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
         let info = Bundle.main.infoDictionary ?? [:]
         let idiom = UIDevice.current.userInterfaceIdiom == .pad ? "pad" : "phone"

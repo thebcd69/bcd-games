@@ -1478,7 +1478,7 @@ struct BCDDeskSessionMenu: View {
 
     static func show(title: String) {
         guard window == nil else { return }
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scenes = UIApplication.shared.bcdAppScenes
         guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
         let w = UIWindow(windowScene: scene)
         // Above the touch-controls window (+101) and the joystick pad (+100).

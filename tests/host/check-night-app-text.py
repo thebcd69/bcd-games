@@ -66,6 +66,12 @@ func require(_ condition: @autoclosure () -> Bool, _ label: String) {
         require(GameConfigNotes.notes(["env.MADEIRA_SPAWN_SWAP": "FalloutLauncher.exe=Fallout3.exe", "pool": "896", "env.MADEIRA_EC_HOOK_TRACE": "0", "gpu-card": "nvidia"]).isEmpty,
                 "a working config says nothing (a program swap with its key, ordinary lines)")
         require(GameConfigNotes.notes(["A.EXE": "b.exe", "c.exe": "d.exe"]).count == 2 && GameConfigNotes.notes([:]).isEmpty, "the case of .exe does not matter; no pairs, no note")
+        require(GameConfigNotes.notes(["env.MADEIRA_POOL_MARGIN_MB": "512 env.MADEIRA_CHILD_ARGS = Cities.exe=-noWorkshop",
+                                      "swap-images": "1 swap-min-kb = 256 env.MADEIRA_FEX_AVX = 1"]).count == 2,
+                "a numeric configuration value that contains another setting names its line break")
+        require(GameConfigNotes.notes(["env.MADEIRA_CHILD_ARGS": "Cities.exe=-width=1024",
+                                      "dxmt": "d3d11.mipClampBC=1;d3d11.dxgiMaxFrameLatency=2"]).isEmpty,
+                "an equals sign in a real argument or renderer value does not trigger a note")
         exit(failures == 0 ? 0 : 1)
     }
 }
