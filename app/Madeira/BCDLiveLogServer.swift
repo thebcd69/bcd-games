@@ -42,6 +42,7 @@ final class BCDLiveLogServer: @unchecked Sendable {
     static let defaultPort = NWEndpoint.Port(rawValue: BCDLiveLogPreferences.defaultPort)!
     private let queue = DispatchQueue(label: "bcd.live-logs", qos: .utility)
     private let logURL: URL
+    private let status: StatusHandler
     let network: IPv4Network
     let interface: NWInterface?
     private var listener: NWListener
@@ -50,16 +51,17 @@ final class BCDLiveLogServer: @unchecked Sendable {
     private var hostname: String?
     private var clients: [ObjectIdentifier: Client] = [:]
     private var stopped = false
-    /// madeira-bcd: the key every request must carry (`/api/log?k=<key>`), new for each listener this object starts. Anyone on the same
-    /// Wi-Fi can reach the port, and the raw log holds account names and paths: only the URL the Settings row copies reads it.
-    let key: String = BCDLiveLogServer.newKey()
+    private var key: String?
 
     init(logURL: URL, network: IPv4Network, interface: NWInterface?, port: NWEndpoint.Port = BCDLiveLogServer.defaultPort,
-         replayBytes: UInt64 = BCDLiveLogPreferences().historyBytes, status: @escaping StatusHandler) throws {
+         replayBytes: UInt64 = BCDLiveLogPreferences().historyBytes, requiresKey: Bool = true,
+         status: @escaping StatusHandler) throws {
         self.logURL = logURL
+        self.status = status
         self.network = network
         self.interface = interface
         self.replayBytes = replayBytes
+        self.key = requiresKey ? Self.newKey() : nil
         var retryIfBusy = port != .any
         do {
             listener = try Self.makeListener(network.address, interface: interface, port: port)
@@ -67,7 +69,7 @@ final class BCDLiveLogServer: @unchecked Sendable {
             listener = try Self.makeListener(network.address, interface: interface, port: .any)
             retryIfBusy = false
         }
-        startListener(listener, retryIfBusy: retryIfBusy, status: status)
+        startListener(listener, retryIfBusy: retryIfBusy)
     }
 
     /// 32 hexadecimal digits (128 bits) from the system's random source.
@@ -96,14 +98,14 @@ final class BCDLiveLogServer: @unchecked Sendable {
         return try NWListener(using: parameters)
     }
 
-    private func startListener(_ listener: NWListener, retryIfBusy: Bool, status: @escaping StatusHandler) {
+    private func startListener(_ listener: NWListener, retryIfBusy: Bool) {
         if let interface {
             // A new instance name avoids reusing another device's cached service record.
             listener.service = NWListener.Service(name: "BCD Live Logs \(UUID().uuidString)", type: "_http._tcp", domain: "local.",
                                                   txtRecord: NWTXTRecord(["path": "/api/log"]))
             listener.serviceRegistrationUpdateHandler = { [weak self, weak listener] change in
                 guard let self, self.listener === listener else { return }
-                self.updateRegistration(change, interfaceIndex: UInt32(interface.index), status: status)
+                self.updateRegistration(change, interfaceIndex: UInt32(interface.index))
             }
         }
         listener.newConnectionHandler = { [weak self, weak listener] connection in
@@ -114,13 +116,13 @@ final class BCDLiveLogServer: @unchecked Sendable {
             guard let self, !self.stopped, self.listener === listener else { return }
             switch state {
             case .ready:
-                self.reportURL(status)
+                self.reportURL()
             case .failed(let error), .waiting(let error):
                 if retryIfBusy, case .posix(.EADDRINUSE) = error {
-                    self.startOnAvailablePort(status)
+                    self.startOnAvailablePort()
                 } else {
                     self.closeAll()
-                    status(.failure(error))
+                    self.status(.failure(error))
                 }
             default:
                 break
@@ -135,21 +137,31 @@ final class BCDLiveLogServer: @unchecked Sendable {
 
     func setReplayBytes(_ count: UInt64) { queue.async { self.replayBytes = count } }
 
-    private func startOnAvailablePort(_ status: @escaping StatusHandler) {
+    func setRequiresKey(_ required: Bool) {
+        queue.async {
+            guard !self.stopped, (self.key != nil) != required else { return }
+            self.key = required ? Self.newKey() : nil
+            self.closeClients()
+            if self.listener.port != nil { self.reportURL() }
+        }
+    }
+
+    private func startOnAvailablePort() {
         do {
             let replacement = try Self.makeListener(network.address, interface: interface, port: .any)
             closeListener()
             listener = replacement
-            startListener(replacement, retryIfBusy: false, status: status)
+            startListener(replacement, retryIfBusy: false)
         } catch {
             closeAll()
             status(.failure(error))
         }
     }
 
-    private func reportURL(_ status: StatusHandler) {
+    private func reportURL() {
+        let query = key.map { "?k=\($0)" } ?? ""
         guard let port = listener.port,
-              let url = URL(string: "http://\(hostname ?? String(describing: network.address)):\(port.rawValue)/api/log?k=\(key)") else {
+              let url = URL(string: "http://\(hostname ?? String(describing: network.address)):\(port.rawValue)/api/log\(query)") else {
             closeAll()
             status(.failure(NWError.posix(.EADDRNOTAVAIL)))
             return
@@ -157,8 +169,7 @@ final class BCDLiveLogServer: @unchecked Sendable {
         status(.success(url))
     }
 
-    private func updateRegistration(_ change: NWListener.ServiceRegistrationChange, interfaceIndex: UInt32,
-                                    status: @escaping StatusHandler) {
+    private func updateRegistration(_ change: NWListener.ServiceRegistrationChange, interfaceIndex: UInt32) {
         guard !stopped else { return }
         switch change {
         case .add(let endpoint):
@@ -169,14 +180,14 @@ final class BCDLiveLogServer: @unchecked Sendable {
                 self?.queue.async { [weak self] in
                     guard let self, !self.stopped, self.registration == endpoint else { return }
                     self.hostname = hostname
-                    if self.listener.port != nil { self.reportURL(status) }
+                    if self.listener.port != nil { self.reportURL() }
                 }
             }
         case .remove(let endpoint):
             guard registration == endpoint else { return }
             registration = nil
             hostname = nil
-            if listener.port != nil { reportURL(status) }
+            if listener.port != nil { reportURL() }
         @unknown default:
             break
         }
@@ -253,6 +264,10 @@ final class BCDLiveLogServer: @unchecked Sendable {
         listener.cancel()
         registration = nil
         hostname = nil
+        closeClients()
+    }
+
+    private func closeClients() {
         for client in clients.values { client.connection.cancel() }
         clients.removeAll()
     }
@@ -307,12 +322,12 @@ final class BCDLiveLogServer: @unchecked Sendable {
             return
         }
         let legacy = request[2] == "HTTP/1.0"
-        guard request[1].hasPrefix("/api/log") else {
+        let target = request[1]
+        guard target.prefix(while: { $0 != "?" }) == "/api/log" else {
             reject(client, status: "404 Not Found")
             return
         }
-        // madeira-bcd: no key or a wrong one reads nothing (the URL the Settings row copies carries it).
-        guard Self.targetMatches(request[1], key: key) else {
+        if let key, !Self.targetMatches(target, key: key) {
             reject(client, status: "403 Forbidden")
             return
         }

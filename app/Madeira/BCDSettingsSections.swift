@@ -1349,6 +1349,7 @@ struct BCDLiveLogPreferences {
     static let historyRange = 1...5
     var port = defaultPort
     var historyMB = historyRange.lowerBound
+    var requiresKey = true
     var historyBytes: UInt64 { UInt64(historyMB) * 1_000_000 }
 }
 
@@ -1379,6 +1380,7 @@ enum BCDLiveLogState {
     var liveLogState: BCDLiveLogState { get }
     var liveLogPreferences: BCDLiveLogPreferences { get }
     func setLiveLogAccess(_ on: Bool)
+    func setLiveLogRequiresKey(_ required: Bool)
     func setLiveLogPort(_ port: UInt16)
     func setLiveLogHistoryMB(_ count: Int)
     var extendedLogging: Bool { get }
@@ -1434,10 +1436,13 @@ struct BCDLogsSettings<Backend: BCDLogsBackend>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             BCDSettingsGroup(title: "Live logs",
-                             footer: "The log is sent over unencrypted HTTP to devices on this Wi-Fi. Only the copied URL reads it: it carries a key that changes each time access turns on or BCD starts. Share it only with your own devices. BCD shows the .local hostname when Bonjour finds it.") {
+                             footer: "The log is sent over unencrypted HTTP on this Wi-Fi. BCD shows the .local hostname when Bonjour finds it.") {
                 BCDSettingsToggleRow(id: BCDSettingsID.control(.logs, "live"), title: "Allow live log access",
                                      note: "Stream this run's log while BCD is running. This setting stays on after a restart.",
                                      isOn: backend.liveLogState.isOn) { backend.setLiveLogAccess($0) }
+                BCDSettingsToggleRow(id: BCDSettingsID.control(.logs, "live-key"), title: "Require a key",
+                                     note: "When on, the copied URL contains a key that changes when live log access starts. When off, devices on this Wi-Fi can read the log with just the URL.",
+                                     isOn: backend.liveLogPreferences.requiresKey) { backend.setLiveLogRequiresKey($0) }
                 preferredPortRow
                 BCDSettingsValueRow(id: BCDSettingsID.control(.logs, "live-history"), title: "Endpoint history size",
                                     note: "Amount sent when a reader connects.",

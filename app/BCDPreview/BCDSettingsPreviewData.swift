@@ -354,7 +354,14 @@ extension BCDSettingsBackends {
         endpoint.host = "iphone.local"
         endpoint.port = Int(liveLogPreferences.port)
         endpoint.path = "/api/log"
+        if liveLogPreferences.requiresKey {
+            endpoint.queryItems = [URLQueryItem(name: "k", value: "0123456789abcdef0123456789abcdef")]
+        }
         liveLogState = on ? .sharing(endpoint.url!) : .off
+    }
+    func setLiveLogRequiresKey(_ required: Bool) {
+        liveLogPreferences.requiresKey = required
+        if liveLogState.isOn { setLiveLogAccess(true) }
     }
     func setLiveLogPort(_ port: UInt16) {
         liveLogPreferences.port = port
