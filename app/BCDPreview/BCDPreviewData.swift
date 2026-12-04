@@ -8,7 +8,25 @@ import SwiftUI
 /// Sample data for the preview app: a library like the owner's, a download, a controller.
 /// Only the preview app compiles this file; the real app fills BCDStore from the engine.
 @MainActor final class BCDPreviewActions: BCDActions {
-    func play(_ game: BCDGame) { print("[preview] play \(game.id)") }
+    private weak var desktopSample: BCDStore?
+
+    func addWindowsDesktop(to store: BCDStore, state: String) {
+        desktopSample = store
+        store.games.append(BCDGame(isWindowsDesktop: true, id: "preview.desktop", title: "Windows desktop", store: .local, state: .ready))
+        store.windowsRunning = state == "running"
+        store.windowsNeedsRestart = state == "restart"
+        store.showWindows = { print("[preview] open Windows desktop") }
+        store.stopWindows = { [weak store] in
+            store?.windowsRunning = false
+            store?.windowsNeedsRestart = true
+        }
+        store.restartWindows = { [weak store] in store?.windowsNeedsRestart = false }
+    }
+
+    func play(_ game: BCDGame) {
+        print("[preview] play \(game.id)")
+        if game.isWindowsDesktop { desktopSample?.windowsRunning = true }
+    }
     func install(_ game: BCDGame, place: BCDInstallPlace) { print("[preview] install \(game.id)") }
     func update(_ game: BCDGame) {}
     func uninstall(_ game: BCDGame) {}

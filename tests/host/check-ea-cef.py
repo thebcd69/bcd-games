@@ -182,7 +182,7 @@ soft += function(native, 'static int ios_soft_slot_taken(')
 hold_fns = function(native, 'static int ios_sc2_hold(') + function(native, 'static void ios_sc2_unhold(')
 
 # the production loop and the original one (main 28cd4631)
-loop_start = nt.index('uint64_t slot;\n                    for (slot = 0x7000000000ULL; slot < 0x8000000000ULL; slot += align_unit)')
+loop_start = nt.index('uint64_t slot;', nt.index('else if (ios_soft_n < IOS_SOFT_MAX && *size_ptr >= 0x400000000ULL'))
 loop_end = nt.index('\n                    }\n', nt.index('break;', loop_start)) + len('\n                    }\n')
 new_loop = nt[loop_start:loop_end]
 OLD_LOOP = r'''uint64_t slot;
@@ -214,13 +214,17 @@ OLD_LOOP = r'''uint64_t slot;
 # the old loop has comments and a log call; compare it without them
 def bare(text):
     text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
-    text = re.sub(r'dprintf\(2,.*?\);', '', text, flags=re.S)
+    text = re.sub(r'(?:if \(!supported_bias\)\s*)?dprintf\(\s*2,.*?\);', '', text, flags=re.S)
     return re.sub(r'\s+', ' ', text).strip()
 
 
 ea_lines = 'if (ea && ios_ea_slot_busy( slot, off )) continue;'
-check(bare(new_loop.replace(ea_lines, '')) == bare(OLD_LOOP),
-      'the production soft loop is the original loop plus the one EA line (comments and the log call aside)',
+expected_loop = OLD_LOOP.replace('uint64_t slot;', 'uint64_t slot; const uint64_t bias = off ? align_unit - off : 0; '
+                                'const BOOL supported_bias = !bias || bias == 0x10000;')
+expected_loop = expected_loop.replace('slot < 0x8000000000ULL', 'supported_bias && slot < 0x8000000000ULL')
+expected_loop = expected_loop.replace('(off ? slot + off - align_unit : slot)', '(slot - bias)')
+check(bare(new_loop.replace(ea_lines, '')) == bare(expected_loop),
+      'the production soft grants keep the EA slot rules with the supported bias guard',
       bare(new_loop.replace(ea_lines, ''))[:300])
 
 proc_enum = proc[proc.index('enum { EA_NOT_CEF = 0'):]
@@ -249,6 +253,7 @@ typedef unsigned int ea_mach_port_t;
 #define MACH_PORT_NULL 0
 typedef uint16_t WCHAR;
 typedef unsigned int NTSTATUS, ULONG;
+typedef int BOOL;
 typedef size_t SIZE_T;
 typedef uintptr_t ULONG_PTR;
 typedef void *HANDLE;
@@ -562,6 +567,7 @@ static int soft_prod( int ea, uint64_t size, uint64_t off, uint64_t *ret_out )
     void *retv = NULL, **ret = &retv;
     NTSTATUS st = 1;
     ULONG_PTR align_unit = 0x400000000ULL;
+    void *hint = (void *)(0x570000000000ULL + off);
     (void)ea;
     ''' + new_loop + r'''
     *ret_out = (uint64_t)(uintptr_t)retv;
@@ -581,11 +587,11 @@ static int soft_old( uint64_t size, uint64_t off, uint64_t *ret_out )
 static void soft_cases( void )
 {
     static const uint64_t sizes[] = { 0x400000000ull, 0x400010000ull, 0x800000000ull, 0x500000000ull };
-    static const uint64_t offs[] = { 0, 0x3ffff0000ull, 0x7ffff0000ull };
+    static const uint64_t offs[] = { 0, 0x3ffff0000ull, 0x2eb700000ull };
     unsigned taken, si, oi, n = 0;
     uint64_t r1, r2;
 
-    /* ea off: the production loop and the original agree on every state */
+    /* EA off: the production loop agrees with the original for supported offsets. */
     for (taken = 0; taken < 16; taken++)
         for (si = 0; si < 4; si++)
             for (oi = 0; oi < 3; oi++)
@@ -604,6 +610,13 @@ static void soft_cases( void )
                         if (b & 1) { ios_soft[ios_soft_n].base = 0x7400000000ull; ios_soft_n++; }
                         if (b & 2) { ios_soft[ios_soft_n].base = 0x7800000000ull; ios_soft_n++; }
                         if (b & 4) { ios_soft[ios_soft_n].base = 0x7c00000000ull; ios_soft_n++; }
+                        if (oi == 2)
+                        {
+                            const unsigned before = ios_soft_n;
+                            if (soft_prod( 0, sizes[si], offs[oi], &r1 ) || ios_soft_n != before)
+                                FAIL("unsupported offset got a soft grant (size 0x%llx)\n", (unsigned long long)sizes[si]);
+                            continue;
+                        }
                         g1 = soft_prod( 0, sizes[si], offs[oi], &r1 );
                         base1 = ios_soft_n ? ios_soft[ios_soft_n - 1].base : 0;
                         ios_soft_n = 0;

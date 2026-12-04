@@ -413,6 +413,9 @@ OVERLAY = {
                         "Path\". Values already there are never changed; logged as [dock-script-registry], one line "
                         "each. Read at a Dock start, from the game's own lines."},
     # madeira-bcd (build 646, The Last of Us Part I): the converter's target (madeira_d3d12.c mad_resolve_target).
+    "dxil-gs-object-library": {"category": "Direct3D 12", "title": "Link DXIL geometry through its object library", "kind": "bool", "default": "0",
+                "sources": ["madeira-d3d12/src/pe/madeira_d3d12.c"],
+                "note": "Default off. Passes the geometry pipeline vertex library and stage-in to the mesh pipeline for object-function linking. Set it in the game file."},
     "dxil-target-latest": {"category": "Direct3D 12", "title": "Convert shaders for this device's newest GPU family and iOS 26",
                 "kind": "bool", "default": "0", "sources": ["madeira-d3d12/src/pe/madeira_d3d12.c"],
                 "note": "Default off: Direct3D 12 shaders are converted for the Apple9 family and iOS 18, as always. 1: for Apple10 when the "
@@ -1001,6 +1004,9 @@ OVERLAY = {
     "env.MADEIRA_EXE_WINDOW_HANDOFF": {"category": "Memory & JIT pool", "kind": "bool", "default": "0", "title": "Hand the fixed address to a relaunched copy",
                 "note": "Default off. 1: a program with stripped relocations that starts a copy of itself and exits (a launcher relaunching itself) hands its fixed address to the copy "
                         "(the copy waits for the exit, up to MADEIRA_EXE_WINDOW_WAIT_MS), and the window's claim is matched with the image size rounded to memory pages. Set it in the game's own file."},
+    "env.MADEIRA_EXE_WINDOW_SMALL_MAIN": {"category": "Memory & JIT pool", "kind": "text", "default": "", "title": "Allow one small executable to keep its preferred base",
+                "note": "Default off. Enter the lowercase executable name, such as titanfall2.exe. Only the named x64 main executable below 64 MB may take the preferred "
+                        "window, and only if the window's existing ownership checks permit it. Set in the game's own file."},
     "env.MADEIRA_ARENA_GUARD": {"category": "Memory & JIT pool", "kind": "bool", "default": "0", "title": "Keep fixed reservations out of the emulator's arena",
                 "note": "Default off. 1: a reservation that names its own address (or a hint) and overlaps the emulator's arena is refused with STATUS_CONFLICTING_ADDRESSES, so the "
                         "program places it elsewhere, and the steering valve skips its top slot while the arena lies in it (Red Dead Redemption 2: the emulator ran out of room when Social Club's "
@@ -3461,6 +3467,10 @@ OVERLAY = {
                         "atomic runs as before. Without it the trap stays. Set by the Dock for a game that runs Ubisoft Connect and by the "
                         "recommended lists of Ubisoft Connect, Far Cry 3 and Far Cry 4. Read when each program starts.",
                 "sources": ["tools/patch-fex-ios-split-lock.py"]},
+    "env.MADEIRA_FEX_EXEC_RECHECK": {"category": "x86 emulation (FEX)", "title": "Recheck missing executable section pages (64-bit)",
+                "kind": "bool", "default": "0",
+                "note": "Default off. Turing Complete uses this to recheck a missing 4 KiB guest page against Wine's current executable section mapping. Only set in that game's profile.",
+                "sources": ["tools/patch-fex-ios-exec-recheck.py"]},
     # 2026-11-25 (owner's decision; willfaust/FEX pull request #40 by Dragooon): read by the emulator only in the build (tools/patch-fex-ios-section-skip.py)
     "env.MADEIRA_FEX_SECTION_SKIP": {"category": "x86 emulation (FEX)", "title": "No code invalidation for an unmapped section that was never code",
                 "kind": "bool", "default": "0",

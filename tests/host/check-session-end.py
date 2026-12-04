@@ -13,7 +13,7 @@ thread's stack (env_ios.c set_process_name -> setprogname keeps the pointer), wh
 1. Swift: SessionEndRules (Library.swift): the verdict (wait / keep / leave) and the user's words.
 2. C: process_ios.c's child table: Wine's own processes and helpers do not count, a child that ended (also off its
    boot thread) does not count, a child the table could not track does.
-3. C: WineProcessBridge.m's "Session end": the stuck test, the once-only end work, the program name given back.
+3. C: WineProcessBridge.m's "Session end": the stuck test and the once-only end work. The guest leaves the host name alone.
 4. Source checks: the wiring (hook, poll, exit report, headers), no game names, the normal path untouched.
 
 Synthetic data only: no Wine, no game.
@@ -328,16 +328,39 @@ int main(void)
         void *peb_hn = (void *)0x3000;
         ios_child_slot_current = g;
         ios_child_slot_bind_peb(peb_hn);
-        expect(madeira_live_game_children(gnames, sizeof gnames, -1.0) >= 1 && strstr(gnames, "helloneighbor-win64-shipping.exe"),
+        expect(madeira_live_game_children(gnames, sizeof gnames, -1.0, 0) >= 1 && strstr(gnames, "helloneighbor-win64-shipping.exe"),
                "the launcher wait sees the running game");
         ios_child_slot_exited(peb_hn);
-        expect(madeira_live_game_children(gnames, sizeof gnames, -1.0) >= 1 && strstr(gnames, "helloneighbor-win64-shipping.exe"),
+        expect(madeira_live_game_children(gnames, sizeof gnames, -1.0, 0) >= 1 && strstr(gnames, "helloneighbor-win64-shipping.exe"),
                "the launcher wait still counts a game that has only just ended (a healthy exit is unchanged)");
         ios_child_slots[g].exited_at -= IOS_CHILD_EXIT_SETTLE + 1.0;
-        expect(strstr((madeira_live_game_children(gnames, sizeof gnames, -1.0), gnames), "helloneighbor-win64-shipping.exe") == NULL,
+        expect(strstr((madeira_live_game_children(gnames, sizeof gnames, -1.0, 0), gnames), "helloneighbor-win64-shipping.exe") == NULL,
                "the launcher wait no longer waits for a game that is gone for good (its boot thread never returned)");
         ios_child_slot_release(g);
         ios_child_slot_current = -1;
+    }
+
+    /* KECNF3: the stub exits for a handoff, and the helper outlives EALauncher. */
+    {
+        char gnames[256];
+        int launcher = spawn("C:\\EA\\EALauncher.exe");
+        int helper = spawn("C:\\EA\\EALaunchHelper.exe");
+        int reporter = spawn("C:\\EA\\CrashReportClient.exe");
+        expect(madeira_live_game_children(gnames, sizeof gnames, 60.0, 100010) > 0 && strstr(gnames, "ealauncher.exe"),
+               "the EA handoff initially waits for the launcher");
+        ios_child_slot_release(launcher);
+        expect(madeira_live_game_children(gnames, sizeof gnames, -1.0, 100010) > 0 &&
+               strstr(gnames, "ealaunchhelper.exe") && !strstr(gnames, "crashreportclient.exe"),
+               "the EA handoff waits for the live launch helper and ignores reporters");
+        madeira_live_game_children(gnames, sizeof gnames, -1.0, 0);
+        expect(!strstr(gnames, "ealaunchhelper.exe"), "an ordinary game exit does not wait for the EA helper");
+        madeira_live_user_processes(gnames, sizeof gnames);
+        expect(!strstr(gnames, "ealaunchhelper.exe"), "general process accounting still ignores the EA helper");
+        ios_child_slots[helper].started -= 61.0;
+        madeira_live_game_children(gnames, sizeof gnames, -1.0, 100010);
+        expect(!strstr(gnames, "ealaunchhelper.exe"), "a stale EA helper does not keep the session alive");
+        ios_child_slot_release(helper);
+        ios_child_slot_release(reporter);
     }
 
     /* the table full: a child it cannot see counts as running */
@@ -397,9 +420,19 @@ void wine_session_note_launch_exit(int status);
 int wine_launched_exit_stuck(int32_t *code, double *seconds);
 void wine_session_abandon(void);
 ''' + bridge[start:end] + bridge[end_start:end_end] + r'''
+#define WINE_IOS 1
+#define HAVE_SETPROGNAME 1
+''' + block(env, 'static void set_process_name( const char *name )') + r'''
 static int failed;
 static void expect(int cond, const char *what) { printf("%s: %s\n", cond ? "PASS" : "FAIL", what); if (!cond) failed++; }
 static void *other_thread(void *arg) { wine_session_note_launch_exit((int)(intptr_t)arg); return NULL; }
+static void *guest_name_thread(void *unused)
+{
+    char temporary[] = "C:\\Games\\Test\\Game.exe";
+    (void)unused;
+    set_process_name(temporary);
+    return (void *)getprogname();
+}
 static void end_off_boot(int status)
 {
     pthread_t t;
@@ -415,9 +448,6 @@ int main(void)
 {
     int32_t code = -1;
     double seconds = -1;
-    char pretend_stack[64] = "C:\\Grand Theft Auto IV\\GTAIV.exe";
-
-    g_app_progname = strdup("Madeira");
     g_wine_thread = pthread_self();   /* this thread is the boot thread */
 
     /* a session that is running */
@@ -466,20 +496,22 @@ int main(void)
     wine_session_end();
     expect(g_stops == 1, "the end work does not run twice (a boot thread that returns late)");
 
-    /* the program name: given back when the program ends */
-    new_session();
-    setprogname(pretend_stack + 23);
-    expect(!strcmp(getprogname(), "GTAIV.exe") && (const char *)getprogname() == pretend_stack + 23, "setprogname keeps the pointer it is given (the dangling-name cause)");
-    end_off_boot(3);
-    expect(!strcmp(getprogname(), "Madeira") && getprogname() != pretend_stack + 23, "the hook gives the app's own name back as the program ends");
-    setprogname(pretend_stack + 23);
-    wine_session_end();
-    expect(!strcmp(getprogname(), "Madeira"), "and so does the end work");
-    free(g_app_progname); g_app_progname = NULL;
-    setprogname(pretend_stack + 23);
-    new_session();
-    end_off_boot(0);
-    expect(getprogname() == pretend_stack + 23, "no saved name (never started here): nothing is touched");
+    /* 555GW4: a native reader can ask for the app name while a guest comes and goes. */
+    {
+        const char *host_name = getprogname();
+        void *reported = NULL;
+        pthread_t guest;
+
+        new_session();
+        pthread_create(&guest, NULL, guest_name_thread, NULL);
+        expect(getprogname() == host_name, "a native reader sees the host name during a guest launch");
+        pthread_join(guest, &reported);
+        expect(reported == host_name && getprogname() == host_name, "the guest cannot leave its stack address as the host name");
+        end_off_boot(0);
+        wine_session_end();
+        new_session();
+        expect(getprogname() == host_name, "the host name is the same in the next Wine session");
+    }
     return failed ? 1 : 0;
 }
 '''
@@ -514,17 +546,19 @@ thread_fn = bridge[bridge.index('static void *wine_process_thread('):] if 'stati
 thread_fn = thread_fn[:thread_fn.index('/* What the boot thread does after __wine_main')]
 require(thread_fn.count('wine_session_end();') == 1 and 'unsetenv(' not in thread_fn[thread_fn.index('wine_session_end();'):],
         'the boot thread\'s tail calls the shared end work once, and carries no switch list of its own')
-require(thread_fn.index('__wine_main(argc, argv);') < thread_fn.index('g_wine_main_returned, 1') < thread_fn.index('madeira_live_game_children(names, sizeof names, 60.0)')
+require(thread_fn.index('__wine_main(argc, argv);') < thread_fn.index('g_wine_main_returned, 1') <
+        thread_fn.index('madeira_live_game_children(names, sizeof names, 60.0, wine_ios_exit_code)')
         < thread_fn.index('wine_session_end();') < thread_fn.index('Wine process thread finished cleanly'),
         'normal path order: __wine_main returns, the flag is set, the launcher wait runs, the end work, the thread finishes')
-require('MADEIRA_WAIT_CHILDREN' in thread_fn and 'madeira_live_game_children(names, sizeof names, 60.0)' in thread_fn and
-        'madeira_live_game_children(names, sizeof names, -1.0)' in thread_fn, 'the launcher wait itself is as it was')
+require('MADEIRA_WAIT_CHILDREN' in thread_fn and 'madeira_live_game_children(names, sizeof names, 60.0, wine_ios_exit_code)' in thread_fn and
+        'madeira_live_game_children(names, sizeof names, -1.0, wine_ios_exit_code)' in thread_fn,
+        'the launcher wait keeps its opt-out and passes the main result while polling')
 end_fn = block(bridge, 'static void wine_session_end(void)\n{')
-require(end_fn.index('g_session_end_claim') < end_fn.index('g_wine_running = 0;') < end_fn.index('wine_progname_restore();') < end_fn.index('unsetenv(')
-        < end_fn.index('wineserver_stop();'), 'wine_session_end: once-guard, running flag, name, switches, wineserver')
+require(end_fn.index('g_session_end_claim') < end_fn.index('g_wine_running = 0;') < end_fn.index('unsetenv(')
+        < end_fn.index('wineserver_stop();'), 'wine_session_end: once-guard, running flag, switches, wineserver')
 start_fn = block(bridge, 'int wine_process_start(const char *prefix_path)')
-require('g_app_progname' in start_fn and 'g_session_end_claim = 0' in start_fn and start_fn.index('g_session_end_claim = 0') < start_fn.index('g_wine_running = 1;'),
-        'a session start takes the app\'s own program name once and resets the bookkeeping before it runs')
+require('g_session_end_claim = 0' in start_fn and start_fn.index('g_session_end_claim = 0') < start_fn.index('g_wine_running = 1;'),
+        'a session start resets the bookkeeping before it runs')
 for name in ('wine_launched_exit_stuck', 'wine_session_abandon', 'madeira_live_user_processes'):
     require(name in header, '%s is declared for Swift (WineProcessBridge.h)' % name)
 poll = block(library, 'private func poll()')
@@ -579,7 +613,8 @@ require(listed == {'explorer.exe', 'services.exe', 'winedevice.exe', 'conhost.ex
 # the shim and the normal path are untouched
 require('longjmp(wine_ios_exit_jmpbuf, 1);' in shim and 'pthread_exit(NULL);' in shim and 'pthread_equal(pthread_self(), wine_ios_main_thread)' in shim,
         'the exit shim is as it was (boot thread long-jumps, any other thread leaves by pthread_exit)')
-require(env.count('setprogname( name );') == 1, 'Wine\'s set_process_name is untouched (the name is given back when the program ends)')
+require('#if defined(HAVE_SETPROGNAME) && !defined(WINE_IOS)\n    setprogname( name );' in env and 'setprogname(' not in bridge,
+        'the host process name stays constant on iOS and Wine can set it on other targets')
 # the diagnostic for the next log
 require('[native-bt] progname ptr=0x%llx == x%d' in signal and 'getprogname()' in signal, 'a native fault logs whether the faulting string is the program name')
 

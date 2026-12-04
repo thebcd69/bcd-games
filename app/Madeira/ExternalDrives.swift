@@ -14,6 +14,7 @@
 // drive); nothing is created or read while no drive was ever added; a removed drive's download places are forgotten; a move also
 // takes the game's Steam Workshop items, its working folder and arguments, and the settings BCD keeps under its path; the store file
 // is Documents/bcd-external.json; BCD's words in the messages ("This device", "BCD").
+// Modified by BCD (thebcd69), 2026-12-04: disable locally imported Steam mods before moving their game.
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -683,6 +684,9 @@ private extension URL {
             throw Failure(errorDescription: "\(name) is not connected.")
         }
         let copy = items.map { (from: $0.from.resolvingSymlinksInPath(), to: $0.to) }
+        if entry.steamAppID != nil, let source = copy.first?.from {
+            try BCDModsLive.enabledModsPreventMove(source)
+        }
 
         moving = entry.id; progress = 0
         MoveBackground.shared.started(entry.title)

@@ -52,12 +52,136 @@ import UIKit
     /// The trace's file is being written this session (the switch or a guided run).
     private var recording = false
 
+    // The next measurement is explicit, one game and one session only. No persistent switch.
+    private struct PerformanceRequest {
+        let gameID: UUID
+        let durationSeconds: Int
+        let onResult: (UUID, BCDPerformanceResult) -> Void
+        let onCheckpoint: ((UUID, BCDPerformanceResult) -> Void)?
+    }
+    private var armedPerformance: PerformanceRequest?
+    private var performanceRequest: PerformanceRequest?
+    private var performance: BCDPerformanceCollector?
+    private var performanceGuestReader = bcd_frame_reader()
+    private var performanceMadeReader = bcd_frame_reader()
+    private var performanceObservers: [NSObjectProtocol] = []
+    private var performanceForeground = false
+    private var performanceGatePaused = false
+    private var performanceUserPaused = false
+    private var performanceLastCheckpoint = 0.0
+    /// A visible session menu can refresh after a player action or automatic completion.
+    var performanceStatusChanged: (() -> Void)?
+
+    var armedPerformanceGameID: UUID? { armedPerformance?.gameID }
+    var activePerformanceGameID: UUID? { performanceRequest?.gameID }
+    /// nil if there is no active measurement; true is the player's own pause.
+    var performanceSamplingPaused: Bool? { performanceRequest == nil ? nil : performanceUserPaused }
+
+    /// Arm the specified game's next session. No file, network operation or timer is started here.
+    @discardableResult
+    func armPerformance(gameID: UUID, durationSeconds: Int,
+                        onResult: @escaping (UUID, BCDPerformanceResult) -> Void,
+                        onCheckpoint: ((UUID, BCDPerformanceResult) -> Void)? = nil) -> Bool {
+        guard (BCDPerformanceCollector.minimumDuration...BCDPerformanceCollector.maximumDuration).contains(durationSeconds),
+              performanceRequest == nil, armedPerformance == nil else { return false }
+        armedPerformance = PerformanceRequest(gameID: gameID, durationSeconds: durationSeconds,
+                                              onResult: onResult, onCheckpoint: onCheckpoint)
+        performanceStatusChanged?()
+        return true
+    }
+
+    /// Cancel the next run or finish the current one as partial; never sends or deletes data.
+    func cancelPerformance() {
+        armedPerformance = nil
+        if performanceRequest != nil { performanceSample(); finishPerformance() }
+        else { performanceStatusChanged?() }
+    }
+
+    /// The player can exclude menus/loading or an in-game pause that continues to render.
+    func setPerformancePaused(_ paused: Bool) {
+        guard performanceRequest != nil, paused != performanceUserPaused else { return }
+        performanceSample()
+        performanceUserPaused = paused
+        performanceBoundary()
+        performanceStatusChanged?()
+    }
+
+    /// Called exactly at BCD's own pause and resume, including a pause shorter than a timer tick.
+    func performancePauseGateChanged(_ paused: Bool) {
+        guard performanceRequest != nil, paused != performanceGatePaused else { return }
+        performanceSample()
+        performanceGatePaused = paused
+        performanceBoundary()
+    }
+
+    private func performanceBoundary() {
+        let now = bcd_frame_ticks_to_seconds(bcd_frame_now_ticks())
+        performance?.boundary(at: now)
+    }
+
+    private func performanceForegroundChanged(_ foreground: Bool) {
+        guard performanceRequest != nil, foreground != performanceForeground else { return }
+        performanceSample()
+        performanceForeground = foreground
+        performanceBoundary()
+        checkpointPerformance()
+    }
+
+    private func checkpointPerformance() {
+        guard let request = performanceRequest, let value = performance?.result() else { return }
+        request.onCheckpoint?(request.gameID, value)
+    }
+
+    private func finishPerformance() {
+        guard let request = performanceRequest, let value = performance?.result() else { return }
+        performance = nil
+        performanceRequest = nil
+        for observer in performanceObservers { NotificationCenter.default.removeObserver(observer) }
+        performanceObservers.removeAll()
+        performanceStatusChanged?()
+        request.onResult(request.gameID, value)
+        if handle == nil && benchmark == nil { stop() }
+    }
+
+    private func performanceSample() {
+        guard performanceRequest != nil else { return }
+        var guest: [Double] = [], made: [Double] = []
+        var totalLost: UInt64 = 0, totalMadeLost: UInt64 = 0
+        while true {
+            var lost: UInt64 = 0
+            let count = Int(bcd_frame_ring_drain(&performanceGuestReader, &buffer, UInt32(buffer.count), &lost))
+            totalLost = totalLost.addingReportingOverflow(lost).overflow ? UInt64.max : totalLost + lost
+            if performanceForeground && !performanceGatePaused && !performanceUserPaused {
+                for i in 0..<count { guest.append(bcd_frame_ticks_to_seconds(buffer[i])) }
+            }
+            if count < buffer.count { break }
+        }
+        while true {
+            var lost: UInt64 = 0
+            let count = Int(bcd_frame_made_drain(&performanceMadeReader, &buffer, UInt32(buffer.count), &lost))
+            totalMadeLost = totalMadeLost.addingReportingOverflow(lost).overflow ? UInt64.max : totalMadeLost + lost
+            if performanceForeground && !performanceGatePaused && !performanceUserPaused {
+                for i in 0..<count { made.append(bcd_frame_ticks_to_seconds(buffer[i])) }
+            }
+            if count < buffer.count { break }
+        }
+        guard performanceForeground && !performanceGatePaused && !performanceUserPaused else { return }
+        performance?.ingest(guest: guest, generated: made, lost: totalLost, lostGenerated: totalMadeLost)
+        guard let value = performance else { return }
+        if value.completedAt != nil { finishPerformance(); return }
+        if value.sampledSeconds - performanceLastCheckpoint >= 60 {
+            performanceLastCheckpoint = value.sampledSeconds
+            checkpointPerformance()
+        }
+    }
+
     var running: Bool { timer != nil }
 
     // MARK: A session
 
     /// The session started (BCDSessionRecorderLive.began).
     func began() {
+        finishPerformance()
         stop()
         // madeira-bcd (Porthole port, item 11): the [benchmark] line (bcd.cfg or the game's own `benchmark-line = 1`; off by default) needs the
         // same second-by-second readings; with it alone the sampler runs without a file. Without either, nothing below runs, as before.
@@ -65,38 +189,40 @@ import UIKit
         benchmarkSwitches = benchmark == nil ? [] : BCDBenchmark.switchNames.compactMap { name in
             getenv(name).map { name + "=" + String(cString: $0) }.flatMap { $0.hasSuffix("=") ? nil : $0 }
         }
-        let records = BCDTraceRules.records(switchOn: Self.switchOn, guidedRun: Self.guidedRun)
-        guard records || benchmark != nil, let store = Self.store else { return }
-        recording = records
-        if records {
-            let fm = FileManager.default
-            try? fm.createDirectory(at: store.folder, withIntermediateDirectories: true)
-            let inode = ((try? fm.attributesOfItem(atPath: LogStore.shared.logFileURL.path))?[.systemFileNumber] as? NSNumber)?.uint64Value ?? 0
-            guard inode != 0 else {
-                LogStore.shared.log("[trace] not recording: the session log has no file number")
-                return
-            }
-            store.prune(keep: BCDTraceRules.keptFiles - 1)
-            let url = store.url(inode: inode)
-            let now = Date()
-            let civil = BCDFormat.civil(now)
-            let date = String(format: "%04d-%02d-%02d", civil.year, civil.month, civil.day)
-            let start = String(format: "%02d:%02d:%02d.%03d", civil.hour, civil.minute, civil.second, civil.millisecond)
-            var used: UInt64 = 0, total: UInt64 = 0
-            madeira_hud_jit_pool(&used, &total)
-            let header = BCDTraceStore.header(date: date, start: start, jitTotalMB: total > 0 ? Int(total >> 20) : nil) + "\n"
-            guard fm.createFile(atPath: url.path, contents: Data(header.utf8)), let h = try? FileHandle(forWritingTo: url) else {
-                LogStore.shared.log("[trace] not recording: the file could not be made")
-                return
-            }
-            _ = try? h.seekToEnd()
-            handle = h
-            fileURL = url
+        var records = BCDTraceRules.records(switchOn: Self.switchOn, guidedRun: Self.guidedRun)
+        if let request = armedPerformance, LibraryModel.shared.activeEntry?.id == request.gameID {
+            let now = bcd_frame_ticks_to_seconds(bcd_frame_now_ticks())
+            performance = BCDPerformanceCollector(requestedSeconds: request.durationSeconds, start: now)
+            performanceRequest = request
+            armedPerformance = nil
+            performanceGuestReader = bcd_frame_reader_start()
+            performanceMadeReader = bcd_frame_made_reader_start()
+            performanceForeground = UIApplication.shared.applicationState == .active
+            performanceGatePaused = bcd_pause_requested() != 0
+            // A launch can spend minutes in the launcher/menu. Start collecting only after the
+            // player explicitly starts gameplay from the in-game measurement control.
+            performanceUserPaused = true
+            performanceLastCheckpoint = 0
+            performanceStatusChanged?()
+            let center = NotificationCenter.default
+            performanceObservers.append(center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.performanceForegroundChanged(false) }
+            })
+            performanceObservers.append(center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.performanceForegroundChanged(true) }
+            })
         }
+        guard records || benchmark != nil || performanceRequest != nil else { return }
+        if records && !prepareTraceFile() {
+            // An optional trace-file failure can leave the separate local measurement running.
+            benchmark = nil
+            guard performanceRequest != nil else { return }
+            records = false
+        }
+        recording = records
         reader = bcd_frame_reader_start()
-        cpu = CPUMeter()
-        _ = cpu?.sample()   // the first reading only sets the baseline
-        if !UIDevice.current.isBatteryMonitoringEnabled {
+        if records || benchmark != nil { cpu = CPUMeter(); _ = cpu?.sample() }
+        if (records || benchmark != nil) && !UIDevice.current.isBatteryMonitoringEnabled {
             UIDevice.current.isBatteryMonitoringEnabled = true
             batteryMonitored = true
         }
@@ -118,10 +244,39 @@ import UIKit
         sample()
     }
 
+    private func prepareTraceFile() -> Bool {
+        guard let store = Self.store else { return false }
+        let fm = FileManager.default
+        try? fm.createDirectory(at: store.folder, withIntermediateDirectories: true)
+        let inode = ((try? fm.attributesOfItem(atPath: LogStore.shared.logFileURL.path))?[.systemFileNumber] as? NSNumber)?.uint64Value ?? 0
+        guard inode != 0 else {
+            LogStore.shared.log("[trace] not recording: the session log has no file number")
+            return false
+        }
+        store.prune(keep: BCDTraceRules.keptFiles - 1)
+        let url = store.url(inode: inode)
+        let now = Date()
+        let civil = BCDFormat.civil(now)
+        let date = String(format: "%04d-%02d-%02d", civil.year, civil.month, civil.day)
+        let start = String(format: "%02d:%02d:%02d.%03d", civil.hour, civil.minute, civil.second, civil.millisecond)
+        var used: UInt64 = 0, total: UInt64 = 0
+        madeira_hud_jit_pool(&used, &total)
+        let header = BCDTraceStore.header(date: date, start: start, jitTotalMB: total > 0 ? Int(total >> 20) : nil) + "\n"
+        guard fm.createFile(atPath: url.path, contents: Data(header.utf8)), let h = try? FileHandle(forWritingTo: url) else {
+            LogStore.shared.log("[trace] not recording: the file could not be made")
+            return false
+        }
+        _ = try? h.seekToEnd()
+        handle = h
+        fileURL = url
+        return true
+    }
+
     /// The session ended (BCDSessionRecorderLive.ended).
     func ended() {
         guard timer != nil else { return }
         sample()
+        finishPerformance()
         let lines = rows
         let measured = benchmark, switches = benchmarkSwitches
         stop()
@@ -148,6 +303,7 @@ import UIKit
     // MARK: A second
 
     private func sample() {
+        performanceSample()
         guard handle != nil || benchmark != nil else { return }
         let now = bcd_frame_ticks_to_seconds(bcd_frame_now_ticks())
         var times: [Double] = []

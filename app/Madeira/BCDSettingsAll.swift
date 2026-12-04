@@ -34,6 +34,8 @@ struct BCDConfigEntry: Identifiable, Hashable {
     var values: [String: String] { get }
     /// Writes one option; nil (or empty) takes it out of the file.
     func set(_ key: String, _ value: String?)
+    /// Resets every override this page owns, independent of the current search.
+    func resetToDefaults() throws -> Int
     /// Something changed this run: most options are read when BCD starts.
     var changed: Bool { get }
     func refresh()
@@ -46,6 +48,7 @@ struct BCDAllSettings<Backend: BCDAllSettingsBackend>: View {
     @State private var query = ""
     @State private var newKey = ""
     @State private var newValue = ""
+    @State private var resetResult: String?
     @FocusState private var typing: Field?
 
     private enum Field: Hashable { case search, newKey, newValue }
@@ -70,6 +73,11 @@ struct BCDAllSettings<Backend: BCDAllSettingsBackend>: View {
                 .font(BCDStyle.body(layout == .pad ? 15 : 13.5)).foregroundStyle(BCDStyle.textSoft)
                 .fixedSize(horizontal: false, vertical: true)
             searchField(count: shown.count)
+            BCDSettingsGroup {
+                BCDSettingsActionRow(id: BCDSettingsID.control(.all, "reset-defaults"), title: "Reset to Defaults",
+                                     symbol: "arrow.counterclockwise") { confirmReset() }
+            }
+            if let resetResult { BCDSettingsNotice(text: resetResult) }
             if backend.changed { BCDSettingsNotice(text: bcdSettingsRestartNote) }
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(lines(shown)) { line in
@@ -109,6 +117,23 @@ struct BCDAllSettings<Backend: BCDAllSettingsBackend>: View {
         .onChange(of: model.allQuery) { _, new in if !new.isEmpty { query = new } }
     }
 
+    private func confirmReset() {
+        typing = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        let message = "Restore all options on this page, including custom lines, Steam Cloud options and search results you have filtered out? Your games, saves, per-game settings and dedicated memory switches are kept."
+        model.ask(BCDSettingsConfirm(title: "Reset All Settings to Defaults?", message: message,
+                                     choices: [.init(title: "Restore Defaults", destructive: true, run: {
+            do {
+                let count = try backend.resetToDefaults()
+                newKey = ""
+                newValue = ""
+                resetResult = count == 0 ? "These settings already use their defaults." : "Default settings restored."
+            } catch {
+                resetResult = "BCD could not reset bcd.cfg. Check that the file is writable and try again."
+            }
+        })], focusCancel: true))
+    }
+
     private func matches(_ entry: BCDConfigEntry) -> Bool {
         BCDSettingsText.matches(query, key: entry.key, title: entry.title, note: entry.note, category: entry.category)
     }
@@ -134,7 +159,7 @@ struct BCDAllSettings<Backend: BCDAllSettingsBackend>: View {
     }
 
     private func order(_ shown: [BCDConfigEntry], _ unlisted: [String]) -> [String] {
-        [BCDSettingsID.control(.all, "search")]
+        [BCDSettingsID.control(.all, "search"), BCDSettingsID.control(.all, "reset-defaults")]
             + backend.categories.flatMap { category in shown.filter { $0.category == category }.map { BCDConfigRow.focusID($0.key) } }
             + unlisted.map(BCDConfigRow.focusID)
             + [BCDSettingsID.control(.all, "new-key"), BCDSettingsID.control(.all, "new-value"), BCDSettingsID.control(.all, "add")]
@@ -157,8 +182,9 @@ struct BCDAllSettings<Backend: BCDAllSettingsBackend>: View {
             }
         }
         .padding(.horizontal, 14).frame(height: 46)
-        .background(BCDStyle.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(BCDStyle.stroke, lineWidth: 1))
+        .bcdArcadeGlass(in: Capsule(), interactive: false) {
+            Capsule().fill(BCDStyle.surface).overlay(Capsule().strokeBorder(BCDStyle.stroke))
+        }
         .bcdSettingsControl(BCDSettingsID.control(.all, "search"), cornerRadius: 23) { typing = .search }
     }
 

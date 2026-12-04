@@ -85,6 +85,7 @@ struct AutoTuneRule: Codable {
     var wowFreeVAMinMB: Int?
     var requiresObservedFrames: Bool?
     var requiresQwaveLoaderThread: Bool?
+    var requiresRepeatedShortAudioPasses: Bool?
     /// May replace a line auto-tune kept earlier with the same key (a larger swap file
     /// after the first was not enough). Never a key the user sets.
     var upgrade: Bool?
@@ -201,6 +202,7 @@ struct AutoTuneLogFacts: Codable, Equatable {
     var fault32BitPC = false
     var largestWOWFreeVAMB: Int?
     var qwaveLoaderFailed = false
+    var repeatedShortAudioPasses: Bool?
     /// madeira-bcd (round 630, agent O2 S6; No More Room in Hell N6EG31, X8FMD9): in a Dock session, the game's window came up
     /// ("[launch-view] dismissed reason=game-window"), and the unhandled exceptions and error exits counted before it (the Dock's Steam
     /// client crashing at its start, before the game needed it): those are not the game's.
@@ -443,6 +445,7 @@ final class AutoTuneLogScanner {
     private var missingProgramTerminates = 0
     private var missingProgramChildExits = 0
     private var qwaveImportThreads: Set<UInt32> = []
+    private var shortAudioStreams: Set<UInt64> = []
 
     init(signals: [AutoTuneSignal], pairFilter: Bool = true) {
         usePairs = pairFilter
@@ -573,6 +576,8 @@ final class AutoTuneLogScanner {
             facts.largestWOWFreeVAMB = nil
             qwaveImportThreads.removeAll(keepingCapacity: true)
             facts.qwaveLoaderFailed = false
+            shortAudioStreams.removeAll(keepingCapacity: true)
+            facts.repeatedShortAudioPasses = nil
         }
         let filtered = usePairs
         if filtered {
@@ -703,6 +708,14 @@ final class AutoTuneLogScanner {
     }
 
     private static let mBuild = Array("[build] v0.1.".utf8)
+    private static let mAudioPacingStream = Array("[ios_audio] ml1230 pacing stream=0x".utf8)
+    private static let mAudioWritePercent = Array(" s (".utf8)
+    private static let mAudioShort = Array("; device short ".utf8)
+    private static let mAudioShortPassCount = Array(" ms in ".utf8)
+    private static let mAudioPassCount = Array(" of ".utf8)
+    private static let mAudioLargestPass = Array("(largest pass ".utf8)
+    private static let mAudioRing = Array(" frames); ring ".utf8)
+    private static let mAudioRingMaximum: [UInt8] = [0x2e, 0x2e]
     private static let mDevice = Array("[device] model=".utf8)
     private static let mRam = Array(" ram=".utf8)
     private static let mLaunch = Array("[device] launch:".utf8)
@@ -862,8 +875,33 @@ final class AutoTuneLogScanner {
     private static let errorWords = ["error", "Error", "ERROR", "could not", "Could not", "Could Not", "failed", "Failed",
                                      "not supported", "unable", "Unable", "cannot", "Cannot", "Fatal", "fatal"].map { Array($0.utf8) }
 
+    /// Modified by BCD (2026-12-02): distinguish sustained short passes on one audio stream
+    /// from occasional short passes in otherwise healthy pacing windows.
+    private func observeAudioPacing(_ line: UnsafeRawBufferPointer, stream: UInt64) {
+        typealias S = AutoTuneLogScanner
+        guard let at = S.find(line, S.mAudioShort) else { return }
+        let device = UnsafeRawBufferPointer(rebasing: line[at...])
+        guard let short = S.number(device, after: S.mAudioShortPassCount),
+              let passes = S.number(device, after: S.mAudioPassCount),
+              let largest = S.number(device, after: S.mAudioLargestPass),
+              let ringAt = S.find(device, S.mAudioRing),
+              let padding = S.number(UnsafeRawBufferPointer(rebasing: device[ringAt...]), after: S.mAudioRingMaximum),
+              let written = S.number(line, after: S.mAudioWritePercent),
+              passes >= 100, short <= passes, short * 10 >= passes * 9,
+              padding > 0, padding < largest, written >= 25 else {
+            shortAudioStreams.remove(stream)
+            return
+        }
+        if shortAudioStreams.contains(stream) { facts.repeatedShortAudioPasses = true }
+        else if shortAudioStreams.count < 64 { shortAudioStreams.insert(stream) }
+    }
+
     private func markers(_ l: UnsafeRawBufferPointer) {
         typealias S = AutoTuneLogScanner
+        if facts.repeatedShortAudioPasses != true,
+           let stream = S.number(l, after: S.mAudioPacingStream, hex: true) {
+            observeAudioPacing(l, stream: stream)
+        }
         if S.find(l, S.mSession) != nil {
             facts.sessionPartial = S.find(l, S.mSessionPartial) != nil
             facts.sessionAverageFPS = S.number(l, after: S.mSessionAverage).map { Int($0) }
@@ -1376,6 +1414,7 @@ enum AutoTuneEngine {
             if let minimum = rule.wowFreeVAMinMB, let free = f.largestWOWFreeVAMB, free < minimum { return false }
             if rule.requiresObservedFrames == true && r.presents == 0 && (f.sessionPlaySeconds ?? 0) == 0 { return false }
             if rule.requiresQwaveLoaderThread == true && !f.qwaveLoaderFailed { return false }
+            if rule.requiresRepeatedShortAudioPasses == true && f.repeatedShortAudioPasses != true { return false }
             return matches(rule, report: r, counts: scanner.counts, signals: signals)
         }
             .sorted { ($0.priority, $0.id) < ($1.priority, $1.id) }

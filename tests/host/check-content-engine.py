@@ -112,7 +112,7 @@ background = (CONTENT / "BCDContentBackground.swift").read_text()
 steam_background = (APP / "SteamDownloadBackground.swift").read_text()
 info = (APP / "Info.plist").read_text()
 check("<string>$(PRODUCT_BUNDLE_IDENTIFIER).download.*</string>" in info, "Info.plist permits <bundle>.download.* tasks")
-check('String($0.dropLast()) + "stores"' in background and 'String(wildcard.dropLast()) + "queue"' in steam_background,
+check('String($0.dropLast()) + "stores"' in background and 'bundleID + ".download.queue"' in steam_background,
       "the stores' continued-processing task is <bundle>.download.stores, Steam keeps <bundle>.download.queue")
 check("SteamDownloadBackground.continuedEnabled" in background and "SteamDownloadBackground.notificationsEnabled" in background
       and not re.search(r'flag\("MADEIRA_', code(background)),

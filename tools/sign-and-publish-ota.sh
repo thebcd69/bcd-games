@@ -2,8 +2,7 @@
 # Sign the IPA with the owner's certificate and put it in the owner's PRIVATE
 # Backblaze B2 bucket for over-the-air install (tap, iOS asks "Install Madeira?").
 #
-# Requires the secrets below. Both app identities use the same certificate and
-# provisioning profile; no profile coverage check is performed.
+# Requires the secrets below. The app uses the supplied certificate and profile.
 #
 #   B2_KEY_ID, B2_APP_KEY   Backblaze B2 application key (Read and Write)
 #   B2_S3_ENDPOINT          the bucket's S3 endpoint, e.g. s3.eu-central-003.backblazeb2.com
@@ -30,23 +29,18 @@
 # KEEP their own bundle identifiers (the installed Madeira has the IPA's own
 # id, so an OTA install updates it in place and keeps its data); only the
 # signature, the embedded profile and the entitlements change, and every
-# nested dylib/framework is re-signed. For a single-IPA invocation,
-# SIGN_USE_PROFILE_BUNDLE_ID=1 instead renames them to the profile's App ID.
-# Paired builds retain the requested Madeira and Madeira2 identifiers, unless
-# SIGN_PRIMARY_PROFILE_BUNDLE_ID=1: then Madeira alone (and its extensions, as
-# <App ID>.<suffix>) takes the profile's App ID and Madeira2 keeps its own. The
-# owner's local OTA sets it (2026-11-16) so the Files folder picker grants a folder
+# nested dylib/framework is re-signed. SIGN_PRIMARY_PROFILE_BUNDLE_ID=1 or
+# SIGN_USE_PROFILE_BUNDLE_ID=1 uses the profile's App ID and matching extension
+# suffixes. The owner's local OTA sets it so the Files folder picker grants a folder
 # in place (iOS hands it only to an app whose bundle id is its signed App ID); off
 # by default, so CI and every other caller sign exactly as before.
 #
-# Usage: tools/sign-and-publish-ota.sh <Madeira unsigned.ipa> <build number> [Madeira2 unsigned.ipa]
+# Usage: tools/sign-and-publish-ota.sh <Madeira unsigned.ipa> <build number>
 set -euo pipefail
 
+[ "$#" -eq 2 ] || { echo "::error::OTA: expected one BCD IPA and its build number"; exit 1; }
 IPA_IN="$1"
 BUILD="$2"
-IPA_SECOND="${3:-}"
-DUAL=0
-[ -z "$IPA_SECOND" ] || DUAL=1
 # Owner, 2026-11-16 (strict): GitHub's builds keep their own identifiers, never the owner's signing App ID.
 if [ "${GITHUB_ACTIONS:-}" = "true" ] && { [ "${SIGN_PRIMARY_PROFILE_BUNDLE_ID:-0}" != "0" ] || [ "${SIGN_USE_PROFILE_BUNDLE_ID:-0}" != "0" ]; }; then
   echo "::error::OTA: the profile's App ID as bundle id is for the owner's local OTA only, never on GitHub"; exit 1
@@ -112,7 +106,7 @@ BUNDLE_ID="${APPID_FULL#"$TEAM".}"
 EXPIRES="$(/usr/libexec/PlistBuddy -c "Print :ExpirationDate" "$W/profile.plist")"
 echo "OTA signing: profile expires $EXPIRES"
 
-# --- re-sign both identities with the same certificate/profile -----------------
+# --- re-sign BCD with the certificate and profile ------------------------------
 sign() {  # sign <path> [entitlements]
   if [ -n "${2:-}" ]; then
     codesign -f -s "$IDENTITY" --keychain "$KC" --entitlements "$2" --generate-entitlement-der "$1"
@@ -120,20 +114,15 @@ sign() {  # sign <path> [entitlements]
     codesign -f -s "$IDENTITY" --keychain "$KC" "$1"
   fi
 }
-prepare_bundle() {  # prepare_bundle <bundle> <profile-derived id> <app name>
-  # A paired publication keeps the two requested, distinct identifiers; with
-  # SIGN_PRIMARY_PROFILE_BUNDLE_ID=1 only Madeira's become the profile's.
-  if { [ "$DUAL" -eq 0 ] && [ "${SIGN_USE_PROFILE_BUNDLE_ID:-0}" = "1" ]; } ||
-     { [ "${3:-}" = Madeira ] && [ "${SIGN_PRIMARY_PROFILE_BUNDLE_ID:-0}" = "1" ]; }; then
-    /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $2" "$1/Info.plist"
+prepare_bundle() {  # prepare_bundle <bundle> <profile-derived id>
+  if [ "${SIGN_USE_PROFILE_BUNDLE_ID:-0}" = "1" ] || [ "${SIGN_PRIMARY_PROFILE_BUNDLE_ID:-0}" = "1" ]; then
+    python3 "$OTA_HELPER" set-signing-id "$1/Info.plist" "$2"
   fi
   rm -rf "$1/_CodeSignature"
   cp "$W/profile.mobileprovision" "$1/embedded.mobileprovision"
 }
-VERSION=""
-APP_IDS=()
-resign_ipa() {  # resign_ipa <unsigned.ipa> <app name>
-  local input="$1" name="$2" root="$W/$2/x" app version ex old fw f
+resign_ipa() {  # resign_ipa <unsigned.ipa>
+  local input="$1" root="$W/Madeira/x" app ex old fw f
   mkdir -p "$root"
   ditto -x -k "$input" "$root"
   # A Mac can give built files extended attributes (com.apple.provenance on the
@@ -144,11 +133,10 @@ resign_ipa() {  # resign_ipa <unsigned.ipa> <app name>
   find "$root" -name '._*' -type f -delete
   xattr -cr "$root" 2>/dev/null || true
   app="$(ls -d "$root"/Payload/*.app | head -1)"
-  version="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Info.plist")"
-  if [ -n "$VERSION" ] && [ "$VERSION" != "$version" ]; then
-    echo "::error::OTA: both IPAs must come from the same build version"; exit 1
+  if [ "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")" != com.thebcd69.bcd ]; then
+    echo "::error::OTA: the input IPA must carry BCD's primary bundle identifier"; exit 1
   fi
-  VERSION="$version"
+  VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Info.plist")"
   while IFS= read -r -d '' f; do
     if file -b "$f" | grep -q "Mach-O"; then sign "$f"; fi
   done < <(find "$app" \( -name "*.dylib" -o -name "*.so" \) -type f -print0)
@@ -156,45 +144,32 @@ resign_ipa() {  # resign_ipa <unsigned.ipa> <app name>
   for ex in "$app"/PlugIns/*.appex "$app"/Extensions/*.appex; do
     [ -d "$ex" ] || continue
     old="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$ex/Info.plist")"
-    prepare_bundle "$ex" "$BUNDLE_ID.${old##*.}" "$name"
+    prepare_bundle "$ex" "$BUNDLE_ID.${old##*.}"
     sign "$ex" "$W/ent.plist"
   done
-  prepare_bundle "$app" "$BUNDLE_ID" "$name"
+  prepare_bundle "$app" "$BUNDLE_ID"
   sign "$app" "$W/ent.plist"
-  APP_IDS+=("$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")")
+  APP_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")"
   codesign --verify --deep --strict "$app"
-  (cd "$root" && ditto -c -k --norsrc --noextattr --noqtn --noacl --keepParent Payload "$W/$name-$VERSION.ipa")
+  (cd "$root" && ditto -c -k --norsrc --noextattr --noqtn --noacl --keepParent Payload "$W/Madeira-$VERSION.ipa")
 }
-NAMES=(Madeira)
-INPUTS=("$IPA_IN")
-if [ "$DUAL" -eq 1 ]; then NAMES+=(Madeira2); INPUTS+=("$IPA_SECOND"); fi
-for i in "${!NAMES[@]}"; do resign_ipa "${INPUTS[$i]}" "${NAMES[$i]}"; done
+resign_ipa "$IPA_IN"
+IPA_NAME="Madeira-$VERSION.ipa"
 
 # --- render private pages/manifests before reserving storage -------------------
 B="s3://$B2_SIGN_BUCKET/ota"
 TTL=604800
 presign() { aws s3 presign "$1" --expires-in "$TTL" --endpoint-url "$EP"; }
-if [ "$DUAL" -eq 1 ]; then
-  python3 "$OTA_HELPER" init "$W/publication.json" "$VERSION" "$BUILD" --secondary
-else
-  python3 "$OTA_HELPER" init "$W/publication.json" "$VERSION" "$BUILD"
-fi
-for i in "${!NAMES[@]}"; do
-  name="${NAMES[$i]}"
-  MANIFEST="manifest-$VERSION.plist"
-  [ "$name" = Madeira ] || MANIFEST="manifest-Madeira2-$VERSION.plist"
-  OTA_IPA_URL="$(presign "$B/$name-$VERSION.ipa")" \
-  OTA_MANIFEST_URL="$(presign "$B/$MANIFEST")" \
-  OTA_PAGE_URL="$(presign "s3://$B2_SIGN_BUCKET/kurulum-$name-$VERSION.html")" \
-  OTA_BUNDLE_ID="${APP_IDS[$i]}" \
-    python3 "$OTA_HELPER" links "$W/publication.json" "$name"
-done
+python3 "$OTA_HELPER" init "$W/publication.json" "$VERSION" "$BUILD"
+OTA_IPA_URL="$(presign "$B/$IPA_NAME")" \
+OTA_MANIFEST_URL="$(presign "$B/manifest-$VERSION.plist")" \
+OTA_PAGE_URL="$(presign "s3://$B2_SIGN_BUCKET/kurulum-Madeira-$VERSION.html")" \
+OTA_BUNDLE_ID="$APP_ID" \
+  python3 "$OTA_HELPER" links "$W/publication.json"
 python3 "$OTA_HELPER" render "$W/publication.json" "$W/pages"
 
-# Count a pair as ONE build. Reserve space for both IPAs and all metadata before
-# uploading either; old one-IPA versions and new pairs are removed as whole groups.
-# At most 5 builds, i.e. 5 Madeira and 5 Madeira2 (owner's decision 2026-10-13):
-# the oldest go first, each with its manifests and install pages.
+# Reserve space for the IPA and all metadata. Keep at most five builds. The oldest
+# go first, each with its manifests, install pages and any legacy second variant.
 BUDGET_GB="${OTA_BUDGET_GB:-8}"
 KEEP_BUILDS=5
 prune() {
@@ -219,11 +194,7 @@ p = json.load(open(sys.argv[1])); print(p['used'], p['limit'], p['builds'])
 PYEOF
   )
 }
-SIGNED_BYTES=0
-for name in "${NAMES[@]}"; do
-  SIZE="$(stat -f%z "$W/$name-$VERSION.ipa" 2>/dev/null || stat -c%s "$W/$name-$VERSION.ipa")"
-  SIGNED_BYTES=$((SIGNED_BYTES + SIZE))
-done
+SIGNED_BYTES="$(stat -f%z "$W/$IPA_NAME" 2>/dev/null || stat -c%s "$W/$IPA_NAME")"
 META_BYTES="$(python3 - "$W/pages" <<'PYEOF'
 from pathlib import Path
 import sys
@@ -236,22 +207,19 @@ if [ "${LIMIT:-0}" -gt 0 ] && [ "$USED" -gt "$LIMIT" ]; then
   exit 1
 fi
 
-# Upload both signed apps first. A second signing/upload failure never sends a
-# misleading two-button email; this script reaches mail only after all uploads.
+# Publish the IPA and its install metadata before sending the mail.
 # Each IPA gets up to five tries, each in a fresh aws process: on a line that keeps dropping (build 671, 2026-11-18) one process
 # used up its retry budget ("Connection was closed before we received a valid response") although the next try would get through.
-for name in "${NAMES[@]}"; do
-  for try in 1 2 3 4 5; do
-    if [ -n "${OTA_IPA_UPLOADER:-}" ] && [ "${GITHUB_ACTIONS:-}" != true ]; then
-      # Local builds only (sign-local.sh): an uploader that retries each part on its own instead of the whole file.
-      "$OTA_IPA_UPLOADER" "$W/$name-$VERSION.ipa" "$EP" "$B2_SIGN_BUCKET" "ota/$name-$VERSION.ipa" && break
-    else
-      s3 cp "$W/$name-$VERSION.ipa" "$B/$name-$VERSION.ipa" --content-type application/octet-stream && break
-    fi
-    [ "$try" -eq 5 ] && { echo "::error::OTA: $name-$VERSION.ipa did not upload after 5 tries"; exit 1; }
-    echo "OTA: $name-$VERSION.ipa upload try $try failed; trying again in 30 s"
-    sleep 30
-  done
+for try in 1 2 3 4 5; do
+  if [ -n "${OTA_IPA_UPLOADER:-}" ] && [ "${GITHUB_ACTIONS:-}" != true ]; then
+    # Local builds only (sign-local.sh): retry each part on its own instead of the whole file.
+    "$OTA_IPA_UPLOADER" "$W/$IPA_NAME" "$EP" "$B2_SIGN_BUCKET" "ota/$IPA_NAME" && break
+  else
+    s3 cp "$W/$IPA_NAME" "$B/$IPA_NAME" --content-type application/octet-stream && break
+  fi
+  [ "$try" -eq 5 ] && { echo "::error::OTA: $IPA_NAME did not upload after 5 tries"; exit 1; }
+  echo "OTA: $IPA_NAME upload try $try failed; trying again in 30 s"
+  sleep 30
 done
 for manifest in "$W/pages"/*.plist; do
   s3 cp "$manifest" "$B/$(basename "$manifest")" --content-type application/xml
@@ -263,14 +231,14 @@ prune 0
 if [ "${LIMIT:-0}" -gt 0 ]; then
   echo "::notice::OTA: bucket holds $BUILDS builds, $(python3 -c "import sys; print(f'{int(sys.argv[1])/1e9:.2f}')" "$USED") GB of the $BUDGET_GB GB budget"
 fi
-echo "::notice::OTA: ${NAMES[*]} $VERSION signed and published to the private $STORE bucket"
+echo "::notice::OTA: Madeira $VERSION signed and published to the private $STORE bucket"
 
 # --- one email after the entire publication is ready --------------------------
 if [ -n "${OTA_MAIL_USER:-}" ] && [ -n "${OTA_MAIL_APP_PASSWORD:-}" ] && [ -n "${OTA_MAIL_TO:-}" ]; then
   if python3 "$OTA_HELPER" mail "$W/publication.json"; then
-    echo "::notice::OTA: install links for $VERSION e-mailed to the owner"
+    echo "::notice::OTA: install link for $VERSION e-mailed to the owner"
   else
-    echo "::warning::OTA: e-mailing the install links failed (check OTA_MAIL_* secrets; the pages are still in the bucket)"
+    echo "::warning::OTA: e-mailing the install link failed (check OTA_MAIL_* secrets; the pages are still in the bucket)"
   fi
 else
   echo "OTA: no OTA_MAIL_* secrets -- installation pages only in the bucket"

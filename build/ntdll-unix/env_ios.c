@@ -540,7 +540,9 @@ static void set_process_name( const char *name )
 #endif
     if ((p = strrchr( name, '\\' ))) name = p + 1;
     if ((p = strrchr( name, '/' ))) name = p + 1;
-#ifdef HAVE_SETPROGNAME
+/* Modified by BCD (2026-12-02): Wine threads share the iOS host's process name.
+ * Darwin keeps a borrowed pointer, so a guest's temporary argv can leave native readers dangling. */
+#if defined(HAVE_SETPROGNAME) && !defined(WINE_IOS)
     setprogname( name );
 #endif
 #ifdef HAVE_PRCTL

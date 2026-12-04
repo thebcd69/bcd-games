@@ -16,6 +16,7 @@ import UIKit
 ///   -BCDLook <body>,<accent>,<symbols>,<press>   the touch controls' look (BCDTouchLook.swift): graphite,green,playstation,ring; empty is BCD's own
 ///   -BCDTab input-players | input-radial[-open|-slide|-left]   the Players card and the radial menu (BCDPreviewInput.swift)
 ///   -BCDFocus <control id>                    -BCDEmpty YES (a new install's library)
+///   -BCDWindowsDemo stopped|running|restart   show the Duo desktop controls on sample data
 ///   -BCDButtons x,down,a                      a controller's presses, one every 0.4 s from 1.6 s after the
 ///                                             screen is up (up, down, left, right, a, b, x, y, lb, rb, menu;
 ///                                             anything else, such as w, waits a slot: a page takes a moment to come up)
@@ -41,12 +42,13 @@ struct BCDPreviewApp: App {
     @UIApplicationDelegateAdaptor(BCDOrientationDelegate.self) private var orientationDelegate
     @StateObject private var store: BCDStore
     @StateObject private var focus = BCDFocus(watchControllers: false)
-    private let actions = BCDPreviewActions()
+    private let actions: BCDPreviewActions
 
     init() {
         let defaults = UserDefaults.standard
         if let theme = defaults.string(forKey: "BCDTheme") { BCDThemeStore.shared.select(theme) }
         let actions = BCDPreviewActions()
+        self.actions = actions
         BCDUpdateChecker.shared.usePreviewSample()
         // -BCDLook graphite,green,playstation,ring: the touch controls' look (round 604; body, colour when pressed, symbols, how a press shows).
         if let look = defaults.string(forKey: "BCDLook") {
@@ -57,6 +59,9 @@ struct BCDPreviewApp: App {
             BCDTouchLookModel.shared.reload()
         }
         let sample = BCDStore.preview(empty: defaults.bool(forKey: "BCDEmpty"), actions: actions)
+        if let state = defaults.string(forKey: "BCDWindowsDemo"), ["stopped", "running", "restart"].contains(state) {
+            actions.addWindowsDesktop(to: sample, state: state)
+        }
         // -BCDSection differ (screen "library.differ"): Hollow Knight's Steam Cloud saves differ from the device's.
         if defaults.string(forKey: "BCDSection") == "differ", sample.games.contains(where: { $0.id == "367520" }) {
             sample.savesDiffer = ["367520"]
@@ -68,6 +73,9 @@ struct BCDPreviewApp: App {
         BCDPlayersModel.shared.preview(names: defaults.bool(forKey: "BCDEmpty") ? [] : ["Xbox Wireless Controller", "DualSense Wireless Controller", nil, nil],
                                        rumble: [1: 50], touchSlot: defaults.bool(forKey: "BCDEmpty") ? 0 : 1)
         BCDAddGameSource.backend = BCDAddGameSample()
+        BCDAchievementSource.make = { BCDAchievementSample() }
+        BCDCompatibilitySample.prepare()
+        BCDModsSource.backend = BCDModsSample()
         BCDWorkshopSource.backend = BCDWorkshopSample()   // -BCDTab workshop[-<game id>[-browse|-card]] (BCDWorkshopSample.swift)
         BCDLauncherSample.prepare(defaults.string(forKey: "BCDSection"))   // the launchers' chips (Battle.net, EA app) on sample data
         Self.previewTV(show: defaults.bool(forKey: "BCDTVShow"), every: defaults.double(forKey: "BCDTVToggle"))
@@ -90,6 +98,7 @@ struct BCDPreviewApp: App {
     var body: some Scene {
         WindowGroup {
             BCDPreviewSettingsSection.over(root, focus: focus)
+                .environment(\.bcdEdgeBackAvailable, { true })
                 .modifier(BCDPreviewExtraKeysScreens(store: store))   // -BCDTab keybar[-held|-fn] (BCDPreviewExtraKeys.swift)
                 .onAppear {
                     store.actions = actions
@@ -127,6 +136,13 @@ struct BCDPreviewApp: App {
             BCDGamePreviewRoot(spec: tab).environmentObject(store).environmentObject(focus)
         } else if tab.hasPrefix("epic-ask") {
             BCDEpicAskPreview(spec: tab, store: store, focus: focus)
+        } else if tab == "achievements" {
+            BCDAchievementPage(route: BCDAchievementRoute(appID: 620, title: "Portal 2"), close: {})
+                .environmentObject(focus)
+        } else if tab == "compatibility", let game = store.games.first(where: { $0.id == "367520" }) {
+            BCDCompatibilityView(game: game, close: {}).environmentObject(focus)
+        } else if tab == "mods", let game = store.games.first(where: { $0.id == "367520" }) {
+            BCDModsView(game: game, close: {}).environmentObject(focus)
         } else if tab.hasPrefix("workshop") {
             BCDWorkshopPreviewRoot(spec: tab).environmentObject(store).environmentObject(focus)
         } else if tab.hasPrefix("add") {

@@ -1,0 +1,506 @@
+[19:24:17.162] [INFO] Checking entitlements...
+[19:24:17.163] [INFO] [build] v0.1.721 (721)
+[19:24:17.163] [INFO] [device] model=iPhone18,5 idiom=phone os=iOS Version 27.0.1 (Build 24A446) ram=7709MB available=6119MB cores=6
+[19:24:17.164] [INFO] [device] address-map=[0x1008ec000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[19:24:17.164] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=1d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[19:24:17.182] [INFO] [device] settings: low-power=1 thermal=nominal screen=1170x2532@3.0x max-fps=60 utc-offset=-05:00 free-disk=71GB stikdebug-url=0
+[19:24:17.187] [INFO] [device] gpu="Apple A19 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[19:24:19.035] [INFO] [bcd-ui] play local
+[19:24:19.039] [INFO] Requesting JIT with Built-in StikJIT...
+[19:24:20.079] [INFO] [jit-loopback] after the shortcut: reachable after 0.0 s (vpn-interface=1, connected via utun4 <ip>)
+[19:24:21.982] [INFO] [autotune] Cyberpunk2077: this session adds env.MADEIRA_CAGE_RELEASE = 1; oversize-scan = 1; env.MADEIRA_X86_FAULT_DUMP = 1; oversize-reserve-virtual = 1 (trying cyberpunk-oversize-virtual)
+[19:24:21.985] [INFO] [bcd] library launch Cyberpunk2077.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[19:24:22.020] [INFO] Session log: logs/Cyberpunk2077.exe-2026-11-30_19-24-22.txt
+[19:24:22.050] [INFO] Running full Wine sequence...
+[19:24:22.050] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x1008ec000,0x8000000000) 512GB available=6108MB low-power=1 thermal=nominal
+[19:24:22.052] [INFO] [game-cfg] env.MADEIRA_CAGE_RELEASE=1 env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_JUMBO_HALF=1 env.MADEIRA_X64_IMAGE_NOCOPY=1 env.MADEIRA_X64_NOCOPY_DATAIMP=1 env.MADEIRA_X86_FAULT_DUMP=1 oversize-reserve=1 oversize-reserve-eager=1 oversize-reserve-mb=4096 oversize-reserve-min-mb=16384 oversize-reserve-virtual=1 oversize-scan=1
+[19:24:22.052] [INFO] [launch-step] d3d9-x64 begin
+[19:24:22.053] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/D3D12/Vulkan
+[19:24:22.053] [INFO] [launch-step] game-setup begin
+[19:24:22.061] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[19:24:22.062] [INFO] Allocating 896MB JIT pool via debugger...
+[19:24:22.062] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[19:24:22.063] [INFO] [jit-debugger] attached=1 at the pool request
+[19:24:22.063] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=0
+[19:24:22.064] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[19:24:22.066] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[19:24:22.066] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[19:24:23.089] [INFO] [jit-pool] request A answered after 1022 ms
+[19:24:23.089] [INFO] RX pool at 0x148000000
+[19:24:23.109] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[19:24:23.110] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[19:24:23.123] [OK] JIT pool ready (debugger still attached).
+[19:24:23.124] [INFO] BRK suspension lasted 1.06s
+[19:24:23.127] [INFO] Detaching debugger...
+[19:24:23.132] [OK] Debugger detached.
+[19:24:23.134] [OK] [early-detach] rev=ml524 took 7 ms
+[19:24:24.017] [INFO] [session] length=1s partial=1 play=0s frames=0 stalls=0/0s peak=660MB limit=6143MB thermal=nominal lpm=1 api=D3D11/D3D12/Vulkan/64 res=1416x656 mfx=2 cap=60 game=Cyberpunk2077
+[19:24:24.124] [INFO] Starting wineserver...
+[19:24:24.173] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  2.121s rev=ml526
+[19:24:24.183] [wineserver] send_client_fd: fd=38 handle=0x3a2 msg_fd_unix=34 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   oversize-scan = 1
+[game-cfg]   oversize-reserve-virtual = 1
+[game-cfg]   oversize-reserve = 1
+[game-cfg]   oversize-reserve-min-mb = 16384
+[game-cfg]   oversize-reserve-eager = 1
+[game-cfg]   oversize-reserve-mb = 4096
+[madeira-env] game MADEIRA_X86_FAULT_DUMP=1
+[madeira-env] game MADEIRA_JUMBO_HALF=1
+[madeira-env] game MADEIRA_X64_NOCOPY_DATAIMP=1
+[madeira-env] game MADEIRA_X64_IMAGE_NOCOPY=1
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Cyberpunk 2077\bin\x64\Cyberpunk2077.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 365 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 365 links -> arm64ec-windows
+[hwinput] keyboard focus: program (app active)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] MFC mfc140.dll linked (MADEIRA_MFC=0 leaves it out)
+[WineProc] MFC mfc140u.dll linked (MADEIRA_MFC=0 leaves it out)
+[WineProc] Symlinked 12 MS VC++ Runtime DLLs over arm64ec builtins (skipped 2 for native EC SEH)
+[WineProc] argv[1] = C:\Cyberpunk 2077\bin\x64\Cyberpunk2077.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Cyberpunk 2077/bin/x64) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Cyberpunk 2077\bin\x64\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x122c00000..0x7807000000 (486980 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=35 reply=40/41 wait=42/43 rev=ml586
+[19:24:24.640] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=35 reply=40/41 wait=42/43 rev=ml586
+[Wine init_process] reply_pipe=41, sending init_first_thread...
+[19:24:24.640] [Wine init_process] reply_pipe=41, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=5471 MB + phys_footprint=672 MB = 6144 MB (hw.memsize says 7709 MB)
+ml992: clamping reported physical memory 7709 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+ml985: map_image_view size=0x581b000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x100010000..0x73fffeffff
+[x64-image] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe" 0x140000000+0x581b000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": movabs r1, 0x1000000000 at rva 0x4a52b0: 8b cb e8 19 01 00 00 84 c0 75 32 48 8b 4e 08 48 89 4d e0 48 8b 46 10 48 89 45 e8 48 85 c0 74 0b f0 ff 00 48 8b 75 28 48 8b 4d e0 48 85 c9 0f 85 bd 00 00 00 48 8d 4d e0 e8 eb 04 cf ff 48 8b 06 | 48 b9 <imm64> | 48 85 48 70 0f 85 b2 00 00 00 48 8d 93 38 04 00 00 48 8b ce e8 29 18 00 00 48 8d 4b 10 8b d7 e8
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": movabs r0, 0x1000000000 at rva 0x260dcad: cf cf 5c 01 48 8b 42 08 48 8d 55 e0 1b c9 c7 45 ec 03 01 00 00 81 e1 de fe ff ff 4c 89 45 f0 81 c1 2c 01 00 00 48 89 45 f8 89 4d e8 e8 92 09 00 00 48 8b 05 9b cf 5c 01 48 8d 55 e0 48 89 45 e0 | 48 b8 <imm64> | 48 89 45 e8 8a 05 57 0c bc 02 f6 d8 c7 45 f4 00 00 20 00 c7 45 f8 03 01 00 00 1b c9 83 65 fc 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": the value 0x1000000000 at rva 0x3416878 (data): 65 6d 4c 6f 63 61 6c 65 73 45 78 00 00 00 00 00 | <imm64> | 47 65 74 44 61 74 65 46 6f 72 6d 61 74 45 78 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": the value 0x1000000000 at rva 0x3416898 (data): 6f 72 6d 61 74 45 78 00 03 00 00 00 10 00 00 00 | <imm64> | 47 65 74 54 69 6d 65 46 6f 72 6d 61 74 45 78 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": the value 0x1000000000 at rva 0x3447c90 (data): 01 00 00 00 10 00 00 00 9e 00 00 04 00 e0 11 00 | <imm64> | 5f 00 00 02 00 40 02 00 5f 00 00 02 12 10 02 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": the value 0x1000000000 at rva 0x3453a60 (data): 01 00 00 00 10 00 00 00 9e 00 00 04 00 e0 11 00 | <imm64> | 5f 00 00 02 00 40 02 00 5f 00 00 02 12 10 02 00
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[x64-image] #1 0x140000000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #2 0x140000000+0x2ff0000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #3 0x142ff0000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #4 0x142ff0000+0x4000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #5 0x143900000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x138000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x148004000 used=0x13c000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x148004000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x14813f000 used=0x56b000/0x27000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14813f000)
+[window] 0x7048000000..0x7400000000 regions=92 occupied=8216 MB of 15232 MB free=7015 MB maxhole=7015 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x148568000 used=0x69c000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x148568000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x14869c000 used=0x764000/0x27000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14869c000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x148764000 used=0xa64000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x148764000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000148517B88 log=0000000148516B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 7709 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 7709 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module Cyberpunk2077.exe (cyberpunk2077.exe-7eebc32cd9940482): 140000000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[x64-data-imp] ml1245 importer pe=0x140000000 (nocopy) IAT window 0x142ff3000+0x1000: 488 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 (nocopy) IAT window 0x142ff3000+0x1000: 488 slot(s), 0 data import(s) bound
+[jit-pool] image 0x71fe140000+0x220000 (user32.dll) → pool 0x148a68000 used=0xc90000/0x27000000 tramp+0x8000
+[copy-verify] user32.dll: OK, 36 .text pages executable (copy @0x148a68000)
+D 24 Load module USER32.dll (user32.dll-7d4349728057d260): 71FE140000
+D 24 Load module gdi32.dll (gdi32.dll-c5970f8a59a953f3): 71FE050000
+D 24 Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): 71FDFA0000
+D 24 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FDF20000
+[x64-data-imp] ml1245 importer pe=0x140000000 (nocopy) IAT window 0x142ff3000+0x1000: 488 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 (nocopy) IAT window 0x142ff3000+0x1000: 488 slot(s), 0 data import(s) bound
+[window] 0x122c00000..0x7807000000 regions=80105 occupied=462210 MB of 486980 MB free=41265 MB maxhole=16496 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=793 MB (peak 793) internal=792 MB compressed=0 MB external=109 MB reusable=5 MB (cycle=1)
+[x64-data-imp] ml1245 importer pe=0x140000000 (nocopy) IAT window 0x142ff3000+0x1000: 488 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 (nocopy) IAT window 0x142ff3000+0x1000: 488 slot(s), 0 data import(s) bound
+[x64-image] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\dbghelp.dll" 0x71fd0d0000+0x1e3000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\sl.interposer.dll" 0x71fcf80000+0xa2000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\dbgcore.dll" 0x71fcf50000+0x2c000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+[copy-verify] vcruntime140.dll: OK, 1 .text pages executable (copy @0x14a100000)
+[x64-data-imp] ml1245 importer pe=0x71fcf80000 (nocopy) IAT window 0x71fcff4000+0x8f8: 269 slot(s), 5 data import(s) bound
+[x64-image] L"\\??\\C:\\windows\\system32\\VCRUNTIME140_1.dll" 0x71fc9c0000+0xc000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\libxell.dll" 0x71fc960000+0x59000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[copy-verify] dxgi.dll: OK, 50 .text pages executable (copy @0x14a185000)
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71FC820000
+[copy-verify] winemetal.dll: OK, 2 .text pages executable (copy @0x14a2ca000)
+[copy-verify] cfgmgr32.dll: OK, 4 .text pages executable (copy @0x14a2f8000)
+[x64-data-imp] ml1245 importer pe=0x71fc960000 (nocopy) IAT window 0x71fc9af000+0x1000: 206 slot(s), 5 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71f9b10000 (nocopy) IAT window 0x71fc677000+0x1000: 219 slot(s), 2 data import(s) bound
+[file-fail] ml665 #53 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\Cyberpunk 2077\bin\x64\WININET.dll
+E 24 [iOS-xins] tracker=0x14850dfd8 WININET.dll sec=0x71f8cc0000-0x71f8cfb029
+E 24 [iOS-xins] tracker=0x14850dfd8 WININET.dll sec=0x71f8d00000-0x71f8d00f90
+D 24 Load module WININET.dll (wininet.dll-7ef66a985cac5fca): 71F8CB0000
+E 24 [iOS-xins] tracker=0x14850dfd8 WININET.dll sec=0x71f8cc0000-0x71f8cfb029
+E 24 [iOS-xins] tracker=0x14850dfd8 WININET.dll sec=0x71f8d00000-0x71f8d00f90
+E 24 [img-map] ml710 #35 intervals-only WININET.dll base=0x71f8cb0000
+ml985: map_image_view size=0x4a36000 base=0x6ffff51a0000 info_base=0x180000000 map_addr=0x6ffff51a0000 flags=0x4 charact=0x2022 limits=0x10000..0x73fffeffff
+[x64-data-imp] ml1245 importer pe=0x71f41e0000 (nocopy) IAT window 0x71f8bec000+0x1000: 220 slot(s), 3 data import(s) bound
+[copy-verify] winhttp.dll: OK, 8 .text pages executable (copy @0x14af88000)
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[xp-names] m1929740 "wine-x18-exc"
+[xp] 19:24:25.422 +0.58 dt=317 cpu=326 (thr 326) P=325 E=1 run=330 pgw=0.0 GHz P=2.22 E=1.77 Minst=3162 IPC=4.38 mJ=399 pin=9 rdKB=0 fpMB=1028
+0024:err:module:call_tls_callbacks [tls-life] ml704 RUN callbacks module=0000000140000000 reason=1 count=2 first=0000000141963654
+[oversize] ml1298 unhinted reserve of 16384 MB: real 0x703c000000+4096 MB, the other 12288 MB is not mapped
+[oversize] ml1298 tail r663: the unmapped [0x713c000000,0x743c000000) of the reserve at 0x703c000000 holds 68 views (208 MB, 67 of this program) outside the emulator's arena, 0 views (0 MB) in the arena [0x7c00000000,0x8000000000), and 0 MB lie above the map's end 0x8000000000: the program may count them as part of its reserve
+[oversize] ml1298 tail r663:   view 0x71f41e0000+74 MB
+[oversize] ml1298 tail r663:   view 0x71f9b10000+43 MB
+[oversize] ml1298 tail r663:   view 0x71fecd0000+16 MB
+[oversize] ml1298 tail r663:   view 0x71fd3f0000+9 MB
+E 24 [iOS-xrem] SUPPRESSED bulk non-exec 0x703c000000-0x743c000000 (16384 MB) prot=0x2
+[oversize] vres r663 unhinted reserve of 65536 MB: real 0x7b00000000+4096 MB at the top of the band; the other 61440 MB lie in the emulator's arena [0x7c00000000,0x8000000000) and above the map's end, where nothing of the program can be placed (oversize-reserve-virtual = 1)
+[oversize] ml1298 unhinted reserve of 32768 MB: real 0x7400000000+4096 MB, the other 28672 MB is not mapped
+[oversize] ml1298 OVERLAP r663: reserve 0x7400000000+0x800000000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[bigres] tid=0024 #1 size=0x1f400000 (500 MB) type=0x2000 prot=0x2 hint=0x0 peb=0x71ffff0000 total=500 MB
+[oversize] ml1298 OVERLAP r663: reserve 0x713c000000+0x1f400000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[jumbo#1] +0ms tid=16f6b3000 wtid=0024 peb=0x71ffff0000 nrip=0x140764567 grip=0x0 size=0x40000000 (1024 MB) hint=0x0 -> 0x715b400000 st=0x0 | granted=1024 MB ok=1 fail=0
+[oversize] ml1298 OVERLAP r663: reserve 0x715b400000+0x40000000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[oversize] ml1298 OVERLAP r663: commit 0x715b400000+0x1000000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[jumbo#2] +0ms tid=16f6b3000 wtid=0024 peb=0x71ffff0000 nrip=0x140764567 grip=0x0 size=0x40000000 (1024 MB) hint=0x0 -> 0x719b400000 st=0x0 | granted=2048 MB ok=2 fail=0
+[oversize] ml1298 OVERLAP r663: reserve 0x719b400000+0x40000000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[oversize] ml1298 OVERLAP r663: commit 0x719b400000+0x100000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[cage] holdback handed to the allocator [0x7200004000,0x73ffff0000): the band is exhausted (request 0x100010000) and no V8 cage was asked for; its first page stays a guard
+[jumbo#3] +57ms tid=16f6b3000 wtid=0024 peb=0x71ffff0000 nrip=0x140764567 grip=0x0 size=0x100000000 (4096 MB) hint=0x0 -> 0x7200010000 st=0x0 | granted=6144 MB ok=3 fail=0
+[oversize] ml1298 OVERLAP r663: reserve 0x7200010000+0x100000000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[oversize] ml1298 OVERLAP r663: reserve 0x7300010000+0x290000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[oversize] ml1298 OVERLAP r663: commit 0x7300010000+0x290000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[oversize] ml1298 OVERLAP r663: reserve 0x73002a0000+0x100000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[oversize] ml1298 OVERLAP r663: commit 0x73002a0000+0x100000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[xp] 19:24:25.736 +0.89 dt=314 cpu=316 (thr 316) P=315 E=1 run=319 pgw=0.0 GHz P=2.22 E=2.11 Minst=2845 IPC=4.06 mJ=381 pin=0 rdKB=0 fpMB=1068
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x16dffc000 size=0x1000000 -> free-list rev=ml438
+[oversize] ml1298 OVERLAP r663: commit 0x7400410000+0x2110000 (tid 0024) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Cyberpunk 2077\\bin\\x64\\REDEngineErrorReporter.exe" cmdline=L"REDEngineErrorReporter.exe 32"
+[phase] spawn:L"C:\\Cyberpunk 2077\\bin\\x64\\REDEngineErrorReporter.exe" t+  3.831s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"REDEngineErrorReporter.exe 32" (fd=134, unixdir=135, dup_unixdir=139) cwd=L"C:\\Cyberpunk 2077\\bin\\x64\\"
+[Wine child thread] calling wine_ios_child_main...
+[oversize] ml1298 OVERLAP r663: commit 0x71fffd0000+0x10000 (tid 0000) lies inside the unmapped part [0x713c000000,0x743c000000) of the reserve at 0x703c000000: the program may count it as part of that reserve
+[nls-getptr] type=11 id=1252 peb=0x10e3f8000
+[nls-getptr] type=11 id=437 peb=0x10e3f8000
+[va-scan] FAILED window=0x7027000000..0x73ffff0000 size=0x100000000 align=0x10000 bottom-up tries=0 skips=0 below-floor=0 above-ceiling=0 | seen=0x7027040000..0x73ffff0000 views=111 maxgap=0x17b20000 tailgap=0x0 stop=gaps-exhausted(bottom-up) | firstfail=0x0 errno=0(-)   --> relaxing ceiling, retrying unclamped
+[jumbo#4] +353ms tid=16f6b3000 wtid=0024 peb=0x71ffff0000 nrip=0x71fe444f00 grip=0x0 size=0x100000000 (4096 MB) hint=0x0 -> 0x7500000000 st=0x0 | granted=10240 MB ok=4 fail=0
+[va-scan] FAILED window=0x7027000000..0x73ffff0000 size=0x100000000 align=0x10000 bottom-up tries=0 skips=0 below-floor=0 above-ceiling=0 | seen=0x7027040000..0x73ffff0000 views=111 maxgap=0x17b20000 tailgap=0x0 stop=gaps-exhausted(bottom-up) | firstfail=0x0 errno=0(-)   --> relaxing ceiling, retrying unclamped
+[jumbo#5] +16ms tid=16f6b3000 wtid=0024 peb=0x71ffff0000 nrip=0x1407644ec grip=0x0 size=0x100000000 (4096 MB) hint=0x0 -> 0x7600000000 st=0x0 | granted=14336 MB ok=5 fail=0
+[va-scan] FAILED window=0x7027000000..0x73ffff0000 size=0x100000000 align=0x10000 bottom-up tries=0 skips=0 below-floor=0 above-ceiling=0 | seen=0x7027040000..0x73ffff0000 views=111 maxgap=0x17b20000 tailgap=0x0 stop=gaps-exhausted(bottom-up) | firstfail=0x0 errno=0(-)   --> relaxing ceiling, retrying unclamped
+[jumbo#6] +0ms tid=16f6b3000 wtid=0024 peb=0x71ffff0000 nrip=0x140764567 grip=0x0 size=0x100000000 (4096 MB) hint=0x0 -> 0x7700000000 st=0x0 | granted=18432 MB ok=6 fail=0
+002c:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000014B5F3B88 log=000000014B5F2B50) -- band selection has not run yet
+[jumbo#7] +28ms tid=16f6b3000 wtid=0024 peb=0x71ffff0000 nrip=0x71fe6e7690 grip=0x0 size=0x40000000 (1024 MB) hint=0x0 -> 0x7301570000 st=0x0 | granted=19456 MB ok=7 fail=0
+002c:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x28"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+  3.924s rev=ml526
+[nls-getptr] type=11 id=20127 peb=0x10e3f8000
+[oversize] vres r663 steering valve: the emulator's arena [0x7c00000000,0x8000000000) is part of the reserve at 0x7b00000000; steered reserves use the 0x7400000000 slot or normal placement (oversize-reserve-virtual = 1)
+[va-scan] FAILED window=0x7400000000..0x7800000001 size=0x7e00000 align=0x10000 bottom-up tries=0 skips=0 below-floor=0 above-ceiling=0 | seen=0x7600000000..0x7800000001 views=2 maxgap=0x0 tailgap=0x0 stop=gaps-exhausted(bottom-up) | firstfail=0x0 errno=0(-)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x7400000000..0x7800000001 for 0x7e00000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x7400000000), largest free 0x400000001 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[steer] #1 size=0x7e00000 reserved_total=500MB armed=va-pressure -> FAILED, falling back 0x0
+E 2C [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 2C FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #5 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x10e3f8000
+[nls-getptr] type=11 id=437 peb=0x10e3f8000
+[xp] 19:24:26.036 +1.19 dt=300 cpu=377 (thr 261) P=364 E=12 run=397 pgw=2.6 GHz P=2.22 E=2.32 Minst=3061 IPC=3.66 mJ=415 pin=7 rdKB=500 fpMB=1307
+[exec-alloc] NtAllocateVirtualMemory #4 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+E 2C [iOS-xrem] via=section tracker=0x14b5e9fd8 0x734d940000-0x734d950000
+[xp] 19:24:26.313 +1.47 dt=276 cpu=298 (thr 294) P=226 E=72 run=305 pgw=0.0 GHz P=2.00 E=1.73 Minst=2271 IPC=3.94 mJ=257 pin=0 rdKB=256 fpMB=1364
+[xp] 19:24:26.633 +1.79 dt=321 cpu=324 (thr 324) P=281 E=43 run=321 pgw=0.0 GHz P=1.93 E=1.70 Minst=2338 IPC=3.80 mJ=283 pin=0 rdKB=0 fpMB=1379
+[xp] 19:24:26.921 +2.08 dt=287 cpu=291 (thr 291) P=290 E=0 run=294 pgw=0.0 GHz P=2.22 E=1.78 Minst=2522 IPC=3.91 mJ=354 pin=0 rdKB=0 fpMB=1393
+[footprint] rev=ml358 phys=1409 MB (peak 1409) internal=1406 MB compressed=0 MB external=154 MB reusable=5 MB (cycle=2)
+[x64-image] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\steam_api64.dll" 0x73fdca0000+0x4d000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[steam-api] steam_api found no running Steam; process 0020 sees:
+[steam-api] replica: RegOpenKeyExW(ActiveProcess, 0x20219)=0 RegQueryValueExW(pid, cb=4)=0xc0000034 type=0 cb=0 pid=0 | OpenProcess(0x400)=(not asked) 0 GetExitCodeProcess=(not asked) 0 exit=0 (259 = running) | open without the WOW flag (0x20019)=0
+[x64-image] L"\\??\\C:\\Program Files (x86)\\Steam\\steamclient64.dll" 0x73fc160000+0x18bb000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] L"\\??\\C:\\Program Files (x86)\\Steam\\tier0_s64.dll" 0x73fbeb0000+0x19c000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] L"\\??\\C:\\Program Files (x86)\\Steam\\vstdlib_s64.dll" 0x73fbde0000+0xc1000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[alloc-fail] ml814 #1 status=c000000d hint=0xffeeffeeffeeffee size=0x1 type=0x2000 protect=0x1 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #1 NtAllocateVirtualMemory status=c000000d proc=cyberpunk2077.exe tid=0024 size=0x1 type=0x2000 prot=0x1 hint=0xffeeffeeffeeffee zb=0x0 hits=1 rev=ajan5-rockstar
+[va-scan] FAILED window=0x7400000000..0x7800000001 size=0x2000000 align=0x10000 bottom-up tries=0 skips=0 below-floor=0 above-ceiling=0 | seen=0x7600000000..0x7800000001 views=2 maxgap=0x0 tailgap=0x0 stop=gaps-exhausted(bottom-up) | firstfail=0x0 errno=0(-)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x7400000000..0x7800000001 for 0x2000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x7400000000), largest free 0x400000001 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[steer] #2 size=0x2000000 reserved_total=500MB armed=va-pressure -> FAILED, falling back 0x0
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "[S_API] SteamAPI_Init(): Loaded 'C:\Program Files (x86)\Steam\steamclient64.dll' OK.."
+E 24 [iOS-xrem] via=section tracker=0x14850dfd8 0x73fbc10000-0x73fbcc0000
+[image-reload] unmapped image 0x73fbc10000+0xb0000: 1 pool copy marked
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14850dfd8 0x734f120000-0x7351120000
+E 24 [iOS-xrem] via=section tracker=0x14850dfd8 0x73fc160000-0x73fda1b000
+E 24 [iOS-xrem] via=section tracker=0x14850dfd8 0x73fbd50000-0x73fbde0000
+[image-reload] unmapped image 0x73fbd50000+0x90000: 1 pool copy marked
+[image-reload] unmapped image 0x73fc0e0000+0x80000: 1 pool copy marked
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=59360 dport=59359 nb=0 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=59362 dport=59361 nb=0 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd begin #1 "legacy-config.live.cdpred.services" "443" family=0 flags=0x0 type=1
+0024:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType <ip>.<ip>.1.4
+0024:fixme:cryptasn:CryptDecodeObjectEx Unsupported decoder for lpszStructType <ip>.<ip>.1.4
+[dns] madeira-bcd end #1 "legacy-config.live.cdpred.services" = 0 after 26 ms (1 result(s))
+[free-delay] #1 release of 0x7353750000+0x110000 held for 2000 ms (1 in flight)
+E 68 [thr-term] rev=ml435 deinit #1 tid=0x68
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=59363 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=264 peer=YES path=REAL-kernel-completion rev=ml576
+[x64-image] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\GfnRuntimeSdk.dll" 0x73fd240000+0x39a000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+[jit-pool] image 0x73fc970000+0xa0000 (propsys.dll) → pool 0x14e18c000 used=0x6230000/0x27000000 tramp+0x4000
+[jit-pool] image 0x73fc8e0000+0x90000 (schannel.dll) → pool 0x14e230000 used=0x62c4000/0x27000000 tramp+0x4000
+[copy-verify] schannel.dll: OK, 1 .text pages executable (copy @0x14e230000)
+D 58 Load module schannel.dll (schannel.dll-b6824dedbc2abf6e): 73FC8E0000
+006c:err:seh:call_seh_handlers [exc] ml811 code=e06d7363 addr=000000014877C110 flags=1 nparams=4 tid=006c hit=1
+[guest-log] file <container>/Documents/wine/drive_c/ProgramData/NVIDIA Corporation/GfnRuntimeSdk/GfnRuntimeSdk.log
+[guest-log] #1 tid=006c 2026-11-30T19:24:28.557[E]               GfnRuntimeBootstrap.c:662  MessageBus Join failed: Failed to open file
+[store-noalias] #1 rev=ml348 addr=0x0 insn=0xf8e18100 pc=0x16608920c NO pool/anon alias | region 0x1008ec000+0x34dc000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fffe0000 stack=(0x7038020000,0x7038820000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml372 teb cand1=0x71fffe0000 stack=(0x7038020000,0x7038820000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71fe3a0000 (pc=0x16608920c x18=0x71fffe0000 registry=0x71fffe0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #1 p0=READ p1=0x0 hostpc=0x16608920c hinsn=0xf8e18100 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x165ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=1 rip=0x14196a35d pc=0x16608920c addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) [first] rev=ml555
+[mach_exc] UNHANDLED #1 pc=0x16608920c addr=0x0 x18=0x71fffe0000 type=1 lr=0x16a54f998 sp=0x71fe3a0000 x16=0x14805d9a4 x17=0x71fe39ff20
+[guest-code] rev=ml333 pool_rip=0x14196a35d (PE 0x14196a35d) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x0 x9=0xf57beabc431eb0 x10=0x166089080 x11=0x0 x0=0x143bcde80 x2=0x0 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[rwx-fault] rev=ajan5-mhs3 #1 guest rip=0x140272d0d (block entry 0x14196a35d) no pool-copied image holds it (a run from the loaded view, or not an image) | host region 0x140000000+0x3900000 prot=r-- max=rwx | Wine vprot of the 4 KB pages of host page 0x140270000: 25 25 25 25 (this page 25) | trap: armed (a guest store here faults) | pool copy: none | 32 bytes at rip, loaded image: 48 87 08 48 89 11 c3 49 8b 42 40 48 89 02 41 ff 4a 48 45 8b 42 48 41 8b 42 20 49 89 52 40 48 29 | pool copy: - | image and pool copy not compared
+[x64-fault] #1 a 64-bit guest faulted at address 0x0 at RIP 0x140272d0d (no module) [exact RIP from FEX's block table]; RAX=0x0 RCX=0x143bcde80 RDX=0x7404e00000 RBX=0x0 RSP=0x703881f368 RBP=0x703881f430 RSI=0x0 RDI=0x7b0065dc80 R8=0x0 R9=0x703881f390 R10=0x7404e00000 R11=0x0 R12=0x703881f6c0 R13=0x70617cb110 R14=0x703881f490 R15=0x1460e2000
+[fault-host] 16608910c: d503201f cb0800a5 cb080021 eb0100bf aa0403e1 540000e2 5299b006 ab060009
+[fault-host] 16608912c: aa0003f8 aa0903e0 d500401f 140000f7 5299c806 ab060009 aa0003f8 aa0903e0
+[fault-host] 16608914c: d500401f 140000a4 f941f386 d94300c8 d503201f aa0103e3 52800005 99448101
+[fault-host] 16608916c: d503201f 2a0503e8 2a0803e2 8b020806 994000c6 d503201f 6b0100df 540000c0
+[fault-host] 16608918c: 11000508 71010109 aa0803f8 54fffee1 1400009b 8b020448 91040000 d378dd08
+[fault-host] 1660891ac: ca080018 ab080009 aa0903e0 d500401f 54000fc0 d9400061 d503201f f1000029
+[mach_exc] insn_stream PC-12..PC+8: d9000025 d9400088 d503201f [f8e18100] d503201f d9000001 f84086e6
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x702788fde0 *(gs_cached+0x58)=0x702788fde0
+[x86_live] RAX=0x0 RCX=0x143bcde80 RDX=0x7404e00000 RBX=0x0 RSP=0x703881f368 RBP=0x703881f430 RSI=0x0 RDI=0x7b0065dc80
+[x86_live]  R8=0x0  R9=0x703881f390 R10=0x7404e00000 R11=0x0 R12=0x703881f6c0 R13=0x70617cb110 R14=0x703881f490 R15=0x1460e2000
+[x86_live] State.RIP=0x14196a35d callret_sp=0x7c01001000
+[store-noalias] #2 rev=ml348 addr=0x0 insn=0xf8e18100 pc=0x16608920c NO pool/anon alias | region 0x1008ec000+0x34dc000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fffe0000 stack=(0x7038020000,0x7038820000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml372 teb cand1=0x71fffe0000 stack=(0x7038020000,0x7038820000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71fe3a0000 (pc=0x16608920c x18=0x71fffe0000 registry=0x71fffe0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #2 p0=READ p1=0x0 hostpc=0x16608920c hinsn=0xf8e18100 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x165ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=2 rip=0x14196a35d pc=0x16608920c addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[mach_exc] UNHANDLED #2 pc=0x16608920c addr=0x0 x18=0x71fffe0000 type=1 lr=0x16a54f998 sp=0x71fe3a0000 x16=0x14805d9a4 x17=0x71fe39ff20
+[guest-code] rev=ml333 pool_rip=0x14196a35d (PE 0x14196a35d) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x0 x9=0xf57beabc431eb0 x10=0x166089080 x11=0x0 x0=0x143bcde80 x2=0x0 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[fault-host] 16608916c: d503201f 2a0503e8 2a0803e2 8b020806 994000c6 d503201f 6b0100df 540000c0
+[fault-host] 16608918c: 11000508 71010109 aa0803f8 54fffee1 1400009b 8b020448 91040000 d378dd08
+[fault-host] 1660891ac: ca080018 ab080009 aa0903e0 d500401f 54000fc0 d9400061 d503201f f1000029
+[fault-host] 1660891cc: 54000260 9270bc24 99420088 d503201f d503201f d9008068 910b6008 d9400086
+[fault-host] 1660891ec: d503201f ca0800d8 eb0800c9 54000240 d503201f d9000025 d9400088 d503201f
+[fault-host] 16608920c: f8e18100 d503201f d9000001 f84086e6 00000000 00000000 00000000 00000000
+[mach_exc] insn_stream PC-12..PC+8: d9000025 d9400088 d503201f [f8e18100] d503201f d9000001 f84086e6
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x702788fde0 *(gs_cached+0x58)=0x702788fde0
+[x86_live] RAX=0x0 RCX=0x143bcde80 RDX=0x7404e00000 RBX=0x0 RSP=0x703881f368 RBP=0x703881f430 RSI=0x0 RDI=0x7b0065dc80
+[x86_live]  R8=0x0  R9=0x703881f390 R10=0x7404e00000 R11=0x0 R12=0x703881f6c0 R13=0x70617cb110 R14=0x703881f490 R15=0x1460e2000
+[x86_live] State.RIP=0x14196a35d callret_sp=0x7c01001000
+0024:err:seh:segv_handler SEGV #1: pc=0x16608920c addr=0x0 uctx_x18=0x71fffe0000 disp=0 mach_exc=3751
+0024:err:seh:segv_handler SEGV at pc=0x16608920c addr=0x0 esr=0x92000006 TPIDR_EL0=0x1005 (informational only — TEB is tsd275 below)
+0024:err:seh:segv_handler   x0=0x143bcde80 x1=0x7404e00000 x2=0x0 x3=0x703881f390
+0024:err:seh:segv_handler   x8=0x0 x9=0xf57beabc431eb0 x10=0x166089080 x16=0x14805d9a4 x17=0x71fe39ff20 x18=0x71fffe0000 x19=0x703881f6c0 x20=0x70617cb110
+0024:err:seh:segv_handler   fp=0x703881f430 lr=0x16a54f998 sp=0x71fe3a0000
+0024:err:seh:segv_handler   [teb-tsd] base=0x16f6b30e0 offset=0x908 raw=0x71fffe0000 teb_key_val=0x71fffe0000
+0024:err:seh:segv_handler   [guest-state] x28=0x7c00801140 rip=0x14196a35d
+0024:err:seh:segv_handler   [guest-exact] ml885 block=0x166089080 rip=0x140272d0d x86=48 87 08 48 89 11 c3 49 8b 42 40 48 89 02 41 ff
+0024:err:seh:segv_handler   [guest-state]   rax=0x0 rcx=0x703881f410 rdx=0x7b00000000 rbx=0x0
+0024:err:seh:segv_handler   [guest-state]   rsp=0x703881f3a8 rbp=0x703881f430 rsi=0x0 rdi=0x7b0065dc80
+0024:err:seh:segv_handler   [guest-state]   r8 =0x7b00903490 r9 =0xb r10=0x17 r11=0x143bdab00
+0024:err:seh:segv_handler   [guest-state]   r12=0x703881f6c0 r13=0x70617cb110 r14=0x703881f490 r15=0x1460e2000
+0024:err:seh:segv_handler   [guest-state] plausible-ptr gregs=11/16 (low => uninitialised frame, high => only rsp clobbered)
+0024:err:seh:segv_handler   [emit-dump]   +-24  eb0800c9 54000240 d503201f d9000025 d9400088 d503201f
+0024:err:seh:segv_handler   [emit-dump]   +0    f8e18100 d503201f d9000001 f84086e6 a94a2f8a 8a06116b
+0024:err:seh:segv_handler   [emit-dump]   +24   8b0b014a a940294b cb06014a b400006a f945b38b f9000f86
+0024:err:seh:segv_handler   [rsp-forensics] x23(SRA RSP)=0x703881f368  gregs[RSP]=0x703881f3a8  NZCV/flags[24]=0x60000000  callret_sp=0x7c01001000 base=0x7c00c01000  x28=0x7c00801140
+0024:err:seh:segv_handler   insn_stream PC-12..PC+8: d9000025 d9400088 d503201f [f8e18100] d503201f d9000001 f84086e6
+0024:err:seh:segv_handler setup_exception for SEGV at pc=0x16608920c addr=0x0 (virtual_handle_fault failed)
+[fault-rgn] addr=0x0 page=0x0 vprot prev/this/next=00/00/00 region=unknown/foreign
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[fault-rgn]   VIEW BELOW: none holds the byte before the fault
+[fault-rgn]   VIEW ABOVE: no view in the next 1 MB
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[fault-rgn]   small-view history: no view under 1 MB within 0x40000 of this address in the last 2048 records
+[exc-disp] raise tid=0024 code=c0000005 flags=0 addr=0x16608920c pc=16608920c nparams=2 p0=0 p1=0
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 RIP=0x16608920c RX from -32, 64 of 64 bytes: 1f 20 03 d5 d8 00 08 ca c9 00 08 eb 40 02 00 54 1f 20 03 d5 25 00 00 d9 88 00 40 d9 1f 20 03 d5 00 81 e1 f8 1f 20 03 d5 01 00 00 d9 e6 86 40 f8 8a 2f 4a a9 6b 11 06 8a 4a 01 0b 8b 4b 29 40 a9
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 no RW alias for 0x16608920c (not an anon-JIT page)
+D 24 Exception: Code: C0000005 Address: 16608920C AV READ of 0
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 RIP=0x140272d0d RX from -32, 64 of 64 bytes: 00 ff ff 41 8b 42 20 49 89 41 08 48 8d 81 d8 02 00 00 49 39 02 74 10 4c 89 1a 49 8b 02 48 8b ca 48 87 08 48 89 11 c3 49 8b 42 40 48 89 02 41 ff 4a 48 45 8b 42 48 41 8b 42 20 49 89 52 40 48 29
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 no RW alias for 0x140272d0d (not an anon-JIT page)
+D 24 Exception: Code: C0000005 Address: 140272D0D AV READ of 0
+0024:err:seh:call_seh_handlers [exc] ml811 code=40010006 addr=000000014877C110 flags=0 nparams=2 tid=0024 hit=3
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "Unhandled exception: ExceptionCode=0xC0000005 at address 0x140272D0D."
+[x64-image] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\SymSrv.dll" 0x73fc760000+0x74000 mapped without a pool copy (pure x64: the emulator runs it at the PE VA; MADEIRA_X64_IMAGE_NOCOPY)
+D 2C Load module SymSrv.dll (symsrv.dll-30ffd6200b73bd5a): 73FC760000
+[jit-pool] image 0x73fc6c0000+0xa0000 (ws2_32.dll) → pool 0x14e2c4000 used=0x6368000/0x27000000 tramp+0x4000
+D 2C Load module WS2_32.dll (ws2_32.dll-590ada9b52e97b01): 73FC6C0000
+[jit-pool] image 0x73fc590000+0x130000 (crypt32.dll) → pool 0x14e368000 used=0x64a0000/0x27000000 tramp+0x8000
+D 2C Load module CRYPT32.dll (crypt32.dll-6b697b9bfcd69537): 73FC590000
+[jit-pool] image 0x73fc500000+0x90000 (bcrypt.dll) → pool 0x14e4a0000 used=0x6534000/0x27000000 tramp+0x4000
+D 2C Load module bcrypt.dll (bcrypt.dll-5a6e36eeb1a98b0b): 73FC500000
+[image-reload] unmapped image 0x73fc590000+0x130000: 1 pool copy marked
+[image-reload] unmapped image 0x73fc500000+0x90000: 1 pool copy marked
+002c:err:seh:call_seh_handlers [exc] ml811 code=4001000a addr=000000014B858110 flags=0 nparams=4 tid=002c hit=1
+002c:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "................"
+[set-ctx] ml946 distinct#7 tid=002c req pc=0x73ff6f8244 sp=0x7300e04d20 flags=00400007 status=00000000 | frame pc=0x73ff6f8244 sp=0x7300e04d20 | is_ec(frame.pc)=1 ec_cur=1
+002c:err:seh:call_seh_handlers [exc] ml811 code=40010006 addr=000000014B858110 flags=0 nparams=2 tid=002c hit=1
+002c:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "DBGHELP: Symbol Search Path: ..."
+[set-ctx] ml946 distinct#8 tid=002c req pc=0x73ff6f7f18 sp=0x7300e04ca0 flags=00400007 status=00000000 | frame pc=0x73ff6f7f18 sp=0x7300e04ca0 | is_ec(frame.pc)=1 ec_cur=1
+[srv-getctx] ml715 #19 tid=0024 teb=0x71fffe0000 native_pc=0x148075aec native_sp=0x703881e230 | saved_amd64 flags=0000000f rip=0x140ae3278 rsp=0x703881f630 | have_native=1
+[footprint] rev=ml358 phys=1673 MB (peak 1673) internal=1670 MB compressed=0 MB external=171 MB reusable=5 MB (cycle=3)
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #1 handle=00000000000000C0 status=00000000 native_pc=0000000148075AEC is_ec=1 -> returned rip=0000000148075AEC rsp=000000703881E230 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #2 handle=00000000000000C4 status=00000000 native_pc=000000023A7C1EE8 is_ec=0 -> returned rip=000000023A7C1EE8 rsp=0000007349B5E9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #3 handle=00000000000000C8 status=00000000 native_pc=000000023A7C1EE8 is_ec=0 -> returned rip=000000023A7C1EE8 rsp=000000734A5EE9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #4 handle=00000000000000CC status=00000000 native_pc=000000023A7C1EE8 is_ec=0 -> returned rip=000000023A7C1EE8 rsp=000000734AFEE9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #5 handle=00000000000000D0 status=00000000 native_pc=000000023A7C1EE8 is_ec=0 -> returned rip=000000023A7C1EE8 rsp=000000734B9EE9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #6 handle=00000000000000D4 status=00000000 native_pc=000000023A7C1EE8 is_ec=0 -> returned rip=000000023A7C1EE8 rsp=000000734C46E9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #7 handle=00000000000000D8 status=00000000 native_pc=000000023A7C1EE8 is_ec=0 -> returned rip=000000023A7C1EE8 rsp=000000734CE6E9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #8 handle=00000000000000DC status=00000000 native_pc=000000023A7C4388 is_ec=0 -> returned rip=000000023A7C4388 rsp=000000734DE1FB00 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #9 handle=00000000000000E0 status=00000000 native_pc=000000023A7BCAE8 is_ec=0 -> returned rip=000000023A7BCAE8 rsp=000000734E81F9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #12 handle=00000000000000EC status=00000000 native_pc=000000023A7C1EE8 is_ec=0 -> returned rip=000000023A7C1EE8 rsp=000000735061E9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #13 handle=00000000000000F0 status=00000000 native_pc=000000023A7BCAE8 is_ec=0 -> returned rip=000000023A7BCAE8 rsp=000000735101F9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #14 handle=00000000000000F4 status=00000000 native_pc=000000023A7BCAE8 is_ec=0 -> returned rip=000000023A7BCAE8 rsp=0000007351A4F9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #15 handle=00000000000000F8 status=00000000 native_pc=000000023A7BCAE8 is_ec=0 -> returned rip=000000023A7BCAE8 rsp=000000735244F9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #16 handle=00000000000000FC status=00000000 native_pc=000000023A7BCAE8 is_ec=0 -> returned rip=000000023A7BCAE8 rsp=000000735395F9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #17 handle=0000000000000100 status=00000000 native_pc=000000023A7BCAE8 is_ec=0 -> returned rip=000000023A7BCAE8 rsp=000000735435F9D0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #18 handle=0000000000000104 status=00000000 native_pc=000000023A7C1EE8 is_ec=0 -> returned rip=000000023A7C1EE8 rsp=0000007354D5E9C0 flags=0010000b
+002c:err:seh:NtGetContextThread [ec-getctx] ml715 #19 handle=0000000000000108 status=00000000 native_pc=000000023A7C4388 is_ec=0 -> returned rip=000000023A7C4388 rsp=000000735575FB00 flags=0010000b
+[jit-pool] image 0x73fc630000+0x90000 (psapi.dll) → pool 0x14e534000 used=0x65c8000/0x27000000 tramp+0x4000
+D 2C Load module PSAPI.DLL (psapi.dll-d7e4f9fa39d6aaff): 73FC630000
+ml985: map_image_view size=0x581b000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+ml985: preferred base 0x140000000+0x581b000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=none err=0 at 0x0+0x0 rev=ajan5-motor
+ml985: map_image_view size=0x581b000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+ml985: preferred base 0x140000000+0x581b000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=none err=0 at 0x0+0x0 rev=ajan5-motor
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": movabs r0, 0x1000000000 at rva 0x260dcad: cf cf 5c 01 48 8b 42 08 48 8d 55 e0 1b c9 c7 45 ec 03 01 00 00 81 e1 de fe ff ff 4c 89 45 f0 81 c1 2c 01 00 00 48 89 45 f8 89 4d e8 e8 92 09 00 00 48 8b 05 9b cf 5c 01 48 8d 55 e0 48 89 45 e0 | 48 b8 <imm64> | 48 89 45 e8 8a 05 57 0c bc 02 f6 d8 c7 45 f4 00 00 20 00 c7 45 f8 03 01 00 00 1b c9 83 65 fc 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": the value 0x1000000000 at rva 0x3416878 (data): 65 6d 4c 6f 63 61 6c 65 73 45 78 00 00 00 00 00 | <imm64> | 47 65 74 44 61 74 65 46 6f 72 6d 61 74 45 78 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": the value 0x1000000000 at rva 0x3416898 (data): 6f 72 6d 61 74 45 78 00 03 00 00 00 10 00 00 00 | <imm64> | 47 65 74 54 69 6d 65 46 6f 72 6d 61 74 45 78 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": the value 0x1000000000 at rva 0x3447c90 (data): 01 00 00 00 10 00 00 00 9e 00 00 04 00 e0 11 00 | <imm64> | 5f 00 00 02 00 40 02 00 5f 00 00 02 12 10 02 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": the value 0x1000000000 at rva 0x3453a60 (data): 01 00 00 00 10 00 00 00 9e 00 00 04 00 e0 11 00 | <imm64> | 5f 00 00 02 00 40 02 00 5f 00 00 02 12 10 02 00
+[oversize-scan] r663 L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe": 2 movabs of 0x1000000000 in code, 21 copies in data (oversize-scan = 1, log only)
+[image-reload] unmapped image 0x73fc580000+0xa2000: 1 pool copy marked
+[jit-pool] L"\\??\\C:\\windows\\system32\\VCRUNTIME140_1.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\windows\\system32\\VCRUNTIME140_1.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\libxell.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\Cyberpunk 2077\\bin\\x64\\libxell.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\windows\\system32\\dxgi.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\windows\\system32\\dxgi.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x4a36000 base=0x6ffff51a0000 info_base=0x180000000 map_addr=0x6ffff51a0000 flags=0x4 charact=0x2022 limits=0x10000..0x73fffeffff
+ml985: map_image_view size=0x4a36000 base=0x6ffff51a0000 info_base=0x180000000 map_addr=0x6ffff51a0000 flags=0x4 charact=0x2022 limits=0x10000..0x73fffeffff
+[xp-names] m1929696 uses 52% of a core; its stack, innermost first: libsystem_kernel.dylib`__recvmsg+0x8 <- Madeira`receive_fd+0x74 <- Madeira`main_loop+0x12cc <- Madeira`wineserver_main+0x230 <- Madeira`wineserver_thread_func+0x2f0 <- libsystem_pthread.dylib`_pthread_start+0x88 <- libsystem_pthread.dylib`thread_start+0x8
+[image-reload] unmapped image 0x73fc450000+0x1d4000: 1 pool copy marked
+[image-reload] unmapped image 0x73fc450000+0x1d4000: 1 pool copy marked
+[image-reload] unmapped image 0x73fc430000+0x1f9000: 1 pool copy marked
+[image-reload] unmapped image 0x73fc430000+0x1f9000: 1 pool copy marked
+[image-reload] unmapped image 0x73fc580000+0xa5000: 1 pool copy marked
+[image-reload] unmapped image 0x73fc580000+0xa5000: 1 pool copy marked
+E 2C [iOS-xrem] via=section tracker=0x14b5e9fd8 0x7356290000-0x7356360000
+E 2C [iOS-xrem] via=section tracker=0x14b5e9fd8 0x7356290000-0x73562a7000
+E 2C [iOS-xrem] via=section tracker=0x14b5e9fd8 0x73fc5a0000-0x73fc630000
+E 2C [iOS-xrem] via=section tracker=0x14b5e9fd8 0x73fc5a0000-0x73fc630000
+E 2C [iOS-xrem] via=section tracker=0x14b5e9fd8 0x7356290000-0x7356330000
+E 2C [iOS-xrem] via=section tracker=0x14b5e9fd8 0x7356290000-0x73562a7000
+[footprint] rev=ml358 phys=1811 MB (peak 1811) internal=1808 MB compressed=0 MB external=171 MB reusable=5 MB (cycle=4)
+[srv-req] select by shape: single 59, single alertable 66, any of many 5 (0 with a semaphore), all of many 0, signal-and-wait 0, keyed event 0, other 0; first object: semaphore 5, event 76, mutex 2, thread 1, process 1, timer 0, completion 0, other 45
+[footprint] rev=ml358 phys=1811 MB (peak 1811) internal=1808 MB compressed=0 MB external=171 MB reusable=5 MB (cycle=5)
+[footprint] rev=ml358 phys=1811 MB (peak 1811) internal=1808 MB compressed=0 MB external=171 MB reusable=5 MB (cycle=6)
+[xp-api-top] 19:24:38.167 4096 samples: ntdll.dll+0x71aac=512108/s ntdll.dll+0x680ec=509471/s ntdll.dll+0x6886c=509094/s kernel32.dll+0x26678=6029/s ntdll.dll+0x27cc8=3391/s kernelbase.dll+0x6a524=1884/s ntdll.dll+0x281ac=1507/s
+[xp-api-top] 19:24:39.429 4096 samples: ntdll.dll+0x71aac=509397/s ntdll.dll+0x680ec=506399/s ntdll.dll+0x6886c=505649/s kernel32.dll+0x26678=5997/s ntdll.dll+0x27cc8=3748/s kernelbase.dll+0x6a524=1874/s ntdll.dll+0x281ac=1874/s kernelbase.dll+0x68958=375/s
+[xp-api-top] 19:24:40.635 4096 samples: ntdll.dll+0x71aac=507577/s ntdll.dll+0x680ec=503474/s ntdll.dll+0x6886c=502728/s kernel32.dll+0x26678=5967/s ntdll.dll+0x27cc8=3729/s kernelbase.dll+0x6a524=1865/s ntdll.dll+0x281ac=1865/s ntdll.dll+0x68e44=373/s
+[xp-api-top] 19:24:41.845 4096 samples: ntdll.dll+0x71aac=510414/s ntdll.dll+0x680ec=508157/s ntdll.dll+0x6886c=507405/s kernel32.dll+0x26678=6018/s ntdll.dll+0x27cc8=3761/s kernelbase.dll+0x6a524=1881/s ntdll.dll+0x281ac=1881/s kernelbase.dll+0x68958=752/s ntdll.dll+0x67dcc=376/s
+[xp-api-top] 19:24:43.054 4096 samples: ntdll.dll+0x71aac=511633/s ntdll.dll+0x680ec=507871/s ntdll.dll+0x6886c=507871/s kernel32.dll+0x26678=5643/s ntdll.dll+0x27cc8=3762/s kernelbase.dll+0x6a524=1881/s ntdll.dll+0x281ac=1505/s ntdll.dll+0x68e44=752/s
+[xp-api-top] 19:24:44.264 4096 samples: ntdll.dll+0x71aac=509314/s ntdll.dll+0x680ec=505943/s ntdll.dll+0x6886c=505569/s kernel32.dll+0x26678=5617/s ntdll.dll+0x27cc8=3745/s kernelbase.dll+0x6a524=1872/s ntdll.dll+0x281ac=1872/s
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f512220 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16f73eb30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16fcb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x71fff40000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x734f21f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac REDGalaxy64.dll+0x509db4 ]
+[thread-sample] ml876 b0 "" teb=0x71fff30000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address_with_timeout+0x78 sp=0x734fc1f9d0 NATIVE (no FEX state) sp-cand=[ REDGalaxy64.dll+0x509db4 ] last-syscall id=0xff pc=0x14805f634 user-sp=0x735051f6d0 user-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x71fff20000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0x735061e9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x14805f1c8 user-sp=0x7350f1f150 user-cand=[ REDGalaxy64.dll+0x246c28 REDGalaxy64.dll+0x5c4184 REDGalaxy64.dll+0x5c418c REDGalaxy64.dll+0x24675c ]
+[thread-sample] ml876 b0 "" teb=0x71fff10000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x735101f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac REDGalaxy64.dll+0x509db4 ]
+[thread-sample] ml876 b0 "" teb=0x71fff00000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x7351a4f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac REDGalaxy64.dll+0x509db4 ]
+[thread-sample] ml876 b0 "" teb=0x71ffef0000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x735244f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac REDGalaxy64.dll+0x509db4 ]
+[rip-profile] ml981 gen=1 threads=7 samples=1400 buckets=3 span=0x2008b4e75 [0x71fe444760..0x73fecf95d5] top: 0x71fe444740=85% 0x73fecf95c0=14% 0x73fecf9480=0%
+[rip-profile] ml1111 RUNNING samples=152 (10% of all) guest top: 0x73fecf95c0=99% 0x73fecf9480=0%
+[rip-profile] ml1111 RUNNING in native callees=152 (100% of running) host pc top: 0x23a7c1ec0=72% 0x23a7bcc00=10% 0x23a7c4480=6% 0x23a7c1000=4% 0x16e090600=1% 0x102985340=0% 0x182e00e80=0% 0x23a7caa40=0% 0x10296fb40=0% 0x102985280=0%
+[cpu-split] ml1123 gen=1 running samples=152: x64 JIT 1%, ARM64EC images 0%, native 98%
+[cpu-split] ml1123 image top (PE address/256):
+[cpu-split] ml1123 native top: libsystem_kernel.dylib`removexattr+0xc=110 libsystem_kernel.dylib`host_self_trap+0=16 libsystem_kernel.dylib`__kqueue_workloop_ctl+0x1c=10 libsystem_kernel.dylib`mach_port_mod_refs+0x54=7 Madeira`__wine_syscall_dispatcher+0x30=1 Madeira`__wine_syscall_dispatcher+0xf0=1 libsystem_pthread.dylib`pthread_cond_signal+0x30c=1 libsystem_kernel.dylib`__getpeername+0x24=1 Madeira`ios_frame_pass+0x78=1 libsystem_kernel.dylib`sigprocmask+0x8=1
+[hwinput] keyboard focus: elsewhere (app inactive)
+[hwinput] mouse focus: elsewhere (app inactive)
+[hwinput] keyboard focus: program (app active)
+[19:24:54.261] [INFO] detach-wait: presents=0 running=1 elapsed=30s
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=35 resident=1984MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml358 phys=1811 MB (peak 1811) internal=1808 MB compressed=0 MB external=171 MB reusable=5 MB (cycle=19)
+[footprint] rev=ml358 phys=1811 MB (peak 1811) internal=1808 MB compressed=0 MB external=171 MB reusable=5 MB (cycle=20)
+[launch-view] dismissed reason=button logs=0
+[footprint] rev=ml358 phys=1833 MB (peak 1833) internal=1809 MB compressed=0 MB external=172 MB reusable=5 MB (cycle=21)
+[footprint] rev=ml358 phys=1813 MB (peak 1833) internal=1809 MB compressed=0 MB external=172 MB reusable=5 MB (cycle=22)
+[xp-api-top] 19:25:07.949 4096 samples: kernelbase.dll+0x6c248=197912/s kernelbase.dll+0x3fe54=99137/s
+[xp-api-top] 19:25:09.108 4096 samples: kernelbase.dll+0x6c248=193789/s kernelbase.dll+0x3fe54=97072/s
+[footprint] rev=ml358 phys=1837 MB (peak 1837) internal=1813 MB compressed=0 MB external=174 MB reusable=4 MB (cycle=23)
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16fcb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x71fff40000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x734f21f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac REDGalaxy64.dll+0x509db4 ]
+[thread-sample] ml876 b0 "" teb=0x71fff30000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address_with_timeout+0x78 sp=0x734fc1f9d0 NATIVE (no FEX state) sp-cand=[ REDGalaxy64.dll+0x509db4 ] last-syscall id=0xff pc=0x14805f634 user-sp=0x735051f6d0 user-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x71fff20000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0x735061e9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x14805f1c8 user-sp=0x7350f1f150 user-cand=[ REDGalaxy64.dll+0x246c28 REDGalaxy64.dll+0x5c4184 REDGalaxy64.dll+0x5c418c REDGalaxy64.dll+0x24675c ]
+[thread-sample] ml876 b0 "" teb=0x71fff10000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x735101f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac REDGalaxy64.dll+0x509db4 ]
+[thread-sample] ml876 b0 "" teb=0x71fff00000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x7351a4f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac REDGalaxy64.dll+0x509db4 ]
+[thread-sample] ml876 b0 "" teb=0x71ffef0000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x735244f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac REDGalaxy64.dll+0x509db4 ]
+[xp-api-top] 19:25:10.250 4096 samples: kernelbase.dll+0x6c248=194793/s kernelbase.dll+0x3fe54=97682/s
+[frontend] graceful close requested
+[footprint] rev=ml358 phys=1837 MB (peak 1837) internal=1813 MB compressed=0 MB external=174 MB reusable=4 MB (cycle=24)
+[xp-api-top] 19:25:11.422 4096 samples: kernelbase.dll+0x6c248=194762/s kernelbase.dll+0x3fe54=97667/s
+[hwinput] keyboard focus: elsewhere (app inactive)
+[19:25:12.425] [INFO] [session] length=50s partial=1 play=0s frames=0 stalls=0/0s peak=1837MB limit=6143MB thermal=nominal lpm=1 api=D3D11/D3D12/Vulkan/64 res=1416x656 mfx=2 cap=60 game=Cyberpunk2077
+[19:25:10.251] [xp-api-top] 19:25:10.250 4096 samples: kernelbase.dll+0x6c248=194793/s kernelbase.dll+0x3fe54=97682/s
+[19:25:10.435] [thread-sample] ml876 b3 "" teb=0x0 cpu=46% RUN pc=libsystem_kernel.dylib`semaphore_timedwait_trap+0x8 lr=Madeira`main_loop+0xa3c sp=0x16f626a60 NATIVE (no FEX state) sp-cand=[ ]
+[19:25:10.436] [thread-sample] ml876 modmap peb=0x71ffff0000 modules=84 first=Cyberpunk2077.exe@0x140000000
+[19:25:10.437] [thread-sample] ml876 b3 "GameThread" teb=0x71fffe0000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0x12300eb00 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x5b pc=0x14805f4a0 user-sp=0x703881df90 user-cand=[ Cyberpunk2077.exe+0x51ce980 ]
+[19:25:10.438] [thread-sample] ml876 modmap peb=0x10e3f8000 modules=26 first=REDEngineErrorReporter.exe@0x73003c0000
+[19:25:10.438] [thread-sample] ml876 b3 "" teb=0x71fffd0000 cpu=55% RUN pc=libsystem_kernel.dylib`sigprocmask+0x8 lr=libsystem_platform.dylib`setjmp+0x1c sp=0x730050fae0 NATIVE (unresolved: hostPC outside block) sp-cand=[ kernelbase.dll+0x17f18 ]
+[19:25:10.746] [thread-sample] ml876 burst done
+[19:25:10.842] [xp] 19:25:10.842 +46.00 dt=273 cpu=307 (thr 307) P=299 E=8 run=380 pgw=0.0 GHz P=2.17 E=2.29 Minst=1614 IPC=2.42 mJ=269 pin=0 rdKB=0 fpMB=1836
+[19:25:11.100] [xp] 19:25:11.100 +46.26 dt=258 cpu=306 (thr 306) P=295 E=11 run=376 pgw=0.0 GHz P=2.17 E=2.25 Minst=1637 IPC=2.46 mJ=265 pin=0 rdKB=0 fpMB=1837
+[19:25:11.422] [xp] 19:25:11.422 +46.58 dt=322 cpu=370 (thr 370) P=358 E=12 run=464 pgw=0.0 GHz P=2.17 E=2.13 Minst=1947 IPC=2.42 mJ=323 pin=0 rdKB=0 fpMB=1836
+[19:25:11.422] [xp-api-top] 19:25:11.422 4096 samples: kernelbase.dll+0x6c248=194762/s kernelbase.dll+0x3fe54=97667/s
+[19:25:11.734] [xp] 19:25:11.734 +46.89 dt=313 cpu=347 (thr 347) P=339 E=8 run=431 pgw=0.0 GHz P=2.17 E=2.07 Minst=1837 IPC=2.44 mJ=304 pin=0 rdKB=0 fpMB=1836
+[19:25:12.055] [xp] 19:25:12.055 +47.21 dt=320 cpu=350 (thr 349) P=282 E=68 run=485 pgw=0.0 GHz P=2.19 E=2.40 Minst=1744 IPC=2.23 mJ=272 pin=0 rdKB=0 fpMB=1837
+[19:25:12.307] [xp] 19:25:12.307 +47.46 dt=252 cpu=276 (thr 277) P=248 E=29 run=354 pgw=0.0 GHz P=2.18 E=2.39 Minst=1413 IPC=2.33 mJ=232 pin=0 rdKB=0 fpMB=1836

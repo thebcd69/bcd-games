@@ -410,11 +410,16 @@ struct BCDSessionLiveLayer: View {
 
     init() {
         padMode = BCDLivePadMode.mode(of: LibraryModel.shared.activeEntry)
+        // Refresh this menu if an opted-in sample completes while the menu is open.
+        if BCDPerfTraceLive.shared.activePerformanceGameID != nil {
+            BCDPerfTraceLive.shared.performanceStatusChanged = { [weak self] in self?.menu?.changed() }
+        }
         // An upload's progress shows while the menu is open.
         steam.$cloudQuit.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.menu?.changed() }.store(in: &watchers)
     }
 
     func dispose() {
+        BCDPerfTraceLive.shared.performanceStatusChanged = nil
         BCDMenuMore.menuClosed()   // madeira-bcd (round 604): the Windows and Task Manager pages stop their timers
         DockFriendsMenu.menuClosed()   // madeira-bcd (Steam Friends): the Friends page's timer stops
         pageShown(nil)

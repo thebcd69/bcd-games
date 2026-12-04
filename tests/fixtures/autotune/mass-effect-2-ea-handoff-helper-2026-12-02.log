@@ -1,0 +1,349 @@
+[10:40:05.351] [INFO] Checking entitlements...
+[10:40:05.351] [INFO] [build] v0.1.724 (724)
+[10:40:05.352] [INFO] [device] model=iPad17,2 idiom=pad os=iPadOS Version 27.2.1 (Build 24B156) ram=15470MB available=16355MB cores=10
+[10:40:05.352] [INFO] [device] address-map=[0x102104000,0x8000000000) 512GB increased-memory=1 extended-va=1
+[10:40:05.352] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=365d left=308d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=1 appid-match=0 wildcard=0 lc=0
+[10:40:05.370] [INFO] [device] settings: low-power=0 thermal=nominal screen=1668x2420@1.7195876288659795x max-fps=120 utc-offset=-06:00 free-disk=99GB stikdebug-url=1
+[10:40:05.374] [INFO] [device] gpu="Apple M5 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[10:40:08.711] [INFO] [bcd-ui] play local
+[10:40:08.714] [INFO] Requesting JIT with Built-in StikJIT...
+[10:40:10.019] [INFO] [autotune] MassEffect2: this session adds env.MADEIRA_OPTIN_DLLS = rstrtmgr (trying ealauncher-origin-rstrtmgr)
+[10:40:10.020] [INFO] [bcd] library launch MassEffect2.exe: avx=0 wine-vcrt=0 nvidia=1 game-config=1 metalfx=off lc=0
+[10:40:10.046] [INFO] Running full Wine sequence...
+[10:40:10.047] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x102104000,0x8000000000) 512GB available=16345MB low-power=0 thermal=nominal
+[10:40:10.048] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_OPTIN_DLLS=rstrtmgr env.MADEIRA_PRESENT_FX=1 gpu-card=nvidia lossless-scaling=2 win.version=win11
+[10:40:10.048] [INFO] [launch-step] d3d9-x64 begin
+[10:40:10.048] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11
+[10:40:10.048] [INFO] [launch-step] game-setup begin
+[10:40:10.051] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[10:40:10.062] [INFO] [lossless] Lossless Scaling frame generation on for this session: 2 added per frame, flow 1/1.0, lighter passes; control file C:\ProgramData\BCD\lsfg.ctl; MADEIRA_D3D11_SRC=1; MetalFX frame generation off; the frame-rate limit counts every frame shown
+[10:40:10.062] [INFO] [gpu-card] nvidia: NVIDIA GeForce RTX 3060 10de:2544 in DXGI, Direct3D 9 and Windows; nvapi=1; 1 adapter option of the game's DXMT lines replaced
+[10:40:10.063] [INFO] Allocating 1152MB JIT pool (BRK will suspend process)...
+[10:40:10.064] [INFO] Allocating 1152MB JIT pool via debugger...
+[10:40:10.064] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[10:40:10.064] [INFO] [jit-debugger] attached=1 at the pool request
+[10:40:10.064] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=0
+[10:40:10.065] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[10:40:10.066] [ERR] ml1036: no hole fits a 1152MB pool — SHRINKING to 592MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[10:40:10.066] [INFO] [jit-pool] request A: size=592MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[10:40:10.743] [INFO] [jit-pool] request A answered after 677 ms
+[10:40:10.743] [INFO] RX pool at 0x148000000
+[10:40:10.752] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 620756992 bytes (partial)
+[10:40:10.752] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 620756992 bytes (partial)
+[10:40:10.758] [OK] JIT pool ready (debugger still attached).
+[10:40:10.759] [INFO] BRK suspension lasted 0.69s
+[10:40:10.760] [INFO] Detaching debugger...
+[10:40:10.765] [OK] Debugger detached.
+[10:40:10.765] [OK] [early-detach] rev=ml524 took 5 ms
+[10:40:10.766] [INFO] Starting wineserver...
+[10:40:10.790] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.731s rev=ml526
+[10:40:10.795] [wineserver] send_client_fd: fd=37 handle=0x3a2 msg_fd_unix=34 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   lossless-scaling = 2
+[game-cfg]   win.version = win11
+[game-cfg]   gpu-card = nvidia
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Program Files\EA Games\Mass Effect Legendary Edition\Game\ME2\Binaries\Win64\MassEffect2.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 367 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 367 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] MADEIRA_D3D11_SRC=1: d3d11.dll -> d3d11-src.dll (DXMT source build with BCD's Direct3D 11 patches; system32 + sysx64)
+[WineProc] MADEIRA_OPTIN_DLLS: rstrtmgr.dll -> rstrtmgr-optin.dll (Wine's rstrtmgr.dll for this game)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=35 reply=41/42 wait=43/44 rev=ml586
+[10:40:11.072] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=35 reply=41/42 wait=43/44 rev=ml586
+[10:40:11.072] [Wine init_process] reply_pipe=42, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=15720 MB + phys_footprint=663 MB = 16384 MB (hw.memsize says 15470 MB)
+ml993: REJECTED 16384 MB -- larger than hw.memsize (15470 MB), so it is a sentinel, not a limit
+ml985: preferred base 0x140000000+0x1d6a000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x1d6c000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x1d70000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x126000000+0x1d6a000 (MassEffect2.exe) → pool 0x148007000 used=0x1d77000/0x25000000 tramp+0x0
+[copy-verify] MassEffect2.exe: OK, 1002 .text pages executable (copy @0x148007000)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x149d74000 used=0x1eac000/0x25000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x149d74000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[window] 0x7048000000..0x7400000000 regions=77 occupied=8211 MB of 15232 MB free=7020 MB maxhole=7020 MB@0x7048000000 rev=ml787 (periodic)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Super, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[x64-data-imp] ml1245 importer pe=0x126000000 IAT window 0x127d6926a+0x18: 2 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x126000000 IAT window 0x127d6926a+0x18: 2 slot(s), 0 data import(s) bound
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x149eaf000 used=0x22db000/0x25000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x149eaf000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x14a2d8000 used=0x240c000/0x25000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x14a2d8000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x14a40c000 used=0x24d4000/0x25000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14a40c000)
+[window] 0x126000000..0x7805000000 regions=75972 occupied=462192 MB of 486896 MB free=41167 MB maxhole=16464 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=734 MB (peak 734) internal=730 MB compressed=0 MB external=79 MB reusable=10 MB (cycle=1)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x14a4d4000 used=0x27d4000/0x25000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x14a4d4000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000014A287B88 log=000000014A286B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module MassEffect2.exe (masseffect2.exe-c6fa9f7794f5e029): 126000000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module Activation64.dll (activation64.dll-a63b353ea6ce8acd): 71FE050000
+D 24 Load module GDI32.dll (gdi32.dll-c5970f8a59a953f3): 71FDF60000
+D 24 Load module user32.dll (user32.dll-7d4349728057d260): 71FDD40000
+D 24 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FDCC0000
+[x64-data-imp] ml1245 importer pe=0x71fe050000 IAT window 0x71fe162000+0x998: 283 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fe050000 IAT window 0x71fe162000+0x998: 283 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fe050000 IAT window 0x71fe162000+0x998: 283 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fe050000 IAT window 0x71fe162000+0x998: 283 slot(s), 0 data import(s) bound
+[copy-verify] gdiplus.dll: OK, 24 .text pages executable (copy @0x14b6d4000)
+[copy-verify] ole32.dll: OK, 23 .text pages executable (copy @0x14b7c8000)
+[copy-verify] combase.dll: OK, 11 .text pages executable (copy @0x14b8ec000)
+[copy-verify] rpcrt4.dll: OK, 19 .text pages executable (copy @0x14b9a0000)
+E 24 [iOS-xrem] via=protect tracker=0x14a27dfd8 0x127d69000-0x127d6a000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files\\Electronic Arts\\EA Desktop\\EA Desktop\\EALauncher.exe" cmdline=L"\"C:\\Program Files\\Electronic Arts\\EA Desktop\\EA Desktop\\EALauncher.exe\" \"origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u0020missing%u0020from%u0020registry%u002e&authCode=<redacted>\""
+[phase] spawn:L"C:\\Program Files\\Electronic Arts\\EA Desktop\\EA Desktop\\EALauncher.exe" t+  1.355s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files\\Electronic Arts\\EA Desktop\\EA Desktop\\EALauncher.exe\" \"origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u0020missing%u0020from%u0020registry%u002e&authCode=<redacted>\"" (fd=99, unixdir=107, dup_unixdir=111) cwd=L"C:\\windows\\system32\\"
+[Wine child thread] calling wine_ios_child_main...
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x186aa) syscalls=0 unix_calls=632
+[term-stack] rip=71fe8186b0 stack=[71fe360000..71fe3a0000]
+[term-stack] g0-7: 186aa 186aa 7026210000 702599f908 702599f6d8 0 71fe1c7378 702599f930
+[term-stack] g8-15: 7026217408 14a368404 702599f6b0 0 0 0 0 126000000
+[unwind] term ml661 begin rip=71fe8186b0 rsp=702599f6d8 window=[702599f6d8..702619f6d8) max=32
+[unwind] term ml661 #00 pc=71fe8186b0 rsp=702599f6d8  ucrtbase.dll+0xa86b0
+[unwind] term ml662 #00 nv: rbx=702599f908 rbp=0 rsi=71fe1c7378 rdi=702599f930 r12=0 r13=0 r14=0 r15=126000000
+[unwind] term ml662   rbx=702599f908: c0742126 70000000 00000000 00000000 4f000000 00000000 4f000000 00000000
+[unwind] term ml662   rsi=71fe1c7378: 01000000 aa860100 00000000 00000000 00000000 00000000 00000000 00000000
+[unwind] term ml661 #01 pc=71fe061015 rsp=702599f6e0  Activation.dll+0x11015
+[unwind] term ml661 #02 pc=71fe058f12 rsp=702599f890  Activation.dll+0x8f12
+[unwind] term ml661 #03 pc=14a43db0c rsp=702599ffb0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+090:   ? 71fd6f0000  shcore.dll+0x0
+[term-stack] ml660 sp+1d0:   ? 71fd650000  wintrust.dll+0x0
+[term-stack] ml660 sp+310:   ? 71fd520000  msvcp140.dll+0x0
+[term-stack] ml660 sp+450:   ? 71fd4a0000  vcruntime140.dll+0x0
+[term-stack] ml660 sp+590:   ? 71fd3b0000  gdiplus.dll+0x0
+[term-stack] ml660 sp+6d0:   ? 71fd290000  ole32.dll+0x0
+[jit-pool] tail FREE rx=0x16cffc000 size=0x4000 -> free-list rev=ml438
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x186aa) syscalls=0 unix_calls=652
+[unwind] term ml661 begin rip=149df216c rsp=702599f418 window=[702599f418..702619f418) max=32
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14d54f000)
+[unwind] term ml661 #00 pc=149df216c rsp=702599f418  <no module — STOP>
+[unwind] term ml661 end
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(100010)
+[Wine ntdll/server] process_exit_wrapper(100010)
+[WineProc] Wine exited with code 100010 (caught by longjmp)
+[WineProc] madeira-bcd: the main process exited but 1 child process(es) it started still run (ealauncher.exe) -- a launcher started the game; the session goes on until they exit (MADEIRA_WAIT_CHILDREN=0 ends it with the main process)
+[srv-kill] kill_process pid=0020 violent=0 threads: 0024 rev=ml586
+002c:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000014D927B88 log=000000014D926B50) -- band selection has not run yet
+E 2C [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 2C FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[xp-names] m401194 "wine-x18-exc"
+[xp] 10:40:11.637 +0.50 dt=252 cpu=255 (thr 107) P=255 E=0 run=260 pgw=11.7 GHz P=4.25 E=2.67 Minst=4821 IPC=4.45 mJ=1337 pin=262 rdKB=10856 fpMB=896
+E 2C [iOS-xrem] via=section tracker=0x14d91dfd8 0x71f8f00000-0x71f8fc0000
+[image-reload] unmapped image 0x71f8f00000+0xc0000: 1 pool copy marked
+[free-delay] #1 release of 0x70287e0000+0x200000 held for 2000 ms (1 in flight)
+E 2C [iOS-xrem] via=aligned #1 tracker=0x14d91dfd8 0x70287e0000-0x70289e0000
+[free-delay] #2 release of 0x70289e0000+0x400000 held for 2000 ms (2 in flight)
+E 2C [iOS-xrem] via=aligned #2 tracker=0x14d91dfd8 0x70289e0000-0x7028de0000
+[free-delay] #3 release of 0x7028de0000+0x800000 held for 2000 ms (3 in flight)
+E 2C [iOS-xrem] via=aligned #3 tracker=0x14d91dfd8 0x7028de0000-0x70295e0000
+[free-delay] #4 release of 0x70295e0000+0xfd0000 held for 2000 ms (4 in flight)
+E 2C [iOS-xrem] via=aligned #4 tracker=0x14d91dfd8 0x70295e0000-0x702a5b0000
+[free-delay] #5 release of 0x702a5b0000+0xfd0000 held for 2000 ms (5 in flight)
+[free-delay] #6 release of 0x702b580000+0xfd0000 held for 2000 ms (6 in flight)
+[free-delay] #7 release of 0x702c550000+0xfd0000 held for 2000 ms (7 in flight)
+[free-delay] #8 release of 0x702d520000+0xfd0000 held for 2000 ms (8 in flight)
+E 38 [thr-term] rev=ml435 deinit #1 tid=0x38
+002c:err:win:ios_child_desktop_fixup [child-desktop] pid=0028 peb=0x10b0e4000 tid=002c: no desktop window (status 0xc0000008, thread desktop 0x8); registered the desktop/message classes for this process; retry 0 -> top_window=0x10020 msg_window=0x10022
+[image-reload] unmapped image 0x71f8d90000+0xb0000: 1 pool copy marked
+[nls-getptr] type=11 id=10000 peb=0x10b0e4000
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #1 hwnd=0x10028 class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #2 hwnd=0x10028 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #2 hwnd=0x10028 class='OleMainThreadWndClass' text="" rev=ml853
+002c:err:module:load_dll [dll-missing] rev=ml336 #1 L"C:\\windows\\system32\\ieframe.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+002c:err:ole:apartment_add_dll couldn't load in-process dll L"C:\\windows\\system32\\ieframe.dll"
+[file-wfail] ml669 #6 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[xp] 10:40:11.932 +0.80 dt=295 cpu=214 (thr 201) P=214 E=0 run=226 pgw=3.8 GHz P=4.24 E=2.28 Minst=4245 IPC=4.67 mJ=1182 pin=150 rdKB=1748 fpMB=934
+[xp] 10:40:12.211 +1.08 dt=279 cpu=9 (thr 8) P=1 E=7 run=13 pgw=0.0 GHz P=4.12 E=2.13 Minst=30 IPC=1.46 mJ=6 pin=0 rdKB=0 fpMB=934
+[xp] 10:40:12.519 +1.39 dt=308 cpu=8 (thr 8) P=0 E=8 run=15 pgw=0.0 GHz P=0.00 E=1.59 Minst=25 IPC=1.85 mJ=2 pin=0 rdKB=0 fpMB=934
+[xp] 10:40:12.826 +1.69 dt=307 cpu=9 (thr 9) P=0 E=9 run=15 pgw=0.0 GHz P=0.00 E=2.06 Minst=32 IPC=1.80 mJ=3 pin=0 rdKB=0 fpMB=934
+[xp] 10:40:13.120 +1.99 dt=294 cpu=7 (thr 7) P=0 E=7 run=13 pgw=0.0 GHz P=0.00 E=2.43 Minst=31 IPC=1.71 mJ=3 pin=0 rdKB=0 fpMB=934
+[footprint] rev=ml358 phys=944 MB (peak 944) internal=940 MB compressed=0 MB external=152 MB reusable=10 MB (cycle=2)
+[swap] ml1077 stats: 0 MB file-backed now (peak 0), 0 extents, file used 0 of 4096 MB, backs 0 releases 0 unbacks 0 refused 0 | coverage classic: disk 0 MB of 4096 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[guest-log] file <container>/Documents/wine/drive_c/ProgramData/EA Desktop/Logs/EALauncher.log
+[guest-log] #1 tid=003c      5	[2026-11-30T16:40:11.811Z]	PID:    40	TID:    44	INFO    	(eax::apps::utils::logAppInfo)	Command line: [C:\Program Files\Electronic Arts\EA Desktop\EA Desktop\EALauncher.exe origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u0020missing%u0020from%u0020registry%u002e&authCode [truncated]
+[guest-log] #2 tid=003c      7	[2026-11-30T16:40:11.855Z]	PID:    40	TID:    44	INFO    	(eax::apps::startExecutable)	Starting executable [EALaunchHelper.exe] with arguments [origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u0020missing%u0020from%u0020registry%u002e&authCode=&cmdParams=]
+[guest-log] file <container>/Documents/wine/drive_c/ProgramData/EA Desktop/Logs/EALauncherVerbose.log
+[guest-log] #3 tid=003c      8	[2026-11-30T16:40:11.855Z]	PID:    40	TID:    44	INFO    	(eax::apps::startExecutable)	Starting executable [EALaunchHelper.exe] with arguments [origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u0020missing%u0020from%u0020registry%u002e&authCode=&cmdParams=]
+[footprint] rev=ml358 phys=926 MB (peak 944) internal=922 MB compressed=0 MB external=152 MB reusable=13 MB (cycle=3)
+[footprint] rev=ml358 phys=926 MB (peak 944) internal=921 MB compressed=0 MB external=152 MB reusable=13 MB (cycle=4)
+E 2C [iOS-xrem] via=section tracker=0x14d91dfd8 0x7028810000-0x7028811000
+[footprint] rev=ml358 phys=926 MB (peak 944) internal=921 MB compressed=0 MB external=152 MB reusable=13 MB (cycle=5)
+E 2C [iOS-xrem] via=section tracker=0x14d91dfd8 0x7028810000-0x7028811000
+E 2C [iOS-xrem] via=section tracker=0x14d91dfd8 0x7028810000-0x7028811000
+E 2C [iOS-xrem] via=section tracker=0x14d91dfd8 0x7028810000-0x7028811000
+002c:err:module:load_dll [dll-missing] rev=ml336 #2 L"C:\\windows\\system32\\ieframe.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+002c:err:ole:apartment_add_dll couldn't load in-process dll L"C:\\windows\\system32\\ieframe.dll"
+[file-wfail] ml669 #8 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+002c:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files\\Electronic Arts\\EA Desktop\\13.827.2.6342\\EA Desktop\\EALaunchHelper.exe" cmdline=L"\"C:\\Program Files\\Electronic Arts\\EA Desktop\\13.827.2.6342\\EA Desktop\\EALaunchHelper.exe\" origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u0020missing%u0020from%u0020registry%u002e&authCode=<redacted>"
+[phase] spawn:L"C:\\Program Files\\Electronic Arts\\EA Desktop\\13.827.2.6342\\EA Desktop\\EALaunchHelper.exe" t+ 10.847s rev=ml526
+[jit-env] L"C:\\Program Files\\Electronic Arts\\EA Desktop\\13.827.2.6342\\EA Desktop\\EALaunchHelper.exe" starts without the JIT pool's variables (a service gets its environment from the registry): added WINE_IOS_JIT_RX WINE_IOS_JIT_SIZE WINE_IOS_JIT_RW so its emulator writes code through the RW alias (env.MADEIRA_JIT_ENV_INHERIT=0 leaves it)
+002c:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files\\Electronic Arts\\EA Desktop\\13.827.2.6342\\EA Desktop\\EALaunchHelper.exe\" origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u0020missing%u0020from%u0020registry%u002e&authCode=<redacted>" (fd=135, unixdir=136, dup_unixdir=140) cwd=L"C:\\Program Files\\Electronic Arts\\EA Desktop\\13.827.2.6342\\EA Desktop\\"
+[Wine child thread] calling wine_ios_child_main...
+[copy-verify] EALaunchHelper.exe: OK, 617 .text pages executable (copy @0x150229000)
+E 2C [iOS-xrem] via=aligned #15 tracker=0x14d91dfd8 0x70314d0000-0x70314e0000
+E 34 [thr-term] rev=ml435 deinit #2 tid=0x34
+[nls-getptr] type=11 id=1252 peb=0x10b198000
+[nls-getptr] type=11 id=437 peb=0x10b198000
+E 30 [thr-term] rev=ml435 deinit #3 tid=0x30
+E 3C [thr-term] rev=ml435 deinit #4 tid=0x3c
+[guest-log] #4 tid=002c     10	[2026-11-30T16:40:20.892Z]	PID:    40	TID:    44	ERROR   	(eax::apps::findDesktopWindow)	Failed to create ShellWindows COM instance (0x-7ffbfeac)
+[guest-log] #5 tid=002c     11	[2026-11-30T16:40:20.892Z]	PID:    40	TID:    44	ERROR   	(eax::apps::getDesktopAutomationObject)	Failed to find desktop folder view
+[guest-log] #6 tid=002c     12	[2026-11-30T16:40:20.892Z]	PID:    40	TID:    44	ERROR   	(eax::apps::startExecUsingExplorerCred)	Failed to obtain IShellFolderViewDual interface
+[guest-log] #7 tid=002c     15	[2026-11-30T16:40:20.938Z]	PID:    40	TID:    44	INFO    	(eax::services::process::ProcessWin::createProcess)	[PROCESS] exe=[C:\Program Files\Electronic Arts\EA Desktop\13.827.2.6342\EA Desktop\EALaunchHelper.exe], args=[origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u002 [truncated]
+[guest-log] #8 tid=002c      9	[2026-11-30T16:40:20.892Z]	PID:    40	TID:    44	ERROR   	(eax::apps::findDesktopWindow)	Failed to create ShellWindows COM instance (0x-7ffbfeac)
+[guest-log] #9 tid=002c     10	[2026-11-30T16:40:20.892Z]	PID:    40	TID:    44	ERROR   	(eax::apps::getDesktopAutomationObject)	Failed to find desktop folder view
+[guest-log] #10 tid=002c     11	[2026-11-30T16:40:20.892Z]	PID:    40	TID:    44	ERROR   	(eax::apps::startExecUsingExplorerCred)	Failed to obtain IShellFolderViewDual interface
+[guest-log] #11 tid=002c     12	[2026-11-30T16:40:20.938Z]	PID:    40	TID:    44	INFO    	(eax::services::process::ProcessWin::createProcess)	[PROCESS] exe=[C:\Program Files\Electronic Arts\EA Desktop\13.827.2.6342\EA Desktop\EALaunchHelper.exe], args=[origin2://game/launch/?offerIds=198196&title=DisplayName%u0020field%u002 [truncated]
+002c:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=2870
+[unwind] term ml661 begin rip=14da091d4 rsp=7026e3fe28 window=[7026e3fe28..702763fe28) max=32
+[unwind] term ml661 #00 pc=14da091d4 rsp=7026e3fe28  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+150: CALL 127e58f81  EALauncher.exe+0xe8f81
+[term-stack] ml660 sp+ac8:   ? 127fc6770  EALauncher.exe+0x256770
+[term-stack] ml660 sp+ad0:   ? 127fc67b0  EALauncher.exe+0x2567b0
+[term-stack] ml660 sp+ad8:   ? 128009608  EALauncher.exe+0x299608
+[term-stack] ml660 sp+ae0:   ? 127efa958  EALauncher.exe+0x18a958
+[term-stack] ml660 sp+af0:   ? 71fba9e000  libarm64ecfex.dll+0x3ee000
+[term-stack] used greg=0x7026e3fe28, scanned 512 qwords, 8 code-like
+[jit-pool] tail FREE rx=0x16cffc000 size=0x4000 -> free-list rev=ml438
+002c:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0): closing child fd_socket=110
+0044:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=00000001514D7B88 log=00000001514D6B50) -- band selection has not run yet
+[pool-freechk] POISONED AT FREE off=0x50c8000 size=0x34c000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x5414000 size=0x138000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x554c000 size=0x42c000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x5978000 size=0x134000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x5aac000 size=0xc8000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x5b74000 size=0x300000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x7a54000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x79d0000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x794c000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x7818000 size=0x134000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x7774000 size=0xa4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x76f0000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[nls-getptr] type=11 id=20127 peb=0x10b198000
+[Wine ntdll/server] process_exit_wrapper(0)
+I 44 FEX: branch-history-v1 madeira-bcd enabled=false exe=EALaunchHelper.exe
+E 44 [va-profile] ml751 selector emitted NOTHING -- it did not run
+I 44 FEX: launcher-smc-v1 madeira-bcd enabled=false mode=1 exe=EALaunchHelper.exe
+[exec-alloc] NtAllocateVirtualMemoryEx #5 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 44 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+E 44 [iOS-xins] tracker=0x1514cdfd8 EALaunchHelper.exe sec=0x128ff1000-0x129993433
+D 44 Load module EALaunchHelper.exe (ealaunchhelper.exe-2d5d631d525b5a02): 128FF0000
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #6 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x10b198000
+[nls-getptr] type=11 id=437 peb=0x10b198000
+[vfree] ml842 # base=0x7c050c1000 size=0xf000 type=0x4000 tid=0044
+[valloc] ml959 # base=0x7c050c1000 size=0xf000 type=0x1000 prot=0x4 tid=0044 | req_hint=0x7c050c1000 zero_bits=0x0 limit=0x0
+[vfree] ml842 # base=0x7c050c1000 size=0xf000 type=0x4000 tid=0044
+[valloc] ml959 # base=0x7c050c1000 size=0xf000 type=0x1000 prot=0x4 tid=0044 | req_hint=0x7c050c1000 zero_bits=0x0 limit=0x0
+[vfree] ml842 # base=0x7c05141000 size=0xf000 type=0x4000 tid=0044
+[x18-tramp] .text 0x153994000: 28 patched -- 19 via dest reg, 9 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+[x18-tramp] .text 0x153a18000: 32 patched -- 25 via dest reg, 7 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+[x18-tramp] .text 0x153b3c000: 31 patched -- 21 via dest reg, 10 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+D 44 Load module msacm32.dll (msacm32.dll-6badd8b32a7d355b): 71F6400000
+[vfree] ml842 # base=0x7c050c1000 size=0xf000 type=0x4000 tid=0044
+E 44 [iOS-xrem] via=aligned #1 tracker=0x1514cdfd8 0x7c050c1000-0x7c050d0000
+[jit-pool] image 0x71f6370000+0x8d000 (MSVCP140.dll) → pool 0x153bc1000 used=0xbc55000/0x25000000 tramp+0x0
+D 44 Load module MSVCP140.dll (msvcp140.dll-fd95f6e95c4c85e4): 71F6370000
+[jit-pool] image 0x71f8e80000+0x1e000 (VCRUNTIME140.dll) → pool 0x153c57000 used=0xbc7b000/0x25000000 tramp+0x0
+D 44 Load module VCRUNTIME140.dll (vcruntime140.dll-3d836f4662ecfd07): 71F8E80000
+[jit-pool] image 0x71f8e70000+0xc000 (VCRUNTIME140_1.dll) → pool 0x153c78000 used=0xbc84000/0x25000000 tramp+0x0
+D 44 Load module VCRUNTIME140_1.dll (vcruntime140_1.dll-5a9959dd40a153d2): 71F8E70000
+[jit-pool] image 0x71f8e60000+0x9000 (MSVCP140_1.dll) → pool 0x153c87000 used=0xbc97000/0x25000000 tramp+0x0
+D 44 Load module MSVCP140_1.dll (msvcp140_1.dll-08b58cb96f302fe4): 71F8E60000
+[jit-pool] image 0x71f5cb0000+0x6b3000 (Qt5Gui.dll) → pool 0x153c96000 used=0xc34e000/0x25000000 tramp+0x0
+D 44 Load module Qt5Gui.dll (qt5gui.dll-3ad24d1c36234c52): 71F5CB0000
+[WineProc] madeira-bcd: the last child process exited after 9 s
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[jit-pool] image 0x71f57d0000+0x4d7000 (d3d11.dll) → pool 0x15434e000 used=0xc82e000/0x25000000 tramp+0x4000
+[x18-tramp] .text 0x15434f000: 12 patched -- 9 via dest reg, 3 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+[footprint] rev=ml358 phys=1028 MB (peak 1028) internal=1024 MB compressed=0 MB external=181 MB reusable=13 MB (cycle=6)
+[10:40:21.548] [INFO] [session] length=11s play=0s frames=0 stalls=0/0s peak=1028MB limit=16383MB thermal=nominal lpm=0 api=D3D11/64 res=1728x1192 game=MassEffect2
+[footprint] rev=ml1060 fast phys=1028 MB compressed=0 MB internal=1024 MB
+[frontend] returned to library
+[xp-names] m400985 uses 96% of a core; its stack, innermost first: libsystem_kernel.dylib`mach_msg2_trap+0x8 <- libsystem_kernel.dylib`mach_msg2_internal+0x4c <- libsystem_kernel.dylib`mach_msg_overwrite+0x1a8 <- libsystem_kernel.dylib`mach_msg+0x18 <- libdispatch.dylib`<redacted>+0x1f0 <- libdispatch.dylib`dispatch_mach_send_with_result_and_wait_for_reply+0x3c <- libxpc.dylib`xpc_connection_send_message_with_reply_sync+0x12c <- Foundation`<redacted>+0x10 <- Foundation`<redacted>+0x8c0 <- CoreFoundation`<redacted>+0x414 <- CoreFoundation`<redacted>+0x60 <- CacheDelete`<redacted>+0xa4 <- CacheDelete`<redacted>+0x288 <- CacheDelete`CacheDeleteCopyAvailableSpaceForVolume+0x4f0
+[xp-names] m400994 uses 101% of a core; its stack, innermost first: Madeira`$s7Madeira18AutoTuneLogScannerC9notePairs33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWFySrys6UInt64VGzXEfU_+0x1a0 <- Madeira`$s7Madeira18AutoTuneLogScannerC9notePairs33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWFySrys6UInt64VGzXEfU_+0x13c <- Madeira`$s7Madeira18AutoTuneLogScannerC9notePairs33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWFySrys6UInt64VGzXEfU_TA+0x24 <- Madeira`$sSa30withUnsafeMutableBufferPointeryqd__qd__SryxGzqd_0_YKXEqd_0_YKs5ErrorRd_0_r0_lF+0xfc <- Madeira`$s7Madeira18AutoTuneLogScannerC9notePairs33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xb4 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xa34 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5ErrorRzRi__r0_lF+0x718 <- Madeira`$s7Madeira18AutoTuneLogScannerC
+[hwinput] keyboard focus: elsewhere (poll)
+[10:40:22.441] [INFO] [autotune] MassEffect2: exited-early at stage 2 after 11 s; matched ; status stuck; next nothing; tried ealauncher-origin-rstrtmgr: kept; trial ealauncher-origin-rstrtmgr: 11 s at stage 2 (exited-early) vs best 2 s at stage 2 (crashed) -> kept; kept env.MADEIRA_OPTIN_DLLS = rstrtmgr; read bcd-log.txt (5162 lines)
+[10:40:23.186] [INFO] Detaching debugger...
+[thread-sample] ml876 b0 "" teb=0x0 cpu=1% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16dcfa230 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16de0eb30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=1% RUN pc=libswiftCore.dylib`$sSsySJSS5IndexVcig+0x7c lr=Foundation`<redacted>+0x1f0 sp=0x16df25000 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16dfb2ac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16e7589e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x10b198000 modules=37 first=EALaunchHelper.exe@0x128ff0000
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=16 resident=1229MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml358 phys=1030 MB (peak 1033) internal=1029 MB compressed=0 MB external=185 MB reusable=14 MB (cycle=17)
+[footprint] rev=ml358 phys=1030 MB (peak 1033) internal=1029 MB compressed=0 MB external=186 MB reusable=14 MB (cycle=18)
+[footprint] rev=ml358 phys=1030 MB (peak 1033) internal=1029 MB compressed=0 MB external=186 MB reusable=14 MB (cycle=19)
+[footprint] rev=ml358 phys=1030 MB (peak 1033) internal=1029 MB compressed=0 MB external=186 MB reusable=14 MB (cycle=20)
+[footprint] rev=ml358 phys=1030 MB (peak 1033) internal=1029 MB compressed=0 MB external=186 MB reusable=14 MB (cycle=21)
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16e7589e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x10b198000 modules=37 first=EALaunchHelper.exe@0x128ff0000
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16e52ab40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=0x0 lr=0x0 sp=0x0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "com.apple.UIKit.inProcessAnimationManag" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_timedwait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x58 sp=0x16dd80670 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=20% RUN pc=CoreFoundation`CFStringCompareWithOptionsAndLocale+0x4a0 lr=0x1 sp=0x16dcf81c0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=0% RUN pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16e52ab30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=2: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=1035 MB (peak 1035) internal=1034 MB compressed=0 MB external=196 MB reusable=14 MB (cycle=22)
+[xp] 10:40:54.034 +42.90 dt=291 cpu=42 (thr 43) P=3 E=39 run=48 pgw=0.0 GHz P=1.78 E=1.99 Minst=158 IPC=1.89 mJ=12 pin=0 rdKB=0 fpMB=1035
+[xp] 10:40:54.332 +43.20 dt=298 cpu=71 (thr 70) P=29 E=42 run=79 pgw=0.0 GHz P=2.26 E=2.26 Minst=307 IPC=1.93 mJ=40 pin=0 rdKB=0 fpMB=1036
+[xp] 10:40:54.658 +43.53 dt=326 cpu=20 (thr 20) P=5 E=15 run=26 pgw=0.0 GHz P=1.79 E=1.49 Minst=68 IPC=2.19 mJ=6 pin=0 rdKB=0 fpMB=1036
+[10:40:54.659] [xp] 10:40:54.658 +43.53 dt=326 cpu=20 (thr 20) P=5 E=15 run=26 pgw=0.0 GHz P=1.79 E=1.49 Minst=68 IPC=2.19 mJ=6 pin=0 rdKB=0 fpMB=1036
+[xp] 10:40:54.917 +43.78 dt=252 cpu=267 (thr 254) P=12 E=255 run=267 pgw=0.2 GHz P=2.13 E=2.98 Minst=3017 IPC=3.85 mJ=208 pin=3 rdKB=220 fpMB=1042
+[10:40:54.917] [xp] 10:40:54.917 +43.78 dt=252 cpu=267 (thr 254) P=12 E=255 run=267 pgw=0.2 GHz P=2.13 E=2.98 Minst=3017 IPC=3.85 mJ=208 pin=3 rdKB=220 fpMB=1042

@@ -60,6 +60,11 @@ func require(_ ok: Bool, _ label: String) { print((ok ? "PASS: " : "FAIL: ") + l
         require(text?.contains("0.1.579") == true && text?.contains("0.1.578") == true, "an older build is told, with both versions")
         require(U.notice(latest: U.Release(build: 578, version: "0.1.578"), current: this!) == nil, "the same build is not told")
         require(U.notice(latest: U.Release(build: 577, version: "0.1.577"), current: this!) == nil, "a newer local build is not told")
+        let beta = U.latest(from: Data(#"{"apps":[{"versions":[{"version":"0.1.1000","buildVersion":"1000"}]}]}"#.utf8))
+        let oldAlpha = U.Release(build: 724, version: "0.1.724")
+        require(beta == U.Release(build: 1000, version: "0.1.1000"), "four-digit beta build is read from the source")
+        require(beta.flatMap { U.notice(latest: $0, current: oldAlpha) }?.contains("0.1.1000") == true,
+                "the three-digit public alpha sees the beta update")
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "UTC")!
         let day = U.day(Date(timeIntervalSince1970: 1792540800), calendar: calendar)
         require(day == "2026-10-21", "the day key is the local calendar day: \(day)")

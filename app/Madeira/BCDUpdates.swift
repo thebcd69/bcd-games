@@ -172,8 +172,9 @@ struct BCDUpdateChip: View {
                 }
                 .fixedSize()                       // whole, even in a crowded bar
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(BCDStyle.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(BCDStyle.glow, lineWidth: 1))
+                .bcdArcadeGlass(in: Capsule()) {
+                    Capsule().fill(BCDStyle.surface).overlay(Capsule().strokeBorder(BCDStyle.glow))
+                }
             }
             .buttonStyle(.plain)
             .layoutPriority(1)

@@ -2,6 +2,8 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
+// Modified by BCD on 2026-12-03 for the selected interface appearance.
+
 import Combine
 import Darwin
 import Foundation
@@ -51,7 +53,7 @@ struct BCDJITSetupSheet: View {
             .coordinateSpace(name: BCDFocus.space)
             .environmentObject(focus ?? ownFocus)
             .foregroundStyle(BCDStyle.text)
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(BCDEdition.colorScheme)
     }
 }
 

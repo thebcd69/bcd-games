@@ -133,7 +133,8 @@ check('CI runs this check', 'run: python3 tests/host/check-dxcompiler-optin.py' 
 # ---------------------------------------------------------------- the app: policy, bridge, catalog
 policy = (root / 'app/Madeira/GameRecommendationsList.swift').read_text()
 case = policy[policy.index('case "MADEIRA_OPTIN_DLLS":'):policy.index('case "MADEIRA_WG_VPROC":')]
-check('a downloaded list may name dxcompiler', '|| $0 == "dxcompiler"' in case and 'coremessaging, combase, or dxcompiler, or mscms")' in case)
+allowlist, refusal = case.split('}) else {', 1)
+check('a downloaded list may name dxcompiler', '|| $0 == "dxcompiler"' in allowlist and 'combase, or dxcompiler,' in refusal)
 bridge = (root / 'app/Madeira/WineProcessBridge.m').read_text()
 blk = bridge[bridge.index('const char *optList = getenv("MADEIRA_OPTIN_DLLS");'):]
 check('the bridge links any shipped <name>-optin.dll the game lists as <name>.dll in sysx64 (where an x64 program finds it) and '

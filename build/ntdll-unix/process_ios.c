@@ -465,8 +465,7 @@ struct ios_child_args {
  * process's exit stops the wineserver, and the game died loading.
  * WineProcessBridge asks madeira_live_game_children() after the main process
  * exits and keeps the session while such a child runs. Crash reporters and
- * helpers (crs-handler, crashpad, *helper*, *report*) do not count: they live
- * as long as the game and used to end with it. */
+ * ordinary helpers (crs-handler, crashpad, *helper*, *report*) do not count. */
 #define IOS_CHILD_SLOTS 32
 static pthread_mutex_t ios_child_lock = PTHREAD_MUTEX_INITIALIZER;
 /* madeira-bcd (round 577, GTA IV freeze / Hello Neighbor TAW359): peb = the child's PEB once it registered with the
@@ -756,10 +755,9 @@ int ios_child_slot_note_exit( void *peb, int status )
     return noted;
 }
 
-/* Children still running that are not helpers, started at most max_age
- * seconds ago (max_age < 0: any age); their names go to buf. Called by
- * WineProcessBridge.m (same binary). */
-int madeira_live_game_children( char *buf, int len, double max_age )
+/* Children still running that are not helpers, started at most max_age seconds ago
+ * (max_age < 0: any age). Called by WineProcessBridge.m after the main program exits. */
+int madeira_live_game_children( char *buf, int len, double max_age, int main_exit )
 {
     double now = ios_child_now();
     int count = 0, used = 0;
@@ -769,8 +767,18 @@ int madeira_live_game_children( char *buf, int len, double max_age )
     pthread_mutex_lock( &ios_child_lock );
     for (i = 0; i < IOS_CHILD_SLOTS; i++)
     {
-        if (!ios_child_slots[i].used || ios_child_slot_gone( i, now ) || ios_child_slot_helper( i )) continue;
-        if (max_age >= 0 && now - ios_child_slots[i].started > max_age) continue;
+        double age;
+        if (!ios_child_slots[i].used || ios_child_slot_gone( i, now )) continue;
+        age = now - ios_child_slots[i].started;
+        if (max_age >= 0 && age > max_age) continue;
+        /* Modified by BCD (2026-12-02): the Mass Effect 2 stub returns 100010 for the
+         * EA handoff (KECNF3). EALauncher exits while its launch helper is still
+         * starting the game. Keep only that handoff alive, and bound the wait in
+         * case the helper stays in the background after an unsuccessful launch. */
+        if (ios_child_slot_helper( i ) &&
+            (main_exit != 100010 || strcmp( ios_child_slots[i].name, "ealaunchhelper.exe" ) ||
+             ios_child_slots[i].reporter || age > 60.0))
+            continue;
         count++;
         if (buf && len - used > 1)
             used += snprintf( buf + used, len - used, "%s%s", used ? " " : "", ios_child_slots[i].name );

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+# Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 """Players (round 604): controller assignment, the touch controls as a player, rumble for each player.
 
 Games see up to four XInput pads. Until now a controller took the first free slot as it connected and the touch controls were always
@@ -148,7 +149,7 @@ else:
         main = Path(tmp) / "main.swift"
         main.write_text(harness)
         exe = Path(tmp) / "check"
-        files = ["BCDKeyNames.swift", "BCDExtraKeys.swift", "BCDInputPrefs.swift", "BCDTurbo.swift", "BCDTouchLook.swift", "BCDPlayers.swift", "BCDInputActions.swift",
+        files = ["BCDKeyNames.swift", "BCDExtraKeys.swift", "BCDInputPrefs.swift", "BCDTurbo.swift", "BCDTouchLook.swift", "BCDTouchAcceleration.swift", "BCDPlayers.swift", "BCDInputActions.swift",
                  "BCDRadial.swift", "BCDAimZone.swift", "BCDGestureMap.swift", "BCDPencil.swift", "BCDInputProfile.swift"]   # the profile routes every feature
         r = subprocess.run([SWIFTC, "-O"] + [str(APP / n) for n in files] + [str(main), "-o", str(exe)], capture_output=True, text=True)
         check(r.returncode == 0, "the behaviour checks compile on the host", r.stderr or r.stdout)

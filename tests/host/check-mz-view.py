@@ -63,6 +63,13 @@ int main(void)
     EXPECT(!ios_mz_view_reaches(0x71f28c0000ULL, 0x2433000, 0x71f28c0000ULL + 0x2433000), "the view's end is outside");
     EXPECT(!ios_mz_view_reaches(0x71f28c0000ULL, 0x2433000, 0x71f28c0000ULL - 0x4000), "below the view is outside");
     EXPECT(!ios_mz_view_reaches(0xfffffffffff00000ULL, 0x200000, 0x10000ULL), "no wrap-around at the top of the address space");
+    /* 5KTS89 (724): its header is inside the reused view, but the full copy is not. */
+    EXPECT(ios_mz_view_reaches(0x71b8660000ULL, 0x10000, 0x71b8660000ULL), "5KTS89: the header fits");
+    EXPECT(!ios_mz_view_contains_range(0x71b8660000ULL, 0x10000, 0x71b8660000ULL, 0x5c0000), "5KTS89: the copy crosses the view");
+    EXPECT(ios_mz_view_contains_range(0x71b8660000ULL, 0x5c0000, 0x71b8660000ULL, 0x5c0000), "a complete image fits");
+    EXPECT(ios_mz_view_contains_range(0x71b8660000ULL, 0x5c0000, 0x71b8670000ULL, 0x5b0000), "a complete subrange fits");
+    EXPECT(!ios_mz_view_contains_range(0x71b8660000ULL, 0x5c0000, 0x71b8670000ULL, 0x5b0001), "one byte outside does not fit");
+    EXPECT(!ios_mz_view_contains_range(UINTPTR_MAX - 10, 20, UINTPTR_MAX - 5, 7), "a wrapped image does not fit");
     if (!fails) printf("header-ok\n");
     return fails != 0;
 }
@@ -92,8 +99,18 @@ check("only for a request inside the header's SizeOfImage",
 check("the view of the MZ page is looked up with find_view( image_base, 0 )", "find_view( image_base, 0 )" in block)
 check("decided by ios_mz_view_reaches on that view", "ios_mz_view_reaches( (uintptr_t)mzv->base, mzv->size, (uintptr_t)base )" in block)
 check("the [mz-view] r624 line is printed at most 24 times", "[mz-view] r624" in block and "mzv_n++ < 24" in block)
-check("the image is dropped only when the key is on",
+check("the original out-of-view check drops the image only when the key is on",
       re.search(r"if \(on\)\s*\{\s*image_base = NULL;\s*image_size = 0;\s*\}", block) is not None)
+check("a too-short Wine view requires a readable Mach span before the full copy",
+      re.search(r"else if \(mzv && !ios_mz_view_contains_range\(.*?!ios_mz_source_readable\(.*?image_base = NULL;\s*image_size = 0;",
+                block, re.S) is not None)
+copy_guard = text.find("/* A Wine view can span SizeOfImage")
+copy_alloc = text.find("size_t tramp_prealloc = ios_x18_tramp_prealloc_scan(image_base, image_size);", copy_guard)
+full_copy = text.find("memcpy((char *)jit_rw_base + offset, image_base, image_size);", copy_alloc)
+check("full images with inaccessible pages fail before trampoline reads and allocation",
+      0 < copy_guard < copy_alloc < full_copy and
+      re.search(r"if \(!ios_mz_source_readable\( \(uintptr_t\)image_base, image_size \)\).*?ios_jit_copy_refused = 1;.*?return -1;",
+                text[copy_guard:copy_alloc], re.S) is not None)
 fn = text[text.find("static int ios_mz_view_check_enabled(void)"):]
 fn = fn[:fn.find("\n}\n") + 3]
 check("MADEIRA_MZ_VIEW_CHECK is read once and is on unless it is 0 (default on since the night round of 2026-11-11)",
@@ -102,6 +119,42 @@ check("ios_mz_view.h is included by virtual_ios.c", '#include "ios_mz_view.h"' i
 vi = text[text.find("void virtual_init(void)"):]
 vi = vi[:vi.find("ios_log_running_image_identity();")]
 check("virtual_init reads the key once, so the fault path never calls getenv for it", "(void)ios_mz_view_check_enabled();" in vi)
+
+# Exercise the actual map query with readable adjacent regions, a PROT_NONE page and a hole.
+if cc and sys.platform == "darwin":
+    start = text.index("static BOOL ios_mz_source_readable(")
+    check_span = text[start:text.index("\n}\n", start) + 3]
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = Path(tmp) / "span"
+        program = r'''
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#include "ios_mz_view.h"
+typedef int BOOL;
+@CHECK_SPAN@
+int main(void)
+{
+    size_t page = (size_t)sysconf(_SC_PAGESIZE);
+    char *p = mmap(NULL, 3 * page, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+    if (p == MAP_FAILED || mprotect(p + page, page, PROT_NONE)) return 1;
+    if (!ios_mz_source_readable((uintptr_t)p, page)) return 2;
+    if (ios_mz_source_readable((uintptr_t)p, 3 * page)) return 3;
+    if (mprotect(p + page, page, PROT_READ)) return 4;
+    if (!ios_mz_source_readable((uintptr_t)p, 3 * page)) return 5;
+    if (munmap(p + page, page)) return 6;
+    if (ios_mz_source_readable((uintptr_t)p, 3 * page)) return 7;
+    if (ios_mz_source_readable(UINTPTR_MAX - 3, 8) || ios_mz_source_readable((uintptr_t)p, 0)) return 8;
+    return munmap(p, page) || munmap(p + 2 * page, page);
+}
+'''.replace("@CHECK_SPAN@", check_span)
+        b = subprocess.run([cc, "-Wall", "-Werror", "-I", str(header.parent), "-x", "c", "-o", str(exe), "-"],
+                           input=program, capture_output=True, text=True)
+        check("the Mach readable-span check compiles on macOS", b.returncode == 0, b.stderr)
+        if b.returncode == 0:
+            r = subprocess.run([str(exe)], capture_output=True, text=True)
+            check("complete split Mach views pass, PROT_NONE and gaps fail without reading them", r.returncode == 0, r.returncode)
 
 # ---------------------------------------------------------------- the key is known to the settings and to downloaded lists
 cat = (root / "build/tools/gen-config-catalog.py").read_text()

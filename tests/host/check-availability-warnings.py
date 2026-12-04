@@ -28,7 +28,7 @@ def check(what, cond, detail=""):
 ci = (R / ".github/workflows/build-ipa.yml").read_text()
 step = ci.find("      - name: Check compiler availability warnings above the app's oldest iOS\n")
 check("CI: the step reads MinimumOSVersion and scans build/, the archive and the unix-side logs, after the archive and before packaging",
-      step > 0 and ci.index("Madeira.xcarchive") < step < ci.index("      - name: Package Madeira and Madeira2 unsigned IPAs")
+      step > 0 and ci.index("Madeira.xcarchive") < step < ci.index("      - name: Package the BCD unsigned IPA")
       and "plutil -extract MinimumOSVersion raw" in ci[step:step + 600]
       and 'python3 tools/check-availability-warnings.py --min "$MIN" build archive.log ntdll.log win32u.log' in ci[step:step + 600])
 check("CI runs this check", "run: python3 tests/host/check-availability-warnings.py" in ci)

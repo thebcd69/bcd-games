@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Portions copyright 2026 Russell Barton: code taken from https://github.com/thebcd69/bcd-games (pull request #46 by rbarton124)
 # under GPL-3.0-or-later with the Madeira Converter Exception and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+# Modified by BCD on 2026-12-03 to exercise the shared configuration parser in the launch harness.
 """Library front end: launch profiles, controller navigation and the session
 exit report.
 
@@ -99,7 +100,8 @@ enum MadeiraConfig {
     static func flag(_ name: String, fallback: Bool = true) -> Bool { fallback }
     static func get(_ key: String) -> String? { values[key] }
     static func gameValue(_ key: String) -> String? { gameValues[key] }
-''' + block(config, '    static func parse(_ text: String) -> [String: String] {') + r'''
+''' + block(config, '    static func parse(_ text: String) -> [String: String] {') + '\n' + block(
+    config, '    private static func assignment(_ raw: Substring) -> (key: String, value: String)? {') + r'''
     static func bool(_ key: String, default dflt: Bool = false) -> Bool { values[key].map { ["1", "on", "true", "yes"].contains($0) } ?? dflt }
     @discardableResult static func set(_ key: String, _ value: String?) -> Bool { values[key] = value; return true }
     static var game: String?   // stands in for the file MADEIRA_CFG_GAME names
@@ -510,6 +512,29 @@ c.sample(buttons: 0x1000, lx: 0, ly: 0); c.sample(buttons: 0, lx: 0, ly: 0)
 pump()
 expect(got == ["up", "right", "accept"], "library owns input: d-pad, stick and A navigate (\(got))")
 expect(c.ownsInput, "library owns input")
+// The Arcade rail uses the same live sampler on either side, in both phone layouts.
+// Exercise individual presses and releases so a held face button cannot fire twice.
+for duo in [false, true] {
+    LibraryController.duoNavigation = duo
+    for owns in [true, false] {
+        c.configure(enabled: true, ownsInput: owns)
+        got = []
+        for mask: UInt16 in [1, 2, 4, 8, 0x1000, 0x2000, 0x100, 0x200, 0x4000, 0x8000, 0x10] {
+            c.sample(buttons: mask, lx: 0, ly: 0)
+            c.sample(buttons: mask, lx: 0, ly: 0)
+            c.sample(buttons: 0, lx: 0, ly: 0)
+        }
+        for (x, y): (Int16, Int16) in [(0, 28000), (0, -28000), (-28000, 0), (28000, 0)] {
+            c.sample(buttons: 0, lx: x, ly: y)
+            c.sample(buttons: 0, lx: 0, ly: 0)
+        }
+        pump()
+        let expected = ["up", "down", "left", "right", "accept", "back", "tab-previous", "tab-next",
+                        "x", "add", "menu", "up", "down", "left", "right"]
+        expect(got == (owns ? expected : []), "pad routes in menus and gameplay, Duo=\(duo) owns=\(owns): \(got)")
+    }
+}
+LibraryController.duoNavigation = false
 got = []
 c.configure(enabled: true, ownsInput: false)
 c.sample(buttons: 0x0010, lx: 0, ly: 0); c.sample(buttons: 0, lx: 0, ly: 0)

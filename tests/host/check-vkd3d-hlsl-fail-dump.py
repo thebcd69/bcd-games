@@ -203,6 +203,11 @@ int main(int argc, char **argv)
         ret = vkd3d_shader_compile(&compile_info, &code, &messages);
         if (ret < 0)
             madeira_hlsl_fail_dump(&compile_info, &preprocess_info, profile, "main", 0x1000, messages);
+        else if (argc > 4)
+        {
+            FILE *output = fopen(argv[4], "wb");
+            if (!output || fwrite(code.code, 1, code.size, output) != code.size || fclose(output)) return 10;
+        }
         printf("compile %d ret=%d\n", i, ret);
         vkd3d_shader_free_messages(messages);
         vkd3d_shader_free_shader_code(&code);
@@ -286,6 +291,41 @@ int main(int argc, char **argv)
                     rc, out, err = run(wide_src, key="1")
                     wide = [l for l in err if re.search(r"\[hlsl-fail\]\s+1\| ", l)]
                     check("a 700-character line is cut at 600", rc == 0 and len(wide) == 1 and 600 <= len(wide[0].split("| ", 1)[1]) <= 600, [len(w) for w in wide])
+
+                    half_spec = importlib.util.spec_from_file_location('half_arithmetic', root / 'tools/patch-wine-vkd3d-half-arithmetic.py')
+                    half_patch = importlib.util.module_from_spec(half_spec)
+                    half_spec.loader.exec_module(half_patch)
+                    src = wine / half_patch.FILE
+                    before = src.read_text()
+                    after = half_patch.patch(before)
+                    check('SM4 add and multiply each gain exactly one half case',
+                          after.count(half_patch.MARKER) == 2 and half_patch.patch(after) == after)
+                    half_codegen = tmp / src.name
+                    half_codegen.write_text(after)
+                    _, codegen_obj, compiled = compile_one(half_codegen)
+                    check('the half arithmetic writer compiles', compiled.returncode == 0, compiled.stderr[-1500:])
+                    if compiled.returncode == 0:
+                        half_exe = tmp / 'vkd3d-half'
+                        objects = [str(o) for s, o in objs.items() if s != src] + [str(codegen_obj)]
+                        linked = subprocess.run([cc, '-o', str(half_exe), *objects], capture_output=True, text=True)
+                        check('the half arithmetic host compiler links', linked.returncode == 0, linked.stderr[-1000:])
+                        if linked.returncode == 0:
+                            def compile_sm4(exe, source):
+                                shader = tmp / 'arith.hlsl'
+                                output = tmp / 'arith.dxbc'
+                                output.unlink(missing_ok=True)
+                                shader.write_text(source)
+                                result = subprocess.run([str(exe), str(shader), 'ps_4_0', '1', str(output)], capture_output=True, text=True)
+                                return result.returncode == 0 and output.is_file(), output.read_bytes() if output.is_file() else b''
+
+                            for suffix in ('', '3'):
+                                half = f'half{suffix} main(half{suffix} x : TEXCOORD0) : SV_Target {{ return x * x + x; }}'
+                                flt = half.replace('half', 'float')
+                                original = compile_sm4(exe, flt)
+                                control = compile_sm4(half_exe, flt)
+                                converted = compile_sm4(half_exe, half)
+                                check('SM4 half' + suffix + ' add/multiply match unchanged floating-point DXBC',
+                                      original[0] and original[1].startswith(b'DXBC') and converted == control == original)
 
     mingw = Path.home() / "madeira-bcd/toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin"
     build_dir = Path.home() / "madeira-bcd/wine/build-i386"

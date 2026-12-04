@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Jfishin, 125hz
 // Madeira Converter Exception: see LICENSE-EXCEPTION.md
+// Modified by BCD (thebcd69), 2026-12-03: preserve download order and manual pauses across a background expiration.
+// Modified by BCD (thebcd69), 2026-12-04: read-only achievements and an idle check for local mod imports.
 // Portions copyright 2026 NevesHenry: cdnRotationEnabled, taken from https://github.com/willfaust/Madeira (pull request #620, commit ffd0ae51), November 2026.
 // Modified by BCD (thebcd69), 2026-10-22: Steam DLC support (BCDSteamDLC/): `dlc`, and the DLC request a download carries
 // (`run`). A game nothing was chosen for, with no DLC installed, downloads as before.
@@ -298,6 +300,9 @@ final class SteamOwnedLibrary: ObservableObject {
     static var enabled: Bool { MadeiraDock.enabled && SteamSignIn.flag("MADEIRA_STEAM_LIBRARY", default: true) }
 
     @Published private(set) var signedIn = false
+    /// Invalidates a visible achievements page on every account or session change.
+    @Published private(set) var achievementRevision: UInt64 = 0
+    var achievementBusy: Bool { inSession }
     @Published private(set) var owned: [SteamOwnedGame] = []
     @Published private(set) var refreshing = false
     @Published private(set) var libraryUpdated: Date?
@@ -317,7 +322,7 @@ final class SteamOwnedLibrary: ObservableObject {
     private var inSession = false
     private var resumeAfterSession = Set<Int>()
     /// Downloads paused because iOS ended Madeira's background time.
-    private var resumeAfterBackgroundIDs = Set<Int>()
+    private var resumeAfterBackgroundIDs: [Int] = []
 
     private let session = SteamSession()
     /// The app's connection is closed while a game session (or Madeira Dock) holds the account.
@@ -416,6 +421,7 @@ final class SteamOwnedLibrary: ObservableObject {
 
     /// Sign-in was stored or removed (SteamSignIn.didChange).
     private func signInChanged() {
+        achievementRevision &+= 1
         let now = SteamSignIn.isSignedIn
         guard now != signedIn || (now && Self.accountKey(SteamSignIn.accountName) != cachedAccount) else { return }
         signedIn = now
@@ -693,6 +699,11 @@ final class SteamOwnedLibrary: ObservableObject {
     var hasStorageWork: Bool {
         hasActiveDownload || !cloudBusy.isEmpty || !deleting.isEmpty || cloud.values.contains { $0.phase == .checking }
             || !SteamWorkshopModel.shared.jobs.isEmpty   // BCD: a Workshop item downloading or being removed
+    }
+    /// Cancelling a download can remove its row before the worker has stopped writing files.
+    var hasLocalModConflict: Bool {
+        inSession || active != nil || !queue.isEmpty || !cloudBusy.isEmpty || !deleting.isEmpty
+            || cloud.values.contains { $0.phase == .checking }
     }
     /// BCD: a drive was removed in Settings: the downloads that were to go there forget it (their partial files stay on the drive),
     /// and a paused one that can no longer resume is dropped from the list.
@@ -1099,6 +1110,7 @@ final class SteamOwnedLibrary: ObservableObject {
     func sessionChanged(active running: Bool) {
         guard Self.enabled, running != inSession else { return }
         if running {
+            achievementRevision &+= 1
             inSession = true
             if let current = active {
                 resumeAfterSession.insert(current.id)
@@ -1112,6 +1124,7 @@ final class SteamOwnedLibrary: ObservableObject {
         } else {
             // Madeira Dock may still hold the account (dockEnded() releases it).
             guard gate.reopen(sessionRunning: false) else { return }
+            achievementRevision &+= 1
             inSession = false
             let resume = resumeAfterSession.sorted()
             resumeAfterSession.removeAll()
@@ -1223,15 +1236,27 @@ final class SteamOwnedLibrary: ObservableObject {
     /// when Madeira is active again (SteamDownloadBackground). Finished
     /// chunks are journaled, so nothing is lost.
     func pauseForBackground() {
-        if let current = active { resumeAfterBackgroundIDs.insert(current.id); current.task.cancel() }
-        for id in queue { resumeAfterBackgroundIDs.insert(id); downloads[id]?.state = .paused }
+        if let current = active, !current.task.isCancelled {
+            resumeAfterBackgroundIDs.append(current.id)
+            current.task.cancel()
+        }
+        resumeAfterBackgroundIDs.append(contentsOf: queue)
+        for id in queue { downloads[id]?.state = .paused }
         queue.removeAll()
         SteamLog.event("[steam-depot] paused for the background count=\(resumeAfterBackgroundIDs.count)")
     }
 
     func resumeAfterBackground() {
+        // install() ignores the current app ID until run() unwinds its cancelled task.
         guard !resumeAfterBackgroundIDs.isEmpty else { return }
-        let ids = resumeAfterBackgroundIDs.sorted()
+        if let current = active, current.task.isCancelled {
+            Task { @MainActor [weak self] in
+                await current.task.value
+                if UIApplication.shared.applicationState == .active { self?.resumeAfterBackground() }
+            }
+            return
+        }
+        let ids = resumeAfterBackgroundIDs
         resumeAfterBackgroundIDs.removeAll()
         for id in ids { install(id) }
         SteamLog.event("[steam-depot] resumed after the background count=\(ids.count)")
@@ -1244,6 +1269,34 @@ final class SteamOwnedLibrary: ObservableObject {
     func updateAvailable(appID: Int, installedBuild: Int?, installedBranch: String? = nil) -> Bool {
         guard let installedBuild, let game = game(appID) else { return false }
         return game.hasUpdate(installedBuild: installedBuild, installedBranch: installedBranch)
+    }
+
+    // MARK: Steam achievements (read-only)
+
+    /// Reads only while this app owns the connection. Never transfers a token
+    /// or lets a result from a previous account survive a sign-out.
+    func achievementRows(appID: UInt32, language: String) async throws -> [BCDAchievementWire.Row] {
+        guard Self.enabled, signedIn, !inSession, appID != 0 else { throw SteamError.disconnected }
+        try await session.ensureConnected()
+        let account = session.steamID
+        let revision = achievementRevision
+        guard Self.enabled, signedIn, !inSession, account != 0 else { throw SteamError.disconnected }
+        try Task.checkCancellation()
+        let schemaReply = try await session.callServiceMethodWithResult(
+            method: .getGameAchievements,
+            body: BCDAchievementWire.schemaRequest(appID: appID, language: language), timeout: 20)
+        guard Self.enabled, signedIn, !inSession, session.steamID == account, achievementRevision == revision else { throw SteamError.disconnected }
+        try Task.checkCancellation()
+        guard schemaReply.eresult == 1 else { throw SteamError.connectionFailed("Steam could not provide achievements.") }
+        let schema = try BCDAchievementWire.schema(schemaReply.body)
+        let userReply = try await session.callServiceMethodWithResult(
+            method: .getUserAchievements,
+            body: BCDAchievementWire.userRequest(steamID: account, appID: appID), timeout: 20)
+        guard Self.enabled, signedIn, !inSession, session.steamID == account, achievementRevision == revision else { throw SteamError.disconnected }
+        try Task.checkCancellation()
+        guard userReply.eresult == 1 else { return try BCDAchievementWire.rows(schema: schema, user: nil) }
+        let user = try BCDAchievementWire.user(userReply.body)
+        return try BCDAchievementWire.rows(schema: schema, user: user)
     }
 
     // MARK: Steam Workshop (BCDSteamWorkshop/)
@@ -1432,6 +1485,7 @@ final class SteamOwnedLibrary: ObservableObject {
     }
 
     func pause(_ appID: Int) {
+        resumeAfterBackgroundIDs.removeAll { $0 == appID }
         if let current = active, current.id == appID {
             current.task.cancel()
         } else if let index = queue.firstIndex(of: appID) {

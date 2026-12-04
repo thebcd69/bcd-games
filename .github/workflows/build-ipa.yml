@@ -208,6 +208,12 @@ jobs:
       - name: Check the performance trace
         run: python3 tests/host/check-bcd-perftrace.py --require-swift
 
+      - name: Check BCD compatibility results, FPS samples and Steam achievements
+        run: python3 tests/host/check-bcd-tester-features.py
+
+      - name: Check reversible BCD mod packages
+        run: python3 tests/host/check-bcd-mod-packages.py
+
       # Help with a game (round 604; BCDHelpCore/BCDGameHelp/BCDReadinessCore.swift and their live sides): the guided debug run (nothing sent unless the
       # player taps Send, the trace and the detailed log asked for by the session only), game feedback through the existing Feedback intake, and the
       # launch check (a note on the game's page, from the import tables of its program files), with tools/pull-logs.py reading the feedback.
@@ -517,6 +523,8 @@ jobs:
           python3 tests/host/check-fex-repne-bit-ops.py
           python3 tests/host/check-fex-dep-promote-stale.py
           python3 tests/host/check-fex-pool-alloc-null.py
+          python3 tests/host/check-fex-lookup-cache-nomem.py
+          python3 tests/host/check-dxil-gs-object-library.py
           python3 tests/host/check-fex-process-term.py
           python3 tests/host/check-fex-wow-recursive-tcm.py
           python3 tests/host/check-fex-notify-nocpuarea.py
@@ -1247,6 +1255,9 @@ jobs:
       - name: Check BCD's Settings
         run: python3 tests/host/check-bcd-settings.py
 
+      - name: Check left-edge Back stays outside game sessions
+        run: python3 tests/host/check-bcd-edge-back.py
+
       # External drives (Settings > Storage > External drives, C:\External\<name> and a drive letter; ExternalDrives.swift and
       # ExternalStorage.swift from Madeira #464; docs/EXTERNAL-STORAGE.md): the sources' rules, Madeira's guards (registrations,
       # mappings, identity files, paths, libraryfolders.vdf, install targets, uninstall) and the move of BCD's earlier External SSD
@@ -1965,7 +1976,7 @@ jobs:
       - name: Check virtual storage device contracts
         run: python3 tests/host/check-storage-device.py
 
-      - name: Check paired IPA and OTA publication contracts
+      - name: Check the BCD IPA and OTA publication contracts
         run: python3 tests/host/check-ota-variants.py
 
       - name: Check the app's iOS 18 minimum
@@ -2125,6 +2136,7 @@ jobs:
         run: |
           python3 tests/host/check-vkd3d-hlsl-fail-dump.py
           python3 tools/patch-wine-vkd3d-hlsl-fail-dump.py wine
+          python3 tools/patch-wine-vkd3d-half-arithmetic.py wine
 
       # madeira-bcd (round 707, S.T.A.L.K.E.R. Call of Pripyat 13CYSY): env.MADEIRA_HLSL_LOOP_FALLBACK = 1 (or a copy count from 8 to 256; a game's
       # row sets it) writes a loop vkd3d-shader cannot unroll (a trip count read from a texture) as that many guarded copies of its body for a
@@ -2294,6 +2306,11 @@ jobs:
         run: |
           python3 tests/host/check-avail-phys.py
           python3 tools/patch-wine-avail-phys.py wine/dlls/ntdll/unix/system.c
+
+      - name: Preserve the IOKit property string terminator (Playport 0041)
+        run: |
+          python3 tests/host/check-iokit-string.py
+          python3 tools/patch-wine-iokit-string.py wine/dlls/ntdll/unix/system.c
 
       # Self-modifying-code fault storms (RockstarService, builds 435-437):
       # the ARM64EC SMC path decides plain and backpatched stores without
@@ -2986,7 +3003,9 @@ jobs:
       - name: Build xtajit64.dll (FEX fixes, AVX opt-in)
         if: env.MINGW_OK == '1'
         continue-on-error: true
-        run: bash tools/build-xtajit64.sh
+        run: |
+          python3 tests/host/check-turing-exec-recheck.py
+          bash tools/build-xtajit64.sh
 
       - name: Save FEX ARM64EC build
         if: steps.fexeccache.outputs.cache-hit != 'true' && hashFiles('FEX/build-arm64ec/Bin/libarm64ecfex.dll') != ''
@@ -3443,7 +3462,9 @@ jobs:
       # limits (16384 / 2048 slices; 3D 2048) reached Metal, whose validation aborts the process; it gets E_INVALIDARG as on Windows
       # ([dxmt-tex-limit]). Same two DLLs as above.
       - name: Patch DXMT texture size limits
-        run: python3 tools/patch-dxmt-texture-limit.py
+        run: |
+          python3 tools/patch-dxmt-texture-limit.py
+          python3 tools/patch-dxmt-internal-texture-limit.py
 
       # Hatred (night round 2026-11-11, G5 S15; PKJ7ZW): env.MADEIRA_VIEW_PRIVATE_REF = 1 (off by default) makes a view hold its resource
       # with a private reference, as Windows' views do (Unreal Engine 4.10 checks its back buffer's reference count; [view-ref]). Same
@@ -4657,7 +4678,9 @@ jobs:
         run: python3 tests/host/check-dxmt-d11-swapchain-rotation.py
 
       - name: Check DXMT texture size limits
-        run: python3 tests/host/check-dxmt-texture-limit.py
+        run: |
+          python3 tests/host/check-dxmt-texture-limit.py
+          python3 tests/host/check-dxmt-internal-texture-limit.py
 
       - name: Check DXMT view private references
         run: python3 tests/host/check-dxmt-view-private-ref.py
@@ -6289,12 +6312,12 @@ jobs:
           MIN=$(plutil -extract MinimumOSVersion raw build-out/Madeira.xcarchive/Products/Applications/Madeira.app/Info.plist)
           python3 tools/check-availability-warnings.py --min "$MIN" build archive.log ntdll.log win32u.log
 
-      - name: Package Madeira and Madeira2 unsigned IPAs
+      - name: Package the BCD unsigned IPA
         run: python3 tools/ota-variants.py package build-out/Madeira.xcarchive/Products/Applications/Madeira.app build-out ${{ steps.bn.outputs.n }}
 
       # Over-the-air install: sign with the owner's certificate (kept in the
-      # owner's PRIVATE bucket, never in the repository) and put both signed IPAs
-      # plus installation pages (7-day pre-signed links) in the same bucket.
+      # owner's PRIVATE bucket, never in the repository) and put the signed BCD IPA
+      # and its installation pages (7-day pre-signed links) in the same bucket.
       # A signing/upload failure is caught by the private-bucket gate below.
       - name: Sign for OTA install (private bucket)
         id: ota
@@ -6312,7 +6335,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
-        run: bash tools/sign-and-publish-ota.sh build-out/Madeira-0.1.${{ steps.bn.outputs.n }}-unsigned.ipa ${{ steps.bn.outputs.n }} build-out/Madeira2-0.1.${{ steps.bn.outputs.n }}-unsigned.ipa
+        run: bash tools/sign-and-publish-ota.sh build-out/Madeira-0.1.${{ steps.bn.outputs.n }}-unsigned.ipa ${{ steps.bn.outputs.n }}
 
       # Owner's decision (2026-10-02): no IPA artifact on GitHub at all. The
       # repository and its Actions are public, so an artifact is downloadable by

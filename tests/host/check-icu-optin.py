@@ -222,12 +222,14 @@ check('its answers are expected from ICU 78.3 with the full data; lines that dif
 policy_p = root / 'app/Madeira/GameRecommendationsList.swift'
 policy = policy_p.read_text()
 case = policy[policy.index('case "MADEIRA_OPTIN_DLLS":'):policy.index('case "MADEIRA_WG_VPROC":')]
+allowlist, refusal = case.split('}) else {', 1)
 has_policy = '"icuuc"' in case
 wired('a downloaded list may name icuuc and icuin (else a 708 device would refuse the whole online list); the message names them',
       has_policy, '|| ["icuuc", "icuin"].contains($0)' in case and 'rstrtmgr, or icuuc, icuin, or glu32, tdh,' in case)
-wired('the policy text that check-kernelbase-optin.py, check-dxcompiler-optin.py and check-optin-dlls.py assert (the guard tail, the message from "or glu32" on) is as it was',
-      has_policy, '|| $0 == "kernelbase" || $0 == "dcomp" || $0 == "msvproc" || $0 == "xinputuap" || $0 == "httpapi" || $0 == "dbgcore" }) else {' in policy
-      and 'or glu32, tdh, gamingtcui, qwave, or kernelbase, dcomp, msvproc, xinputuap, httpapi, dbgcore, or msvcp_win, bluetoothapis, gameinput, ntdsapi, mfplay, avicap32, coremessaging, combase, or dxcompiler, or mscms")' in policy)
+wired('the opt-in policy still allows the existing kernelbase family and dxcompiler',
+      has_policy, '|| $0 == "kernelbase" || $0 == "dcomp" || $0 == "msvproc" || $0 == "xinputuap" || $0 == "httpapi" || $0 == "dbgcore"' in allowlist
+      and '|| $0 == "dxcompiler" || $0 == "mscms"' in allowlist
+      and 'or kernelbase, dcomp, msvproc, xinputuap, httpapi, dbgcore,' in refusal)
 bridge = (root / 'app/Madeira/WineProcessBridge.m').read_text()
 blk = bridge[bridge.index('const char *optList = getenv("MADEIRA_OPTIN_DLLS");'):]
 check('the bridge links any shipped <name>-optin.dll the game lists as <name>.dll in sysx64 (and system32 in an ARM64EC session), and removes only a link of ours otherwise',

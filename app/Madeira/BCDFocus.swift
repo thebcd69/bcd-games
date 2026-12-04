@@ -188,7 +188,7 @@ enum BCDGridNavigation {
     private var rootPrefix: String?
 
     /// Native tabs may retain offscreen views; only the selected tab owns root focus.
-    func scope(to prefix: String) {
+    func scope(to prefix: String?) {
         rootPrefix = prefix
         if let id = focused, !reachable(id) { focused = nil }
     }

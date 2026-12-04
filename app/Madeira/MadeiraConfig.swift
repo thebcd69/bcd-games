@@ -1,6 +1,7 @@
 // Portions copyright 2026 spenstars1: reading and writing bcd.cfg as bytes (`all`, `set`), taken from https://github.com/willfaust/Madeira
 // (pull request #629, commit 0d057f1b) under GPL-3.0-or-later with the Madeira Converter Exception and modified for BCD in November 2026.
 // See THIRD-PARTY-NOTICES.md.
+// Modified by BCD on 2026-12-03 for the atomic All Settings reset.
 import Foundation
 
 /// ml1095: ONE configuration file for every runtime switch: Documents/bcd.cfg
@@ -18,6 +19,7 @@ import Foundation
 /// (2026-10-18). Every device installs BCD fresh, so neither old name is read.
 enum MadeiraConfig {
     static let fileName = "bcd.cfg"
+    private static let writeLock = NSLock()
 
     static var documents: URL? {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
@@ -42,14 +44,17 @@ enum MadeiraConfig {
         // without this the first key reads as "\u{FEFF}key" and is lost (the C reader skips it).
         let text = text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
         for raw in text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" }) {
-            let line = raw.trimmingCharacters(in: .whitespaces)
-            if line.isEmpty || line.hasPrefix("#") { continue }
-            guard let eq = line.firstIndex(of: "=") else { continue }
-            let k = line[..<eq].trimmingCharacters(in: .whitespaces)
-            let v = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
-            if !k.isEmpty { out[k] = v }
+            if let pair = assignment(raw) { out[pair.key] = pair.value }
         }
         return out
+    }
+
+    private static func assignment(_ raw: Substring) -> (key: String, value: String)? {
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        guard !line.hasPrefix("#"), let eq = line.firstIndex(of: "=") else { return nil }
+        let key = line[..<eq].trimmingCharacters(in: .whitespaces)
+        guard !key.isEmpty else { return nil }
+        return (key, line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces))
     }
 
     /// The value for `key`, trimmed, or nil when unset (also when bcd.cfg is absent).
@@ -155,6 +160,8 @@ enum MadeiraConfig {
     /// is left alone (false) instead of being rewritten with only this key. Line ends are written as LF, as before.
     @discardableResult
     static func set(_ key: String, _ value: String?) -> Bool {
+        writeLock.lock()
+        defer { writeLock.unlock() }
         guard let u = url else { return false }
         var data = Data()
         if FileManager.default.fileExists(atPath: u.path) {
@@ -174,6 +181,37 @@ enum MadeiraConfig {
         var out = Data(lines.joined(separator: [0x0A]))
         if !lines.isEmpty { out.append(0x0A) }
         do { try out.write(to: u, options: .atomic); return true } catch { return false }
+    }
+
+    /// Restore the engine defaults by removing assignments, keeping the switches owned
+    /// by Memory & performance. Copy every surviving byte, including BOM, comments and
+    /// line endings. A read or write error leaves the original file in place.
+    static func resetOverrides(keeping protected: Set<String>) throws -> Int {
+        writeLock.lock()
+        defer { writeLock.unlock() }
+        guard let url else { throw CocoaError(.fileNoSuchFile) }
+        let data: Data
+        do { data = try Data(contentsOf: url) }
+        catch let error as CocoaError where error.code == .fileReadNoSuchFile { return 0 }
+
+        let bom = Data([0xef, 0xbb, 0xbf])
+        var output = data.starts(with: bom) ? bom : Data()
+        var start = output.count
+        var removed = Set<String>()
+        while start < data.endIndex {
+            let lineEnd = data[start...].firstIndex(of: 0x0a) ?? data.endIndex
+            let next = lineEnd < data.endIndex ? lineEnd + 1 : lineEnd
+            let raw = data[start..<lineEnd]
+            let line = String(decoding: raw.last == 0x0d ? raw.dropLast() : raw, as: UTF8.self)
+            if let pair = assignment(line[...]), !protected.contains(pair.key) {
+                removed.insert(pair.key)
+            } else {
+                output.append(data[start..<next])
+            }
+            start = next
+        }
+        if !removed.isEmpty { try output.write(to: url, options: .atomic) }
+        return removed.count
     }
 
     /// An app-side switch spelled like the native ones: `env.NAME = value` in

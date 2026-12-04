@@ -37,8 +37,7 @@ struct BCDAboutSettings<Backend: BCDAboutBackend>: View {
                 BCDLogoMark(size: layout == .pad ? 72 : 60)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("BCD").font(BCDStyle.title(layout == .pad ? 32 : 26))
-                    // BCD is in alpha (owner, 2026-10-21): said next to the version, as on GitHub's releases.
-                    Text("Version \(backend.version) (\(backend.build)) · alpha").font(BCDStyle.label(15)).monospacedDigit()
+                    Text("Version \(backend.version) (\(backend.build)) · Beta").font(BCDStyle.label(15)).monospacedDigit()
                     if let stamp = backend.stamp, !stamp.isEmpty {
                         Text(stamp).font(BCDStyle.body(13)).foregroundStyle(BCDStyle.textSoft)
                     }
@@ -56,6 +55,7 @@ struct BCDAboutSettings<Backend: BCDAboutBackend>: View {
             VStack(alignment: .leading, spacing: 8) {
                 BCDEyebrow(text: "Credits").padding(.leading, 4)
                 backend.credits()
+                    .fixedSize(horizontal: false, vertical: BCDInterfaceDesign.isEdition)
                     .foregroundStyle(BCDStyle.text)
                     .tint(BCDStyle.lavender)
                     .bcdCard(padding: 16)

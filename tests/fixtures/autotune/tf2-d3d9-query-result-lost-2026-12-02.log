@@ -1,0 +1,761 @@
+[23:58:53.003] [INFO] Checking entitlements...
+[23:58:53.004] [INFO] [build] v0.1.724 (724)
+[23:58:53.005] [INFO] [device] model=iPad16,5 idiom=pad os=iPadOS Version 27.0.1 (Build 24A446) ram=7374MB available=8169MB cores=9
+[23:58:53.005] [INFO] [device] address-map=[0x104a10000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[23:58:53.005] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=none appid-match=0 wildcard=0 lc=1
+[23:58:53.022] [INFO] [device] settings: low-power=0 thermal=nominal screen=2064x2752@2.0x max-fps=120 utc-offset=+03:00 free-disk=216GB stikdebug-url=1
+[23:58:53.025] [INFO] [device] gpu="Apple M4 GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[23:58:55.752] [INFO] Requesting JIT with Built-in StikJIT...
+[23:58:59.145] [INFO] [autotune] Team Fortress 2: this session adds env.MADEIRA_D3D9_X64 = dxmt (trying d3d9-64bit-dxmt)
+[23:58:59.147] [INFO] [bcd] library launch Team Fortress 2: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=1
+[23:59:12.424] [INFO] [madeira-dock] launch option 0
+[23:59:12.424] [INFO] [madeira-dock] launch option 0 entry: program=tf_win64.exe arguments="-steam" oslist=windows osarch=64 type= dlc=0 beta=0 workingDir=0
+[23:59:12.435] [INFO] [dock-launch] friends=0
+[23:59:12.435] [INFO] [dock-launch] user-arguments=0
+[23:59:12.435] [INFO] [dock-launch] image-retire=1
+[23:59:12.435] [INFO] [dock-launch] image-map-guard=1
+[23:59:12.435] [INFO] [dock-offline] enabled=1 network=up request=0 account-saved=1 game-started-online=1
+[23:59:12.443] [INFO] [dock-installers] app=440 scripts=0 programs=0
+[23:59:12.492] [INFO] [madeira-dock] starting the host for app 440; Valve's client authenticates and authorizes the launch
+[23:59:12.503] [INFO] Running full Wine sequence...
+[23:59:12.503] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x104a10000,0x8000000000) 512GB available=8142MB low-power=0 thermal=nominal
+[23:59:12.503] [INFO] [game-cfg] env.DXMT_D9_VB_RANGE=1 env.MADEIRA_D3D9_X64=dxmt env.MADEIRA_EC_HOOK_TRACE=0
+[23:59:12.504] [INFO] [launch-step] d3d9-x64 begin
+[23:59:12.504] [INFO] [launch-step] game-setup begin
+[23:59:12.508] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[23:59:12.509] [INFO] Allocating 896MB JIT pool via debugger...
+[23:59:12.509] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[23:59:12.509] [INFO] [jit-debugger] attached=1 at the pool request
+[23:59:12.509] [INFO] [jit-age] attach age=15s source=enable-jit method=builtin thermal=0
+[23:59:12.509] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[23:59:12.510] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 560MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[23:59:12.511] [INFO] [jit-pool] request A: size=560MB attempt=0 attach-age=15s source=enable-jit method=builtin
+[23:59:13.163] [INFO] [jit-pool] request A answered after 652 ms
+[23:59:13.163] [INFO] RX pool at 0x148000000
+[23:59:13.170] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 587202560 bytes (partial)
+[23:59:13.170] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 587202560 bytes (partial)
+[23:59:13.176] [OK] JIT pool ready (debugger still attached).
+[23:59:13.176] [INFO] BRK suspension lasted 0.67s
+[23:59:13.178] [INFO] Detaching debugger...
+[23:59:13.182] [OK] Debugger detached.
+[23:59:13.183] [OK] [early-detach] rev=ml524 took 6 ms
+[23:59:13.196] [INFO] Starting wineserver...
+[23:59:13.218] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.718s rev=ml526
+[23:59:13.226] [wineserver] send_client_fd: fd=37 handle=0x3a2 msg_fd_unix=34 proc=0020 tid=0000
+[game-cfg] <container>/Documents/Data/Application/<uuid>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[WineProc] PE probe: machine=0x0
+[WineProc] Target exe: explorer.exe (bundle=aarch64-windows)
+[WineProc] system32\wbem: 0/5 links
+[WineProc] Symlinked 150 DLLs from aarch64-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from arm64ec-windows -> sys32
+[WineProc] Farm sysx64: 367 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll (DXMT's Direct3D 9 for 64-bit programs; sysx64 only)
+[WineProc] kernel32.dll -> kernel32-usd.dll (GetTickCount reads KUSER_SHARED_DATA directly; MADEIRA_USD_DIRECT=0 keeps the shipped one)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\windows\system32\explorer.exe
+[WineProc] argv[2] = /desktop=madeira,1112x832
+[WineProc] argv[3] = C:\windows\system32\dockhost.exe
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=0,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x1294a8000..0x7803000000 (486811 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=35 reply=40/41 wait=42/43 rev=ml586
+[23:59:13.493] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=35 reply=40/41 wait=42/43 rev=ml586
+ml992: os_proc_available_memory=7560 MB + phys_footprint=631 MB = 8192 MB (hw.memsize says 7374 MB)
+ml993: REJECTED 8192 MB -- larger than hw.memsize (7374 MB), so it is a sentinel, not a limit
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/windows/system32/explorer.exe') = 0x0
+ml985: preferred base 0x140000000+0x70000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x70000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x74000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x1108e0000+0x70000 (?) → pool 0x148004000 used=0x78000/0x23000000 tramp+0x4000
+[copy-verify] ?: OK, 4 .text pages executable (copy @0x148004000)
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcf0000+0x110000 (ntdll.dll) → pool 0x148078000 used=0x190000/0x23000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148078000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[jit-pool] image 0x71ffc50000+0xa0000 (KERNEL32.dll) → pool 0x148190000 used=0x238000/0x23000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148190000)
+[jit-pool] image 0x71ffae0000+0x170000 (kernelbase.dll) → pool 0x148238000 used=0x3b8000/0x23000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148238000)
+[window] 0x7048000000..0x7400000000 regions=82 occupied=8197 MB of 15232 MB free=7035 MB maxhole=7034 MB@0x7048000000 rev=ml787 (periodic)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71ffa10000+0xd0000 (rpcrt4.dll) → pool 0x1483b8000 used=0x48c000/0x23000000 tramp+0x4000
+[copy-verify] rpcrt4.dll: OK, 18 .text pages executable (copy @0x1483b8000)
+[jit-pool] image 0x71ff980000+0x90000 (advapi32.dll) → pool 0x14848c000 used=0x520000/0x23000000 tramp+0x4000
+[copy-verify] advapi32.dll: OK, 9 .text pages executable (copy @0x14848c000)
+[window] 0x1294a8000..0x7803000000 regions=71906 occupied=462086 MB of 486811 MB free=41156 MB maxhole=16432 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 0 MB in 0 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +0 MB, largest free gap 16384 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=644 MB (peak 644) internal=643 MB compressed=0 MB external=130 MB reusable=5 MB (cycle=1)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[gdi-shared] session table 0x7023f50000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winemac.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"winemac.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winex11.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"winex11.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winewayland.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"winewayland.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[srv-desktop] virtual desktop created: clip 1112x832, winstation visible, input desktop set
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=0000003c vis={0,0,100,100} surface=0x115aa6448 rev=ml505 style=86000000 visible=0 parent=0x0
+[win-name] #1 hwnd=0x10028 class='Message' text="" rev=ml853
+[win-pos] #2 hwnd=0x10028 after=0x0 flags=00000018 vis={0,0,100,100} surface=0x115aa6448 rev=ml505 style=86000000 visible=0 parent=0x0
+[win-name] #2 hwnd=0x10028 class='Message' text="" rev=ml853
+[win-pos] #3 hwnd=0x10020 after=0x0 flags=8000116a vis={0,0,1112,832} surface=0x1104f0540 rev=ml505 style=96000000 visible=1 parent=0x0
+[win-name] #3 hwnd=0x10020 class='#32769' text="madeira - Wine Desktop" rev=ml853
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[vmode] synthesized CURRENT = 1112x832 @60Hz
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[win-pos] #4 hwnd=0x10032 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #4 hwnd=0x10032 class='WineAppBar' text="" rev=ml853
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #5 hwnd=0x10032 class='WineAppBar' text="WineAppBar" rev=ml853
+[win-pos] #7 hwnd=0x1002e after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #7 hwnd=0x1002e class='__wine_clipboard_manager' text="" rev=ml853
+[win-name] #6 hwnd=0x10034 class='__wine_display_settings_restorer' text="" rev=ml853
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\dockhost.exe" cmdline=L"C:\\windows\\system32\\dockhost.exe"
+[phase] spawn:L"C:\\windows\\system32\\dockhost.exe" t+  1.172s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\dockhost.exe" (fd=98, unixdir=99, dup_unixdir=103) cwd=L"unix\\private\\var\\mobile\\Containers\\Data\\Application\\<uuid>\\Documents\\Data\\Application\\<uuid>\\Documents\\wine\\"
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/windows/system32/dockhost.exe') = 0x0
+[jit-pool] image 0x111320000+0xd6000 (?) → pool 0x149837000 used=0x1913000/0x23000000 tramp+0x0
+ml957: ? backing 0x111320000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[x64-data-imp] ml1245 importer pe=0x111320000 IAT window 0x11132fdc8+0x430: 123 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x111320000 IAT window 0x11132fdc8+0x430: 123 slot(s), 0 data import(s) bound
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[copy-verify] actxprxy.dll: OK, 1 .text pages executable (copy @0x149e74000)
+[file-wfail] ml669 #2 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+0038:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000149E23B88 log=0000000149E22B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+0038:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+  1.229s rev=ml526
+0038:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34 --headless" (fd=127, unixdir=129, dup_unixdir=134) cwd=L"C:\\windows\\"
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/windows/system32/conhost.exe') = 0x0
+[jit-pool] image 0x127bc0000+0x80000 (?) → pool 0x14a518000 used=0x259c000/0x23000000 tramp+0x4000
+0044:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+E 38 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14aebc000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 38 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 38 Load module dockhost.exe (dockhost.exe-09df4efb7c42a67b): 111320000
+D 38 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FE610000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+D 38 Load module ADVAPI32.dll (advapi32.dll-e40c14e1190b1df2): 71FC180000
+D 38 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FC100000
+D 38 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 71FBFF0000
+[x64-data-imp] ml1245 importer pe=0x111320000 IAT window 0x11132fdc8+0x238: 65 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x111320000 IAT window 0x11132fdc8+0x238: 65 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x111320000 IAT window 0x11132fdc8+0x238: 65 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x111320000 IAT window 0x11132fdc8+0x238: 65 slot(s), 0 data import(s) bound
+E 38 [iOS-xrem] via=section tracker=0x149e19fd8 0x70285e0000-0x70285e1000
+E 38 [iOS-xrem] via=section tracker=0x149e19fd8 0x70285e0000-0x70285e1000
+E 38 [iOS-xrem] via=section tracker=0x149e19fd8 0x70285e0000-0x70285e1000
+E 38 [iOS-xrem] via=section tracker=0x149e19fd8 0x70285e0000-0x70285e1000
+E 38 [iOS-xrem] via=section tracker=0x149e19fd8 0x70285e0000-0x70285e1000
+D 38 Load module rsaenh.dll (rsaenh.dll-6cd5b371ff05d55f): 71FBF30000
+E 38 [iOS-xrem] via=section tracker=0x149e19fd8 0x71fbf30000-0x71fbff0000
+[file-wfail] ml669 #4 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+0038:err:module:load_dll [dll-missing] rev=ml336 #1 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0038:err:module:load_dll [dll-missing] rev=ml336 #2 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[alloc-fail] ml814 #1 status=c000000d hint=0xffeeffeeffeeffee size=0x1 type=0x2000 protect=0x1 tid=0038 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #1 NtAllocateVirtualMemory status=c000000d proc=dockhost.exe tid=0038 size=0x1 type=0x2000 prot=0x1 hint=0xffeeffeeffeeffee zb=0x0 hits=1 rev=ajan5-rockstar
+[steer] #1 size=0x2000000 reserved_total=0MB armed=va-pressure -> above ceiling 0x7c05400000
+[xp-names] m817232 "wine-x18-exc"
+[xp] 23:59:14.158 +0.62 dt=325 cpu=327 (thr 327) P=327 E=0 run=335 pgw=0.4 GHz P=4.18 E=2.32 Minst=5676 IPC=4.16 mJ=1970 pin=0 rdKB=1428 fpMB=809
+[copy-verify] dxgi.dll: OK, 50 .text pages executable (copy @0x14eed9000)
+D 38 Load module DXGI.dll (dxgi.dll-ba28aa35b054c084): 71F8550000
+0048:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0048 status=00000001 caller=000000014A176474
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0038 OpenAdapterFromLuid luid=df020000:01000000 -> 0 hAdapter=0x40000000
+[vkmt] tid=0038 CloseAdapter hAdapter=0x40000000 -> 0
+E 48 [thr-term] rev=ml435 deinit #1 tid=0x48
+[file-wfail] ml669 #6 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[apc-requeue] on (MADEIRA_APC_REQUEUE=0 restores dropping async I/O APCs for busy threads)
+[apc-requeue] #1 async I/O APC status=00000000 for busy thread 004c -> waiting thread 0038
+004c:err:module:find_dll_file mixed-arch fallback: L"WININET.dll" -> L"\\??\\C:\\windows\\sysx64\\WININET.dll"
+E 4C [iOS-xins] tracker=0x149e19fd8 WININET.dll sec=0x71f8170000-0x71f81ab029
+E 4C [iOS-xins] tracker=0x149e19fd8 WININET.dll sec=0x71f81b0000-0x71f81b0f90
+D 4C Load module WININET.dll (wininet.dll-7ef66a985cac5fca): 71F8160000
+E 4C [iOS-xins] tracker=0x149e19fd8 WININET.dll sec=0x71f8170000-0x71f81ab029
+E 4C [iOS-xins] tracker=0x149e19fd8 WININET.dll sec=0x71f81b0000-0x71f81b0f90
+[apc-requeue] #2 async I/O APC status=00000000 for busy thread 0058 -> waiting thread 0038
+[apc-requeue] #3 async I/O APC status=00000000 for busy thread 0058 -> waiting thread 0038
+[apc-requeue] #4 async I/O APC status=00000000 for busy thread 005c -> waiting thread 0038
+[apc-requeue] #5 async I/O APC status=00000000 for busy thread 005c -> waiting thread 0038
+E 54 [thr-term] rev=ml435 deinit #2 tid=0x54
+0050:err:module:load_dll [dll-missing] rev=ml336 #3 L"C:\\Program Files (x86)\\Steam\\SDL3.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0050:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" cmdline=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=52"
+[proc-gate] REFUSING spawn of L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" (steamerrorreporter gate)
+[dns] madeira-bcd begin #1 "crash.steampowered.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd refused #1 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+[dns] madeira-bcd begin #2 "crash.steampowered.com" "(null)" family=30 flags=0x0 type=0
+[dns] madeira-bcd refused #2 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+0050:err:seh:NtGetContextThread [ec-getctx] ml715 #1 handle=0000000000000214 status=c0000022 native_pc=0000000000000000 is_ec=-1 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00000000
+[apc-requeue] #11 async I/O APC status=00000000 for busy thread 0068 -> waiting thread 0038
+[apc-requeue] #12 async I/O APC status=00000000 for busy thread 0068 -> waiting thread 0038
+[apc-requeue] #13 async I/O APC status=00000000 for busy thread 0068 -> waiting thread 0038
+[apc-requeue] #14 async I/O APC status=00000000 for busy thread 006c -> waiting thread 0038
+[apc-requeue] #15 async I/O APC status=00000000 for busy thread 006c -> waiting thread 0038
+[apc-requeue] #16 async I/O APC status=00000000 for busy thread 006c -> waiting thread 0038
+[xp] 23:59:14.454 +0.91 dt=297 cpu=464 (thr 197) P=458 E=7 run=482 pgw=1.3 GHz P=3.95 E=2.38 Minst=8189 IPC=4.49 mJ=2423 pin=199 rdKB=4012 fpMB=921
+[file-wfail] ml669 #9 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+0050:err:module:import_dll Library libavcodec-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavfilter-11.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavformat-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavutil-60.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswresample-6.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswscale-9.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+E 5C [thr-term] rev=ml435 deinit #3 tid=0x5c
+0050:err:module:import_dll Library libavcodec-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavfilter-11.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavformat-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavutil-60.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswresample-6.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswscale-9.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+[file-wfail] ml669 #10 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[xp] 23:59:14.739 +1.20 dt=285 cpu=417 (thr 366) P=413 E=4 run=418 pgw=0.9 GHz P=3.97 E=2.42 Minst=8372 IPC=5.08 mJ=2186 pin=0 rdKB=5320 fpMB=981
+0070:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0070 status=00000001 caller=000000014A176474
+E 70 [thr-term] rev=ml435 deinit #4 tid=0x70
+0050:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" cmdline=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=52"
+[proc-gate] REFUSING spawn of L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" (steamerrorreporter gate)
+[dns] madeira-bcd begin #3 "crash.steampowered.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd refused #3 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+[dns] madeira-bcd begin #4 "crash.steampowered.com" "(null)" family=30 flags=0x0 type=0
+[dns] madeira-bcd refused #4 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+0050:err:seh:NtGetContextThread [ec-getctx] ml715 #2 handle=0000000000000254 status=c0000022 native_pc=0000000000000000 is_ec=-1 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00000000
+[dns] madeira-bcd begin #5 "api.steampowered.com" "(null)" family=30 flags=0xc00 type=0
+[dns] madeira-bcd end #5 "api.steampowered.com" = 0 after 20 ms (16 result(s))
+[dns] madeira-bcd begin #6 "api.steampowered.com" "(null)" family=30 flags=0xc00 type=0
+[dns] madeira-bcd end #6 "api.steampowered.com" = 0 after 1 ms (16 result(s))
+[dns] madeira-bcd end #8 "test.steampowered.com" = 0 after 24 ms (4 result(s))
+[dns] madeira-bcd end #7 "ipv6check-udp.steamserver.net" = 8 after 77 ms (0 result(s))
+[dns] madeira-bcd end #9 "api.steampowered.com" = 0 after 0 ms (16 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55056 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55057 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd end #10 "ipv6check-http.steamserver.net" = 8 after 29 ms (0 result(s))
+[file-wfail] ml669 #28 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[srv-conn-done] dport=443 event=OUT err=0 fd=368 peer=YES path=REAL-kernel-completion rev=ml576
+[xp] 23:59:15.065 +1.52 dt=325 cpu=257 (thr 202) P=253 E=4 run=282 pgw=2.0 GHz P=3.94 E=2.37 Minst=4012 IPC=3.98 mJ=1347 pin=80 rdKB=1628 fpMB=1055
+[xp] 23:59:15.338 +1.80 dt=273 cpu=113 (thr 113) P=104 E=9 run=121 pgw=0.3 GHz P=2.88 E=2.27 Minst=1224 IPC=3.82 mJ=272 pin=0 rdKB=248 fpMB=1059
+[footprint] rev=ml358 phys=1063 MB (peak 1063) internal=1061 MB compressed=0 MB external=204 MB reusable=11 MB (cycle=2)
+[xp] 23:59:15.654 +2.11 dt=316 cpu=109 (thr 109) P=98 E=11 run=111 pgw=0.0 GHz P=2.91 E=2.53 Minst=1053 IPC=3.37 mJ=263 pin=0 rdKB=0 fpMB=1063
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55058 dport=27028 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55059 dport=27029 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55060 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55061 dport=27034 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=377 peer=YES path=REAL-kernel-completion rev=ml576
+0084:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\bin\\vulkandriverquery64.exe" cmdline=L".\\bin\\vulkandriverquery64.exe"
+[free-delay] #1 release of 0x7033e80000+0x800000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x7034680000+0xfd0000 held for 2000 ms (2 in flight)
+0084:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\bin\\vulkandriverquery.exe" cmdline=L".\\bin\\vulkandriverquery.exe"
+[free-delay] #3 release of 0x7035650000+0xfd0000 held for 2000 ms (3 in flight)
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[23:59:17.504] [INFO] [dock-report] session-authenticated-online=1
+[footprint] rev=ml358 phys=1097 MB (peak 1097) internal=1095 MB compressed=0 MB external=204 MB reusable=16 MB (cycle=3)
+0084:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Team Fortress 2\\tf_win64.exe" cmdline=L"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Team Fortress 2\\tf_win64.exe\" -steam"
+[phase] spawn:L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Team Fortress 2\\tf_win64.exe" t+  5.381s rev=ml526
+0084:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Team Fortress 2\\tf_win64.exe\" -steam" (fd=443, unixdir=444, dup_unixdir=448) cwd=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Team Fortress 2"
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/Program Files (x86)/Steam/steamapps/common/Team Fortress 2/tf_win64.exe') = 0x0
+00ac:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000015207BB88 log=000000015207AB50) -- band selection has not run yet
+E AC [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I AC FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[file-wfail] ml669 #60 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[23:59:18.003] [INFO] [dock-report] friends-available=0
+[23:59:18.003] [INFO] [dock-report] launch-client-discovery-published=1
+[23:59:18.003] [INFO] [dock-report] launch-request-submitted=1
+[free-delay] #4 release of 0x7037e50000+0x100000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x7039d70000+0x200000 held for 2000 ms (5 in flight)
+[file-wfail] ml669 #61 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[copy-verify] shlwapi.dll: OK, 8 .text pages executable (copy @0x1536dc000)
+[bigres] tid=00ac #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x10c3f8000 total=256 MB
+[steer] #2 size=0x10000000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c49800000
+[steer] #3 size=0x8000000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c49800000
+[steer] #4 size=0x4000000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c49800000
+[steer] #5 size=0x2000000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c49800000
+[free-delay] #6 release of 0x703a370000+0x1000000 held for 2000 ms (5 in flight)
+[free-delay] #7 release of 0x7033e80000+0x800000 held for 2000 ms (6 in flight)
+[free-delay] #8 release of 0x703b370000+0x400000 held for 2000 ms (7 in flight)
+[steer] #6 size=0x8800000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c49800000
+[file-wfail] ml669 #62 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+D AC Load module WININET.dll (wininet.dll-7ef66a985cac5fca): 71F2620000
+E AC [iOS-xins] tracker=0x152071fd8 WININET.dll sec=0x71f2630000-0x71f266b029
+E AC [iOS-xins] tracker=0x152071fd8 WININET.dll sec=0x71f2670000-0x71f2670f90
+E AC [img-map] ml710 #30 intervals-only WININET.dll base=0x71f2620000
+00ac:err:module:iat_life_sweep [iat-life] ml701 sweep#64 after=WININET.dll modules=35 slots=6686 pooled=6686 pe0=0 pool0=0
+D AC Load module SDL2.dll (sdl2.dll-7be613bb0a92bc07): 71F22D0000
+[file-wfail] ml669 #63 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[copy-verify] d3d9.dll: OK, 96 .text pages executable (copy @0x156571000)
+[alloc-fail] ml814 #2 status=c000000d hint=0xffeeffeeffeeffee size=0x1 type=0x2000 protect=0x1 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #2 NtAllocateVirtualMemory status=c000000d proc=tf_win64.exe tid=00ac size=0x1 type=0x2000 prot=0x1 hint=0xffeeffeeffeeffee zb=0x0 hits=1 rev=ajan5-rockstar
+[file-wfail] ml669 #64 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[jit-pool] image 0x71ef160000+0x20000 (?) → pool 0x1581b6000 used=0x101da000/0x23000000 tramp+0x0
+ml957: ? backing 0x71ef160000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[alloc-fail] ml814 #3 status=c000000d hint=0xffeeffeeffeeffee size=0x1 type=0x2000 protect=0x1 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #3 NtAllocateVirtualMemory status=c000000d proc=tf_win64.exe tid=00ac size=0x1 type=0x2000 prot=0x1 hint=0xffeeffeeffeeffee zb=0x0 hits=2 rev=ajan5-rockstar
+[steer] #7 size=0x2000000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c5d000000
+00ac:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "[S_API] SteamAPI_Init(): Loaded 'C:\Program Files (x86)\Steam\steamclient64.dll' OK.."
+[steam-api] replica: RegOpenKeyExW(ActiveProcess, 0x20219)=0 RegQueryValueExW(pid, cb=4)=0 type=4 cb=4 pid=52 | OpenProcess(0x400)=0 GetExitCodeProcess=0 exit=259 (259 = running) | open without the WOW flag (0x20019)=0
+[steam-api]   OpenProcess(52): opens, exit status 259 (259 = still running)
+0050:err:module:load_dll [dll-missing] rev=ml336 #46 L"steamservice.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[file-wfail] ml669 #65 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[23:59:19.170] [INFO] [dock-report] launch-client-error=0
+[23:59:19.170] [INFO] [dock-report] launch-game-running=1
+[alloc-fail] ml814 #4 status=c0000018 hint=0x71f5671000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #4 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71f5671000 zb=0x0 hits=1 rev=ajan5-rockstar
+[alloc-fail] ml814 #5 status=c0000018 hint=0x71f5672000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #5 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71f5672000 zb=0x0 hits=2 rev=ajan5-rockstar
+[alloc-fail] ml814 #6 status=c0000018 hint=0x71f5673000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #6 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71f5673000 zb=0x0 hits=3 rev=ajan5-rockstar
+[alloc-fail] ml814 #7 status=c0000018 hint=0x71f5674000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #7 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71f5674000 zb=0x0 hits=4 rev=ajan5-rockstar
+[alloc-fail] ml814 #8 status=c0000018 hint=0x71f5675000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #9 status=c0000018 hint=0x71f5676000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #10 status=c0000018 hint=0x71f5677000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #11 status=c0000018 hint=0x71f5678000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #8 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71f5678000 zb=0x0 hits=8 rev=ajan5-rockstar
+[alloc-fail] ml814 #12 status=c0000018 hint=0x71f5679000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #13 status=c0000018 hint=0x71f567a000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #14 status=c0000018 hint=0x71f567b000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #15 status=c0000018 hint=0x71f567c000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #16 status=c0000018 hint=0x71f567d000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #16 req_addr=0x71f567e000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #17 status=c0000018 hint=0x71f567e000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #17 req_addr=0x71f567f000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #18 status=c0000018 hint=0x71f567f000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #18 req_addr=0x71f6557000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #19 status=c0000018 hint=0x71f6557000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #9 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71f6557000 zb=0x0 hits=16 rev=ajan5-rockstar
+[exec-alloc] NtAllocateVirtualMemory #19 req_addr=0x71f6558000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #20 status=c0000018 hint=0x71f6558000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #20 req_addr=0x71f6559000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #21 status=c0000018 hint=0x71f6559000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #22 status=c0000018 hint=0x71f655a000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #23 status=c0000018 hint=0x71f655b000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #24 status=c0000018 hint=0x71f655c000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #25 status=c0000018 hint=0x71f655d000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #26 status=c0000018 hint=0x71f655e000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #27 status=c0000018 hint=0x71f655f000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #28 status=c0000018 hint=0x71f6bf7000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #29 status=c0000018 hint=0x71f6bf8000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #30 status=c0000018 hint=0x71f6bf9000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #31 status=c0000018 hint=0x71f6bfa000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #32 status=c0000018 hint=0x71f6bfb000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #33 status=c0000018 hint=0x71f6bfc000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #34 status=c0000018 hint=0x71f6bfd000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #35 status=c0000018 hint=0x71f6bfe000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #10 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71f6bfe000 zb=0x0 hits=32 rev=ajan5-rockstar
+[alloc-fail] ml814 #36 status=c0000018 hint=0x71f6bff000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #37 status=c0000018 hint=0x71f7297000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #38 status=c0000018 hint=0x71f7298000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #39 status=c0000018 hint=0x71f7299000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #40 status=c0000018 hint=0x71f729a000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #41 status=c0000018 hint=0x71f729b000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #42 status=c0000018 hint=0x71f729c000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #43 status=c0000018 hint=0x71f729d000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #44 status=c0000018 hint=0x71f729e000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #45 status=c0000018 hint=0x71f729f000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #46 status=c0000018 hint=0x71f79c7000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #47 status=c0000018 hint=0x71f79c8000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #48 status=c0000018 hint=0x71f79c9000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #49 status=c0000018 hint=0x71f79ca000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #50 status=c0000018 hint=0x71f79cb000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #51 status=c0000018 hint=0x71f79cc000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #52 status=c0000018 hint=0x71f79cd000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #53 status=c0000018 hint=0x71f79ce000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #54 status=c0000018 hint=0x71f79cf000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #55 status=c0000018 hint=0x71f851f000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #56 status=c0000018 hint=0x71f8548000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #57 status=c0000018 hint=0x71f8549000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #58 status=c0000018 hint=0x71f854a000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #59 status=c0000018 hint=0x71f854b000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #60 status=c0000018 hint=0x71f854c000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #61 status=c0000018 hint=0x71f854d000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #62 status=c0000018 hint=0x71f854e000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #63 status=c0000018 hint=0x71f854f000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #64 status=c0000018 hint=0x71f8689000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #11 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71f868c000 zb=0x0 hits=64 rev=ajan5-rockstar
+[alloc-fail] ml814 #128 status=c0000018 hint=0x71fc285000 size=0x1000 type=0x3000 protect=0x40 tid=00ac | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #12 NtAllocateVirtualMemory status=c0000018 proc=tf_win64.exe tid=00ac size=0x1000 type=0x3000 prot=0x40 hint=0x71fc288000 zb=0x0 hits=128 rev=ajan5-rockstar
+[alias-own] ml640 #1 0x71ecbf0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x15a178000 rw=0x7012178000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-prot] ml638 #1 0x71ecbf0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x71ecbf0000,0x71ecbf8000)
+[23:59:19.316] [INFO] [dock-offline] Valve's client can log this account on offline: saved
+00bc:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=00bc status=00000001 caller=0000000152226474
+E BC [thr-term] rev=ml435 deinit #1 tid=0xbc
+00ac:err:module:load_dll [dll-missing] rev=ml336 #7 L"shfolder.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00ac:err:module:load_dll [dll-missing] rev=ml336 #8 L"shfolder.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00ac:err:module:load_dll [dll-missing] rev=ml336 #9 L"shfolder.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00ac:err:module:load_dll [dll-missing] rev=ml336 #10 L"shfolder.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00ac:err:module:load_dll [dll-missing] rev=ml336 #11 L"shfolder.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[footprint] rev=ml358 phys=1447 MB (peak 1447) internal=1445 MB compressed=0 MB external=264 MB reusable=16 MB (cycle=4)
+info:  [d3d9-modes] adapter 0 count=3 current=1112x832@60 | 640x480@60 | 800x600@60 | 1112x832@60
+[vmode] synthesized CURRENT = 1112x832 @60Hz
+E 90 [thr-term] rev=ml435 deinit #5 tid=0x90
+[win-name] #44 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[vmode] synthesized CURRENT = 1112x832 @60Hz
+[vmode] synthesized CURRENT = 1112x832 @60Hz
+[win-name] #45 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[win-name] #49 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[steer] #8 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c68c00000
+[win-name] #50 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[win-name] #51 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[win-pos] #52 hwnd=0x10088 after=0x0 flags=8000181f vis={0,0,1112,832} surface=0x1298b0240 rev=ml505 style=94080000 visible=1 parent=0x10020
+[win-name] #52 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[launch-view] dismissed reason=game-window logs=0
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[footprint] rev=ml358 phys=1617 MB (peak 1617) internal=1293 MB compressed=206 MB external=267 MB reusable=13 MB (cycle=5)
+[srv-stuck] tid=0030 teb=0x71fffb0000 age=9391ms op=1 flags=00000002 timeout=9223372036854775807 alertable=0 nhandles=2 caller=0x1144d131c
+[srv-stuck]   tid=0030 suspend=0 rev=ml714
+[srv-stuck]   h[0]=000000c0 obj=0x109eada40 type=Event raw_obj=0x109eada40 raw_waiters=0 sync_obj=0x126fbeb20 sync_waiters=1 thread_wait=0x10d3f4b40 state=LINKED Event manual=0 signaled=0 cell=7
+[srv-stuck]   h[1]=000000c4 obj=0x10c942f40 type=Event raw_obj=0x10c942f40 raw_waiters=0 sync_obj=0x126fbec10 sync_waiters=1 thread_wait=0x10d3f4b40 state=LINKED Event manual=0 signaled=0 cell=8
+[srv-stuck] tid=003c teb=0x71fff90000 age=9363ms op=1 flags=00000003 timeout=9223372036854775807 alertable=1 nhandles=2 caller=0x1144d131c
+[srv-stuck]   tid=003c suspend=0 rev=ml714
+[footprint] rev=ml358 phys=1623 MB (peak 1623) internal=1286 MB compressed=215 MB external=266 MB reusable=13 MB (cycle=6)
+[copy-verify] propsys.dll: OK, 3 .text pages executable (copy @0x15ae8c000)
+[sock-big] send ERROR fd=406 errno=65 rev=ml464
+[sock-big] send ERROR fd=755 errno=65 rev=ml464
+[xp-api-top] 23:59:26.540 4096 samples: kernel32.dll+0x26678=103499/s kernelbase.dll+0x6c248=32583/s kernelbase.dll+0x69470=29289/s kernelbase.dll+0x22b7c=28570/s kernelbase.dll+0x22260=28031/s ntdll.dll+0x281ac=6169/s ntdll.dll+0x23c0c=4013/s kernelbase.dll+0x6db54=3833/s ntdll.dll+0x6784c=2036/s ntdll.dll+0x67dcc=1737/s kernelbase.dll+0x2ec38=1557/s ntdll.dll+0x27cc8=958/s kernelbase.dll+0x1b16c=779/s kernelbase.dll+0x1bc28=779/s kernelbase.dll+0x1eed0=719/s kernelbase.dll+0x68958=240/s xaudio2_7.dll+0x2ec74=180/s ntdll.dll+0x7e16c=120/s kernelbase.dll+0x40124=120/s kernelbase.dll+0x220b4=60/s kernelbase.dll+0x6db9c=60/s
+[xp-api-top] 23:59:27.698 1217 samples: kernel32.dll+0x26678=30794/s kernelbase.dll+0x6c248=7851/s kernelbase.dll+0x69470=6690/s kernelbase.dll+0x22b7c=4699/s kernelbase.dll+0x22260=4091/s ntdll.dll+0x281ac=3649/s ntdll.dll+0x23c0c=2322/s kernelbase.dll+0x6db54=1935/s ntdll.dll+0x6784c=1106/s ntdll.dll+0x67dcc=1050/s kernelbase.dll+0x2ec38=774/s kernelbase.dll+0x1bc28=498/s ntdll.dll+0x27cc8=498/s kernelbase.dll+0x1b16c=442/s kernelbase.dll+0x1eed0=442/s xaudio2_7.dll+0x2ec74=221/s kernelbase.dll+0x68958=221/s
+[xp-api-top] 23:59:28.964 3159 samples: ntdll.dll+0x6784c=45425/s ntdll.dll+0x67dcc=44061/s kernel32.dll+0x26678=17180/s ntdll.dll+0x71aac=14552/s win32u.dll+0x11edc=10864/s ntdll.dll+0x6886c=4093/s ntdll.dll+0x680ec=4042/s ntdll.dll+0x2a16c=3739/s user32.dll+0x4b334=3436/s ntdll.dll+0x281ac=2375/s ntdll.dll+0x27cc8=2173/s ntdll.dll+0x23c0c=1314/s kernelbase.dll+0x6c248=1162/s ntdll.dll+0x7e16c=758/s kernelbase.dll+0x2ec38=606/s kernelbase.dll+0x6d470=505/s kernelbase.dll+0x6db54=505/s kernelbase.dll+0x6db9c=404/s kernelbase.dll+0x6bc2c=303/s kernelbase.dll+0x6bc8c=253/s xaudio2_7.dll+0x2ec74=202/s kernelbase.dll+0x68958=202/s xaudio2_7.dll+0x2f044=152/s kernelbase.dll+0x23d88=152/s d3d9.dll+0x5948=101/s d3d9.dll+0x3fa44=101/s d3d9.dll+0x72260=101/s kernelbase.dll+0x1c10c=101/s
+[xp-api-top] 23:59:30.217 4096 samples: ntdll.dll+0x67dcc=105666/s ntdll.dll+0x6784c=102218/s ntdll.dll+0x71aac=33409/s win32u.dll+0x11edc=24673/s kernel32.dll+0x26678=9042/s ntdll.dll+0x6886c=8812/s user32.dll+0x4b334=8659/s ntdll.dll+0x680ec=8582/s ntdll.dll+0x67d10=3831/s ntdll.dll+0x2a16c=2375/s ntdll.dll+0x68e28=2222/s ntdll.dll+0x27cc8=996/s ntdll.dll+0x281ac=613/s kernelbase.dll+0x6d470=460/s xaudio2_7.dll+0x2ec74=307/s xaudio2_7.dll+0x2f044=307/s kernelbase.dll+0x23d88=307/s kernelbase.dll+0x68958=307/s d3d9.dll+0x2e41c=153/s d3d9.dll+0x81428=153/s d3d9.dll+0x5738=77/s d3d9.dll+0x22814=77/s d3d9.dll+0x2bf3c=77/s d3d9.dll+0x41c68=77/s d3d9.dll+0x73378=77/s d3d9.dll+0x7ff80=77/s d3d9.dll+0x80c2c=77/s user32.dll+0x5ced4=77/s
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[hwinput] keyboard focus: program (program cursor)
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[xp-api-top] 23:59:31.402 4096 samples: ntdll.dll+0x67dcc=105921/s ntdll.dll+0x6784c=101594/s ntdll.dll+0x71aac=32757/s win32u.dll+0x11edc=24491/s ntdll.dll+0x680ec=8653/s user32.dll+0x4b334=8498/s kernel32.dll+0x26678=8498/s ntdll.dll+0x6886c=8498/s ntdll.dll+0x67d10=7108/s ntdll.dll+0x68e28=3245/s ntdll.dll+0x281ac=2240/s ntdll.dll+0x2a16c=1313/s ntdll.dll+0x27cc8=927/s kernelbase.dll+0x6d470=618/s xaudio2_7.dll+0x2ec74=309/s xaudio2_7.dll+0x2f044=309/s kernelbase.dll+0x68958=309/s d3d9.dll+0x23288=155/s d3d9.dll+0x41418=155/s kernelbase.dll+0x23d88=155/s kernelbase.dll+0x6a4b0=155/s d3d9.dll+0x5738=77/s d3d9.dll+0x2e41c=77/s d3d9.dll+0x41c68=77/s xaudio2_7.dll+0x147e8=77/s user32.dll+0x61594=77/s kernelbase.dll+0x68a34=77/s kernelbase.dll+0x6d4c0=77/s
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[srv-input] btn msg=0x201 at (0,0) hit win=00010088 thread=0x12985a400
+[xp-api-top] 23:59:32.605 4096 samples: ntdll.dll+0x67dcc=105010/s ntdll.dll+0x6784c=100909/s ntdll.dll+0x71aac=34359/s win32u.dll+0x11edc=25691/s kernel32.dll+0x26678=9131/s ntdll.dll+0x680ec=8822/s ntdll.dll+0x6886c=8744/s user32.dll+0x4b334=7971/s ntdll.dll+0x67d10=5649/s ntdll.dll+0x68e28=3018/s ntdll.dll+0x281ac=1780/s ntdll.dll+0x2a16c=1780/s ntdll.dll+0x27cc8=929/s xaudio2_7.dll+0x2ec74=310/s kernelbase.dll+0x23d88=310/s kernelbase.dll+0x68a34=310/s kernelbase.dll+0x6d470=310/s xaudio2_7.dll+0x2f044=232/s user32.dll+0x949cc=155/s d3d9.dll+0x5948=155/s d3d9.dll+0x22814=155/s d3d9.dll+0x73378=155/s xaudio2_7.dll+0x147e8=155/s kernelbase.dll+0x68958=155/s d3d9.dll+0x3b70=77/s d3d9.dll+0x3d80=77/s d3d9.dll+0x25f14=77/s d3d9.dll+0x2ba6c=77/s
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b3edce0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16b472290 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16bed89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-stacks] ---- 62 threads ----
+[thread-stacks] port=0x103 "" pc=libsystem_kernel.dylib`lstat+0x8 run=1 susp=0 cpu=2 x8=0x0 x18=0x0 sp=0x16b3ec760
+[thread-stacks] port=0x1703 "" pc=libsystem_kernel.dylib`__semwait_signal+0x8 run=3 susp=0 cpu=0 x8=0x1fb9f8b24 x18=0x0 sp=0x16b472290
+[thread-stacks]   bt[0] Foundation`<redacted>+0x98
+[thread-stacks]   bt[1] Madeira`$s7Madeira11ContentViewV19runWineFullSequence33_210CB801764C3044F996987440283C1BLL7profileyAA12LibraryEntryVSg_tFyyYbcfU3_+0xb7d4
+[thread-stacks]   bt[2] Madeira`$s7Madeira11ContentViewV19runWineFullSequence33_210CB801764C3044F996987440283C1BLL7profileyAA12LibraryEntryVSg_tFyyYbcfU3_TA+0x118
+[thread-stacks] port=0x441b "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=4 x8=0x1 x18=0x0 sp=0x16b502b40
+[thread-stacks] port=0x4907 "com.apple.UIKit.inProcessAnimationManager" pc=libsystem_kernel.dylib`semaphore_wait_trap+0x8 run=3 susp=0 cpu=0 x8=0x7d0b x18=0x0 sp=0x16b58ec40
+[thread-stacks] port=0xb4b3 "" pc=libsystem_kernel.dylib`__semwait_signal+0x8 run=3 susp=0 cpu=0 x8=0x1fb9f8b24 x18=0x0 sp=0x16b61aac0
+[thread-stacks] port=0xfb13 "" pc=libsystem_kernel.dylib`__semwait_signal+0x8 run=3 susp=0 cpu=1 x8=0x1fb9f8b24 x18=0x0 sp=0x16b730c90
+[thread-stacks] port=0xd303 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=1 x8=0x0 x18=0x0 sp=0x16bed89e0
+[ios_audio] ml1230 pacing stream=0x10fe68e00 lead 60 ms: client wrote 9.98 s of audio in 10.00 s (99.8%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[rip-profile] ml981 gen=1 threads=2 samples=380 buckets=8 span=0x709c2ca529 [0x156596f14..0x71f286143d] top: 0x71efd14980=49% 0x71f2861400=48% 0x156596f00=0% 0x71f1ee1700=0% 0x71efd17880=0% 0x1565a3d00=0% 0x71f09c6ac0=0% 0x71f2861340=0%
+[cpu-split] ml1123 gen=1 running samples=24: x64 JIT 33%, ARM64EC images 20%, native 45%
+[cpu-split] ml1123 image top (PE address/256): 0x71f5182b00=4 0x71f536c200=1
+[cpu-split] ml1123 native top: libsystem_kernel.dylib`__gettid+0x1c=11
+[exec-alloc] NtAllocateVirtualMemoryEx #5 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x168ff8000 size=0x1000000 -> free-list rev=ml438
+E 114 [thr-term] rev=ml435 deinit #7 tid=0x114
+[jit-pool] image 0x71e8fe0000+0xcb000 (replay.dll) → pool 0x15de05000 used=0x15ed5000/0x23000000 tramp+0x0
+D AC Load module replay.dll (replay.dll-185b70b7c40bc1e1): 71E8FE0000
+[jit-pool] image 0x71e8e60000+0x175000 (ServerBrowser.dll) → pool 0x15ded6000 used=0x16052000/0x23000000 tramp+0x0
+D AC Load module ServerBrowser.dll (serverbrowser.dll-2721c55e8cb97c62): 71E8E60000
+[sock-big] send ERROR fd=755 errno=65 rev=ml464
+[sock-big] send ERROR fd=755 errno=65 rev=ml464
+[jit-pool] image 0x71e8c20000+0x23a000 (GameUI.dll) → pool 0x15e050000 used=0x1628c000/0x23000000 tramp+0x0
+D AC Load module GameUI.dll (gameui.dll-aa60cf3633c99a1a): 71E8C20000
+[23:59:43.289] [INFO] detach-wait: presents=304 running=1 elapsed=30s
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=65 resident=1989MB dbg=DEBUGGED rev=ml525
+[srv-conn-done] dport=443 event=OUT err=0 fd=847 peer=YES path=REAL-kernel-completion rev=ml576
+[ios_audio] ml1230 pacing stream=0x10fe68e00 lead 60 ms: client wrote 10.00 s of audio in 10.01 s (99.9%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[thread-stacks] port=0xd303 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x16bed89e0
+[dns] madeira-bcd end #20 "api.steampowered.com" = 0 after 20 ms (16 result(s))
+[srv-conn-done] dport=443 event=OUT err=0 fd=891 peer=YES path=REAL-kernel-completion rev=ml576
+[srv-conn-done] dport=443 event=OUT err=0 fd=895 peer=YES path=REAL-kernel-completion rev=ml576
+[ios_audio] ml1230 pacing stream=0x10fe68e00 lead 60 ms: client wrote 9.99 s of audio in 10.00 s (99.9%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+00ac:err:module:load_dll [dll-missing] rev=ml336 #12 L"c:\\program files (x86)\\steam\\steamapps\\common\\team fortress 2\\bin\\x64\\haptics.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00ac:err:module:load_dll [dll-missing] rev=ml336 #13 L"haptics.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[footprint] rev=ml1060 fast phys=2530 MB compressed=455 MB internal=2031 MB
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16bed89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=2: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml1060 fast phys=2738 MB compressed=454 MB internal=2058 MB
+[footprint] rev=ml1060 fast phys=2844 MB compressed=454 MB internal=2068 MB
+[footprint] rev=ml1060 fast phys=2959 MB compressed=454 MB internal=2130 MB
+[footprint] rev=ml1060 fast phys=3052 MB compressed=454 MB internal=2172 MB
+[footprint] rev=ml1060 fast phys=3118 MB compressed=454 MB internal=2177 MB
+[ios_audio] ml1230 pacing stream=0x10fe68e00 lead 60 ms: client wrote 10.03 s of audio in 10.00 s (100.3%) over 234 wakes; device short 0.0 ms in 0 of 468 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[spin] ml1140 00:00:08.152 look 1 (cpu): Wine thread 00ac used 98% of a core for 4.1 s with no frame presented and no other Wine thread above 20%
+[spin] ml1140 thread 00ac teb=0x71ffe30000 cpu=97% host pc=0x24ca64574 (FEX code or native) lr=0x11445edf0 sp=0x1276fc940 x23=0x0 | guest RIP exact=0x0 () State.rip=0x0 (frame unreadable)
+[spin] ml1140   RAX=0xc3 RCX=0x2 RDX=0x0 RBX=0x55 RSP=0x1276fc940 RBP=0x1276fd180 RSI=0xbd RDI=0xbe R8=0x1276fcf18 R9=0x0 R10=0x1 R11=0x0 R12=0x10fe16a00 R13=0x5 R14=0x7071dff516 R15=0x115a47000
+[spin] ml1140   x86 code at the guest RIP is unreadable
+[spin] ml1140   return addresses on the x86 stack (a CALL right before them) from RSP=0x1276fc940 (outside the TEB's stack range: the first readable candidate): none in the first 96 qwords
+[spin] ml1140   first stack qwords: 0 0 0 0 0 5800000000000000 0 0
+[window] 0x7048000000..0x7400000000 regions=7575 occupied=9460 MB of 15232 MB free=5778 MB maxhole=5750 MB@0x70814a0000 rev=ml787 (periodic)
+[window] 0x1294a8000..0x7803000000 regions=80737 occupied=464027 MB of 486811 MB free=39216 MB maxhole=16432 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[freeze] alive t+60s beats=2 gaps=0 iter=238 gen=1 threads=70 resident=1988MB dbg=DEBUGGED rev=ml525
+[00:00:13.394] [INFO] detach-wait: presents=304 running=1 elapsed=60s
+[thread-stacks] port=0xd303 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x16bed89e0
+[modmap]   0x71f2620000 +0x210000  WININET.dll
+[ios_audio] ml1230 pacing stream=0x10fe68e00 lead 60 ms: client wrote 9.98 s of audio in 10.01 s (99.7%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[spin] ml677 THREAD "" port=0xb8c3 SPINNING cpu=961 pc=0x24ca648a4 sp=0x1276fc920 lr=0x24ca64890 fp=0x1276fc930 (hits=2 in one 4KB window)
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[rip-profile] ml981 gen=3 threads=1 samples=11 buckets=6 span=0x709ce3fb7a [0x1565f0f80..0x71f3430afa] top: 0x1565f0f80=45% 0x71f3430ac0=18% 0x1565f1c00=9% 0x71f0def7c0=9% 0x71f3430680=9% 0x71f30a26c0=9%
+[cpu-split] ml1123 gen=3 running samples=11: x64 JIT 45%, ARM64EC images 9%, native 45%
+[cpu-split] ml1123 image top (PE address/256): 0x71f536c200=1
+[cpu-split] ml1123 native top: IOKit`?+0=5
+[ios_audio] ml1230 pacing stream=0x10fe68e00 lead 60 ms: client wrote 10.03 s of audio in 10.01 s (100.2%) over 235 wakes; device short 0.0 ms in 0 of 470 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[freeze] alive t+90s beats=3 gaps=0 iter=357 gen=1 threads=71 resident=1883MB dbg=DEBUGGED rev=ml525
+[00:00:43.503] [INFO] detach-wait: presents=304 running=1 elapsed=90s
+[rip-profile] ml981 gen=4 threads=1 samples=10 buckets=5 span=0x26632a0 [0x71f0def7c0..0x71f3452a60] top: 0x71f3452a40=40% 0x71f3430ac0=20% 0x71f30be400=20% 0x71f0def7c0=10% 0x71f3430b00=10%
+E 98 [thr-term] rev=ml435 deinit #8 tid=0x98
+[rip-profile] ml981 gen=5: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+120s beats=4 gaps=0 iter=476 gen=1 threads=68 resident=1888MB dbg=DEBUGGED rev=ml525
+[00:01:13.597] [INFO] detach-wait: presents=304 running=1 elapsed=120s
+[win-pos] #53 hwnd=0x10088 after=0xffffffffffffffff flags=8000182f vis={0,0,1112,832} surface=0x1298b0240 rev=ml505 style=94000000 visible=1 parent=0x10020
+[win-name] #53 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[win-pos] #54 hwnd=0x10088 after=0x0 flags=80001827 vis={0,0,1112,832} surface=0x1298b0240 rev=ml505 style=94000000 visible=1 parent=0x10020
+[win-name] #54 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[win-pos] #55 hwnd=0x10088 after=0xffffffffffffffff flags=8000182f vis={0,0,1112,832} surface=0x1298b0240 rev=ml505 style=94000000 visible=1 parent=0x10020
+[win-name] #55 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[win-pos] #56 hwnd=0x10088 after=0x0 flags=80001827 vis={0,0,1112,832} surface=0x1298b0240 rev=ml505 style=94000000 visible=1 parent=0x10020
+[win-name] #56 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+[win-pos] #57 hwnd=0x10088 after=0xffffffffffffffff flags=80001837 vis={0,0,1112,832} surface=0x1298b0240 rev=ml505 style=94000000 visible=1 parent=0x10020
+[win-name] #57 hwnd=0x10088 class='Valve001' text="Team Fortress 2 - Direct3D 9 - 64 Bit" rev=ml853
+E E8 [thr-term] rev=ml435 deinit #5 tid=0xe8
+E EC [thr-term] rev=ml435 deinit #6 tid=0xec
+[jit-pool] image 0x71ec560000+0x2f000 (vaudio_minimp3.dll) → pool 0x15e28e000 used=0x162c2000/0x23000000 tramp+0x0
+D AC Load module vaudio_minimp3.dll (vaudio_minimp3.dll-b8f81e524060ab8c): 71EC560000
+[dns] madeira-bcd end #25 "api.steampowered.com" = 0 after 25 ms (16 result(s))
+[srv-conn-done] dport=443 event=OUT err=0 fd=765 peer=YES path=REAL-kernel-completion rev=ml576
+[mem-burst] rev=624 +282 MB in 255 ms phys=3774 internal=2151 compressed=605 other=1018 | guest commits since the last sample: n=115, 732 MB, biggest 32 MB tid=00cc | swap backed=0 MB | pool head=354 MB tail=160 MB
+[rip-profile] ml981 gen=6 threads=1 samples=92 buckets=10 span=0x709cb02f4a [0x1565a3d34..0x71f30a6c7e] top: 0x1565a3d00=88% 0x71f1e76c00=2% 0x71f1e78a80=2% 0x71f30a6c40=1% 0x71f1e94bc0=1% 0x71f0dd6b40=1% 0x71f0dde6c0=1% 0x71f0dd9b40=1%
+[freeze] alive t+150s beats=5 gaps=0 iter=595 gen=1 threads=71 resident=2058MB dbg=DEBUGGED rev=ml525
+[00:01:43.645] [INFO] detach-wait: presents=1007 running=1 elapsed=150s
+[freeze] alive t+180s beats=6 gaps=0 iter=714 gen=1 threads=71 resident=2019MB dbg=DEBUGGED rev=ml525
+[00:02:13.712] [INFO] detach-wait: presents=2783 running=1 elapsed=180s
+[rb-tex] madeira-bcd new readback #1: fmt 80 256x256 level 0 (texture 256x256, 1 mips)
+[nls-getptr] type=11 id=42 peb=0x10c3f8000
+[nls-getptr] type=11 id=42 peb=0x10c3f8000
+[nls-getptr] type=11 id=42 peb=0x10c3f8000
+[nls-getptr] type=11 id=42 peb=0x10c3f8000
+[nls-getptr] type=11 id=42 peb=0x10c3f8000
+[nls-getptr] type=11 id=42 peb=0x10c3f8000
+[xp-names] m819203 uses 55% of a core; its stack, innermost first: libsystem_kernel.dylib`__write_nocancel+0x8 <- libsystem_c.dylib`__swrite+0x18 <- libsystem_c.dylib`_swrite+0x6c <- libsystem_c.dylib`__sflush+0xe8 <- libsystem_c.dylib`<redacted>+0x128 <- libsystem_c.dylib`vfprintf_l+0x90 <- libsystem_c.dylib`fprintf+0x44 <- Madeira`ios_dump_all_thread_stacks+0x730 <- Madeira`__winios_ensure_compositor_block_invoke_3+0x1c <- libdispatch.dylib`<redacted>+0x10 <- libdispatch.dylib`<redacted>+0x13c <- libdispatch.dylib`<redacted>+0xa0 <- libdispatch.dylib`<redacted>+0x464 <- libdispatch.dylib`<redacted>+0x280
+[srv-stuck]   h[0]=00000588 obj=0x109eadc00 type=Event raw_obj=0x109eadc00 raw_waiters=0 sync_obj=0x131c3a300 sync_waiters=1 thread_wait=0x1264fcb40 state=LINKED Event manual=1 signaled=0 cell=224
+[srv-stuck]   h[1]=00000578 obj=0x109eaea00 type=Event raw_obj=0x109eaea00 raw_waiters=0 sync_obj=0x131c3a2b0 sync_waiters=1 thread_wait=0x1264fcb40 state=LINKED Event manual=1 signaled=0 cell=221
+[srv-stuck]   h[2]=00000590 obj=0x10c9416c0 type=Event raw_obj=0x10c9416c0 raw_waiters=0 sync_obj=0x131c3a3a0 sync_waiters=1 thread_wait=0x1264fcb40 state=LINKED Event manual=1 signaled=0 cell=226
+[srv-stuck] tid=013c teb=0x7041d10000 age=46864ms op=1 flags=00000002 timeout=-3672580517263 alertable=0 nhandles=1 caller=0x1144d1fa4
+[srv-stuck]   tid=013c suspend=0 rev=ml714
+[srv-stuck]   h[0]=00000408 obj=0x10c94c1c0 type=Event raw_obj=0x10c94c1c0 raw_waiters=0 sync_obj=0x129a88690 sync_waiters=1 thread_wait=0x109c6bf00 state=LINKED Event manual=1 signaled=0 cell=166
+[rb-tex] madeira-bcd new readback #3: fmt 80 512x512 level 0 (texture 512x512, 1 mips)
+00ac:err:module:load_dll [dll-missing] rev=ml336 #14 L"steamwebrtc64.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[jit-pool] image 0x71e8a20000+0x80000 (wlanapi.dll) → pool 0x15e2c0000 used=0x16344000/0x23000000 tramp+0x4000
+D 124 Load module wlanapi.dll (wlanapi.dll-607f56fa80412290): 71E8A20000
+[free-delay] #1024 release of 0x702eb30000+0x160000 held for 2000 ms (22 in flight)
+[steer] #43 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c6d400000
+[steer] #44 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c6fc30000
+[steer] #45 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c71c40000
+[steer] #46 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c73c50000
+[steer] #47 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c83c10000
+[steer] #48 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c85c20000
+[steer] #49 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c87c30000
+[file-census] r624 10s: case-sensitive=1 full-path-tries=10189 full-path-hits=2 component-lookups=96806 shortcut-hits=46270 misses=19973 scans=50536 entries-scanned=325602 us-in-lookup=8396454 (83% of the window) slowest=0.892 ms ... Files (x86)/Steam/steamapps/common/Team Fortress 2/tf/sound
+[file-census] r624 10s: case-sensitive=1 full-path-tries=8564 full-path-hits=1 component-lookups=86687 shortcut-hits=46719 misses=14279 scans=39968 entries-scanned=163959 us-in-lookup=7052777 (70% of the window) slowest=0.641 ms ...am/steamapps/common/Team Fortress 2/tf/custom/workshop/sound
+[file-census] r624 10s: case-sensitive=1 full-path-tries=9550 full-path-hits=0 component-lookups=87432 shortcut-hits=41016 misses=17766 scans=46416 entries-scanned=291712 us-in-lookup=7719803 (77% of the window) slowest=0.565 ms ...:/Program Files (x86)/Steam/steamapps/common/Team Fortress 2
+[jit-pool] image 0x71e8960000+0xc0000 (dsound.dll) → pool 0x15e344000 used=0x16408000/0x23000000 tramp+0x4000
+D AC Load module dsound.dll (dsound.dll-541ca4d6eb8180ce): 71E8960000
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55074 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55075 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55076 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[file-census] r624 10s: case-sensitive=1 full-path-tries=5424 full-path-hits=35 component-lookups=48788 shortcut-hits=22505 misses=10424 scans=26284 entries-scanned=254154 us-in-lookup=4440671 (44% of the window) slowest=1.916 ms ...86)/Steam/steamapps/common/Team Fortress 2/platform/resource
+[mem-burst] rev=624 +257 MB in 254 ms phys=5407 internal=2176 compressed=1432 other=1799 | guest commits since the last sample: n=251, 592 MB, biggest 32 MB tid=00ac | swap backed=0 MB | pool head=356 MB tail=160 MB
+[footprint] rev=ml1060 fast phys=5407 MB compressed=1432 MB internal=2176 MB
+[footprint] rev=ml1060 fast phys=5606 MB compressed=1561 MB internal=2240 MB
+[footprint] rev=ml1060 fast phys=5704 MB compressed=1694 MB internal=2259 MB
+[footprint] rev=ml1060 fast phys=5782 MB compressed=1815 MB internal=2134 MB
+[mem-burst] rev=624 +336 MB in 252 ms phys=5764 internal=1452 compressed=2437 other=1875 | guest commits since the last sample: n=235, 389 MB, biggest 16 MB tid=00b0 | swap backed=0 MB | pool head=356 MB tail=160 MB
+[footprint] rev=ml1060 fast phys=5835 MB compressed=2431 MB internal=1529 MB
+[dns] madeira-bcd begin #31 "avatars.steamstatic.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #31 "avatars.steamstatic.com" = 0 after 11 ms (2 result(s))
+[mem-burst] rev=624 +367 MB in 254 ms phys=5530 internal=1333 compressed=2216 other=1981 | guest commits since the last sample: n=12, 258 MB, biggest 32 MB tid=00cc | swap backed=0 MB | pool head=356 MB tail=160 MB
+[steer] #50 size=0x2010000 reserved_total=256MB armed=va-pressure -> above ceiling 0x7c6d400000
+[mem-burst] rev=624 +372 MB in 251 ms phys=6003 internal=1286 compressed=2713 other=2004 | guest commits since the last sample: n=43, 67 MB, biggest 32 MB tid=00cc | swap backed=0 MB | pool head=356 MB tail=160 MB
+[footprint] rev=ml1060 fast phys=6003 MB compressed=2713 MB internal=1286 MB
+[dns] madeira-bcd begin #32 "images.steamusercontent.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #32 "images.steamusercontent.com" = 0 after 26 ms (4 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55077 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=1093 peer=YES path=REAL-kernel-completion rev=ml576
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55078 dport=80 nb=0 ret=-1 plen=16 rev=ml478
+[file-census] r624 10s: case-sensitive=1 full-path-tries=8667 full-path-hits=144 component-lookups=75134 shortcut-hits=34163 misses=15794 scans=40970 entries-scanned=666793 us-in-lookup=8443514 (84% of the window) slowest=4.557 ms ...es (x86)/Steam/steamapps/common/Team Fortress 2/tf/materials
+warn:  [d3d9-query-stuck] madeira-bcd type=9 began=1 ended=1 event_seq=34970 current_seq=35878 coherent_seq=35877 vis=1 vis_begin=34969 vis_end=34970 vis_issued=34969 polls=1048576 ms_since_issue=4296 (lost: the work it was issued behind has retired, the result never came)
+[mem-burst] rev=624 +379 MB in 542 ms phys=5755 internal=1715 compressed=2105 other=1935 | guest commits since the last sample: n=0, 0 MB, biggest 0 MB tid=00b4 | swap backed=0 MB | pool head=356 MB tail=160 MB
+E 150 [thr-term] rev=ml435 deinit #9 tid=0x150
+[spin] ml1140 00:06:03.099 look 1: x64->EC 9716396/s, 100% of the sampled calls for 4 s go to d3d9.dll+0x633b4 (0x1565d43b4)
+[freeze] alive t+421s beats=14 gaps=0 iter=1666 gen=1 threads=73 resident=1667MB dbg=DEBUGGED rev=ml525
+[00:06:14.463] [INFO] detach-wait: presents=7530 running=1 elapsed=421s
+[window] 0x1294a8000..0x7803000000 regions=90188 occupied=465974 MB of 486811 MB free=37268 MB maxhole=16432 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[dns] madeira-bcd begin #33 "p2p-dxb1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #33 "p2p-dxb1.discovery.steamserver.net" = 0 after 22 ms (4 result(s))
+[dns] madeira-bcd begin #34 "steamcloud-eu-ams.storage.googleapis.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #34 "steamcloud-eu-ams.storage.googleapis.com" = 0 after 18 ms (16 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=55080 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=1096 peer=YES path=REAL-kernel-completion rev=ml576
+E 8C [iOS-xrem] via=section tracker=0x149e19fd8 0x702a480000-0x702a488000
+E 8C [iOS-xrem] via=section tracker=0x149e19fd8 0x702a480000-0x702a488000
+E 8C [iOS-xrem] via=section tracker=0x149e19fd8 0x702a480000-0x702a488000
+E 8C [iOS-xrem] via=section tracker=0x149e19fd8 0x702a480000-0x702a488000
+E 8C [iOS-xrem] via=section tracker=0x149e19fd8 0x702a480000-0x702a488000
+E 8C [iOS-xrem] via=section tracker=0x149e19fd8 0x702a480000-0x702a488000
+[file-census] r624 24s: case-sensitive=1 full-path-tries=246 full-path-hits=29 component-lookups=1982 shortcut-hits=925 misses=434 scans=1057 entries-scanned=6175 us-in-lookup=238629 (0% of the window) slowest=0.483 ms ...osdevices/c:/Program Files (x86)/Steam/appcache/httpcache/d1
+[spin] ml1140 00:06:22.277 look 2: x64->EC 9864917/s, 100% of the sampled calls for 20 s go to d3d9.dll+0x633b4 (0x1565d43b4)
+[spin] ml1140 thread 0148 teb=0x7041c60000 cpu=99% host pc=0x151dbf290 (ARM64EC image copy) lr=0x16362a410 sp=0x70c883fb48 x23=0xffffff8f5e9a43b4 | guest RIP exact=0x0 (hostPC outside block) State.rip=0x1565d43b4
+[spin] ml1140   RAX=0x1566fb838 RCX=0x707ba49970 RDX=0x70c883fbd0 RBX=0x707ba49970 RSP=0x70c883fb48 RBP=0x1 RSI=0x0 RDI=0x0 R8=0x4 R9=0x1 R10=0xa0000 R11=0x70c883fbb8 R12=0x0 R13=0x1 R14=0x71f1f55470 R15=0x0
+[spin] ml1140   x86 code from RIP-32 (RIP is byte 32): 61 3e 40 b9 00 00 08 cb 92 98 fe 97 7f 2a 00 f9 fe 07 40 f9 f3 07 41 f8 c0 03 5f d6 f9 f7 10 00 ff 83 05 d1 f3 53 12 a9 f5 5b 13 a9 f9 6b 14 a9 fb 7b 15 a9 e8 08 00 f0 f4 03 02 2a f5 03 01 aa 08 9d 40 f9 f3 03 00 aa 08 01 40 39 1f 05 00 71 41 02 00 54 e8 16 00 b0 6a 97 0c 14 08 55 43 b9 28 79 68 f8 08 01 40 91 08 05 40 f9 48 32 00 b4 09 49 43 b9 29 05 00 11 09 49 03 b9 e8 08 00 f0
+[spin] ml1140   return addresses on the x86 stack (a CALL right before them) from RSP=0x70c883fb48: sp+0x0=shaderapidx9.dll+0x1d660(call indirect) sp+0x30=materialsystem.dll+0x16c01(call indirect) sp+0x40=materialsystem.dll+0x2a294(call rel32) sp+0x70=materialsystem.dll+0x4da66(call indirect) sp+0xa0=materialsystem.dll+0x2ac5d(call indirect) sp+0x100=materialsystem.dll+0x2b9c4(call rel32) sp+0x130=materialsystem.dll+0x1e7fe(call rel32) sp+0x1d0=materialsystem.dll+0x147a1(call indirect) sp+0x200=vstdlib.dll+0x88e8(call indirect) sp+0x2b0=vstdlib.dll+0x97d3(call rel32)
+[spin] ml1140   first stack qwords: 71f0ddd660 0 0 0 0 71f1f52950 71f1e76c01 703bf67a48
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[rip-profile] ml981 gen=19 threads=1 samples=200 buckets=2 span=0x709a8092ac [0x1565d43b4..0x71f0ddd660] top: 0x1565d4380=95% 0x71f0ddd640=5%
+[spin] ml677 THREAD "" port=0x16d03 SPINNING cpu=997 pc=0x151dbf27c sp=0x70c883fb48 lr=0x16362a410 fp=0x1 (hits=2 in one 4KB window)
+[spin]    0x151dbf2bc: 913c0210 910003f7 d3504ef7 8b171a11 91010231 d2800804 f824023f 91310211
+[spin]    0x151dbf2dc: d2800024 f8240237 92402ef7 91320211 f8377a29 f947fb91 3900023f b945eb91
+[spin]    0x151dbf2fc: 35000f91 f9480390 b40000d0 f9400217 cb170137 f9400a04 eb0402ff 54000c43
+[spin]    0x151dbf31c: f9480790 b40000d0 f9400617 cb170137 f9400a04 eb0402ff 54000ba3 f00015d1
+[spin]    0x151dbf33c: b948aa31 f0001590 91226210 8b111610 34000151 d1008210 51000631 f9400217
+[spin]    0x151dbf35c: cb170137 f9400a04 eb0402ff 54ffff22 f9080390 1400004c f00015d1 b948aa31
+[freeze] alive t+451s beats=15 gaps=0 iter=1785 gen=1 threads=72 resident=1690MB dbg=DEBUGGED rev=ml525
+[00:06:44.533] [INFO] detach-wait: presents=7530 running=1 elapsed=451s
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[rip-profile] ml981 gen=20 threads=1 samples=200 buckets=2 span=0x709a8092ac [0x1565d43b4..0x71f0ddd660] top: 0x1565d4380=95% 0x71f0ddd640=5%
+E 14C [thr-term] rev=ml435 deinit #10 tid=0x14c
+[freeze] alive t+481s beats=16 gaps=0 iter=1904 gen=1 threads=70 resident=1694MB dbg=DEBUGGED rev=ml525
+[00:07:14.623] [INFO] detach-wait: presents=7530 running=1 elapsed=481s
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[window] 0x7048000000..0x7400000000 regions=12681 occupied=10921 MB of 15232 MB free=4317 MB maxhole=3171 MB@0x7122590000 rev=ml787 (periodic)
+[window] 0x1294a8000..0x7803000000 regions=90226 occupied=465972 MB of 486811 MB free=37270 MB maxhole=16432 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 1878 MB in 475 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +2352 MB, largest free gap 14032 MB
+[dns] madeira-bcd begin #35 "p2p-dxb1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #35 "p2p-dxb1.discovery.steamserver.net" = 0 after 1 ms (4 result(s))
+[rip-profile] ml981 gen=21 threads=1 samples=200 buckets=2 span=0x709a8092ac [0x1565d43b4..0x71f0ddd660] top: 0x1565d4380=97% 0x71f0ddd640=2%
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16bed89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[freeze] alive t+511s beats=17 gaps=0 iter=2023 gen=1 threads=69 resident=1694MB dbg=DEBUGGED rev=ml525
+[00:07:44.710] [INFO] detach-wait: presents=7530 running=1 elapsed=511s
+[rip-profile] ml981 gen=22 threads=1 samples=200 buckets=2 span=0x709a8092ac [0x1565d43b4..0x71f0ddd660] top: 0x1565d4380=95% 0x71f0ddd640=4%
+[thread-stacks] port=0xd303 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x16bed89e0
+[ios_audio] ml1230 pacing stream=0x10cbc6000 lead 60 ms: client wrote 10.02 s of audio in 10.00 s (100.2%) over 234 wakes; device short 0.0 ms in 0 of 468 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16bed89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[ios_audio] ml1230 pacing stream=0x10cbc6000 lead 60 ms: client wrote 9.99 s of audio in 10.01 s (99.8%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[rip-profile] ml981 gen=23 threads=1 samples=200 buckets=2 span=0x709a8092ac [0x1565d43b4..0x71f0ddd660] top: 0x1565d4380=96% 0x71f0ddd640=4%
+[cpu-split] ml1123 gen=23 running samples=200: x64 JIT 5%, ARM64EC images 95%, native 0%
+[cpu-split] ml1123 image top (PE address/256): 0x71f536c200=110 0x71f56f1a00=21 0x71f536c400=11 0x71f0a93d00=6 0x71f0b6ff00=5 0x71f56d6300=5 0x71f0a93b00=4 0x71f0a35e00=4 0x71f5086600=4 0x71f0a93800=3 0x71f0a93700=3 0x71f0a39500=2 0x71f0a93400=2 0x71f0a93900=2
+[cpu-split] ml1123 native top:
+[thread-stacks] port=0xd303 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x16bed89e0
+[freeze] alive t+541s beats=18 gaps=0 iter=2142 gen=1 threads=76 resident=1696MB dbg=DEBUGGED rev=ml525
+[00:08:14.811] [INFO] detach-wait: presents=7530 running=1 elapsed=541s
+[dns] madeira-bcd begin #36 "p2p-dxb1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #36 "p2p-dxb1.discovery.steamserver.net" = 0 after 21 ms (4 result(s))
+[window] 0x7048000000..0x7400000000 regions=12681 occupied=10921 MB of 15232 MB free=4317 MB maxhole=3171 MB@0x7122590000 rev=ml787 (periodic)
+[window] 0x1294a8000..0x7803000000 regions=90175 occupied=465974 MB of 486811 MB free=37269 MB maxhole=16432 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[ios_audio] ml1230 pacing stream=0x10cbc6000 lead 60 ms: client wrote 10.02 s of audio in 10.01 s (100.1%) over 235 wakes; device short 0.0 ms in 0 of 470 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[frontend] graceful close requested
+[ios_audio] ml1230 pacing stream=0x10cbc6000 lead 60 ms: client wrote 9.99 s of audio in 10.01 s (99.8%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x1108e0000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16bed89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b1 "" teb=0x7041c60000 cpu=99% RUN pc=0x151dbf290 lr=0x16362a410 sp=0x70c883fb48 NATIVE (unresolved: hostPC outside block) sp-cand=[ shaderapidx9.dll+0x1d660 materialsystem.dll+0xf2950 materialsystem.dll+0x16c01 materialsystem.dll+0x2a294 materialsystem.dll+0x107430 materialsystem.dll+0x4da66 materialsystem.dll+0xf2950 materialsystem.dll+0x2ac5d materialsystem.dll+0xf50f8 materialsystem.dll+0xf50f8 materialsystem.dll+0x2b9c4 materialsystem.dll+0xf50f8 ]
+[thread-sample] ml876 modmap peb=0x10c3f8000 modules=107 first=tf_win64.exe@0x110950000
+[thread-sample] ml876 b2 "" teb=0x7041c60000 cpu=98% RUN pc=0x151dbf290 lr=0x16362a410 sp=0x70c883fb48 NATIVE (unresolved: hostPC outside block) sp-cand=[ shaderapidx9.dll+0x1d660 materialsystem.dll+0xf2950 materialsystem.dll+0x16c01 materialsystem.dll+0x2a294 materialsystem.dll+0x107430 materialsystem.dll+0x4da66 materialsystem.dll+0xf2950 materialsystem.dll+0x2ac5d materialsystem.dll+0xf50f8 materialsystem.dll+0xf50f8 materialsystem.dll+0x2b9c4 materialsystem.dll+0xf50f8 ]
+[thread-sample] ml876 modmap peb=0x10c3f8000 modules=107 first=tf_win64.exe@0x110950000
+[thread-sample] ml876 b3 "" teb=0x7041c60000 cpu=98% RUN pc=0x151dbf4a8 lr=0x16362a410 sp=0x70c883fb48 NATIVE (unresolved: hostPC outside block) sp-cand=[ shaderapidx9.dll+0x1d660 materialsystem.dll+0xf2950 materialsystem.dll+0x16c01 materialsystem.dll+0x2a294 materialsystem.dll+0x107430 materialsystem.dll+0x4da66 materialsystem.dll+0xf2950 materialsystem.dll+0x2ac5d materialsystem.dll+0xf50f8 materialsystem.dll+0xf50f8 materialsystem.dll+0x2b9c4 materialsystem.dll+0xf50f8 ]
+[thread-sample] ml876 burst done
+[thread-stacks] port=0xd303 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x16bed89e0
+[thread-stacks] port=0x1d0b3 "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=0 x8=0x1 x18=0x0 sp=0x16c302b40
+[thread-stacks] port=0x1d3eb "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x177f6efc0
+[thread-stacks] port=0x1721b "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x17c042fc0
+[thread-stacks]   bt[0] libsystem_pthread.dylib`start_wqthread+0x8
+[thread-stacks] port=0x177a7 "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x16bab2fc0
+[thread-stacks]   bt[0] libsystem_pthread.dylib`start_wqthread+0x8
+[thread-stacks] port=0x1d823 "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x16c1eafc0
+[thread-stacks]   bt[0] libsystem_pthread.dylib`start_wqthread+0x8
+[thread-stacks] port=0x1d9c3 "" pc=?`?+0x0 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x0
+[rip-profile] ml981 gen=24 threads=1 samples=200 buckets=2 span=0x709a8092ac [0x1565d43b4..0x71f0ddd660] top: 0x1565d4380=96% 0x71f0ddd640=3%
+[rip-profile] ml1111 RUNNING samples=200 (100% of all) guest top: 0x1565d4380=96% 0x71f0ddd640=3%
+[rip-profile] ml1111 RUNNING in native callees=200 (100% of running) host pc top: 0x151dbf280=38% 0x151bd9ac0=15% 0x151dbf240=14% 0x151dbf480=4% 0x156576e80=2% 0x1565d4dc0=2% 0x151bbe340=2% 0x1565d4d80=1% 0x16362a3c0=1% 0x1565d4cc0=1%
+[cpu-split] ml1123 gen=24 running samples=200: x64 JIT 4%, ARM64EC images 96%, native 0%
+[cpu-split] ml1123 image top (PE address/256): 0x71f536c200=105 0x71f56f1a00=30 0x71f0a93d00=9 0x71f536c400=9 0x71f56d6300=6 0x71f0a35e00=4 0x71f0a93800=3 0x71f0a93c00=3 0x71f5086600=3 0x71f0a93300=3 0x71f0b6ff00=2 0x71f0adee00=2 0x71f0a39500=2 0x71f0a93b00=2
+[cpu-split] ml1123 native top:
+[ios_audio] ml1230 pacing stream=0x10cbc6000 lead 60 ms: client wrote 10.02 s of audio in 10.01 s (100.1%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[footprint] rev=ml358 phys=5642 MB (peak 5857) internal=1648 MB compressed=2112 MB external=45 MB reusable=1 MB (cycle=282)
+[footprint] rev=ml358 phys=5642 MB (peak 5857) internal=1648 MB compressed=2112 MB external=45 MB reusable=1 MB (cycle=283)
+[freeze] alive t+571s beats=19 gaps=0 iter=2261 gen=1 threads=72 resident=1695MB dbg=DEBUGGED rev=ml525
+[00:08:44.907] [INFO] detach-wait: presents=7530 running=1 elapsed=571s
+[footprint] rev=ml358 phys=5642 MB (peak 5857) internal=1648 MB compressed=2112 MB external=45 MB reusable=1 MB (cycle=284)
+[xp-api-top] 00:08:45.770 4096 samples: d3d9.dll+0x633b4=9825627/s ws2_32.dll+0x1f1dc=4800/s
+[xp-api-top] 00:08:46.968 4096 samples: d3d9.dll+0x633b4=9747407/s ws2_32.dll+0x1f1dc=4763/s ntdll.dll+0x6784c=2381/s
+[footprint] rev=ml358 phys=5643 MB (peak 5857) internal=1649 MB compressed=2112 MB external=45 MB reusable=1 MB (cycle=285)
+[xp-api-top] 00:08:48.248 4096 samples: d3d9.dll+0x633b4=9879231/s
+[frontend] graceful close requested
+[footprint] rev=ml358 phys=5642 MB (peak 5857) internal=1648 MB compressed=2112 MB external=45 MB reusable=1 MB (cycle=286)
+[xp-api-top] 00:08:49.483 4096 samples: d3d9.dll+0x633b4=9801767/s kernel32.dll+0x26678=2394/s ntdll.dll+0x71aac=2394/s
+[ios_audio] ml1230 pacing stream=0x10cbc6000 lead 60 ms: client wrote 10.03 s of audio in 10.01 s (100.2%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[xp-api-top] 00:08:50.687 4096 samples: d3d9.dll+0x633b4=9832442/s xaudio2_7.dll+0x2f044=2401/s
+[xp] 00:08:51.284 +577.75 dt=276 cpu=284 (thr 284) P=283 E=2 run=280 pgw=0.0 GHz P=4.01 E=1.46 Minst=6587 IPC=5.80 mJ=1373 pin=0 rdKB=0 fpMB=5642
+[footprint] rev=ml358 phys=5642 MB (peak 5857) internal=1648 MB compressed=2112 MB external=45 MB reusable=1 MB (cycle=287)
+[xp] 00:08:51.583 +578.05 dt=300 cpu=309 (thr 309) P=307 E=2 run=313 pgw=0.0 GHz P=4.00 E=1.45 Minst=7157 IPC=5.80 mJ=1526 pin=0 rdKB=0 fpMB=5642
+[xp] 00:08:51.892 +578.35 dt=299 cpu=322 (thr 321) P=319 E=3 run=332 pgw=0.1 GHz P=3.99 E=2.12 Minst=7353 IPC=5.76 mJ=1588 pin=1 rdKB=16 fpMB=5642
+[xp-api-top] 00:08:51.892 4096 samples: d3d9.dll+0x633b4=9967764/s
+[hwinput] keyboard focus: elsewhere (app inactive)
+[xp] 00:08:52.196 +578.66 dt=314 cpu=342 (thr 341) P=313 E=28 run=363 pgw=32.5 GHz P=3.94 E=2.79 Minst=6915 IPC=5.27 mJ=1477 pin=442 rdKB=11648 fpMB=5642
+[xp] 00:08:52.479 +578.95 dt=284 cpu=295 (thr 295) P=290 E=5 run=298 pgw=0.8 GHz P=3.94 E=2.80 Minst=6515 IPC=5.64 mJ=1386 pin=7 rdKB=576 fpMB=5642
+[xp] 00:08:52.799 +579.27 dt=320 cpu=329 (thr 329) P=327 E=2 run=332 pgw=0.0 GHz P=4.00 E=2.12 Minst=7551 IPC=5.75 mJ=1613 pin=0 rdKB=0 fpMB=5642
+[00:08:53.068] [INFO] [session] length=580s partial=1 play=390s frames=7523 avg=52.8 low1=24.1 low01=2.7 worst=96137ms stalls=6/248s peak=6083MB limit=8191MB thermal=nominal lpm=0 res=1112x832 cap=60 game=Team Fortress 2
+[srv-queues] tid=002c wake=00000000/00000000 chg=00000000/00001cff send_pend=0 post=0 recv_in_prog=0
+[srv-queues] tid=0030 wake=00000000/00000000 chg=00000000/00000000 send_pend=0 post=0 recv_in_prog=0
+[srv-queues] tid=0050 wake=00000000/00000000 chg=00000000/00000000 send_pend=0 post=0 recv_in_prog=0
+[srv-queues] tid=00ac wake=00000407/00000000 chg=00000407/00000000 send_pend=0 post=0 recv_in_prog=0
+[srv-queues] tid=00c0 wake=00000000/00000000 chg=00000000/00001cff send_pend=0 post=0 recv_in_prog=0
+[srv-queues] tid=00c4 wake=00000000/00000000 chg=00000000/00001cff send_pend=0 post=0 recv_in_prog=0

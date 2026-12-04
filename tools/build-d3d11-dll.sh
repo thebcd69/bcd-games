@@ -164,6 +164,7 @@ BCD_PATCHES=("patch-dxmt-copy-structure-count.py" "[copy-structure-count] skippe
              "patch-dxmt-d11-swapchain-rotation.py" "[swapchain-rotation] madeira-bcd: SetRotation("
              "patch-dxmt-x64-swapchain-entry.py" "[graphics-entry] x64 patchable D3D11 swapchain methods enabled (PE entries)"
              "patch-dxmt-texture-limit.py" "[dxmt-tex-limit] CreateTexture2D refused "
+             "patch-dxmt-internal-texture-limit.py" "[dxmt-tex-limit] internal 2D texture refused "
              "patch-dxmt-layer-format.py" "[layer-format] madeira-bcd: back buffer format "
              "patch-dxmt-view-private-ref.py" "[view-ref] madeira-bcd #"
              "patch-dxmt-lsfg.py" "[lsfg] madeira-bcd "

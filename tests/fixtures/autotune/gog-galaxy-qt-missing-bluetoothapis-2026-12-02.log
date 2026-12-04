@@ -1,0 +1,276 @@
+[00:51:12.962] [INFO] Checking entitlements...
+[00:51:12.963] [INFO] [build] v0.1.724 (724)
+[00:51:12.963] [INFO] [device] model=iPhone15,2 idiom=phone os=iOS Version 27.0 (Build 24A437) ram=5663MB available=4072MB cores=6
+[00:51:12.964] [INFO] [device] address-map=[0x1006ec000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[00:51:12.964] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=5d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[00:51:12.977] [INFO] [device] settings: low-power=0 thermal=fair screen=1179x2556@3.0x max-fps=120 utc-offset=+01:00 free-disk=19GB stikdebug-url=0
+[00:51:12.982] [INFO] [device] gpu="Apple A16 GPU" family=apple8 argument-buffers=tier2 mesh=1 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[00:57:52.698] [INFO] [bcd-ui] play local
+[00:57:52.706] [INFO] Requesting JIT with Built-in StikJIT...
+[00:57:55.315] [INFO] [autotune] GOG Galaxy: this session adds pool-window-cut = 1
+[00:57:55.318] [INFO] [bcd] library launch GalaxyClient.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[00:57:55.483] [INFO] Running full Wine sequence...
+[00:57:55.484] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x1006ec000,0x8000000000) 512GB available=4046MB low-power=0 thermal=nominal
+[00:57:55.485] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 pool-window-cut=1
+[00:57:55.485] [INFO] [launch-step] d3d9-x64 begin
+[00:57:55.486] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/D3D12/D3D9
+[00:57:55.486] [INFO] [launch-step] game-setup begin
+[00:57:55.487] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[00:57:55.492] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[00:57:55.492] [INFO] Allocating 896MB JIT pool via debugger...
+[00:57:55.493] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[00:57:55.493] [INFO] [jit-debugger] attached=1 at the pool request
+[00:57:55.493] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=0
+[00:57:55.494] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[00:57:55.495] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[00:57:55.495] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[00:57:56.636] [INFO] [jit-pool] request A answered after 1140 ms
+[00:57:56.636] [INFO] RX pool at 0x148000000
+[00:57:56.658] [OK] JIT pool ready (debugger still attached).
+[00:57:56.659] [INFO] BRK suspension lasted 1.17s
+[00:57:56.661] [INFO] Detaching debugger...
+[00:57:56.666] [OK] Debugger detached.
+[00:57:56.668] [OK] [early-detach] rev=ml524 took 7 ms
+[00:57:57.490] [INFO] [session] length=2s partial=1 play=0s frames=0 stalls=0/0s peak=675MB limit=4095MB thermal=nominal lpm=0 api=D3D11/D3D12/D3D9/64 res=1424x656 cap=60 game=GOG Galaxy
+[00:57:57.564] [INFO] Starting wineserver...
+[phase] wine-start             t+  2.127s rev=ml526
+[00:57:57.620] [wineserver] send_client_fd: fd=38 handle=0x3a2 msg_fd_unix=35 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   pool-window-cut = 1
+[WineProc] Target exe: C:\Program Files\GOG Galaxy\GalaxyClient.exe (bundle=arm64ec-windows)
+[hwinput] keyboard focus: program (app active)
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[00:57:58.067] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=36 reply=41/42 wait=43/44 rev=ml586
+[00:57:58.067] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=36 reply=41/42 wait=43/44 rev=ml586
+[Wine init_process] reply_pipe=42, sending init_first_thread...
+[00:57:58.067] [Wine init_process] reply_pipe=42, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=3409 MB + phys_footprint=686 MB = 4096 MB (hw.memsize says 5663 MB)
+ml992: clamping reported physical memory 5663 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+ml985: preferred base 0x140000000+0xeed000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0xef0000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0xef4000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x119300000+0xeed000 (?) → pool 0x148006000 used=0xefa000/0x27000000 tramp+0x0
+[copy-verify] ?: OK, 586 .text pages executable (copy @0x148006000)
+ml957: ? backing 0x119300000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[window] 0x7048000000..0x7400000000 regions=79 occupied=8211 MB of 15232 MB free=7020 MB maxhole=7020 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x148ef8000 used=0x1030000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x148ef8000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[x64-data-imp] ml1245 importer pe=0x119300000 IAT window 0x119c29000+0x3f48: 1976 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x119300000 IAT window 0x119c29000+0x3f48: 1976 slot(s), 0 data import(s) bound
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[window] 0x16fda4000..0x7817000000 regions=40062 occupied=461457 MB of 486002 MB free=41297 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x149033000 used=0x145f000/0x27000000 tramp+0x4000
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x149033000)
+[footprint] rev=ml358 phys=722 MB (peak 722) internal=569 MB compressed=154 MB external=80 MB reusable=7 MB (cycle=1)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x14945c000 used=0x1590000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x14945c000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x149590000 used=0x1658000/0x27000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x149590000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x149658000 used=0x1958000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x149658000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000014940BB88 log=000000014940AB50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 5663 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 5663 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module GalaxyClient.exe (galaxyclient.exe-48f510e1142fbfd1): 119300000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[free-delay] #1 release of 0x7028030000+0x100000 held for 2000 ms (1 in flight)
+E 24 [iOS-xrem] via=aligned #1 tracker=0x149401fd8 0x7028030000-0x7028130000
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module PocoDataSQLite.dll (pocodatasqlite.dll-59f4438ab2f31fde): 71FE2F0000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x7028180000-0x70283a6000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x7028180000-0x702838f000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x7028180000-0x702829d000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x7028180000-0x7028225000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x7028180000-0x70281a1000
+D 24 Load module PocoData.dll (pocodata.dll-6e0d8d550159bf0e): 71FE0C0000
+D 24 Load module PocoFoundation.dll (pocofoundation.dll-1f6e0c66a07a98b7): 71FDEA0000
+D 24 Load module pcre2-8.dll (pcre2-8.dll-10701b124b0179e6): 71FDDF0000
+[x64-data-imp] ml1245 importer pe=0x71fddf0000 IAT window 0x71fde93000+0x3f0: 61 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fddf0000 IAT window 0x71fde93000+0x3f0: 61 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fddf0000 IAT window 0x71fde93000+0x3f0: 61 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fddf0000 IAT window 0x71fde93000+0x3f0: 61 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fdea0000 IAT window 0x71fe0a6000+0xf70: 280 slot(s), 2 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fe0c0000 IAT window 0x71fe2d9000+0x1000: 357 slot(s), 2 data import(s) bound
+[copy-verify] sqlite.dll: OK, 55 .text pages executable (copy @0x14a551000)
+[copy-verify] PocoJSON.dll: OK, 15 .text pages executable (copy @0x14a675000)
+[x64-data-imp] ml1245 importer pe=0x71fd5e0000 IAT window 0x71fd63b000+0xcc8: 261 slot(s), 1 data import(s) bound
+[copy-verify] PocoNet.dll: OK, 56 .text pages executable (copy @0x14a6dc000)
+[copy-verify] mswsock.dll: OK, 1 .text pages executable (copy @0x14a858000)
+[copy-verify] mpr.dll: OK, 3 .text pages executable (copy @0x14c2f4000)
+[x64-data-imp] ml1245 importer pe=0x71fb9c0000 IAT window 0x71fbd6a000+0xd08: 390 slot(s), 1 data import(s) bound
+[xp] 00:57:58.712 +0.56 dt=257 cpu=183 (thr 183) P=182 E=1 run=187 pgw=70.9 GHz P=3.42 E=1.62 Minst=2274 IPC=3.64 mJ=436 pin=1368 rdKB=41824 fpMB=820
+D 24 Load module d3d11.dll (d3d11.dll-8ad678a9894b5214): 71F9470000
+ml985: map_image_view size=0x92cc000 base=0x6fffefd10000 info_base=0x180000000 map_addr=0x6fffefd10000 flags=0x4 charact=0x2022 limits=0x10000..0x73fffeffff
+[xp] 00:57:58.998 +0.85 dt=286 cpu=177 (thr 177) P=175 E=1 run=184 pgw=80.4 GHz P=3.41 E=1.60 Minst=1835 IPC=3.06 mJ=367 pin=489 rdKB=178524 fpMB=1006
+[copy-verify] setupapi.dll: OK, 14 .text pages executable (copy @0x158f9c000)
+[xp] 00:57:59.266 +1.12 dt=269 cpu=243 (thr 242) P=241 E=2 run=254 pgw=17.1 GHz P=3.43 E=1.83 Minst=1929 IPC=2.33 mJ=397 pin=229 rdKB=3924 fpMB=1030
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"bluetoothapis.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library bluetoothapis.dll (which is needed by L"C:\\windows\\system32\\bthprops.cpl") not found
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"bthprops.cpl" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library bthprops.cpl (which is needed by L"C:\\Program Files\\GOG Galaxy\\Qt6WebEngineCore.dll") not found
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"Qt6WebEngineCore.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library Qt6WebEngineCore.dll (which is needed by L"C:\\Program Files\\GOG Galaxy\\Qt6WebEngineWidgets.dll") not found
+0024:err:module:load_dll [dll-missing] rev=ml336 #4 L"Qt6WebEngineWidgets.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library Qt6WebEngineWidgets.dll (which is needed by L"C:\\Program Files\\GOG Galaxy\\GalaxyClient.exe") not found
+ml985: map_image_view size=0x92cc000 base=0x6fffefd10000 info_base=0x180000000 map_addr=0x6fffefd10000 flags=0x4 charact=0x2022 limits=0x10000..0x73fffeffff
+[xp] 00:57:59.521 +1.37 dt=255 cpu=188 (thr 188) P=187 E=1 run=192 pgw=49.0 GHz P=3.43 E=1.69 Minst=2562 IPC=3.98 mJ=433 pin=885 rdKB=15420 fpMB=1209
+[valloc] ml959 # base=0x7c02dd0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c02dd0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x7c02de0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c02de0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x7c02df0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c02df0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x7c02e00000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c02e00000 zero_bits=0x0 limit=0x0
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x70283b0000-0x70283ee000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x70283b0000-0x7028591000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x70283b0000-0x7028463000
+0024:err:module:load_dll [dll-missing] rev=ml336 #5 L"bluetoothapis.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library bluetoothapis.dll (which is needed by L"C:\\windows\\system32\\bthprops.cpl") not found
+0024:err:module:load_dll [dll-missing] rev=ml336 #6 L"bthprops.cpl" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library bthprops.cpl (which is needed by L"C:\\Program Files\\GOG Galaxy\\Qt6WebEngineCore.dll") not found
+0024:err:module:load_dll [dll-missing] rev=ml336 #7 L"Qt6WebEngineCore.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library Qt6WebEngineCore.dll (which is needed by L"C:\\Program Files\\GOG Galaxy\\GalaxyClient.exe") not found
+[jit-pool] image 0x71e48a0000+0x2f000 (xdelta3.dll) → pool 0x16349d000 used=0x1b4d1000/0x27000000 tramp+0x0
+D 24 Load module xdelta3.dll (xdelta3.dll-1858bc457b767176): 71E48A0000
+[jit-pool] image 0x71e4340000+0x55c000 (mfc140u.dll) → pool 0x1634d3000 used=0x1ba33000/0x27000000 tramp+0x0
+D 24 Load module mfc140u.dll (mfc140u.dll-d73c834e13b27fbf): 71E4340000
+[valloc] ml959 # base=0x7c02e10000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c02e10000 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x7c02e20000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c02e20000 zero_bits=0x0 limit=0x0
+[jit-pool] image 0x71e4320000+0x14000 (MSVCP140_ATOMIC_WAIT.dll) → pool 0x163a30000 used=0x1ba44000/0x27000000 tramp+0x0
+D 24 Load module MSVCP140_ATOMIC_WAIT.dll (msvcp140_atomic_wait.dll-204ef95959e7b7e2): 71E4320000
+[jit-pool] image 0x71e4280000+0xa0000 (wintrust.dll) → pool 0x163a44000 used=0x1bae8000/0x27000000 tramp+0x4000
+D 24 Load module WINTRUST.dll (wintrust.dll-f4c54b53ba879395): 71E4280000
+[jit-pool] image 0x71e3f20000+0x351000 (libcrypto-1_1-x64.dll) → pool 0x163ae8000 used=0x1be3c000/0x27000000 tramp+0x0
+[xp] 00:57:59.820 +1.67 dt=299 cpu=289 (thr 289) P=288 E=1 run=291 pgw=5.5 GHz P=3.44 E=1.88 Minst=3471 IPC=3.50 mJ=585 pin=37 rdKB=9684 fpMB=1220
+D 24 Load module libcrypto-1_1-x64.dll (libcrypto-1_1-x64.dll-8f29a43a4dd0e965): 71E3F20000
+[jit-pool] image 0x71e3ec0000+0x52000 (PocoZip.dll) → pool 0x163e3f000 used=0x1be97000/0x27000000 tramp+0x0
+D 24 Load module PocoZip.dll (pocozip.dll-04ef29bba16eb1a7): 71E3EC0000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x70283b0000-0x70285bf000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x70283b0000-0x7028455000
+E 24 [iOS-xrem] via=section tracker=0x149401fd8 0x70283b0000-0x70283d1000
+0024:err:module:loader_init Importing dlls for L"C:\\Program Files\\GOG Galaxy\\GalaxyClient.exe" failed, status c0000135
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000135) syscalls=0 unix_calls=1285
+[term-stack] rip=0 stack=[71fe360000..71fe3a0000]
+[term-stack] g0-7: 0 0 0 0 0 0 0 0
+[term-stack] g8-15: 0 0 0 0 0 0 0 0
+[unwind] term ml661 begin rip=0 rsp=0 window=[0..800000) max=32
+[unwind] term ml661 #00 pc=0 rsp=0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] no readable stack candidate produced hits
+[Wine ntdll/server] process_exit_wrapper(-1073741515)
+[WineProc] Wine exited with code -1073741515 (caught by longjmp)
+[WineProc] stopping wineserver...
+[00:57:59.984] [INFO] [session] length=4s play=0s frames=0 stalls=0/0s peak=1333MB limit=4095MB thermal=nominal lpm=0 api=D3D11/D3D12/D3D9/64 res=1424x656 cap=60 game=GOG Galaxy
+[00:57:59.992] [INFO] [exit-report] status=0xc0000135
+[frontend] returned to library
+[xp] 00:58:00.145 +1.99 dt=320 cpu=293 (thr 255) P=164 E=128 run=426 pgw=33.8 GHz P=3.01 E=2.01 Minst=2287 IPC=3.04 mJ=329 pin=282 rdKB=6836 fpMB=1228
+[footprint] rev=ml358 phys=1574 MB (peak 1574) internal=1378 MB compressed=197 MB external=134 MB reusable=2 MB (cycle=2)
+[footprint] rev=ml1060 fast phys=1574 MB compressed=217 MB internal=1358 MB
+[00:58:01.401] [INFO] [autotune] GOG Galaxy: crashed at stage 2 after 4 s; matched ; status stuck; next nothing; kept pool-window-cut = 1; read bcd-log.txt (2895 lines)
+[00:58:01.906] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=1578 MB (peak 1578) internal=1352 MB compressed=228 MB external=134 MB reusable=2 MB (cycle=3)
+[footprint] rev=ml358 phys=1578 MB (peak 1578) internal=1349 MB compressed=227 MB external=134 MB reusable=2 MB (cycle=4)
+[hwinput] keyboard focus: elsewhere (app inactive)
+[hwinput] mouse focus: elsewhere (app inactive)
+[footprint] rev=ml358 phys=1578 MB (peak 1578) internal=1346 MB compressed=230 MB external=134 MB reusable=2 MB (cycle=5)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% RUN pc=UIKitCore`<redacted>+0x0 lr=UIKitCore`<redacted>+0x24 sp=0x16f70c6b0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16f93eac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16f8b0c90 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[footprint] rev=ml358 phys=1434 MB (peak 1578) internal=978 MB compressed=453 MB external=114 MB reusable=0 MB (cycle=6)
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+30s beats=1 gaps=1 iter=71 gen=1 threads=23 resident=1054MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=2: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+60s beats=2 gaps=1 iter=190 gen=1 threads=13 resident=1053MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=3: no guest threads found (no plausible RIP at x28+0x18)
+[window] 0x7048000000..0x7400000000 regions=584 occupied=8640 MB of 15232 MB free=6591 MB maxhole=6590 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x16fda4000..0x7817000000 regions=40593 occupied=461893 MB of 486002 MB free=40860 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 42 MB in 13 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +48 MB, largest free gap 16336 MB
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=4: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+90s beats=3 gaps=1 iter=308 gen=1 threads=13 resident=1053MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=5: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+120s beats=4 gaps=1 iter=426 gen=1 threads=14 resident=1056MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=6: no guest threads found (no plausible RIP at x28+0x18)
+[window] 0x7048000000..0x7400000000 regions=584 occupied=8640 MB of 15232 MB free=6591 MB maxhole=6590 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x16fda4000..0x7817000000 regions=40591 occupied=461892 MB of 486002 MB free=40861 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[freeze] alive t+150s beats=5 gaps=1 iter=544 gen=1 threads=14 resident=1056MB dbg=DEBUGGED rev=ml525
+[freeze] alive t+180s beats=6 gaps=1 iter=662 gen=1 threads=14 resident=1057MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml1060 fast phys=1591 MB compressed=591 MB internal=998 MB
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[window] 0x7048000000..0x7400000000 regions=584 occupied=8640 MB of 15232 MB free=6591 MB maxhole=6590 MB@0x7048000000 rev=ml787 (periodic)
+[rip-profile] ml981 gen=9: no guest threads found (no plausible RIP at x28+0x18)
+[window] 0x16fda4000..0x7817000000 regions=40591 occupied=461892 MB of 486002 MB free=40861 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[freeze] alive t+211s beats=7 gaps=1 iter=781 gen=1 threads=12 resident=1061MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=10: no guest threads found (no plausible RIP at x28+0x18)
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=11: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+241s beats=8 gaps=1 iter=899 gen=1 threads=14 resident=1082MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=12: no guest threads found (no plausible RIP at x28+0x18)
+[window] 0x7048000000..0x7400000000 regions=584 occupied=8640 MB of 15232 MB free=6591 MB maxhole=6590 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x16fda4000..0x7817000000 regions=40593 occupied=461893 MB of 486002 MB free=40860 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[freeze] alive t+271s beats=9 gaps=2 iter=964 gen=1 threads=15 resident=1081MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=13: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=1598 MB (peak 1598) internal=1004 MB compressed=592 MB external=81 MB reusable=4 MB (cycle=132)
+[footprint] rev=ml358 phys=1598 MB (peak 1598) internal=1004 MB compressed=592 MB external=81 MB reusable=4 MB (cycle=133)
+[footprint] rev=ml358 phys=1598 MB (peak 1598) internal=1004 MB compressed=592 MB external=81 MB reusable=4 MB (cycle=134)
+[footprint] rev=ml358 phys=1598 MB (peak 1598) internal=1005 MB compressed=592 MB external=81 MB reusable=4 MB (cycle=135)
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16feb49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b2 "" teb=0x0 cpu=16% RUN pc=libswiftCore.dylib`<redacted>+0xb0 lr=SwiftUI`<redacted>+0x3c sp=0x16f7066a0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b2 "" teb=0x0 cpu=1% RUN pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16fa56b30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=32% RUN pc=QuartzCore`<redacted>+0x0 lr=QuartzCore`<redacted>+0x68 sp=0x16f711670 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=0% RUN pc=libobjc.A.dylib`objc_release_x8+0x0 lr=RunningBoardServices`RBSXPCPackObject+0xb0 sp=0x16f79a130 NATIVE (unresolved: header unreadable) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=0% RUN pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16fae2ac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=14: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=1598 MB (peak 1598) internal=1005 MB compressed=592 MB external=81 MB reusable=4 MB (cycle=136)
+[freeze] alive t+301s beats=10 gaps=2 iter=1083 gen=1 threads=17 resident=1090MB dbg=DEBUGGED rev=ml525
+[xp] 01:02:59.254 +301.10 dt=300 cpu=30 (thr 30) P=1 E=29 run=33 pgw=0.0 GHz P=0.99 E=1.40 Minst=49 IPC=1.17 mJ=3 pin=0 rdKB=0 fpMB=1599
+[xp] 01:02:59.601 +301.43 dt=328 cpu=334 (thr 305) P=47 E=287 run=370 pgw=1.1 GHz P=2.03 E=1.91 Minst=1891 IPC=2.94 mJ=100 pin=5 rdKB=932 fpMB=1602
+[xp] 01:02:59.898 +301.74 dt=315 cpu=306 (thr 334) P=6 E=300 run=310 pgw=0.0 GHz P=3.32 E=2.02 Minst=1896 IPC=3.04 mJ=91 pin=0 rdKB=0 fpMB=1613
+[footprint] rev=ml1060 fast phys=1615 MB compressed=592 MB internal=1021 MB
+[xp] 01:03:00.180 +302.02 dt=283 cpu=288 (thr 288) P=4 E=283 run=291 pgw=0.0 GHz P=3.09 E=2.02 Minst=1754 IPC=3.00 mJ=83 pin=0 rdKB=0 fpMB=1622
+[footprint] rev=ml358 phys=1623 MB (peak 1623) internal=1030 MB compressed=592 MB external=81 MB reusable=4 MB (cycle=137)
+ run=370 pgw=1.1 GHz P=2.03 E=1.91 Minst=1891 IPC=2.94 mJ=100 pin=5 rdKB=932 fpMB=1602
+[01:02:59.898] [xp] 01:02:59.898 +301.74 dt=315 cpu=306 (thr 334) P=6 E=300 run=310 pgw=0.0 GHz P=3.32 E=2.02 Minst=1896 IPC=3.04 mJ=91 pin=0 rdKB=0 fpMB=1613
+[01:03:00.181] [xp] 01:03:00.180 +302.02 dt=283 cpu=288 (thr 288) P=4 E=283 run=291 pgw=0.0 GHz P=3.09 E=2.02 Minst=1754 IPC=3.00 mJ=83 pin=0 rdKB=0 fpMB=1622

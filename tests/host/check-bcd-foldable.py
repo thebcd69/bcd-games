@@ -3,6 +3,7 @@
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 # Portions copyright 2026 Paulo Eduardo Correa (pauloec): the native iPhone Duo interface (Liquid Glass, system tabs, controller navigation, Windows desktop on Home), from thebcd69/bcd-games pull request #43; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+# Modified by BCD on 2026-12-03 to protect touch selection in the expanded system sidebar.
 """Experimental support for the foldable iPhone, iPhone Duo (BCDFoldable.swift, BCDFoldableLive.swift, BCDFoldableSettings.swift).
 
 Owner's rule (2026-10-25): nothing that works today may change. Every new behaviour runs only on the foldable model (its
@@ -205,6 +206,13 @@ check("no Madeira in what a person reads", "Madeira" not in strings)
 # to "Update" and leaves the controller's name out; a bar that fits is the bar it always was (the inner display, pixel for
 # pixel in the simulator, 2026-11-20).
 fe = (APP / "BCDFrontEnd.swift").read_text()
+arcade_rail = fe.split("private var rail: some View {", 1)[1].split("private func button(_ item: BCDDuoTab)", 1)[0]
+check("Arcade centers the four navigation controls on either axis",
+      "ForEach(BCDDuoTab.allCases)" in arcade_rail and "alignment: .center" in arcade_rail
+      and "HStackLayout" in arcade_rail and "VStackLayout" in arcade_rail
+      and "Spacer(" not in arcade_rail and 'Text("BCD")' not in arcade_rail)
+check("the root tap recognizer only handles a handoff from the controller outside gameplay",
+      ".simultaneousGesture(TapGesture().onEnded { focus.touched() }, isEnabled: focus.controllerActive && !store.inGame)" in fe)
 check("the top bar measures itself and the screen under it",
       ".onGeometryChange(for: CGFloat.self) { $0.size.width } action: { topBarWidth = $0; fitTopBar() }" in fe
       and ".onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shellWidth = $0; fitTopBar() }" in fe)
@@ -215,9 +223,19 @@ check("what the bar holds re-measures it (a controller, JIT, the Downloads badge
       all(f".onChange(of: {k}) {{ _, _ in topBarNeeds = 0 }}" in fe for k in ("focus.controllerActive", "store.system.jit", "store.downloads.isEmpty")))
 check("tight: the short update chip, no memory chip, no controller name; the upright phone's title bar is never tight",
       "statusChips(tight: topBarTight)" in fe and "statusChips(tight: false)" in fe
+      and "statusChips(tight: Bool)" in fe
       and "BCDUpdateChip(compact: (layout == .phonePortrait && system.jit != .on) || tight)" in fe
-      and "if layout != .phonePortrait, !tight, let name = system.controllerName {" in fe
-      and "if layout == .pad, !tight, let limit = system.memoryLimitBytes {" in fe)
+      and "if layout != .phonePortrait, !tight, let name = system.controllerName" in fe
+      and "if layout == .pad && !tight { memoryChip }" in fe)
+arcade_bar = fe[fe.index("private var editionStatusBar:"):fe.index("private func editionShoulder(")]
+check("Arcade wraps whole status items to the trailing edge and shows both JIT and Memory on phones",
+      "BCDArcadeFlow(trailing: true, gap: 8)" in fe
+      and "jitChip" in arcade_bar and "memoryChip" in arcade_bar
+      and "memoryLimitBytes" in fe and "if layout" not in arcade_bar)
+check("on Duo both Arcade status labels get intrinsic space outside the native action toolbar",
+      "BCDArcadeFlow(trailing: true, gap: 8) {\n                            arcadeStatus" in fe
+      and "jitStatus.labelStyle(.titleAndIcon).fixedSize()" in fe
+      and '.accessibilityIdentifier("bcd.status.memory")' in fe)
 check("the Duo interface's update chip sits outside the system's shared glass on iOS 26 (it could hardly be read there)",
       "ToolbarItem(placement: .primaryAction) {\n                        BCDUpdateChip { settingsSection = .updates; settingsRequest += 1; select(.settings) }\n                    }\n                    .sharedBackgroundVisibility(.hidden)" in fe
       and "if #available(iOS 26.0, *) {" in fe)

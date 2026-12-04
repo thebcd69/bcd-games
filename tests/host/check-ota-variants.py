@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise actual app staging, manifests, email links and paired retention.
+"""Exercise BCD staging, manifests, email links and legacy retention.
 
 No Apple signing material, network requests or outgoing mail are used here.
 Real codesign and IPA packaging run in the macOS IPA workflow.
@@ -68,20 +68,26 @@ with tempfile.TemporaryDirectory(prefix="madeira-ota-contracts-") as directory:
     (framework / "Versions" / "A" / "Renderer").write_bytes(b"same renderer\x00")
     (framework / "Renderer").symlink_to("Versions/A/Renderer")
     before = snapshot(source)
-    staged = ota.stage_variants(source, tmp / "out")
-    assert [name for name, _ in staged] == ["Madeira", "Madeira2"]
-    primary = staged[0][1] / "Payload" / "Madeira.app"
-    secondary = staged[1][1] / "Payload" / "Madeira2.app"
+    primary = ota.stage_app(source, tmp / "out")
     assert snapshot(primary) == before == snapshot(source)
-    changed = {name for name, value in snapshot(secondary).items() if value != before[name]}
-    assert changed == {"Info.plist", "Extensions/MadeiraMemoryHost.appex/Info.plist"}
-    expected = dict(app_info, CFBundleIdentifier="com.thebcd69.bcd2",
-                    CFBundleDisplayName="BCD 2", CFBundleName="Madeira2",
-                    BGTaskSchedulerPermittedIdentifiers=["com.thebcd69.bcd2.download.*"])
-    assert plist(secondary / "Info.plist") == expected
-    assert plist(secondary / "Extensions/MadeiraMemoryHost.appex/Info.plist")["CFBundleIdentifier"] == \
-        "com.thebcd69.bcd2.MemoryHost"
-    print("PASS: primary app bytes remain intact; secondary changes identity metadata only, including MemoryHost; binaries and framework symlinks match")
+    assert list((tmp / "out").rglob("*.app")) == [primary]
+    print("PASS: staging copies only BCD and preserves its app bytes, metadata and framework symlinks")
+
+    candidate = tmp / "signed-info.plist"
+    foreign = dict(app_info, BGTaskSchedulerPermittedIdentifiers=["org.example.other.download.*"])
+    candidate.write_bytes(plistlib.dumps(foreign, fmt=plistlib.FMT_BINARY))
+    try:
+        ota.set_signing_id(candidate, "org.example.reassigned")
+    except ValueError:
+        assert plist(candidate) == foreign
+    else:
+        raise AssertionError("An unrelated background task must not be reassigned to the app")
+    candidate.write_bytes(plistlib.dumps(app_info, fmt=plistlib.FMT_BINARY))
+    ota.set_signing_id(candidate, "org.example.reassigned")
+    assert candidate.read_bytes().startswith(b"bplist")
+    expected = dict(app_info, CFBundleIdentifier="org.example.reassigned",
+                    BGTaskSchedulerPermittedIdentifiers=["org.example.reassigned.download.*"])
+    assert plist(candidate) == expected and plist(source / "Info.plist") == app_info
 
     # The unsigned IPA carries the entitlements a sideloader may grant, in an ad-hoc
     # signature (no certificate, no team): SideStore drops every profile entitlement
@@ -99,7 +105,8 @@ with tempfile.TemporaryDirectory(prefix="madeira-ota-contracts-") as directory:
     for bundle, exe in ((fake, "Madeira"), (fake / "Frameworks/StikJIT.framework", "StikJIT"),
                         (fake / "PlugIns/MadeiraMemoryHost.appex", "MadeiraMemoryHost"),
                         (fake / "PlugIns/MadeiraJITHelper.appex", "MadeiraJITHelper")):
-        plist(bundle / "Info.plist", dict(CFBundleIdentifier="test." + exe, CFBundleExecutable=exe,
+        identifier = ota.BUNDLE_ID if bundle == fake else ota.BUNDLE_ID + "." + exe
+        plist(bundle / "Info.plist", dict(CFBundleIdentifier=identifier, CFBundleExecutable=exe,
                                           CFBundlePackageType="FMWK" if bundle.suffix == ".framework" else "APPL"))
         (bundle / exe).write_bytes(Path("/usr/bin/true").read_bytes())
     ota.fakesign(fake)
@@ -112,48 +119,49 @@ with tempfile.TemporaryDirectory(prefix="madeira-ota-contracts-") as directory:
         assert "Signature=adhoc" in info and "Authority=" not in info and "TeamIdentifier=not set" in info, info
     print("PASS: the unsigned IPA is ad-hoc signed inside out, carries increased-memory-limit, extended-virtual-addressing "
           "and get-task-allow for sideloaders, and holds no certificate or team")
+    packages = tmp / "packages"
+    ota.package(fake, packages, 413)
+    ipa, = packages.glob("*.ipa")
+    assert ipa.name == "Madeira-0.1.413-unsigned.ipa"
+    with zipfile.ZipFile(ipa) as archive:
+        assert plistlib.loads(archive.read("Payload/Madeira.app/Info.plist"))["CFBundleIdentifier"] == ota.BUNDLE_ID
+        assert all(name == "Payload/" or name.startswith("Payload/Madeira.app/") for name in archive.namelist())
+    print("PASS: the actual packager emits one BCD IPA")
 
-    data = ota.publication("0.1.413", 413, True)
-    for row in data["variants"]:
-        for field in ("ipa_url", "manifest_url", "page_url"):
-            row[field] = f'https://private.example.test/{row["name"]}/{field}?token=a&quoted="b"'
+    data = ota.publication("0.1.413", 413)
+    for field in ("ipa_url", "manifest_url", "page_url"):
+        data[field] = f'https://private.example.test/Madeira/{field}?token=a&quoted="b"'
     pages = tmp / "pages"
     ota.render(data, pages)
-    assert len(list(pages.iterdir())) == 5  # two manifests, two per-app pages, one combined page
-    for row in data["variants"]:
-        manifest = plist(pages / ota.manifest_key(row["name"], data["version"]))["items"][0]
-        assert manifest["metadata"]["bundle-identifier"] == row["bundle_id"]
-        assert manifest["metadata"]["bundle-version"] == "0.1.413"
-        assert manifest["assets"][0]["url"] == row["ipa_url"]
-        links = Links((pages / ota.page_key(row["name"], data["version"])).read_text()).urls
+    assert {p.name for p in pages.iterdir()} == {"manifest-0.1.413.plist", "kurulum-Madeira-0.1.413.html",
+                                               "kurulum-0.1.413.html"}
+    manifest, = plist(pages / "manifest-0.1.413.plist")["items"]
+    assert manifest["metadata"]["bundle-identifier"] == data["bundle_id"]
+    assert manifest["metadata"]["bundle-version"] == "0.1.413"
+    assert manifest["assets"][0]["url"] == data["ipa_url"]
+    for page in pages.glob("*.html"):
+        links = Links(page.read_text()).urls
         assert len(links) == 1 and urlparse(links[0]).scheme == "itms-services"
-        assert parse_qs(urlparse(links[0]).query)["url"] == [row["manifest_url"]]
-    combined = Links((pages / "kurulum-0.1.413.html").read_text()).urls
-    assert len(combined) == 2
+        assert parse_qs(urlparse(links[0]).query)["url"] == [data["manifest_url"]]
     message = ota.email_message(data, "sender@example.test", "owner@example.test")
     mail_html = message.get_body(preferencelist=("html",)).get_content()
     # The install buttons only: the .ipa links are off (owner, 2026-10-17: for now).
     assert ota.MAIL_IPA_LINKS is False
-    assert Links(mail_html).urls == [row["page_url"] for row in data["variants"]]
-    assert "Install BCD<" in mail_html and "Install BCD 2<" in mail_html and "Install Madeira" not in mail_html
+    assert Links(mail_html).urls == [data["page_url"]]
+    assert "Install BCD<" in mail_html
     assert "Download the" not in mail_html and ".ipa</a>" not in mail_html
-    assert "BCD and BCD 2" in message["Subject"] and "Madeira" not in message["Subject"]
+    assert message["Subject"] == "BCD 0.1.413 is ready to install"
     plain = message.get_body(preferencelist=("plain",)).get_content()
-    assert all(row["page_url"] in plain and row["ipa_url"] not in plain for row in data["variants"])
+    assert plain.count(data["page_url"]) == 1 and data["ipa_url"] not in plain
     assert 'quoted="b"' not in mail_html and html.escape('quoted="b"') in mail_html
-    single = ota.publication("0.1.413", 413, False)
-    single["variants"][0].update(data["variants"][0])
-    assert Links(ota.email_message(single, "a@example.test", "b@example.test")
-                 .get_body(preferencelist=("html",)).get_content()).urls == [single["variants"][0]["page_url"]]
-    # Switched back on, they come under the unchanged buttons.
+    # When enabled, the direct IPA link follows the install button.
     ota.MAIL_IPA_LINKS = True
     on = ota.email_message(data, "sender@example.test", "owner@example.test")
-    assert Links(on.get_body(preferencelist=("html",)).get_content()).urls == (
-        [row["page_url"] for row in data["variants"]] + [row["ipa_url"] for row in data["variants"]])
+    assert Links(on.get_body(preferencelist=("html",)).get_content()).urls == [data["page_url"], data["ipa_url"]]
     plain_on = on.get_body(preferencelist=("plain",)).get_content()
-    assert all(plain_on.index(row["page_url"]) < plain_on.index(data["variants"][0]["ipa_url"]) for row in data["variants"])
+    assert plain_on.index(data["page_url"]) < plain_on.index(data["ipa_url"])
     ota.MAIL_IPA_LINKS = False
-    print("PASS: two separate manifests and installation buttons point to the matching IPA; one multipart email contains both install links (the .ipa links only when switched on) and escapes signed URLs")
+    print("PASS: one BCD manifest and one install button on each page and in the email; signed URLs are escaped")
 
     objects = {"Development.p12": 25, "unrelated/keep.bin": 17,
                "ota/Madeira-0.1.410.ipa": 100, "ota/manifest-0.1.410.plist": 6,
@@ -173,18 +181,19 @@ with tempfile.TemporaryDirectory(prefix="madeira-ota-contracts-") as directory:
                "ota/Madeira-0.1.412.ipa": 100, "ota/Madeira2-0.1.412.ipa": 200,
                "kurulum-0.1.412.html": 6}
     replace = ota.prune_plan(listing(current), 306, 1000, 10, "0.1.412")
-    assert replace == dict(delete=[], used=354, limit=1000, builds=1)
+    assert replace == dict(delete=[], used=554, limit=1000, builds=1)
     too_big = ota.prune_plan(listing(current), 1000, 500, 10, "0.1.412")
     assert too_big["used"] > too_big["limit"] and not too_big["delete"]
     current.pop("ota/Madeira-0.1.412.ipa")
     assert ota.prune_plan(listing(current), 0, 1000, 10, "0.1.413")["builds"] == 1
-    print("PASS: pairs count as one build; retention deletes both identities together, protects current and signing objects, and budgets both new IPAs before upload")
+    print("PASS: legacy pairs count as one build, and retrying a BCD upload still budgets any legacy IPA alongside it")
 
 subprocess.run(["bash", "-n", str(ROOT / "tools/sign-and-publish-ota.sh")], check=True)
 workflow = (ROOT / ".github/workflows/build-ipa.yml").read_text()
 assert workflow.count("xcodebuild -project app/Madeira.xcodeproj") == 1
 assert workflow.count("run: bash tools/sign-and-publish-ota.sh") == 1
-assert "build-out/Madeira2-0.1.${{ steps.bn.outputs.n }}-unsigned.ipa" in workflow
+assert "Madeira2" not in workflow
+assert "build-out/Madeira-0.1.${{ steps.bn.outputs.n }}-unsigned.ipa ${{ steps.bn.outputs.n }}\n" in workflow
 # madeira-bcd FORK-ONLY: the version is the fork's one build-number sequence
 # (docs/local-build/BUILD-NUMBER), read once before anything is built; GitHub's
 # run_number appears only in that step's notice.
@@ -202,12 +211,12 @@ else:
 assert "python3 tests/host/check-ota-variants.py" in workflow
 signer = (ROOT / "tools/sign-and-publish-ota.sh").read_text()
 assert signer.count('python3 "$OTA_HELPER" mail') == 1
-assert signer.index('for name in "${NAMES[@]}"; do\n  for try in 1 2 3 4 5; do\n    if [ -n "${OTA_IPA_UPLOADER:-}" ]') < signer.index('python3 "$OTA_HELPER" mail')
+assert signer.index('for try in 1 2 3 4 5; do') < signer.index('python3 "$OTA_HELPER" mail')
 # the local part-resumable uploader is never used on GitHub; there the IPA goes with aws s3 cp as before
 assert '[ -n "${OTA_IPA_UPLOADER:-}" ] && [ "${GITHUB_ACTIONS:-}" != true ]' in signer
-# an IPA that fails all its tries stops the script before the mail (no two-button mail for a missing app)
+# An IPA that fails all its tries stops the script before the mail.
 assert 'did not upload after 5 tries"; exit 1; }' in signer
-print("PASS: one archive, one paired signing invocation and one email invocation; shell syntax valid")
+print("PASS: one archive, one signing invocation and one email invocation; shell syntax valid")
 
 # Run the actual shell orchestration with local tool doubles. The macOS-only
 # signing commands are substituted; storage, links and SMTP never use a network.
@@ -224,7 +233,7 @@ if tool == 'aws':
     _, action, *rest = args
     if action == 'cp':
         src, dst = rest[:2]
-        if dst.startswith('s3://') and 'Madeira2-' in dst and dst.endswith('.ipa') and os.environ.get('FAIL_UPLOAD'):
+        if dst.startswith('s3://') and dst.endswith('.ipa') and os.environ.get('FAIL_UPLOAD'):
             sys.exit(8)
         target = stored(dst) if dst.startswith('s3://') else Path(dst)
         source = stored(src) if src.startswith('s3://') else Path(src)
@@ -235,6 +244,13 @@ if tool == 'aws':
         for p in bucket.rglob('*'):
             if p.is_file(): print('2026-10-06 00:00:00', p.stat().st_size, p.relative_to(bucket))
     elif action == 'rm': stored(rest[0]).unlink()
+elif tool == 'ota-upload':
+    source, endpoint, bucket_name, key = args
+    assert key == 'ota/Madeira-0.1.413.ipa'
+    target = bucket / key
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    record(['ota-upload', key])
 elif tool == 'uuidgen': print('00000000-0000-0000-0000-000000000001')
 elif tool == 'sleep': record(['sleep'] + args)   # 2026-11-22: the retry wait is recorded, not slept (it was 2 min of real sleep)
 elif tool == 'security':
@@ -255,7 +271,7 @@ elif tool == 'plistbuddy':
 elif tool == 'codesign':
     target = Path(args[-1]); identifier = None
     if target.is_dir() and (target/'Info.plist').exists(): identifier = plistlib.loads((target/'Info.plist').read_bytes())['CFBundleIdentifier']
-    if '--verify' not in args and identifier == 'com.thebcd69.bcd2' and os.environ.get('FAIL_SIGN'): sys.exit(7)
+    if '--verify' not in args and identifier == 'com.thebcd69.bcd' and os.environ.get('FAIL_SIGN'): sys.exit(7)
     record(['verify' if '--verify' in args else 'sign', identifier])
 elif tool == 'ditto':
     if '-x' in args:
@@ -271,7 +287,7 @@ with tempfile.TemporaryDirectory(prefix='madeira-ota-flow-') as directory:
     tmp = Path(directory)
     commands = tmp / 'bin'; commands.mkdir()
     driver = commands / 'driver'; driver.write_text(tool_double); driver.chmod(0o755)
-    for name in ('aws', 'security', 'plistbuddy', 'codesign', 'ditto', 'uuidgen', 'sleep'):
+    for name in ('aws', 'ota-upload', 'security', 'plistbuddy', 'codesign', 'ditto', 'uuidgen', 'sleep'):
         (commands / name).symlink_to(driver)
     script = tmp / 'sign-and-publish-ota.sh'
     script.write_text(signer.replace('/usr/libexec/PlistBuddy', str(commands / 'plistbuddy')))
@@ -281,26 +297,32 @@ with tempfile.TemporaryDirectory(prefix='madeira-ota-flow-') as directory:
                      'if sys.argv[1] == "mail":\n'
                      '    data=json.loads(Path(sys.argv[2]).read_text())\n'
                      '    with Path(os.environ["FIXTURE_CALLS"]).open("a") as f:\n'
-                     '        f.write(json.dumps(["mail",[r["name"] for r in data["variants"]]])+"\\n")\n'
+                     '        f.write(json.dumps(["mail",data["page_url"]])+"\\n")\n'
                      'else:\n'
                      f'    sys.exit(subprocess.call([sys.executable,{str(ROOT / "tools/ota-variants.py")!r}]+sys.argv[1:]))\n')
-    inputs = []
-    for name, identifier in ota.VARIANTS:
-        ipa = tmp / f'{name}-input.ipa'
+    def make_input(name, identifier):
+        ipa = tmp / name
         with zipfile.ZipFile(ipa,'w') as z:
-            info = dict(CFBundleIdentifier=identifier, CFBundleDisplayName=name, CFBundleExecutable='Madeira',
-                        CFBundleShortVersionString='0.1.413', CFBundleVersion='413')
-            z.writestr(f'Payload/{name}.app/Info.plist', plistlib.dumps(info))
-            z.writestr(f'Payload/{name}.app/Madeira', b'unchanged executable')
-            z.writestr(f'Payload/{name}.app/Extensions/MemoryHost.appex/Info.plist',
+            info = dict(CFBundleIdentifier=identifier, CFBundleDisplayName='BCD', CFBundleExecutable='Madeira',
+                        CFBundleShortVersionString='0.1.413', CFBundleVersion='413',
+                        BGTaskSchedulerPermittedIdentifiers=[identifier+'.download.*', identifier+'.pairing.*'])
+            z.writestr('Payload/Madeira.app/Info.plist', plistlib.dumps(info))
+            z.writestr('Payload/Madeira.app/Madeira', b'unchanged executable')
+            z.writestr('Payload/Madeira.app/Extensions/MemoryHost.appex/Info.plist',
                        plistlib.dumps(dict(CFBundleIdentifier=identifier+'.MemoryHost')))
-        inputs.append(ipa)
+        return ipa
+
+    primary_input = make_input('Madeira-input.ipa', ota.BUNDLE_ID)
+    legacy_input = make_input('renamed-secondary.ipa', 'com.thebcd69.bcd2')
+    refused = subprocess.run(['bash', str(script), str(primary_input), '413', str(legacy_input)],
+                             capture_output=True, text=True)
+    assert refused.returncode == 1 and 'expected one BCD IPA' in refused.stdout
     for flag in ('SIGN_PRIMARY_PROFILE_BUNDLE_ID', 'SIGN_USE_PROFILE_BUNDLE_ID'):
         # Owner, 2026-11-16 (strict): on GitHub the App ID options are refused before anything is signed.
-        refused = subprocess.run(['bash', str(script), str(inputs[0]), '413', str(inputs[1])], capture_output=True, text=True,
+        refused = subprocess.run(['bash', str(script), str(primary_input), '413'], capture_output=True, text=True,
                                  env=dict(os.environ, PATH=str(commands)+os.pathsep+os.environ['PATH'], GITHUB_ACTIONS='true', **{flag: '1'}))
         assert refused.returncode == 1 and 'never on GitHub' in refused.stdout + refused.stderr, refused.stdout + refused.stderr
-    for mode in ('success', 'second-sign-fails', 'second-upload-fails', 'primary-profile-id'):
+    for mode in ('success', 'sign-fails', 'upload-fails', 'primary-profile-id', 'legacy-input'):
         case = tmp / mode; case.mkdir()
         bucket = case / 'bucket'; bucket.mkdir()
         (bucket / 'Development.p12').write_bytes(b'fixture, not signing material')
@@ -310,46 +332,47 @@ with tempfile.TemporaryDirectory(prefix='madeira-ota-flow-') as directory:
                    R2_ACCOUNT_ID='fixture', R2_ACCESS_KEY_ID='fixture', R2_SECRET_ACCESS_KEY='fixture',
                    R2_BUCKET='bucket', SIGN_P12_PASSWORD='fixture', OTA_MAIL_USER='fixture@example.test',
                    OTA_MAIL_APP_PASSWORD='fixture', OTA_MAIL_TO='fixture@example.test',
-                   FAIL_SIGN='1' if mode=='second-sign-fails' else '',
-                   FAIL_UPLOAD='1' if mode=='second-upload-fails' else '',
-                   SIGN_PRIMARY_PROFILE_BUNDLE_ID='1' if mode=='primary-profile-id' else '',
+                   FAIL_SIGN='1' if mode == 'sign-fails' else '',
+                   FAIL_UPLOAD='1' if mode == 'upload-fails' else '',
+                   SIGN_PRIMARY_PROFILE_BUNDLE_ID='1' if mode == 'primary-profile-id' else '',
+                   SIGN_USE_PROFILE_BUNDLE_ID='',
+                   OTA_IPA_UPLOADER=str(commands / 'ota-upload') if mode == 'primary-profile-id' else '',
                    # the local signing flow (~/madeira-local/sign-local.sh) runs outside CI; this check itself runs in CI
                    # (GITHUB_ACTIONS=true), where the App ID option is refused (the loop above)
                    GITHUB_ACTIONS='')
-        result = subprocess.run(['bash',str(script),str(inputs[0]),'413',str(inputs[1])],
+        input_ipa = legacy_input if mode == 'legacy-input' else primary_input
+        result = subprocess.run(['bash', str(script), str(input_ipa), '413'],
                                 env=env, capture_output=True, text=True)
         assert 'https://fixture.invalid/' not in result.stdout + result.stderr
         calls = [json.loads(line) for line in (case / 'calls.jsonl').read_text().splitlines()]
         assert calls.count(['certificate-import']) == 1, result.stderr
-        # The upload retry's wait (sign-and-publish-ota.sh: five tries, `sleep 30` after each of the first four): exactly four
-        # waits when Madeira2's upload keeps failing, none otherwise, and no other sleep.
         sleeps = [call for call in calls if call[0] == 'sleep']
-        assert sleeps == ([['sleep', '30']] * 4 if mode == 'second-upload-fails' else []), (mode, sleeps)
+        assert sleeps == ([['sleep', '30']] * 4 if mode == 'upload-fails' else []), (mode, sleeps)
         mailed = [call for call in calls if call[0]=='mail']
-        if mode == 'success':
-            if result.returncode: raise AssertionError(result.stderr)
-            assert mailed == [['mail',['Madeira','Madeira2']]]
-            for name, identifier in ota.VARIANTS:
-                with zipfile.ZipFile(bucket / 'ota' / f'{name}-0.1.413.ipa') as z:
-                    assert plistlib.loads(z.read(f'Payload/{name}.app/Info.plist'))['CFBundleIdentifier'] == identifier
-                    assert z.read(f'Payload/{name}.app/Madeira') == b'unchanged executable'
-                    assert z.read(f'Payload/{name}.app/embedded.mobileprovision') == b'fixture, not a provisioning profile'
-                assert ['verify',identifier] in calls
-            assert len(list(bucket.glob('*.html'))) == 3
-        elif mode == 'primary-profile-id':
-            # The owner's local OTA (2026-11-16): Madeira and its extensions take the profile's App ID, Madeira2 keeps its own.
-            if result.returncode: raise AssertionError(result.stderr)
-            assert mailed == [['mail',['Madeira','Madeira2']]]
-            expected = {'Madeira': 'test', 'Madeira2': dict(ota.VARIANTS)['Madeira2']}
-            for name, identifier in expected.items():
-                with zipfile.ZipFile(bucket / 'ota' / f'{name}-0.1.413.ipa') as z:
-                    assert plistlib.loads(z.read(f'Payload/{name}.app/Info.plist'))['CFBundleIdentifier'] == identifier
-                    assert plistlib.loads(z.read(f'Payload/{name}.app/Extensions/MemoryHost.appex/Info.plist'))['CFBundleIdentifier'] == \
-                        identifier + '.MemoryHost'
-                assert ['verify', identifier] in calls
-            assert ['verify', dict(ota.VARIANTS)['Madeira']] not in calls
+        if mode in ('success', 'primary-profile-id'):
+            assert result.returncode == 0, result.stdout + result.stderr
+            assert mailed == [['mail', 'https://fixture.invalid/kurulum-Madeira-0.1.413.html?token=x&signature=y']]
+            ipa, = (bucket / 'ota').glob('*.ipa')
+            assert ipa.name == 'Madeira-0.1.413.ipa'
+            identifier = 'test' if mode == 'primary-profile-id' else ota.BUNDLE_ID
+            with zipfile.ZipFile(ipa) as z:
+                signed_info = plistlib.loads(z.read('Payload/Madeira.app/Info.plist'))
+                assert signed_info['CFBundleIdentifier'] == identifier
+                assert signed_info['BGTaskSchedulerPermittedIdentifiers'] == [identifier+'.download.*', identifier+'.pairing.*']
+                assert plistlib.loads(z.read('Payload/Madeira.app/Extensions/MemoryHost.appex/Info.plist'))['CFBundleIdentifier'] == \
+                    identifier + '.MemoryHost'
+                assert z.read('Payload/Madeira.app/Madeira') == b'unchanged executable'
+                assert z.read('Payload/Madeira.app/embedded.mobileprovision') == b'fixture, not a provisioning profile'
+            assert [call for call in calls if call[0] == 'verify'] == [['verify', identifier]]
+            assert (['ota-upload', 'ota/Madeira-0.1.413.ipa'] in calls) == (mode == 'primary-profile-id')
+            assert {p.name for p in bucket.glob('*.html')} == {'kurulum-Madeira-0.1.413.html', 'kurulum-0.1.413.html'}
+            manifest, = (bucket / 'ota').glob('*.plist')
+            assert plist(manifest)['items'][0]['metadata']['bundle-identifier'] == identifier
         else:
             assert result.returncode and not mailed
             assert not list(bucket.glob('*.html'))
-            if mode == 'second-sign-fails': assert not (bucket/'ota').exists()
-    print('PASS: actual shell flow imports one certificate, signs both identities and sends one mail; a second signing/upload failure sends none; private URLs stay out of output (local tool doubles); SIGN_PRIMARY_PROFILE_BUNDLE_ID=1 gives Madeira alone the profile App ID, and on GitHub both App ID options are refused')
+            assert not (bucket / 'ota').exists()
+            if mode == 'legacy-input':
+                assert 'primary bundle identifier' in result.stdout
+                assert not any(call[0] in ('sign', 'verify') for call in calls)
+    print('PASS: shell signs and uploads only BCD, sends one email after success, refuses BCD2, and keeps local profile ID and GitHub privacy gates')

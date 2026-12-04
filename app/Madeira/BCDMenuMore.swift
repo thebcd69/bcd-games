@@ -90,6 +90,17 @@ import os
                                symbol: paused ? "play.circle" : "pause.circle",
                                kind: .action(),
                                enabled: paused || drawing))
+        if let activeID = BCDPerfTraceLive.shared.activePerformanceGameID,
+           activeID == model.activeEntry?.id,
+           let samplingPaused = BCDPerfTraceLive.shared.performanceSamplingPaused {
+            rows.append(BCDMenuRow(id: "mm.performance.sampling",
+                                   title: samplingPaused ? "Begin FPS sampling" : "Pause FPS sampling",
+                                   detail: samplingPaused ? "Start when you are playing. Pause sampling for loading and game menus." : "Exclude loading, game menus and other breaks from this sample.",
+                                   symbol: samplingPaused ? "play.circle" : "pause.circle", kind: .action()))
+            rows.append(BCDMenuRow(id: "mm.performance.finish", title: "Finish FPS sample",
+                                   detail: "Keep the sampled result; it is marked partial if the chosen duration was not reached.",
+                                   symbol: "checkmark.circle", kind: .action()))
+        }
         rows.append(BCDMenuRow(id: "mm.windows",
                                title: "Windows",
                                detail: "What Windows has open: bring one to the front" + (BCDWindowsLive.shared.desktopSession ? ", or show the desktop." : "."),
@@ -491,6 +502,11 @@ import os
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) { if BCDPauseLive.paused { refresh() } }
                 }
             }
+        case "mm.performance.sampling":
+            if let paused = BCDPerfTraceLive.shared.performanceSamplingPaused {
+                BCDPerfTraceLive.shared.setPerformancePaused(!paused)
+            }
+        case "mm.performance.finish": BCDPerfTraceLive.shared.cancelPerformance()
         case "mm.flip": flipScreen()
         case "mm.save":
             let words = feel.saveForGame()

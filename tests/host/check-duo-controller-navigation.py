@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 Paulo Eduardo Correa (pauloec); thebcd69/bcd-games#43
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+# BCD modifications, 2026-12-04: test the game page's additional covers and install entry point.
 """Run the actual live controller sampler and focus-layer core on the host."""
 from pathlib import Path
 import subprocess
@@ -67,14 +68,16 @@ guards = page[page.index("    private func installButtons() {"):]
 guards = guards[guards.index("{") + 1:guards.index("        // The DLC chooser:")]
 page_fixture = owner + r'''
 @MainActor final class LifecycleModel {
+ enum Action { case play, install(Int) }
+ struct Button { let action: Action }
  var pending: Bool?
  var close: () -> Void = {}
  var opens = 0, leaves = 0
- var plan: (main: String?, unused: Bool) = ("Play", false)
+ var plan: (main: Button?, unused: Bool) = (.init(action: .play), false)
  func answer(_ value: Bool) { pending = nil }
  func leave() { leaves += 1 }
  func open(_ store: Int) { opens += 1 }
- func request(_ action: String) {}
+ func request(_ action: Action) {}
 }
 @MainActor final class PageLifecycleFixture {
  enum Layout { case phonePortrait, other }
@@ -86,13 +89,14 @@ page_fixture = owner + r'''
  let close: () -> Void = {}
  var visible = false, phoneUpright = false
  let layout = Layout.other
- let preview: (panel: String?, ask: String?, after: Double) = (nil, nil, 0)
- var options: String?, workshop: String?
+ let preview: (panel: String?, ask: LifecycleModel.Action?, after: Double) = (nil, nil, 0)
+ var options: String?, workshop: String?, compatibilityGame: String?, achievements: String?, modsGame: String?
+ var startInstall = false, didRequestInstall = false
  var handlersInstalled = 0
  init(_ focus: BCDFocus) { self.focus = focus }
  func openOptions(_ option: String) { options = option; focus.openLayer(Self.panelLayer) }
  func closeOptions() { options = nil; focus.closeLayer(Self.panelLayer) }
-''' + extract(page, "    private func deactivateEmbeddedPage()").replace("private func", "func") + "\n" + extract(page, "    private func appeared()").replace("private func", "func") + "\nfunc disappeared() {" + disappear + "}\nfunc returned(old: String?, new: String?) {" + returned + "}\nfunc installButtons() {" + guards + "handlersInstalled += 1\n}\n}\n"
+''' + extract(page, "    private var gameCoverOpen") + "\n" + extract(page, "    private func deactivateEmbeddedPage()").replace("private func", "func") + "\n" + extract(page, "    private func appeared()").replace("private func", "func") + "\nfunc disappeared() {" + disappear + "}\nfunc returned(old: String?, new: String?) {" + returned + "}\nfunc installButtons() {" + guards + "handlersInstalled += 1\n}\n}\n"
 page_fixture = page_fixture.replace("DispatchQueue.main.async {", "DispatchQueue.main.async { [self] in").replace("+ preview.after) {", "+ preview.after) { [self] in")
 lifecycle_tests = r'''
   for closeFirst in [false, true] {
@@ -120,6 +124,23 @@ lifecycle_tests = r'''
    RunLoop.main.run(until: Date().addingTimeInterval(0.02))
    precondition(!covered.visible && !BCDDuoPageOwner.owns(covered.owner))
    precondition(modalFocus.focused != "game.panel.row.workshop")
+   BCDDuoPageOwner.end()
+  }
+  let covers: [(String, ReferenceWritableKeyPath<PageLifecycleFixture, String?>)] = [
+   ("achievements.", \.achievements), ("compatibility.", \.compatibilityGame), ("mods.", \.modsGame),
+  ]
+  for (prefix, child) in covers {
+   let focus = BCDFocus(), page = PageLifecycleFixture(BCDFocus())
+   let covered = PageLifecycleFixture(focus)
+   covered.appeared(); covered.openOptions("main")
+   focus.focused = "game.panel.row.entry"
+   covered[keyPath: child] = "visible"
+   covered.disappeared(); focus.openLayer(prefix)
+   covered.installButtons()
+   precondition(covered.visible && covered.options == "main" && focus.ownsLayer(prefix))
+   covered[keyPath: child] = nil; focus.closeLayer(prefix); covered.appeared()
+   precondition(covered.model.opens == 1 && focus.focused == "game.panel.row.entry")
+   page.appeared(); precondition(covered.model.leaves == 1)
    BCDDuoPageOwner.end()
   }
   let rootFocus = BCDFocus()

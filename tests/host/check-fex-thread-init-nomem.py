@@ -85,5 +85,41 @@ else:
         check("a changed anchor refuses the patch and leaves the file alone",
               r3.returncode != 0 and "anchor changed" in r3.stderr and "thread-init-nomem" not in t.read_text())
 
+        log_patch = root / 'tools/patch-fex-ios-wow-smc-log.py'
+        check('both WoW64 builds apply the ordinary SMC log sampler', log_patch.name in ci and log_patch.name in local)
+        t.write_text(once)
+        applied = subprocess.run([sys.executable, str(log_patch), str(tree)], capture_output=True, text=True)
+        sampled = t.read_text()
+        again = subprocess.run([sys.executable, str(log_patch), str(tree)], capture_output=True, text=True)
+        check('the log sampler is idempotent', applied.returncode == again.returncode == 0 and t.read_text() == sampled)
+        if applied.returncode == 0:
+            begin = sampled.index('static std::atomic<uint64_t> HandledSmcWrites')
+            end = sampled.index('\n          }', begin) + len('\n          }')
+            snippet = sampled[begin:end]
+            code = r'''
+#include <atomic>
+#include <cassert>
+#include <cstdint>
+static unsigned printed;
+struct LogMan { struct Msg { static void DFmt(const char *, unsigned, unsigned) { ++printed; } }; };
+void step() {
+    struct { unsigned Pc; } pc{1};
+    auto *Context = &pc;
+    unsigned FaultAddress = 2;
+''' + snippet + r'''
+}
+int main() {
+    for (int i = 1; i <= 131072; ++i) {
+        step();
+        if (i <= 256) assert(printed == static_cast<unsigned>(i));
+        else assert(printed == 256u + static_cast<unsigned>(i / 4096));
+    }
+}
+'''
+            (tree / 'sample.cpp').write_text(code)
+            b = subprocess.run(['c++', '-std=c++17', str(tree / 'sample.cpp'), '-o', str(tree / 'sample')], capture_output=True, text=True)
+            check('the 256-line Auto-Tune threshold and bounded later sampling hold', b.returncode == 0 and
+                  subprocess.run([str(tree / 'sample')], capture_output=True).returncode == 0, b.stderr)
+
 print("PASS: a 32-bit thread without an emulator state ends alone" if ok else "FAILED: FEX thread-init NULL guard")
 sys.exit(0 if ok else 1)

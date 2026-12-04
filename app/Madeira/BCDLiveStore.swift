@@ -65,6 +65,7 @@ import os
 
     private init() {
         store.actions = self
+        BCDCompatibilityLive.install()
         finished = Self.loadFinished()
         let library = LibraryModel.shared, games = SteamGamesModel.shared, account = SteamOwnedLibrary.shared
         let changes: [AnyPublisher<Void, Never>] = [

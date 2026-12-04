@@ -43,7 +43,7 @@ step = ("      - name: Check the app against older iOS runtimes\n"
         "        run: python3 tools/check-ios-runtime-symbols.py build-out/Madeira.xcarchive/Products/Applications/Madeira.app --auto\n")
 check("CI: the runtime check runs on the archived app after the weak C import check, before packaging",
       step in ci and ci.index("      - name: Check the app for weak C imports newer than its oldest iOS\n") < ci.index(step)
-      < ci.index("      - name: Package Madeira and Madeira2 unsigned IPAs"))
+      < ci.index("      - name: Package the BCD unsigned IPA"))
 check("CI runs this check", "run: python3 tests/host/check-ios-runtime-symbols.py" in ci)
 
 dce = load("dyld_cache_exports", R / "tools/dyld_cache_exports.py")

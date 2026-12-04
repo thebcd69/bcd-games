@@ -136,6 +136,7 @@ ENGINE_BOUND |= {"BCDSteamDesktopLive.swift"}
 # under BCD_PREVIEW) are plain Swift and build here; the live backend reads the list in use through GameRecommendations and stays out. The adapter that turns the
 # list's own types into the model (RecommendedCatalogAdapter.swift) is not a BCD*.swift file, so this build never takes it in.
 ENGINE_BOUND |= {"BCDRecommendedCatalogLive.swift"}
+ENGINE_BOUND |= {"BCDCompatibilityLive.swift"}
 SCREENS += ["ingame-menu", "starting", "overlay"]
 
 
@@ -199,6 +200,8 @@ def _build(out):
     assets.mkdir()
     (assets / "Contents.json").write_text('{"info":{"author":"xcode","version":1}}')
     shutil.copytree(APP / "Assets.xcassets" / "BCDLogo.imageset", assets / "BCDLogo.imageset")
+    for artwork in sorted((APP / "Assets.xcassets").glob("BCDSleeve*.imageset")):
+        shutil.copytree(artwork, assets / artwork.name)
     shutil.copytree(APP / "Assets.xcassets" / "AppIcon.appiconset", assets / "AppIcon.appiconset")
     run(["xcrun", "actool", str(assets), "--compile", str(app), "--platform", "iphonesimulator",
          "--minimum-deployment-target", "18.0", "--app-icon", "AppIcon",
@@ -275,7 +278,7 @@ def _build_key():
     sources = sorted(p for p in APP.glob("BCD*.swift") if p.name not in ENGINE_BOUND) + sorted(PREVIEW.glob("*.swift"))
     for path in sources:
         add(str(path.relative_to(ROOT)), path.read_bytes())
-    for name in ("BCDLogo.imageset", "AppIcon.appiconset"):
+    for name in ("BCDLogo.imageset", "AppIcon.appiconset", *sorted(p.name for p in (APP / "Assets.xcassets").glob("BCDSleeve*.imageset"))):
         add(name, _tree_digest(APP / "Assets.xcassets" / name))
     add("BCDThemes.json", (APP / "BCDThemes.json").read_bytes())
     # Store pictures are resources of the signed preview, not compiler inputs.

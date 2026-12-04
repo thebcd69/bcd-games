@@ -4,6 +4,7 @@
 // Portions copyright 2026 Paulo Eduardo Correa (pauloec): the native iPhone Duo interface (Liquid Glass, system tabs, controller navigation, Windows desktop on Home), from thebcd69/bcd-games pull request #43; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 
 import SwiftUI
+// Modified by BCD on 2026-12-03 for the Edition download queue.
 
 /// Downloads: the queue, the device's free room, and what finished today. Each download has
 /// its own buttons under its progress, for touch, VoiceOver and the controller alike: Pause,
@@ -19,23 +20,29 @@ struct BCDDownloadsView: View {
     @State private var stopping: String?
 
     var body: some View {
-        ScrollViewReader { reader in
-        ScrollView(.vertical, showsIndicators: false) {
-            if layout == .phonePortrait {
-                VStack(spacing: 14) { queue; roomCard; finishedCard }
-                    .padding(.horizontal, layout.gutter).padding(.vertical, 8)
-            } else {
-                HStack(alignment: .top, spacing: 16) {
-                    queue.frame(maxWidth: .infinity)
-                    VStack(spacing: 14) { roomCard; finishedCard }.frame(width: layout == .pad ? 360 : 300)
+        GeometryReader { bounds in
+            let standardWidth: CGFloat = layout == .pad ? 360 : 300
+            // Reserve room for the cover, title, speed and percentage before adding a storage column.
+            let available = bounds.size.width - 2 * layout.gutter - 16
+            let sidebar = BCDInterfaceDesign.isEdition ? min(standardWidth, max(0, available - 390)) : standardWidth
+            ScrollViewReader { reader in
+                ScrollView(.vertical, showsIndicators: false) {
+                    if layout == .phonePortrait || sidebar < 240 {
+                        VStack(spacing: 14) { queue; roomCard; finishedCard }
+                            .padding(.horizontal, layout.gutter).padding(.vertical, 8)
+                    } else {
+                        HStack(alignment: .top, spacing: 16) {
+                            queue.frame(maxWidth: .infinity)
+                            VStack(spacing: 14) { roomCard; finishedCard }.frame(width: sidebar)
+                        }
+                        .padding(.horizontal, layout.gutter).padding(.vertical, 8)
+                    }
                 }
-                .padding(.horizontal, layout.gutter).padding(.vertical, 8)
+                .onScrollPhaseChange { _, phase in if nativeControllerNavigation && phase == .interacting { focus.touched() } }
+                .onChange(of: focus.focused) { _, _ in reveal(reader) }
+                .onChange(of: focus.controllerActive) { _, _ in reveal(reader) }
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in reveal(reader) }
             }
-        }
-        .onScrollPhaseChange { _, phase in if nativeControllerNavigation && phase == .interacting { focus.touched() } }
-        .onChange(of: focus.focused) { _, _ in reveal(reader) }
-        .onChange(of: focus.controllerActive) { _, _ in reveal(reader) }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in reveal(reader) }
         }
     }
 
@@ -57,13 +64,23 @@ struct BCDDownloadsView: View {
             }
             .bcdCard(padding: 20)
         } else {
-            VStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
+                if BCDInterfaceDesign.isEdition {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("Queue").font(BCDStyle.title(layout == .pad ? 28 : 23))
+                        Text("\(store.downloads.count)").font(BCDStyle.label(14)).foregroundStyle(BCDStyle.lavender)
+                        Rectangle().fill(BCDStyle.stroke).frame(height: 1).accessibilityHidden(true)
+                    }
+                }
                 ForEach(store.downloads) { download in row(download) }
             }
         }
     }
 
-    private func row(_ download: BCDDownload) -> some View {
+    @ViewBuilder private func row(_ download: BCDDownload) -> some View {
+        if BCDInterfaceDesign.isEdition {
+            transferRow(download)
+        } else {
         HStack(alignment: .top, spacing: 16) {
             if let game = store.games.first(where: { $0.id == download.id }) {
                 BCDGameArt(game: game, kind: .cover, showTitle: false)
@@ -74,7 +91,8 @@ struct BCDDownloadsView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(download.title).font(BCDStyle.heading(18)).lineLimit(1)
                     Spacer(minLength: 8)
-                    Text("\(Int(download.fraction * 100))%").font(BCDStyle.label(15)).monospacedDigit()
+                    Text("\(Int(download.fraction * 100))%")
+                        .font(BCDInterfaceDesign.isEdition ? BCDStyle.title(23) : BCDStyle.label(15)).monospacedDigit()
                 }
                 BCDProgressBar(fraction: download.fraction)
                 HStack(spacing: 8) {
@@ -94,6 +112,44 @@ struct BCDDownloadsView: View {
             }
         }
         .bcdCard(padding: 16)
+        }
+    }
+
+    private func transferRow(_ download: BCDDownload) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(alignment: .center, spacing: 12) {
+                if let game = store.games.first(where: { $0.id == download.id }) {
+                    BCDEditionCover(game: game).frame(width: 38, height: 54)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(download.title).font(BCDStyle.heading(17))
+                    Text(download.paused ? (waitingForWindows ? "Waiting for Windows" : "Paused") : progressDetail(download))
+                        .font(BCDEdition.caption(11)).foregroundStyle(BCDEdition.secondaryInk)
+                    if let source = download.source, !download.paused {
+                        Text(source).font(BCDStyle.body(12)).foregroundStyle(BCDEdition.secondaryInk)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text("\(Int(download.fraction * 100))%").font(BCDEdition.display(28)).monospacedDigit()
+                    .fixedSize()
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(BCDEdition.rule)
+                    Rectangle().fill(BCDEdition.blue).frame(width: geo.size.width * max(0, min(1, download.fraction)))
+                }
+            }.frame(height: 5)
+            Text("\(BCDFormat.bytes(download.doneBytes)) of \(BCDFormat.bytes(download.totalBytes))")
+                .font(BCDEdition.caption(11)).foregroundStyle(BCDEdition.secondaryInk)
+            if let failed = download.failed {
+                Label(failed, systemImage: "exclamationmark.triangle.fill").font(BCDStyle.body(13)).foregroundStyle(BCDStyle.alert)
+            }
+            controls(download)
+            Rectangle().fill(BCDEdition.rule).frame(height: 1)
+        }
+        .padding(.vertical, 5)
+        .foregroundStyle(BCDEdition.ink)
     }
 
     // MARK: A download's buttons
@@ -176,8 +232,9 @@ struct BCDDownloadsView: View {
                 .font(BCDStyle.label(14)).lineLimit(1)
                 .foregroundStyle(tint ?? BCDStyle.text)
                 .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(BCDStyle.surfaceRaised, in: Capsule())
-                .overlay(Capsule().strokeBorder(tint ?? BCDStyle.stroke, lineWidth: 1))
+                .bcdArcadeGlass(in: Capsule()) {
+                    Capsule().fill(BCDStyle.surfaceRaised).overlay(Capsule().strokeBorder(tint ?? BCDStyle.stroke))
+                }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -224,9 +281,11 @@ struct BCDDownloadsView: View {
             } else {
                 ForEach(store.finishedToday) { item in
                     HStack {
-                        Text(item.title).lineLimit(1)
+                        Text(item.title).lineLimit(BCDInterfaceDesign.isEdition ? nil : 1)
+                            .fixedSize(horizontal: false, vertical: BCDInterfaceDesign.isEdition)
                         Spacer()
                         Text(BCDFormat.bytes(item.bytes)).foregroundStyle(BCDStyle.textSoft)
+                            .fixedSize(horizontal: BCDInterfaceDesign.isEdition, vertical: false)
                     }
                     .font(BCDStyle.body(14))
                 }
@@ -271,8 +330,8 @@ enum BCDDownloadNotes {
     /// it picks up again when BCD is back. Either way a download waits while a game runs.
     static func background(continues: Bool) -> String {
         if continues {
-            return "You can leave BCD while a game downloads: it goes on in the background, and iOS shows its progress. "
-                + "Downloads wait while a game runs and carry on when it closes. Plug in the charger for big ones."
+            return "When iOS keeps a download running in the background, it shows progress in a Live Activity. "
+                + "If it pauses, reopen BCD to resume. Downloads wait while a game runs."
         }
         return "If you leave BCD, a download pauses soon after and picks up again when you come back. "
             + "Downloads also wait while a game runs. Plug in the charger for big ones."

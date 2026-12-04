@@ -3,6 +3,8 @@
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 // Portions copyright 2026 creeper4004: colour profiles and Settings > Appearance, from thebcd69/bcd-games pull request #27; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 
+// Modified by BCD on 2026-12-03 for the selected interface appearance.
+
 import SwiftUI
 
 /// BCD's controller screen (BCDControllerHub.swift): the controllers connected, with their
@@ -94,7 +96,7 @@ private struct BCDControllerPage: View {
         .coordinateSpace(name: BCDFocus.space)
         .environment(\.bcdLayout, layout)
         .foregroundStyle(BCDStyle.text)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(BCDEdition.colorScheme)
         .onAppear {
             hub.refresh()
             hub.watchTester(true)
@@ -244,9 +246,12 @@ private struct BCDControllerPage: View {
                 .frame(width: roomy ? 46 : 40, height: roomy ? 46 : 40)
                 .background(BCDStyle.surfaceRaised, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(pad.name).font(BCDStyle.label(roomy ? 17 : 15)).lineLimit(roomy ? 2 : 1).minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: roomy)
-                Text(padDetail(pad)).font(BCDStyle.body(roomy ? 14 : 12)).foregroundStyle(BCDStyle.textSoft).lineLimit(1)
+                Text(pad.name).font(BCDStyle.label(roomy ? 17 : 15))
+                    .lineLimit(BCDInterfaceDesign.isEdition ? nil : (roomy ? 2 : 1)).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: BCDInterfaceDesign.isEdition || roomy)
+                Text(padDetail(pad)).font(BCDStyle.body(roomy ? 14 : 12)).foregroundStyle(BCDStyle.textSoft)
+                    .lineLimit(BCDInterfaceDesign.isEdition ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: BCDInterfaceDesign.isEdition)
             }
             Spacer(minLength: 6)
             if let battery = pad.battery { batteryLabel(battery, charging: pad.charging) }
@@ -523,9 +528,11 @@ private struct BCDPadTableCard: View {
         return HStack(spacing: 10) {
             BCDPadBadge(control: control, family: family)
             VStack(alignment: .leading, spacing: 1) {
-                Text(control.title(family)).font(BCDStyle.label(roomy ? 15 : 14)).lineLimit(1)
-                Text(alias(control)).font(BCDStyle.body(roomy ? 12 : 11)).foregroundStyle(BCDStyle.textSoft).lineLimit(1)
+                Text(control.title(family)).font(BCDStyle.label(roomy ? 15 : 14))
+                Text(alias(control)).font(BCDStyle.body(roomy ? 12 : 11)).foregroundStyle(BCDStyle.textSoft)
             }
+            .lineLimit(BCDInterfaceDesign.isEdition ? nil : 1)
+            .fixedSize(horizontal: false, vertical: BCDInterfaceDesign.isEdition)
             Spacer(minLength: 8)
             HStack(spacing: 4) {
                 if BCDPadRules.triggerTargets[control] != nil {

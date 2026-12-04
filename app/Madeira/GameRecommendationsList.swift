@@ -443,6 +443,7 @@ struct RecommendationsPolicy {
         "MADEIRA_SMALL_STACK_EXES", "MADEIRA_SPAWN_BLOCK", "MADEIRA_SPAWN_SWAP", "MADEIRA_SRV_FGETPATH", "MADEIRA_SWAP_HEAT", "MADEIRA_SWAP_MIN_KB",
         "MADEIRA_SWAP_RESERVE_MAX_MB", "MADEIRA_THREAD_STACK_SPILL", "MADEIRA_TINY_WINDOW_FIX", "MADEIRA_TLS_CLEAR_OWN_PROCESS",
         "MADEIRA_TOUCH_MOUSE",
+        "MADEIRA_FEX_EXEC_RECHECK",  // Turing Complete, sky9662 (bcd-games #73, adapted 2026-12-02).
         // build 665 (owner 2026-11-15): netheritenee's RDR2 lines (rdr2-steam v16, rdr2-other v7, each with minBuild 665)
         "MADEIRA_BG_QOS_DELAY_S", "MADEIRA_PROBES", "MADEIRA_FEX_CALLRET_LEAN", "MADEIRA_POOL_MARGIN_MB", "MADEIRA_POOL_MORE",
         "MADEIRA_POOL_FEX", "MADEIRA_POOL_MIN_KB", "MADEIRA_D3D12_ONEPASS",
@@ -601,8 +602,8 @@ struct RecommendationsPolicy {
                         || ["mfasfsrcsnk", "wmvdecod", "wmadmod"].contains($0) || ["oledlg", "fwpuclnt", "sensapi", "ddraw"].contains($0) || $0 == "dxdiagn"
                         || ["msi", "mspatcha", "odbccp32", "sxs", "rstrtmgr"].contains($0) || ["glu32", "tdh", "gamingtcui", "qwave"].contains($0)
                         || ["msvcp_win", "bluetoothapis", "gameinput", "ntdsapi", "mfplay", "avicap32", "coremessaging", "combase"].contains($0) || $0 == "dxcompiler" || $0 == "mscms" || ["icuuc", "icuin"].contains($0)
-                        || $0 == "kernelbase" || $0 == "dcomp" || $0 == "msvproc" || $0 == "xinputuap" || $0 == "httpapi" || $0 == "dbgcore" }) else {
-                    throw RecommendationsError.policy("\(path): MADEIRA_OPTIN_DLLS may only name dxva2, evr, xpsprint, sfc, sfc_os, tbs, twinapi.appcore or setupapi, or mfasfsrcsnk, wmvdecod, wmadmod, or oledlg, fwpuclnt, sensapi, ddraw, dxdiagn, or msi, mspatcha, odbccp32, sxs, rstrtmgr, or icuuc, icuin, or glu32, tdh, gamingtcui, qwave, or kernelbase, dcomp, msvproc, xinputuap, httpapi, dbgcore, or msvcp_win, bluetoothapis, gameinput, ntdsapi, mfplay, avicap32, coremessaging, combase, or dxcompiler, or mscms")
+                        || $0 == "kernelbase" || $0 == "dcomp" || $0 == "msvproc" || $0 == "xinputuap" || $0 == "httpapi" || $0 == "dbgcore" || $0 == "sapi" }) else {
+                    throw RecommendationsError.policy("\(path): MADEIRA_OPTIN_DLLS may only name dxva2, evr, xpsprint, sfc, sfc_os, tbs, twinapi.appcore or setupapi, or mfasfsrcsnk, wmvdecod, wmadmod, or oledlg, fwpuclnt, sensapi, ddraw, dxdiagn, or msi, mspatcha, odbccp32, sxs, rstrtmgr, or icuuc, icuin, or glu32, tdh, gamingtcui, qwave, or kernelbase, dcomp, msvproc, xinputuap, httpapi, dbgcore, or msvcp_win, bluetoothapis, gameinput, ntdsapi, mfplay, avicap32, coremessaging, combase, or dxcompiler, mscms, or sapi")
                 }
             case "MADEIRA_CEF_POOL_IMAGES":
                 // Round 670 (X-Plane 12, send log MX3R0X): 1 to 4 program file names, comma separated, blanks around a name ignored, each 5 to 64
@@ -773,6 +774,10 @@ struct RecommendationsPolicy {
                 // build 715 (Hitman: Blood Money, round 714 M2 S1): FEX's own self-modifying-code switch, none | mtrack (FEX's default) | full.
                 guard value == "none" || value == "mtrack" || value == "full" else {
                     throw RecommendationsError.policy("\(path): FEX_SMCCHECKS is none, mtrack or full")
+                }
+            case "MADEIRA_FEX_EXEC_RECHECK":
+                guard value == "0" || value == "1" else {
+                    throw RecommendationsError.policy("\(path): MADEIRA_FEX_EXEC_RECHECK is 0 or 1")
                 }
             case "MADEIRA_FEX_CPUID_CLASSIC":
                 // build 626 (Burnout Paradise): the emulator reports CPUID.1:EDX DE and PSE (tools/patch-fex-ios-cpuid-classic.py); off unless 1.

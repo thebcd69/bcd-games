@@ -9,6 +9,7 @@
 // message types the owned library and downloads use. The numbers are Valve's
 // (steammessages / enums.proto): interface facts of Steam's public protocol.
 // Modified by BCD (thebcd69), 2026-11-05: the beta-branch messages (version selection) and the Steam Workshop's and the local network transfer's service methods.
+// Modified by BCD (thebcd69), 2026-12-04: read-only achievement service methods.
 
 import Foundation
 
@@ -69,6 +70,9 @@ enum SteamServiceMethod: String {
     case remoteClientGetRecentClients = "RemoteClient.GetRecentClients#1"
     /// Relays a discovery-format packet to the account's other clients (SteamLANPeer).
     case remoteClientSendSteamBroadcastPacket = "RemoteClient.SendSteamBroadcastPacket#1"
+    /// Read the game achievement schema and this account’s progress.
+    case getGameAchievements = "Player.GetGameAchievements#1"
+    case getUserAchievements = "Player.GetUserAchievements#1"
     /// The account's own playtime and last-played times.
     case getOwnedGames = "Player.GetOwnedGames#1"
     /// The account's Steam Cloud file list for one app.

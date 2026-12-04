@@ -1,0 +1,158 @@
+[06:43:46.040] [INFO] Checking entitlements...
+[06:43:46.040] [INFO] [build] v0.1.721 (721)
+[06:43:46.041] [INFO] [device] model=iPad16,5 idiom=pad os=iPadOS Version 27.3 (Build 24C5037i) ram=15416MB available=16358MB cores=10
+[06:43:46.041] [INFO] [device] address-map=[0x102554000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[06:43:46.041] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=365d left=362d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[06:43:46.051] [INFO] [device] settings: low-power=0 thermal=nominal screen=2064x2752@2.0x max-fps=120 utc-offset=-05:00 free-disk=37GB stikdebug-url=0
+[06:43:46.054] [INFO] [device] gpu="Apple M4 GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[06:43:48.816] [INFO] Requesting JIT with Built-in StikJIT...
+[06:43:49.871] [INFO] [jit-loopback] after the shortcut: reachable after 0.0 s (vpn-interface=1, connected via utun5 <ip>)
+[06:43:53.252] [INFO] [bcd-ui] play local
+[06:43:53.271] [INFO] [autotune] MARVEL Tōkon: Fighting Souls: this session adds exe-window-mb = 512 (trying exe-window-fixed-base)
+[06:43:53.273] [INFO] [bcd] library launch MTFSSteam-Win64-Shipping 2.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[06:43:53.304] [INFO] Running full Wine sequence...
+[06:43:53.304] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x102554000,0x8000000000) 512GB available=16347MB low-power=0 thermal=nominal
+[06:43:53.306] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 exe-window-mb=512
+[06:43:53.306] [INFO] [launch-step] d3d9-x64 begin
+[06:43:53.306] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/D3D12/D3D9/OpenGL
+[06:43:53.306] [INFO] [launch-step] game-setup begin
+[06:43:53.312] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[06:43:53.312] [INFO] Allocating 896MB JIT pool via debugger...
+[06:43:53.312] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[06:43:53.312] [INFO] [jit-debugger] attached=1 at the pool request
+[06:43:53.313] [INFO] [jit-age] attach age=2s source=enable-jit method=builtin thermal=0
+[06:43:53.313] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[06:43:53.314] [OK] [exe-window] executable window widened to [0x140000000,+512MB) for this game (exe-window-mb)
+[06:43:53.315] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 432MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[06:43:53.315] [ERR] ⚠️ SMALL JIT POOL (432MB) on this launch: expect ~1 s freezes in heavy games. Quit and relaunch the app for a smooth session.
+[06:43:53.315] [INFO] [jit-pool] request A: size=432MB attempt=0 attach-age=2s source=enable-jit method=builtin
+[06:43:53.845] [INFO] [jit-pool] request A answered after 529 ms
+[06:43:53.845] [INFO] RX pool at 0x1249b0000
+[06:43:53.851] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 452984832 bytes (partial)
+[06:43:53.851] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 452984832 bytes (partial)
+[06:43:53.856] [OK] JIT pool ready (debugger still attached).
+[06:43:53.857] [INFO] BRK suspension lasted 0.54s
+[06:43:53.858] [INFO] Detaching debugger...
+[06:43:53.862] [OK] Debugger detached.
+[06:43:53.863] [OK] [early-detach] rev=ml524 took 5 ms
+[06:43:54.732] [INFO] [session] length=1s partial=1 play=0s frames=0 stalls=0/0s peak=468MB limit=16383MB thermal=nominal lpm=0 api=D3D11/D3D12/D3D9/OpenGL/64 res=1112x832 cap=60 game=MARVEL Tōkon: Fighting Souls
+[06:43:54.849] [INFO] Starting wineserver...
+[06:43:54.874] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  1.568s rev=ml526
+[06:43:54.880] [wineserver] send_client_fd: fd=39 handle=0x3a2 msg_fd_unix=36 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   exe-window-mb = 512
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Program Files\MARVEL Tokon - Fighting Souls\MTFS\Binaries\Win64\MTFSSteam-Win64-Shipping 2.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 365 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 365 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\Program Files\MARVEL Tokon - Fighting Souls\MTFS\Binaries\Win64\MTFSSteam-Win64-Shipping 2.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Program Files/MARVEL Tokon - Fighting Souls/MTFS/Binaries/Win64) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Program Files\MARVEL Tokon - Fighting Souls\MTFS\Binaries\Win64\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=0,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xc00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x16e16c000..0x780b000000 (485838 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[06:43:55.159] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=37 reply=42/43 wait=44/45 rev=ml586
+[06:43:55.159] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=37 reply=42/43 wait=44/45 rev=ml586
+[Wine init_process] reply_pipe=43, sending init_first_thread...
+[06:43:55.159] [Wine init_process] reply_pipe=43, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=15903 MB + phys_footprint=480 MB = 16384 MB (hw.memsize says 15416 MB)
+ml993: REJECTED 16384 MB -- larger than hw.memsize (15416 MB), so it is a sentinel, not a limit
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files/MARVEL Tokon - Fighting Souls/MTFS/Binaries/Win64/MTFSSteam-Win64-Shipping 2.exe') = 0x0
+ml985: map_image_view size=0xd76f000 base=0x7ff7a56c0000 info_base=0x7ff7a56c0000 map_addr=0 flags=0x4 charact=0x23 limits=0x100010000..0x73fffeffff
+ml985: preferred base 0x7ff7a56c0000+0xd76f000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x23 map_addr=0 info_base=0x7ff7a56c0000 | STAGE=none err=0 at 0x0+0x0 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0xd774000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[window] 0x7048000000..0x7400000000 regions=66 occupied=8193 MB of 15232 MB free=7038 MB maxhole=7038 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x16e16c000..0x780b000000 regions=27750 occupied=461234 MB of 485838 MB free=24604 MB maxhole=16560 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=832 MB (peak 832) internal=832 MB compressed=0 MB external=67 MB reusable=8 MB (cycle=1)
+[jit-pool] image 0x140000000+0xd76f000 (MTFSSteam-Win64-Shipping.exe) → pool 0x1249b5000 used=0xd779000/0x1b000000 tramp+0x0
+[copy-verify] MTFSSteam-Win64-Shipping.exe: OK, 8696 .text pages executable (copy @0x1249b5000)
+[valloc] ml959 # base=0x701b000000 size=0x3000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x132128000 used=0xd8b0000/0x1b000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x132128000)
+[x18-tramp] .text 0x132138000: 744 patched -- 695 via dest reg, 48 via x18, 1 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+[set-ctx] ml946 distinct#1 tid=0024 req pc=0x71ffd32dac sp=0x701bb90000 flags=00400007 status=00000000 | frame pc=0x71ffd32dac sp=0x701bb90000 | is_ec(frame.pc)=1 ec_cur=1
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[valloc] ml959 # base=0x701bbc0000 size=0x10000 type=0x2000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x701bbc0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x701bbc0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x701bbd0000 size=0xa000 type=0x3000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[vfree] ml842 # base=0x701b000000 size=0x0 type=0x8000 tid=0024
+wine: failed to create main module for L"C:\\Program Files\\MARVEL Tokon - Fighting Souls\\MTFS\\Binaries\\Win64\\MTFSSteam-Win64-Shipping 2.exe", status c0000018
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000018) syscalls=0 unix_calls=1
+[term-stack] no FEX state on this thread (cpuarea=0x124000000)
+[Wine ntdll/server] process_exit_wrapper(-1073741800)
+[WineProc] Wine exited with code -1073741800 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[hwinput] keyboard focus: program (app active)
+[xp] 06:43:55.861 +0.57 dt=274 cpu=30 (thr 30) P=3 E=27 run=36 pgw=0.0 GHz P=2.51 E=2.32 Minst=76 IPC=1.07 mJ=10 pin=0 rdKB=0 fpMB=913
+[xp] 06:43:56.187 +0.90 dt=326 cpu=8 (thr 8) P=0 E=8 run=13 pgw=0.0 GHz P=0.00 E=1.01 Minst=12 IPC=1.58 mJ=1 pin=0 rdKB=0 fpMB=913
+[xp] 06:43:56.452 +1.16 dt=266 cpu=7 (thr 5) P=0 E=7 run=12 pgw=0.0 GHz P=0.00 E=0.94 Minst=11 IPC=1.57 mJ=0 pin=0 rdKB=0 fpMB=913
+[xp] 06:43:56.704 +1.41 dt=252 cpu=5 (thr 5) P=0 E=5 run=8 pgw=0.0 GHz P=0.00 E=1.35 Minst=9 IPC=1.32 mJ=1 pin=0 rdKB=0 fpMB=913
+[xp] 06:43:56.983 +1.69 dt=278 cpu=4 (thr 4) P=0 E=4 run=6 pgw=0.0 GHz P=0.00 E=2.77 Minst=11 IPC=1.01 mJ=1 pin=0 rdKB=0 fpMB=913
+[footprint] rev=ml358 phys=913 MB (peak 913) internal=913 MB compressed=0 MB external=68 MB reusable=8 MB (cycle=2)
+[xp] 06:43:57.286 +2.00 dt=303 cpu=41 (thr 41) P=30 E=11 run=44 pgw=0.0 GHz P=2.17 E=1.37 Minst=198 IPC=2.47 mJ=31 pin=0 rdKB=0 fpMB=913
+[06:43:57.395] [INFO] Detaching debugger...
+[06:43:57.396] [INFO] [session] length=4s play=0s frames=0 stalls=0/0s peak=913MB limit=16383MB thermal=nominal lpm=0 api=D3D11/D3D12/D3D9/OpenGL/64 res=1112x832 cap=60 game=MARVEL Tōkon: Fighting Souls
+[frontend] returned to library
+[xp-names] m968750 uses 58% of a core; its stack, innermost first: libsystem_kernel.dylib`__getattrlist+0x8 <- Foundation`<redacted>+0x6c <- Foundation`<redacted>+0x50 <- Foundation`<redacted>+0xf0 <- Foundation`<redacted>+0x1bc <- Foundation`<redacted>+0x4e8 <- Foundation`<redacted>+0x24 <- Foundation`$s10Foundation3URLV23resolvingSymlinksInPathACyF+0x48 <- Madeira`$s7Madeira19GameRecommendationsO13driveProgramsySaySSGSSFZ+0x7b4 <- Madeira`$s7Madeira12BCDLiveStoreC9steamGame33_DD80E6E8A568E042C26BF8247436D591LL_5entry5ownedAA7BCDGameVAA15SteamGamesRulesO4ItemV_AA12LibraryEntryVSgAA0q5OwnedE0VSgSiXEtFSaySSGSScfu4_+0x24 <- Madeira`$s7Madeira22GameRecommendationListV5match11windowsPath10steamAppID10fileExists10programsInAA0bC0VSgSS_SiSgSbSSXESaySSGSScSgtF+0x1860 <- Madeira`$s7Madeira19GameRecommendationsO5match11windowsPath10steamAppID10fileExists10programsInAA0B14RecommendationVSgSS_SiSgSbSSXESaySSGSScSgtFZ+0xb0 <- Madeira`$s7Madeira12BCDLiveStoreC9steamGame33_DD80E6E8A568E042C26BF8247436D591LL_5entry5ownedAA
+[xp-names] m968759 uses 59% of a core; its stack, innermost first: libswiftCore.dylib`swift_retain+0x30 <- libswiftCore.dylib`<redacted>+0x20 <- libswiftCore.dylib`$sSasSQRzlE2eeoiySbSayxG_ABtFZ+0x214 <- Madeira`$s7Madeira14AutoTuneSignalV23__derived_struct_equalsySbAC_ACtFZ+0xc4 <- Madeira`$s7Madeira14AutoTuneSignalVSQAASQ2eeoiySbx_xtFZTW+0x68 <- libswiftCore.dylib`$sSlsSQ7ElementRpzrlE10firstIndex2of0C0QzSgAB_tF+0x468 <- Madeira`$s7Madeira14AutoTuneEngineO7matches_6report6counts7signalsSbAA0bC4RuleV_AA0bC6ReportVSaySiGSayAA0bC6SignalVGtFZ4seenL_ySbANF+0x104 <- Madeira`$s7Madeira14AutoTuneSignalVSbs5Error_pIggdzo_ACSbsAD_pIegndzo_TR+0x48 <- Madeira`$s7Madeira14AutoTuneSignalVSbs5Error_pIggdzo_ACSbsAD_pIegndzo_TRTA+0x1c <- libswiftCore.dylib`$sSTsE10allSatisfyyS2b7ElementQzKXEKF+0x324 <- Madeira`$s7Madeira14AutoTuneEngineO7matches_6report6counts7signalsSbAA0bC4RuleV_AA0bC6ReportVSaySiGSayAA0bC6SignalVGtFZ+0x10d0 <- Madeira`$s7Madeira14AutoTuneEngineO6report__5rules7signalsAA0bC6ReportVAA0bC10SessionEndV_AA0b
+[06:43:57.598] [INFO] [autotune] MARVEL Tōkon: Fighting Souls: crashed at stage 1 after 4 s; matched exe-window-fixed-base; status stuck; next nothing; tried exe-window-fixed-base: reverted; trial exe-window-fixed-base: 4 s at stage 1 (crashed) vs best 2 s at stage 1 (crashed) -> reverted; skipped exe-window-fixed-base (tried); read bcd-log.txt (554 lines; exe-window-fixed-base from line 494)
+[hwinput] keyboard focus: elsewhere (poll)
+[footprint] rev=ml358 phys=929 MB (peak 929) internal=929 MB compressed=0 MB external=72 MB reusable=7 MB (cycle=3)
+[footprint] rev=ml358 phys=922 MB (peak 929) internal=921 MB compressed=0 MB external=72 MB reusable=10 MB (cycle=4)
+[footprint] rev=ml358 phys=921 MB (peak 929) internal=921 MB compressed=0 MB external=72 MB reusable=10 MB (cycle=5)
+[footprint] rev=ml358 phys=921 MB (peak 929) internal=921 MB compressed=0 MB external=72 MB reusable=10 MB (cycle=6)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=3% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16d8aa230 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16dad6fc0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16e27c9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=14 resident=1006MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml358 phys=922 MB (peak 929) internal=922 MB compressed=0 MB external=74 MB reusable=10 MB (cycle=20)
+[footprint] rev=ml358 phys=922 MB (peak 929) internal=922 MB compressed=0 MB external=74 MB reusable=10 MB (cycle=21)
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16e27c9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "com.apple.UIKit.inProcessAnimationManag" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_wait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x1c sp=0x16d932c40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16de1efc0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=3% RUN pc=Foundation`<redacted>+0x44 lr=libswiftCore.dylib`$sSlsSQ7ElementRpzrlE10firstIndex2of0C0QzSgAB_tF+0x408 sp=0x16df361a0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b1 "" teb=0x0 cpu=16% RUN pc=IOKit`IOHIDEventGetIntegerValueWithOptions+0x738 lr=IOKit`IOHIDEventGetIntegerValueWithOptions+0x98 sp=0x16d8a8850 NATIVE (unresolved: header unreadable) sp-cand=[ ]
+[thread-sample] ml876 b1 "" teb=0x0 cpu=4% RUN pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16e53ab30 NATIVE (no FEX state) sp-cand=[ ]
+[footprint] rev=ml358 phys=922 MB (peak 929) internal=922 MB compressed=0 MB external=74 MB reusable=10 MB (cycle=22)
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=2: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=921 MB (peak 929) internal=921 MB compressed=0 MB external=74 MB reusable=10 MB (cycle=23)
+[footprint] rev=ml358 phys=927 MB (peak 929) internal=927 MB compressed=0 MB external=91 MB reusable=10 MB (cycle=24)
+[footprint] rev=ml358 phys=928 MB (peak 929) internal=927 MB compressed=0 MB external=91 MB reusable=10 MB (cycle=25)
+[xp] 06:44:43.852 +48.56 dt=284 cpu=18 (thr 18) P=0 E=18 run=22 pgw=0.0 GHz P=0.00 E=1.40 Minst=39 IPC=1.58 mJ=2 pin=0 rdKB=0 fpMB=928
+[xp] 06:44:44.175 +48.89 dt=323 cpu=24 (thr 24) P=0 E=24 run=30 pgw=0.0 GHz P=1.09 E=1.49 Minst=59 IPC=1.62 mJ=3 pin=0 rdKB=0 fpMB=928
+[xp] 06:44:44.444 +49.15 dt=269 cpu=55 (thr 50) P=7 E=48 run=62 pgw=0.0 GHz P=2.07 E=1.28 Minst=131 IPC=1.73 mJ=15 pin=0 rdKB=0 fpMB=927
+[xp] 06:44:44.700 +49.41 dt=257 cpu=68 (thr 67) P=30 E=39 run=80 pgw=0.0 GHz P=3.56 E=2.42 Minst=401 IPC=2.01 mJ=131 pin=0 rdKB=0 fpMB=928
+[06:44:44.701] [xp] 06:44:44.700 +49.41 dt=257 cpu=68 (thr 67) P=30 E=39 run=80 pgw=0.0 GHz P=3.56 E=2.42 Minst=401 IPC=2.01 mJ=131 pin=0 rdKB=0 fpMB=928
+[06:44:44.992] [xp] 06:44:44.992 +49.70 dt=291 cpu=121 (thr 121) P=5 E=116 run=133 pgw=0.0 GHz P=1.50 E=2.10 Minst=566 IPC=2.25 mJ=36 pin=0 rdKB=0 fpMB=928

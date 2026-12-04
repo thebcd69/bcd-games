@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 creeper4004
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Modified by BCD on 2026-12-03 for the Edition interface palette.
 
 import Foundation
 
@@ -20,6 +21,29 @@ struct BCDThemeProfile: Codable, Equatable, Identifiable {
         "accentSecondary": "#D946EF", "accentSoft": "#C9B7FF", "success": "#34D399", "warning": "#FFC24A",
         "danger": "#FF7588", "panel": "#100C1F", "onAccent": "#FFFFFF"
     ])
+    static let edition = BCDThemeProfile(id: "bcd-arcade", name: "Arcade Paper", colors: [
+        "ground": "#F5F2E9", "groundTop": "#F5F2E9", "surface": "#FFFDF6", "surfaceRaised": "#E8E5DA",
+        "stroke": "#C7C4B7", "text": "#171919", "textSoft": "#50534C", "accent": "#234AE3",
+        "accentSecondary": "#263BB7", "accentSoft": "#203DAA", "success": "#216C4A",
+        "warning": "#8B4C07", "danger": "#AB2924", "panel": "#F0EDE3", "onAccent": "#FFFFFF"
+    ])
+    // Both editions of the stock share a profile ID. Color scheme is an independent, local preference.
+    static let editionDark = BCDThemeProfile(id: "bcd-arcade", name: "Arcade Ink", colors: [
+        "ground": "#11141B", "groundTop": "#11141B", "surface": "#1B202A", "surfaceRaised": "#272D39",
+        "stroke": "#495163", "text": "#F5F1E5", "textSoft": "#BEC4CE", "accent": "#4D6BDD",
+        "accentSecondary": "#3249A9", "accentSoft": "#ADBEFF", "success": "#78D9A4",
+        "warning": "#F5C27F", "danger": "#FF9D98", "panel": "#191D27", "onAccent": "#FFFFFF"
+    ])
+
+    /// An opaque tint of the page ground, with enough contrast for text and links.
+    var arcadeBackdropTint: BCDThemeRGB {
+        let ground = rgb("ground")
+        let accent = id == Self.edition.id
+            ? BCDThemeRGB(red: 0.48, green: 0.39, blue: 0.83)
+            : rgb("accentSecondary")
+        let tint = ground.mixed(with: accent, amount: 0.17)
+        return ["text", "textSoft", "accentSoft"].allSatisfy { rgb($0).contrast(with: tint) >= 4.5 } ? tint : ground
+    }
 
     func validated() throws -> Self {
         guard version == 1 else { throw BCDThemeError.invalid("This profile uses an unsupported version.") }

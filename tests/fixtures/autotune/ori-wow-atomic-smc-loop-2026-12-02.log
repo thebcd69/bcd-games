@@ -1,0 +1,1311 @@
+[08:41:57.850] [INFO] Checking entitlements...
+[08:41:57.851] [INFO] [build] v0.1.724 (724)
+[08:41:57.851] [INFO] [device] model=iPad17,1 idiom=pad os=iPadOS Version 27.2.1 (Build 24B156) ram=11524MB available=12269MB cores=9
+[08:41:57.851] [INFO] [device] address-map=[0x100740000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[08:41:57.851] [INFO] [device] signing: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 profile=none appid-match=0 wildcard=0 lc=1
+[08:41:57.858] [INFO] [device] settings: low-power=0 thermal=nominal screen=1668x2420@2.0x max-fps=120 utc-offset=+03:00 free-disk=299GB stikdebug-url=1
+[08:41:57.861] [INFO] [device] gpu="Apple M5 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[08:42:12.184] [INFO] [bcd] library launch Ori: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=1
+[08:42:12.404] [INFO] [madeira-dock] launch option 0
+[08:42:12.404] [INFO] [madeira-dock] launch option 0 entry: program=Ori.exe arguments="" oslist=windows osarch= type= dlc=0 beta=0 workingDir=0
+[08:42:12.416] [INFO] [dock-launch] friends=0
+[08:42:12.416] [INFO] [dock-launch] user-arguments=0
+[08:42:12.417] [INFO] [dock-launch] image-retire=1
+[08:42:12.417] [INFO] [dock-launch] image-map-guard=1
+[08:42:12.417] [INFO] [dock-offline] enabled=1 network=up request=0 account-saved=0 game-started-online=0
+[08:42:12.450] [INFO] [dock-installers] app=261570 scripts=0 programs=0
+[08:42:12.500] [INFO] [madeira-dock] starting the host for app 261570; Valve's client authenticates and authorizes the launch
+[08:42:12.509] [INFO] Running full Wine sequence...
+[08:42:12.509] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100740000,0x8000000000) 512GB available=12251MB low-power=0 thermal=nominal
+[08:42:12.510] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[08:42:12.510] [INFO] [launch-step] d3d9-x64 begin
+[08:42:12.908] [INFO] [launch-step] game-setup begin
+[08:42:12.912] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[08:42:12.912] [INFO] Allocating 896MB JIT pool via debugger...
+[08:42:12.912] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[08:42:12.912] [INFO] [jit-debugger] attached=1 at the pool request
+[08:42:12.913] [INFO] [jit-age] attach age=16s source=at-start method=stikdebug thermal=0
+[08:42:12.913] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[08:42:12.914] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[08:42:12.914] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=16s source=at-start method=stikdebug
+[08:42:13.596] [INFO] [jit-pool] request A answered after 682 ms
+[08:42:13.596] [INFO] RX pool at 0x148000000
+[08:42:13.604] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[08:42:13.604] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[08:42:13.610] [OK] JIT pool ready (debugger still attached).
+[08:42:13.610] [INFO] BRK suspension lasted 0.70s
+[08:42:13.611] [INFO] Detaching debugger...
+[08:42:13.616] [OK] Debugger detached.
+[08:42:13.618] [OK] [early-detach] rev=ml524 took 7 ms
+[08:42:13.619] [INFO] Starting wineserver...
+[08:42:13.640] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.736s rev=ml526
+[08:42:13.648] [wineserver] send_client_fd: fd=42 handle=0x3a2 msg_fd_unix=39 proc=0020 tid=0000
+[game-cfg] <container>/Documents/Data/Application/<uuid>/Library/Application Support/GameConfigs/330e52e6e3a2a627.cfg (read)
+[WineProc] PE probe: machine=0x0
+[WineProc] Target exe: explorer.exe (bundle=aarch64-windows)
+[WineProc] system32\wbem: 0/5 links
+[WineProc] Symlinked 150 DLLs from aarch64-windows -> sys32
+[WineProc] Cross-linked 249 non-colliding files from arm64ec-windows -> sys32
+[WineProc] Farm sysx64: 367 links -> arm64ec-windows
+[WineProc] wine.inf system folders: 3 made, 1 already there, 0 failed
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] kernel32.dll -> kernel32-usd.dll (GetTickCount reads KUSER_SHARED_DATA directly; MADEIRA_USD_DIRECT=0 keeps the shipped one)
+[shell-dir] user folders for madeira, mobile: 11 created (Start Menu included)
+[WineProc] argv[1] = C:\windows\system32\explorer.exe
+[WineProc] argv[2] = /desktop=madeira,1160x800
+[WineProc] argv[3] = C:\windows\system32\dockhost.exe
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x11e200000..0x7817000000 (487310 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=45/46 wait=47/48 rev=ml586
+[08:42:13.832] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=45/46 wait=47/48 rev=ml586
+ml992: os_proc_available_memory=11600 MB + phys_footprint=687 MB = 12288 MB (hw.memsize says 11524 MB)
+ml993: REJECTED 12288 MB -- larger than hw.memsize (11524 MB), so it is a sentinel, not a limit
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/windows/system32/explorer.exe') = 0x0
+ml985: preferred base 0x140000000+0x70000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x70000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x74000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x106570000+0x70000 (?) → pool 0x148004000 used=0x78000/0x27000000 tramp+0x4000
+[copy-verify] ?: OK, 4 .text pages executable (copy @0x148004000)
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcf0000+0x110000 (ntdll.dll) → pool 0x148078000 used=0x190000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148078000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 292)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 292)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 292)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Super, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[jit-pool] image 0x71ffc50000+0xa0000 (KERNEL32.dll) → pool 0x148190000 used=0x238000/0x27000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148190000)
+[window] 0x7048000000..0x7400000000 regions=77 occupied=8195 MB of 15232 MB free=7036 MB maxhole=7036 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x71ffae0000+0x170000 (kernelbase.dll) → pool 0x148238000 used=0x3b8000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148238000)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71ffa10000+0xd0000 (rpcrt4.dll) → pool 0x1483b8000 used=0x48c000/0x27000000 tramp+0x4000
+[copy-verify] rpcrt4.dll: OK, 18 .text pages executable (copy @0x1483b8000)
+[jit-pool] image 0x71ff980000+0x90000 (advapi32.dll) → pool 0x14848c000 used=0x520000/0x27000000 tramp+0x4000
+[copy-verify] advapi32.dll: OK, 9 .text pages executable (copy @0x14848c000)
+[window] 0x11e200000..0x7817000000 regions=80098 occupied=462297 MB of 487310 MB free=41764 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=695 MB (peak 695) internal=693 MB compressed=0 MB external=120 MB reusable=41 MB (cycle=1)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[gdi-shared] session table 0x7027f50000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winemac.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"winemac.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winex11.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"winex11.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winewayland.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"winewayland.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[srv-desktop] virtual desktop created: clip 1160x800, winstation visible, input desktop set
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=0000003c vis={0,0,100,100} surface=0x10d8a6448 rev=ml505 style=86000000 visible=0 parent=0x0
+[win-name] #1 hwnd=0x10028 class='Message' text="" rev=ml853
+[win-pos] #2 hwnd=0x10028 after=0x0 flags=00000018 vis={0,0,100,100} surface=0x10d8a6448 rev=ml505 style=86000000 visible=0 parent=0x0
+[win-name] #2 hwnd=0x10028 class='Message' text="" rev=ml853
+[win-pos] #3 hwnd=0x10020 after=0x0 flags=8000116a vis={0,0,1160,800} surface=0x133b7ac40 rev=ml505 style=96000000 visible=1 parent=0x0
+[win-name] #3 hwnd=0x10020 class='#32769' text="madeira - Wine Desktop" rev=ml853
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[vmode] synthesized CURRENT = 1160x800 @60Hz
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[win-pos] #4 hwnd=0x1002e after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #4 hwnd=0x1002e class='__wine_clipboard_manager' text="" rev=ml853
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #5 hwnd=0x10032 class='WineAppBar' text="" rev=ml853
+[win-pos] #6 hwnd=0x10034 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #6 hwnd=0x10034 class='__wine_display_settings_restorer' text="" rev=ml853
+[win-name] #7 hwnd=0x10032 class='WineAppBar' text="WineAppBar" rev=ml853
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\dockhost.exe" cmdline=L"C:\\windows\\system32\\dockhost.exe"
+[phase] spawn:L"C:\\windows\\system32\\dockhost.exe" t+  1.158s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\dockhost.exe" (fd=103, unixdir=104, dup_unixdir=108) cwd=L"unix\\private\\var\\mobile\\Containers\\Data\\Application\\<uuid>\\Documents\\Data\\Application\\<uuid>\\Documents\\wine\\"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/windows/system32/dockhost.exe') = 0x0
+[jit-pool] image 0x106680000+0xd6000 (?) → pool 0x149837000 used=0x1913000/0x27000000 tramp+0x0
+[copy-verify] ?: OK, 3 .text pages executable (copy @0x149837000)
+ml957: ? backing 0x106680000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x149910000)
+[x64-data-imp] ml1245 importer pe=0x106680000 IAT window 0x10668fdc8+0x430: 123 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x106680000 IAT window 0x10668fdc8+0x430: 123 slot(s), 0 data import(s) bound
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[copy-verify] actxprxy.dll: OK, 1 .text pages executable (copy @0x149a48000)
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x149adf000)
+[file-wfail] ml669 #2 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+0038:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+  1.232s rev=ml526
+0038:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34 --headless" (fd=132, unixdir=134, dup_unixdir=139) cwd=L"C:\\windows\\"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/windows/system32/conhost.exe') = 0x0
+[jit-pool] image 0x1067f0000+0x80000 (?) → pool 0x14a518000 used=0x259c000/0x27000000 tramp+0x4000
+0044:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14aebc000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 38 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 38 Load module dockhost.exe (dockhost.exe-09df4efb7c42a67b): 106680000
+D 38 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FE610000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+D 38 Load module ADVAPI32.dll (advapi32.dll-e40c14e1190b1df2): 71FC180000
+D 38 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FC100000
+D 38 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 71FBFF0000
+[x64-data-imp] ml1245 importer pe=0x106680000 IAT window 0x10668fdc8+0x238: 65 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x106680000 IAT window 0x10668fdc8+0x238: 65 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x106680000 IAT window 0x10668fdc8+0x238: 65 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x106680000 IAT window 0x10668fdc8+0x238: 65 slot(s), 0 data import(s) bound
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x702c650000-0x702c651000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x702c650000-0x702c651000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x702c650000-0x702c651000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x702c650000-0x702c651000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x702c650000-0x702c651000
+D 38 Load module rsaenh.dll (rsaenh.dll-6cd5b371ff05d55f): 71FBF30000
+[file-wfail] ml669 #4 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x71fbf30000-0x71fbff0000
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+[xp-names] m855467 "wine-x18-exc"
+[xp] 08:42:14.436 +0.56 dt=265 cpu=231 (thr 230) P=230 E=0 run=239 pgw=33.7 GHz P=4.32 E=2.11 Minst=4080 IPC=4.10 mJ=1260 pin=1216 rdKB=20268 fpMB=839
+0038:err:module:load_dll [dll-missing] rev=ml336 #1 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0038:err:module:load_dll [dll-missing] rev=ml336 #2 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[alloc-fail] ml814 #1 status=c000000d hint=0xffeeffeeffeeffee size=0x1 type=0x2000 protect=0x1 tid=0038 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #1 NtAllocateVirtualMemory status=c000000d proc=dockhost.exe tid=0038 size=0x1 type=0x2000 prot=0x1 hint=0xffeeffeeffeeffee zb=0x0 hits=1 rev=ajan5-rockstar
+[file-wfail] ml669 #5 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[apc-requeue] on (MADEIRA_APC_REQUEUE=0 restores dropping async I/O APCs for busy threads)
+[apc-requeue] #1 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+[xp] 08:42:14.698 +0.82 dt=262 cpu=212 (thr 211) P=211 E=1 run=220 pgw=38.8 GHz P=4.33 E=2.68 Minst=4167 IPC=4.54 mJ=1248 pin=857 rdKB=16192 fpMB=867
+[copy-verify] dxgi.dll: OK, 50 .text pages executable (copy @0x14eed9000)
+D 38 Load module DXGI.dll (dxgi.dll-ba28aa35b054c084): 71F8590000
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0038 OpenAdapterFromLuid luid=7e030000:01000000 -> 0 hAdapter=0x40000000
+0048:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0048 status=00000001 caller=000000014A176474
+[vkmt] tid=0038 CloseAdapter hAdapter=0x40000000 -> 0
+E 48 [thr-term] rev=ml435 deinit #1 tid=0x48
+004c:err:module:find_dll_file mixed-arch fallback: L"WININET.dll" -> L"\\??\\C:\\windows\\sysx64\\WININET.dll"
+E 4C [iOS-xins] tracker=0x149eadfd8 WININET.dll sec=0x71f8170000-0x71f81ab029
+E 4C [iOS-xins] tracker=0x149eadfd8 WININET.dll sec=0x71f81b0000-0x71f81b0f90
+D 4C Load module WININET.dll (wininet.dll-7ef66a985cac5fca): 71F8160000
+E 4C [iOS-xins] tracker=0x149eadfd8 WININET.dll sec=0x71f8170000-0x71f81ab029
+E 4C [iOS-xins] tracker=0x149eadfd8 WININET.dll sec=0x71f81b0000-0x71f81b0f90
+E 4C [img-map] ml710 #42 intervals-only WININET.dll base=0x71f8160000
+[apc-requeue] #2 async I/O APC status=00000000 for busy thread 0050 -> waiting thread 0038
+[apc-requeue] #3 async I/O APC status=00000000 for busy thread 0058 -> waiting thread 0038
+[apc-requeue] #4 async I/O APC status=00000000 for busy thread 005c -> waiting thread 0038
+[apc-requeue] #5 async I/O APC status=00000000 for busy thread 005c -> waiting thread 0038
+E 54 [thr-term] rev=ml435 deinit #2 tid=0x54
+0050:err:module:load_dll [dll-missing] rev=ml336 #3 L"C:\\Program Files (x86)\\Steam\\SDL3.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[file-wfail] ml669 #13 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+0050:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: ".......................l"
+0050:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" cmdline=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=52"
+[proc-gate] REFUSING spawn of L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" (steamerrorreporter gate)
+[dns] madeira-bcd begin #1 "crash.steampowered.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd refused #1 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+[dns] madeira-bcd begin #2 "crash.steampowered.com" "(null)" family=30 flags=0x0 type=0
+[dns] madeira-bcd refused #2 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+0050:err:seh:NtGetContextThread [ec-getctx] ml715 #1 handle=0000000000000244 status=c0000022 native_pc=0000000000000000 is_ec=-1 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00000000
+[xp] 08:42:14.976 +1.10 dt=279 cpu=375 (thr 143) P=372 E=2 run=385 pgw=8.9 GHz P=4.27 E=2.42 Minst=7634 IPC=4.79 mJ=2273 pin=389 rdKB=6624 fpMB=940
+[apc-requeue] #11 async I/O APC status=00000000 for busy thread 0070 -> waiting thread 0038
+[apc-requeue] #12 async I/O APC status=00000000 for busy thread 0070 -> waiting thread 0038
+[apc-requeue] #13 async I/O APC status=00000000 for busy thread 0050 -> waiting thread 0038
+0070:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0070 status=00000001 caller=000000014A176474
+0050:err:module:import_dll Library libavcodec-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavfilter-11.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavformat-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+[file-wfail] ml669 #15 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+0050:err:module:import_dll Library libavutil-60.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswresample-6.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswscale-9.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+E 70 [thr-term] rev=ml435 deinit #3 tid=0x70
+0050:err:module:import_dll Library libavcodec-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavfilter-11.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavformat-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavutil-60.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswresample-6.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswscale-9.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:load_dll [dll-missing] rev=ml336 #42 L"video64.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[apc-requeue] #14 async I/O APC status=00000000 for busy thread 0050 -> waiting thread 0038
+[xp] 08:42:15.278 +1.40 dt=302 cpu=593 (thr 530) P=575 E=17 run=602 pgw=11.2 GHz P=4.24 E=2.79 Minst=12086 IPC=4.86 mJ=3463 pin=278 rdKB=9984 fpMB=1033
+0050:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" cmdline=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=52"
+[proc-gate] REFUSING spawn of L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" (steamerrorreporter gate)
+[apc-requeue] #15 async I/O APC status=00000000 for busy thread 0078 -> waiting thread 0038
+[dns] madeira-bcd begin #3 "crash.steampowered.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd refused #3 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+[dns] madeira-bcd begin #4 "crash.steampowered.com" "(null)" family=30 flags=0x0 type=0
+[dns] madeira-bcd refused #4 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+0050:err:seh:NtGetContextThread [ec-getctx] ml715 #2 handle=00000000000002AC status=c0000022 native_pc=0000000000000000 is_ec=-1 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00000000
+[file-wfail] ml669 #17 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[apc-requeue] #16 async I/O APC status=00000000 for busy thread 007c -> waiting thread 0038
+[win-name] #28 hwnd=0x50052 class='OleMainThreadWndClass' text="" rev=ml853
+[dns] madeira-bcd begin #5 "api.steampowered.com" "(null)" family=30 flags=0xc00 type=0
+[dns] madeira-bcd end #5 "api.steampowered.com" = 0 after 10 ms (16 result(s))
+[dns] madeira-bcd begin #6 "api.steampowered.com" "(null)" family=30 flags=0xc00 type=0
+[dns] madeira-bcd end #6 "api.steampowered.com" = 0 after 1 ms (16 result(s))
+[dns] madeira-bcd end #7 "ipv6check-udp.steamserver.net" = 8 after 54 ms (0 result(s))
+[dns] madeira-bcd end #8 "api.steampowered.com" = 0 after 0 ms (16 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=51997 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=380 peer=YES path=REAL-kernel-completion rev=ml576
+[xp] 08:42:15.589 +1.70 dt=303 cpu=528 (thr 464) P=496 E=33 run=565 pgw=9.8 GHz P=4.22 E=2.83 Minst=10059 IPC=4.61 mJ=2965 pin=201 rdKB=3672 fpMB=1108
+E 5C [thr-term] rev=ml435 deinit #4 tid=0x5c
+[dns] madeira-bcd end #9 "yr1.c.lencr.org" = 0 after 18 ms (4 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=51998 dport=80 nb=0 ret=-1 plen=16 rev=ml478
+[free-delay] #1 release of 0x703a010000+0x800000 held for 2000 ms (1 in flight)
+[dns] madeira-bcd end #10 "yr.c.lencr.org" = 0 after 6 ms (4 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=51999 dport=80 nb=0 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52000 dport=80 nb=0 ret=-1 plen=16 rev=ml478
+[xp] 08:42:15.878 +2.00 dt=297 cpu=179 (thr 169) P=178 E=1 run=191 pgw=2.5 GHz P=3.87 E=2.23 Minst=3286 IPC=4.76 mJ=882 pin=56 rdKB=1172 fpMB=1124
+[footprint] rev=ml358 phys=1137 MB (peak 1137) internal=1135 MB compressed=0 MB external=198 MB reusable=41 MB (cycle=2)
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52001 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52002 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=416 peer=YES path=REAL-kernel-completion rev=ml576
+0084:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\bin\\vulkandriverquery64.exe" cmdline=L".\\bin\\vulkandriverquery64.exe"
+[free-delay] #2 release of 0x703a810000+0xfd0000 held for 2000 ms (2 in flight)
+0084:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\bin\\vulkandriverquery.exe" cmdline=L".\\bin\\vulkandriverquery.exe"
+[free-delay] #3 release of 0x703b7e0000+0xfd0000 held for 2000 ms (3 in flight)
+[srv-conn-done] dport=443 event=OUT err=0 fd=415 peer=YES path=REAL-kernel-completion rev=ml576
+[footprint] rev=ml358 phys=1150 MB (peak 1150) internal=1148 MB compressed=0 MB external=198 MB reusable=41 MB (cycle=3)
+[srv-conn-done] dport=443 event=OUT err=0 fd=424 peer=YES path=REAL-kernel-completion rev=ml576
+[srv-conn-done] dport=443 event=OUT err=0 fd=422 peer=YES path=REAL-kernel-completion rev=ml576
+[file-wfail] ml669 #86 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[srv-conn-done] dport=443 event=OUT err=0 fd=444 peer=YES path=REAL-kernel-completion rev=ml576
+[file-wfail] ml669 #94 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[srv-conn-done] dport=443 event=OUT err=0 fd=443 peer=YES path=REAL-kernel-completion rev=ml576
+[file-wfail] ml669 #98 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[file-wfail] ml669 #107 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[footprint] rev=ml358 phys=1175 MB (peak 1175) internal=1173 MB compressed=0 MB external=198 MB reusable=41 MB (cycle=4)
+[08:42:20.510] [INFO] [dock-report] session-authenticated-online=1
+E 8C [thr-term] rev=ml435 deinit #5 tid=0x8c
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[footprint] rev=ml358 phys=1176 MB (peak 1176) internal=1174 MB compressed=0 MB external=198 MB reusable=41 MB (cycle=5)
+[srv-stuck] tid=0030 teb=0x71fffb0000 age=9071ms op=1 flags=00000002 timeout=9223372036854775807 alertable=0 nhandles=2 caller=0x10c2d131c
+[srv-stuck]   tid=0030 suspend=0 rev=ml714
+[srv-stuck]   h[0]=000000c0 obj=0x132da3d40 type=Event raw_obj=0x132da3d40 raw_waiters=0 sync_obj=0x137b7f480 sync_waiters=1 thread_wait=0x1332c6080 state=LINKED Event manual=0 signaled=0 cell=7
+[srv-stuck]   h[1]=000000c4 obj=0x132da2680 type=Event raw_obj=0x132da2680 raw_waiters=0 sync_obj=0x137b7f4d0 sync_waiters=1 thread_wait=0x1332c6080 state=LINKED Event manual=0 signaled=0 cell=8
+[srv-stuck] tid=003c teb=0x71fff90000 age=9034ms op=1 flags=00000003 timeout=9223372036854775807 alertable=1 nhandles=2 caller=0x10c2d131c
+[srv-stuck]   tid=003c suspend=0 rev=ml714
+[footprint] rev=ml358 phys=1188 MB (peak 1188) internal=1187 MB compressed=0 MB external=198 MB reusable=41 MB (cycle=6)
+[file-census] r624 11s: case-sensitive=1 full-path-tries=3033 full-path-hits=1350 component-lookups=8380 shortcut-hits=5098 misses=3194 scans=3282 entries-scanned=373743 us-in-lookup=759190 (6% of the window) slowest=0.462 ms ...ocuments/wine/dosdevices/c:/Program Files (x86)/Steam/config
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52029 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52030 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+0084:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ori\\ori.exe" cmdline=L"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ori\\Ori.exe\""
+[phase] spawn:L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ori\\ori.exe" t+ 13.003s rev=ml526
+[session-log] Steam game ori.exe: logs/ori.exe-2026-12-02_08-42-25.txt
+[wow-window] session armed: a 32-bit process is expected
+0084:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ori\\Ori.exe\"" (fd=510, unixdir=511, dup_unixdir=515) cwd=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ori"
+[Wine child thread] calling wine_ios_child_main...
+[wow-window] B=0x7100000000 REJECTED: the 4GB range is not free (PARTIALLY OCCUPIED: free 0x7100000000..0x71f5770000, then OCCUPIED 0x71f5770000+0x40000 prot=3/7 shared=0 (0xa890000 of the range is not free))
+[wow-window] B=0x7200000000 REJECTED: the 4GB range is not free (OCCUPIED 0x7200000000+0x8000000 prot=0/7 shared=0 (and the range continues past this region))
+[wow-window] B=0x7a00000000: window body after failed reservations (FREE: all 0x100000000 bytes from 0x7a00000000 are free, next region 0x7c00000000 (+0x100000000 past the end) <-- iOS REFUSED A FREE RANGE)
+[wow-window] B=0x7a00000000 REJECTED: 4GB+guard unavailable and the page at 0x7b00000000 is not an inaccessible neighbour (FREE: all 0x4000 bytes from 0x7b00000000 are free, next region 0x7c00000000 (+0xffffc000 past the end) <-- iOS REFUSED A FREE RANGE)
+[wow-window] B=0x7900000000: reserved 4GB + own guard page (+0x4000)
+[wow-window] band full: spilled into the Chromium pool range B=0x7900000000..0x7a00000000 (MADEIRA_WOW_SPILL_CEF=0 disables)
+[wow-window] reserved B=0x7900000000..0x7a00000000 (slot 0) guard=owned
+no-teb:err:module:wine_ios_child_main [Wine child] i386 image wine machine=014c window=0x7900000000 reserve=0
+[wow-window] slot 0 B=0x7900000000 bound to peb=0x7900310000
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/Program Files (x86)/Steam/steamapps/common/Ori/ori.exe') = 0x0
+00b4:err:module:wine_ios_child_main [Wine child] i386 image mapped: base=0x7900400000 transfer=0x7900979912 window=0x7900000000 guest_base=0x400000
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[nls-getptr] type=11 id=1252 peb=0x7900310000
+[nls-getptr] type=11 id=437 peb=0x7900310000
+00b4:err:module:load_dll [dll-missing] rev=ml336 #1 L"\\??\\C:\\windows\\system32\\wow64cpu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00b4:err:wow:load_cpu_dll CPU backend wow64cpu.dll not available, falling back to the platform default xtajit.dll
+[data-align] libwow64fex.dll shifted +0x2000 so .data lands on a 16KB page
+[jit-pool] image 0x71f5330000+0x3c4000 (libwow64fex.dll) → pool 0x151cc2000 used=0xa08e000/0x27000000 tramp+0x4000
+ml957: libwow64fex.dll backing 0x71f5330000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[file-wfail] ml669 #108 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[jit-pool] image 0x71f5210000+0x120000 (ucrtbase.dll) → pool 0x15208c000 used=0xa1b0000/0x27000000 tramp+0x4000
+[jit-pool] image 0x71f5170000+0xa0000 (KERNEL32.dll) → pool 0x1521b0000 used=0xa258000/0x27000000 tramp+0x8000
+[jit-pool] image 0x71f5000000+0x170000 (kernelbase.dll) → pool 0x152258000 used=0xa3d8000/0x27000000 tramp+0x10000
+[nls-getptr] type=11 id=20127 peb=0x7900310000
+[jit-pool] image 0x71f4f80000+0x80000 (wow64win.dll) → pool 0x1523d8000 used=0xa45c000/0x27000000 tramp+0x4000
+[jit-pool] image 0x71f4ef0000+0x90000 (win32u.dll) → pool 0x15245c000 used=0xa4f0000/0x27000000 tramp+0x4000
+[bigres] tid=00b4 #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x7900310000 total=256 MB
+E [wow64-ctor] madeira-bcd: Threads@0x152049ee0 max_load_factor=1 bucket_count=0 size=0 (1 = the static initialiser ran)
+[08:42:26.010] [INFO] [dock-report] friends-available=0
+[08:42:26.010] [INFO] [dock-report] launch-client-discovery-published=1
+[08:42:26.010] [INFO] [dock-report] launch-request-submitted=1
+E [va-profile] ml787 deferred selector log (333 bytes):
+[va-profile] ml787 advertised-maxapp(NOT the task ceiling)=0x7fffffffff -- the usable ceiling is TASK_VM_INFO.max_address, which is far lower
+[va-profile] ml706 cand0 base=0x7c00000000 PROBE-OK got=0x7c00230000
+[va-profile] ml750 cand0 256MB-reserve OK got=0x7c42410000
+[va-profile] ml706 SELECTED base=0x7c00000000 end=0x7fffffffff
+E [va-profile] ml787 FEX host arena = [0x7c00000000, 0x7fffffffff]
+[unixlib] libwow64fex.dll (module 0x71f5330000) -> 64-bit table (0x10de6f0b0)
+E [jit-pool] wow64 exec allocations restricted to RX [0x148000000, 0x16f000000) (WriteOffset=0x6eb8000000, SIZE=27000000)
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16dff8000 size=0x4000 tail_resv=0x1008000 head_used=0xa4f0000/0x27000000
+I B4 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16cff8000 size=0x1000000 tail_resv=0x2008000 head_used=0xa4f0000/0x27000000
+[nls-getptr] type=11 id=1252 peb=0x7900310000
+[nls-getptr] type=11 id=437 peb=0x7900310000
+[nls-getptr] type=11 id=20127 peb=0x7900310000
+[unixlib] opengl32 (GL-absent stub table) (module 0x797aa50000) -> wow64 table (0x10de770b0)
+E B4 [mono-cfg] ml623 module=mono.dll base=0x7910000000 xend=0x791012fb4d | MonoHacks=1 Multiblock=1 MaxInst=5000 => HOOKS ARMED (MarkMonoDetected)
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x40001 type=0x3000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x0 size=0x40001 type=0x3000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #4 req_addr=0x0 size=0x40001 type=0x3000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #5 req_addr=0x0 size=0x40001 type=0x3000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #6 req_addr=0x0 size=0x100000 type=0x3000 protect=0x40
+[jit-pool] bump-probe off=0xa4f0000 size=0x100000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] anon RWX 0x7903a30000 size=0x100000 → used=0xa5f0000/0x27000000 NEW off=0xa4f0000 tid=00b4 peb=0x7900310000 rev=ml625
+[stp-emul] ml629 #1 insn=0xac810420 mode=post off=+32 Rt=q0 Rt2=q1 Rn=x1 addr=0x7903a30000 rw=0x700a4f0000 base 0x7903a30000 -> 0x7903a30020 (writeback)
+[alias-own] ml640 #1 0x7903a30000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1524f0000 rw=0x700a4f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+00b4:err:module:load_dll [dll-missing] rev=ml336 #1 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ori\\ori_Data\\Managed\\mscorlib.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[exec-alloc] NtAllocateVirtualMemory #7 req_addr=0x0 size=0x100000 type=0x3000 protect=0x40
+[jit-pool] anon RWX 0x7903ec0000 size=0x100000 → used=0xa6f0000/0x27000000 NEW off=0xa5f0000 tid=00b4 peb=0x7900310000 rev=ml625
+[xp-api-top] 08:42:26.263 513 samples: ntdll.dll+0x71aac=8126/s ntdll.dll+0x67dcc=4627/s ntdll.dll+0x6784c=3555/s ntdll.dll+0x2a16c=1467/s kernelbase.dll+0x6d470=1411/s ntdll.dll+0x23c0c=1241/s kernel32.dll+0x26678=1072/s kernelbase.dll+0x6c248=1016/s kernelbase.dll+0x68a34=903/s ntdll.dll+0x27cc8=903/s kernelbase.dll+0x69470=846/s kernelbase.dll+0x6db54=677/s kernelbase.dll+0x69424=621/s ntdll.dll+0x281ac=508/s kernelbase.dll+0x68b58=282/s ntdll.dll+0x67d10=282/s ws2_32.dll+0x17adc=169/s ucrtbase.dll+0x5e880=169/s ws2_32.dll+0x1fe60=113/s kernel32.dll+0x23d1c=113/s ntdll.dll+0x29488=113/s ws2_32.dll+0x180bc=56/s cryptbase.dll+0x10040=56/s win32u.dll+0x11edc=56/s combase.dll+0x1ea18=56/s kernelbase.dll+0x237ec=56/s kernelbase.dll+0x25f2c=56/s kernelbase.dll+0x2b7c0=56/s
+[stp-emul] ml629 #2 insn=0xac810420 mode=post off=+32 Rt=q0 Rt2=q1 Rn=x1 addr=0x7903ec0030 rw=0x700a5f0030 base 0x7903ec0030 -> 0x7903ec0050 (writeback)
+[alias-own] ml640 #2 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[stp-emul] ml629 #3 insn=0xac810420 mode=post off=+32 Rt=q0 Rt2=q1 Rn=x1 addr=0x7903ec0118 rw=0x700a5f0118 base 0x7903ec0118 -> 0x7903ec0138 (writeback)
+[swp-emul] ml626 #1 insn=0xb8e48304 size=4 Rs=x4 Rt=x4 addr=0x7903ec0040 rw=0x700a5f0040 in=0xd4 old=0x10
+[swp-emul] ml626 #2 insn=0xb8e48304 size=4 Rs=x4 Rt=x4 addr=0x7903ec0128 rw=0x700a5f0128 in=0x1c old=0x10
+[stp-emul] ml629 #4 insn=0xac810420 mode=post off=+32 Rt=q0 Rt2=q1 Rn=x1 addr=0x7903ec0160 rw=0x700a5f0160 base 0x7903ec0160 -> 0x7903ec0180 (writeback)
+[swp-emul] ml626 #3 insn=0xb8e48304 size=4 Rs=x4 Rt=x4 addr=0x7903ec0170 rw=0x700a5f0170 in=0xffffffa4 old=0xfffffee0
+[swp-emul] ml626 #4 insn=0xb8e48304 size=4 Rs=x4 Rt=x4 addr=0x7903ec0128 rw=0x700a5f0128 in=0x1c old=0x1c
+[swp-emul] ml626 #5 insn=0xb8e48304 size=4 Rs=x4 Rt=x4 addr=0x7903ec0198 rw=0x700a5f0198 in=0xffffff7c old=0xfffffeb8
+[swp-emul] ml626 #6 insn=0xb8e48304 size=4 Rs=x4 Rt=x4 addr=0x7903ec0128 rw=0x700a5f0128 in=0x1c old=0x1c
+[stp-emul] ml629 #5 insn=0xac810420 mode=post off=+32 Rt=q0 Rt2=q1 Rn=x1 addr=0x7903ec01a8 rw=0x700a5f01a8 base 0x7903ec01a8 -> 0x7903ec01c8 (writeback)
+[stp-emul] ml629 #6 insn=0xac810420 mode=post off=+32 Rt=q0 Rt2=q1 Rn=x1 addr=0x7903ec01d8 rw=0x700a5f01d8 base 0x7903ec01d8 -> 0x7903ec01f8 (writeback)
+[swp-emul] ml626 #7 insn=0xb8e48304 size=4 Rs=x4 Rt=x4 addr=0x7903ec01b8 rw=0x700a5f01b8 in=0x1c old=0x10
+[swp-emul] ml626 #8 insn=0xb8e48304 size=4 Rs=x4 Rt=x4 addr=0x7903ec01e8 rw=0x700a5f01e8 in=0xffffff2c old=0xfffffe68
+[exc-disp] dispatch tid=00bc code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f231c4
+[vmode] synthesized CURRENT = 1160x800 @60Hz
+[exc-disp] dispatch tid=00c0 code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f32818
+D B4 Load module uxtheme.dll (uxtheme.dll-4e14896345b46b24): 797A6D0000
+[win-pos] #29 hwnd=0x10058 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #29 hwnd=0x10058 class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #30 hwnd=0x10058 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #30 hwnd=0x10058 class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #31 hwnd=0x2005e after=0x0 flags=4000003c vis={0,0,320,240} surface=0x10d8a6448 rev=ml505 style=04cf0000 visible=0 parent=0x10020
+[win-name] #31 hwnd=0x2005e class='UnityWndClass' text="" rev=ml853
+[win-pos] #32 hwnd=0x10066 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x10d8a6448 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #32 hwnd=0x10066 class='IME' text="" rev=ml853
+[win-pos] #33 hwnd=0x10066 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x10d8a6448 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #33 hwnd=0x10066 class='IME' text="Default IME" rev=ml853
+[win-pos] #34 hwnd=0x2005e after=0x0 flags=40000018 vis={0,0,320,240} surface=0x10d8a6448 rev=ml505 style=04cf0000 visible=0 parent=0x10020
+[win-name] #34 hwnd=0x2005e class='UnityWndClass' text="" rev=ml853
+D B4 Load module d3d11.dll (d3d11.dll-8ad4f8a98889cc3f): 797A2A0000
+D B4 Load module winemetal.dll (winemetal.dll-5ddc509615644763): 797A280000
+[stale-heal]   3 slot(s) in the copy of 0x71f5330000 (libwow64fex.dll) -> 0x151ba3294 for peb=0x7900310000 (owner=0x0 mapper=0x7900310000)
+D B4 Load module DXGI.DLL (dxgi.dll-ba2afa35b196a20c): 797A150000
+[vkmt] tid=00b4 OpenAdapterFromLuid luid=7e030000:01000000 -> 0 hAdapter=0x40000040
+[vkmt] tid=00b4 CreateDevice hAdapter=0x40000040 -> 0 hDevice=0x40000080
+[exc-disp] dispatch tid=00d8 code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900fc9140
+[exc-disp] dispatch tid=00dc code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f2ad68
+[exc-disp] dispatch tid=00e4 code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f2ad68
+[exc-disp] dispatch tid=00e8 code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f2ad68
+[exc-disp] dispatch tid=00ec code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f2ad68
+[exc-disp] dispatch tid=00f0 code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f2ad68
+[exc-disp] dispatch tid=00f8 code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f2ad68
+[exc-disp] dispatch tid=00f4 code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f2ad68
+[exc-disp] dispatch tid=00e0 code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f2ad68
+err:   [bc-stream] ml744 decoded total=0 BC1=0 BC2=0 BC3=0 BC4u=0 BC5u=0 BC7=0 | ALLOC-FAIL=0 | ml745 clamp xlated=0 dropped=0 | ml746 copy xlated=0 dropped=0 (lost=0 refilled=0) paths tex<-tex=0 tex<-stg=18 stg<-tex=0 stg<-stg=0 BCstg-unsup=0 | ml747 BCstg decoded=0 fail=0
+[exc-disp] dispatch tid=011c code=406d1388 flags=0 addr=0x797bc52f79 pc=151c65be8 nparams=4 p0=1000 p1=7900f1f8cc
+D B4 Load module mmdevapi.dll (mmdevapi.dll-57d37935ca13f061): 797A110000
+[08:42:26.570] [INFO] [dock-offline] Valve's client can log this account on offline: saved
+D B4 Load module dsound.dll (dsound.dll-541344d6eae04cac): 797A0C0000
+[free-delay] #4 release of 0x7914240000+0x800000 held for 2000 ms (1 in flight)
+[free-delay] #5 release of 0x7915240000+0x800000 held for 2000 ms (2 in flight)
+00b4:err:module:load_dll [dll-missing] rev=ml336 #2 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ori\\ori_Data\\Managed\\UnityEngine.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00b4:err:module:load_dll [dll-missing] rev=ml336 #3 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ori\\ori_Data\\Managed\\mscorlib.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[stp-emul] ml629 #7 insn=0xac810420 mode=post off=+32 Rt=q0 Rt2=q1 Rn=x1 addr=0x7903ec0220 rw=0x700a5f0220 base 0x7903ec0220 -> 0x7903ec0240 (writeback)
+[stp-emul] ml629 #8 insn=0xac810420 mode=post off=+32 Rt=q0 Rt2=q1 Rn=x1 addr=0x7903ec0240 rw=0x700a5f0240 base 0x7903ec0240 -> 0x7903ec0260 (writeback)
+[swp-emul] ml626 #1 REFUSING unaligned atomic: insn=0xb8e48304 size=4 addr=0x7903ec0227 rw=0x700a5f0227
+[store-undecoded] #1 rev=ml350 insn=0xb8e48304 pc=0x16d253c74 addr=0x7903ec0227 rw_addr=0x700a5f0227 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[av-detail] ml613 #1 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=1 rip=0x0 pc=0x16d253c74 addr=0x7903ec0227 kr=2(PROTECTION_FAILURE) entryprot=5 nowprot=5 region=0x7903ec0000+0x4000 rev=ml555
+[mach_exc] UNHANDLED #1 pc=0x16d253c74 addr=0x7903ec0227 x18=0x0 type=1 lr=0x16d43de38 sp=0x120cff350 x16=0x7c31459e80 x17=0x10105ffa
+[guest-code] rev=ml333 pool_rip=0x10105ffa (PE 0x10105ffa) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x1b6f7b0 x9=0x1b6f7d8 x10=0x125 x11=0x3ec0227 x0=0x16d253c50 x2=0x151ea54f9 | teb=0x7900300000 peb=0x7900310000 peb->EcCodeBitMap=0x0
+[fault-host] 16d253b74: 00000000 fffffda8 ffffffff 14000002 d61f0000 58000100 d63f0000 00000000
+[fault-host] 16d253b94: 00000000 1010a872 00000000 fffffde4 ffffffff 6dff8108 00000001 000007c4
+[fault-host] 16d253bb4: 00000000 1010ad40 00000000 0000010b 00000000 00000050 00000028 00000000
+[fault-host] 16d253bd4: 00000000 03800180 01008102 01078954 45431072 34660380 10131c02 12864310
+[fault-host] 16d253bf4: 10078c69 088b068a 00810234 801c0152 12860103 1c010380 86010380 86101312
+[fault-host] 16d253c14: 02038012 81020081 00810200 03804543 45264543 74550380 80454310 12860103
+[mach_exc] insn_stream PC-12..PC+8: 91001118 b8784a65 8b254278 [b8e48304] aa0803f4 b8744a75 11001294
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[exit-stk] sp+0x48: 0x151dcaabc = libwow64fex.dll+0x108abc copy_owner=0x0
+[exit-stk] sp+0x1c8: 0x151dcaa38 = libwow64fex.dll+0x108a38 copy_owner=0x0
+[x86_seg] State.gs_cached=0x0 TEB=0x7900300000 TEB[0x58]=0x0 *(gs_cached+0x58)=0x0
+[x86_live] RAX=0x1b6f7b0 RCX=0x16d253c50 RDX=0x16d253c54 RBX=0x3ec0225 RSP=0xc0c0 RBP=0x1b6f650 RSI=0x151bf6000 RDI=0x3ec0227
+[x86_live]  R8=0x151ea54f9  R9=0x120cfeee0 R10=0x125 R11=0x3ec0227 R12=0x7900000000 R13=0x7bef1edc R14=0x10106023 R15=0x1b6f7d4
+[x86_live] State.RIP=0x0 callret_sp=0x0
+[swp-emul] ml626 #2 REFUSING unaligned atomic: insn=0xb8e48304 size=4 addr=0x7903ec0227 rw=0x700a5f0227
+[store-undecoded] #2 rev=ml350 insn=0xb8e48304 pc=0x16d253c74 addr=0x7903ec0227 rw_addr=0x700a5f0227 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[av-detail] ml613 #2 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=2 rip=0x0 pc=0x16d253c74 addr=0x7903ec0227 kr=2(PROTECTION_FAILURE) entryprot=5 nowprot=5 region=0x7903ec0000+0x4000 rev=ml555
+[mach_exc] UNHANDLED #2 pc=0x16d253c74 addr=0x7903ec0227 x18=0x0 type=1 lr=0x16d43de38 sp=0x120cff350 x16=0x7c31459e80 x17=0x10105ffa
+[guest-code] rev=ml333 pool_rip=0x10105ffa (PE 0x10105ffa) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x1b6f7b0 x9=0x1b6f7d8 x10=0x125 x11=0x3ec0227 x0=0x16d253c50 x2=0x151ea54f9 | teb=0x7900300000 peb=0x7900310000 peb->EcCodeBitMap=0x0
+[fault-host] 16d253bd4: 00000000 03800180 01008102 01078954 45431072 34660380 10131c02 12864310
+[fault-host] 16d253bf4: 10078c69 088b068a 00810234 801c0152 12860103 1c010380 86010380 86101312
+[fault-host] 16d253c14: 02038012 81020081 00810200 03804543 45264543 74550380 80454310 12860103
+[fault-host] 16d253c34: 0b8b0380 86121055 01106812 00810252 d503201f d503201f d503201f 00000068
+[fault-host] 16d253c54: 10ffffe0 f9000380 f90f639f 91002118 b8784a64 91001118 b8784a65 8b254278
+[fault-host] 16d253c74: b8e48304 aa0803f4 b8744a75 11001294 00000000 00000000 00000000 00000000
+[mach_exc] insn_stream PC-12..PC+8: 91001118 b8784a65 8b254278 [b8e48304] aa0803f4 b8744a75 11001294
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[exit-stk] sp+0x48: 0x151dcaabc = libwow64fex.dll+0x108abc copy_owner=0x0
+[exit-stk] sp+0xa8: 0x151dcaa40 = libwow64fex.dll+0x108a40 copy_owner=0x0
+[exit-stk] sp+0x1c8: 0x151dcaa38 = libwow64fex.dll+0x108a38 copy_owner=0x0
+[x86_seg] State.gs_cached=0x0 TEB=0x7900300000 TEB[0x58]=0x0 *(gs_cached+0x58)=0x0
+[x86_live] RAX=0x1b6f7b0 RCX=0x16d253c50 RDX=0x16d253c54 RBX=0x3ec0225 RSP=0xc0c0 RBP=0x1b6f650 RSI=0x151bf6000 RDI=0x3ec0227
+[x86_live]  R8=0x151ea54f9  R9=0x120cfeee0 R10=0x125 R11=0x3ec0227 R12=0x7900000000 R13=0x7bef1edc R14=0x10106023 R15=0x1b6f7d4
+[x86_live] State.RIP=0x0 callret_sp=0x0
+00b4:err:seh:bus_handler BUS #1: pc=0x16d253c74 addr=0x7903ec0227 x16=0x7c31459e80 x17=0x10105ffa x18=0x0 lr=0x16d43de38 insn=0xb8e48304 branch@lr-4=0xd63f0020
+00b4:err:seh:bus_handler [bus-rgn] si_code=1 addr=0x7903ec0227 pc=0x16d253c74 pc_in_pool=1 readable=1
+00b4:err:seh:bus_handler [bus-rgn]   region=0x7903ec0000+0x4000 prot=5 max=7 share_mode=5 user_tag=0
+00b4:err:seh:bus_handler [bus-rgn]   OWNER extpager=0 resident=1 swapped=0 dirtied=1 reusable=0 refcnt=3 shadow=0  purgeable=not-purgeable(0x0) rev=ml560
+00b4:err:seh:bus_handler [bus-rgn]   VERDICT <== ANONYMOUS AND RESIDENT — none of the standard stories fit rev=ml560
+00b4:err:seh:bus_handler [bus-rgn]   PROVENANCE NO file mapping covers this address (anonymous — EOF/backing story does NOT apply) rev=ml561
+00b4:err:seh:bus_handler [bus-rgn]   PAGE-CENSUS 16KB pages from 0x7903ec0000: [.]  ('.'=materialises 'X'=fails; fault is at +0x227) rev=ml561
+[fault-rgn] addr=0x7903ec0227 page=0x7903ec0000 vprot prev/this/next=00/27/27 region=unknown/foreign
+[fault-rgn]   IN WINE VIEW base=0x7903ec0000 size=0x100000 protect=0x27 off=0x227 end=0x7903fc0000
+00b4:err:seh:bus_handler [wr-strip] #1 addr=0x7903ec0227 pc=0x16d253c74 esr=0x9200004f write=1 wine_want=5 host_prot=5 (not a strip) (seen=1 healed=0) rev=ml552
+ml998: [wr-strip-declined] 0x7903ec0227 vprot=0x25 { COMMITTED READ EXEC  } unix_prot=5
+ml998: [wr-strip-declined]   view 0x7903ec0000+0x100000 protect=0x27 {  } page_off=0
+ml998: [wr-strip-declined]   neighbours prev=00 this=0x25 next=0x27
+[exc-disp] raise tid=00b4 code=c0000005 flags=0 addr=0x16d253c74 pc=16d253c74 nparams=2 p0=0 p1=7903ec0227
+[alias-own] ml640 #3 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-prot] ml638 #1 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[swp-emul] ml626 #3 REFUSING unaligned atomic: insn=0xb8e48304 size=4 addr=0x7903ec0227 rw=0x700a5f0227
+[store-undecoded] #3 rev=ml350 insn=0xb8e48304 pc=0x16d253c74 addr=0x7903ec0227 rw_addr=0x700a5f0227 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[av-detail] ml613 #3 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[mach-deliver] rev=ml369 #0 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[alias-own] ml640 #4 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-prot] ml638 #2 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[swp-emul] ml626 #4 REFUSING unaligned atomic: insn=0xb8e48304 size=4 addr=0x7903ec0227 rw=0x700a5f0227
+[store-undecoded] #4 rev=ml350 insn=0xb8e48304 pc=0x16d253c74 addr=0x7903ec0227 rw_addr=0x700a5f0227 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[av-detail] ml613 #4 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[mach-deliver] rev=ml369 #1 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[alias-own] ml640 #5 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-prot] ml638 #3 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[store-undecoded] #5 rev=ml350 insn=0xb8e48304 pc=0x16d253c74 addr=0x7903ec0227 rw_addr=0x700a5f0227 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[av-detail] ml613 #5 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[mach-deliver] rev=ml369 #2 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[alias-own] ml640 #6 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-prot] ml638 #4 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[store-undecoded] #6 rev=ml350 insn=0xb8e48304 pc=0x16d253c74 addr=0x7903ec0227 rw_addr=0x700a5f0227 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[av-detail] ml613 #6 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[mach-deliver] rev=ml369 #3 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[alias-prot] ml638 #5 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[store-undecoded] #7 rev=ml350 insn=0xb8e48304 pc=0x16d253c74 addr=0x7903ec0227 rw_addr=0x700a5f0227 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[mach-deliver] rev=ml369 #4 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[alias-prot] ml638 #6 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[store-undecoded] #8 rev=ml350 insn=0xb8e48304 pc=0x16d253c74 addr=0x7903ec0227 rw_addr=0x700a5f0227 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[mach-deliver] rev=ml369 #5 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-prot] ml638 #19 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-prot] ml638 #20 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-prot] ml638 #21 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-prot] ml638 #22 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-prot] ml638 #23 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-prot] ml638 #24 0x7903ec0000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7903ec0000,0x7903fc0000)
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-own] ml640 #27 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-own] ml640 #28 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-own] ml640 #29 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-own] ml640 #30 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-own] ml640 #31 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[alias-own] ml640 #32 0x7903ec0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x1525f0000 rw=0x700a5f0000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+D B4 Handled self-modifying code: pc: 16D253C74 fault: 7903EC0227
+[vm-fault-wait] #1 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+0050:err:module:load_dll [dll-missing] rev=ml336 #43 L"C:\\Program Files (x86)\\Steam\\bin\\steamservice.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0050:err:module:load_dll [dll-missing] rev=ml336 #44 L"C:\\Program Files (x86)\\Steam\\bin\\steamservice.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0050:err:module:load_dll [dll-missing] rev=ml336 #45 L"steamservice.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0050:err:module:load_dll [dll-missing] rev=ml336 #46 L"steamservice.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[file-wfail] ml669 #111 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[vm-fault-wait] #2 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #3 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #4 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #5 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #6 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #11 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #12 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #13 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #14 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #15 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[vm-fault-wait] #16 a write fault at 0x7903ec0227 of tid=00b4 teb=0x7900300000 waits for virtual_mutex
+[xp-api-top] 08:42:27.384 88 samples: ntdll.dll+0x71aac=1542/s kernelbase.dll+0x6d470=742/s ntdll.dll+0x6784c=571/s ntdll.dll+0x67dcc=514/s ntdll.dll+0x2a16c=286/s kernel32.dll+0x26678=228/s ntdll.dll+0x27cc8=228/s kernelbase.dll+0x68a34=171/s ntdll.dll+0x67d10=114/s ws2_32.dll+0x1fe60=57/s kernelbase.dll+0x22260=57/s kernelbase.dll+0x22b7c=57/s kernelbase.dll+0x2b7c0=57/s kernelbase.dll+0x51d48=57/s kernelbase.dll+0x68b58=57/s kernelbase.dll+0x69470=57/s kernelbase.dll+0x69fec=57/s ucrtbase.dll+0x5e880=57/s ntdll.dll+0x23c0c=57/s ntdll.dll+0x281ac=57/s
+[08:42:27.510] [INFO] [dock-report] launch-client-error=0
+[08:42:27.510] [INFO] [dock-report] launch-game-running=1
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52031 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=829 peer=YES path=REAL-kernel-completion rev=ml576
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52032 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=827 peer=YES path=REAL-kernel-completion rev=ml576
+[guest-stk] lr 0x151de5200 = libwow64fex.dll+0x123200
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52033 dport=80 nb=0 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd begin #35 "c.pki.goog" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #35 "c.pki.goog" = 0 after 4 ms (2 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=52034 dport=80 nb=0 ret=-1 plen=16 rev=ml478
+E 88 [iOS-xrem] via=section tracker=0x149eadfd8 0x7037e70000-0x7037e78000
+E 88 [iOS-xrem] via=section tracker=0x149eadfd8 0x7037e70000-0x7037e78000
+E 88 [iOS-xrem] via=section tracker=0x149eadfd8 0x7037e70000-0x7037e78000
+E 88 [iOS-xrem] via=section tracker=0x149eadfd8 0x7037e70000-0x7037e78000
+E 88 [iOS-xrem] via=section tracker=0x149eadfd8 0x7037e70000-0x7037e78000
+[xp-api-top] 08:42:28.578 202 samples: kernel32.dll+0x26678=2894/s ntdll.dll+0x71aac=2626/s kernelbase.dll+0x6d470=1072/s ntdll.dll+0x67dcc=804/s ntdll.dll+0x2a16c=643/s ntdll.dll+0x6784c=643/s ntdll.dll+0x23c0c=375/s kernelbase.dll+0x68a34=322/s ntdll.dll+0x67d10=268/s kernelbase.dll+0x69424=161/s ntdll.dll+0x27cc8=161/s ntdll.dll+0x281ac=161/s win32u.dll+0x11edc=107/s kernelbase.dll+0x68b58=107/s crypt32.dll+0x1cf24=54/s ws2_32.dll+0x14520=54/s ws2_32.dll+0x15108=54/s kernelbase.dll+0x23d88=54/s kernelbase.dll+0x69470=54/s kernelbase.dll+0x69fec=54/s kernelbase.dll+0x6a7cc=54/s kernelbase.dll+0x6c248=54/s kernel32.dll+0x23d1c=54/s
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[xp-api-top] 08:42:29.706 147 samples: ntdll.dll+0x71aac=3347/s ntdll.dll+0x67dcc=1135/s kernelbase.dll+0x6d470=908/s ntdll.dll+0x6784c=794/s kernel32.dll+0x26678=511/s ntdll.dll+0x67d10=397/s kernelbase.dll+0x68a34=284/s ntdll.dll+0x2a16c=170/s kernelbase.dll+0x69470=113/s kernelbase.dll+0x6c248=113/s ntdll.dll+0x23c0c=113/s win32u.dll+0x11edc=57/s kernelbase.dll+0x22260=57/s kernelbase.dll+0x237ec=57/s kernelbase.dll+0x51d48=57/s kernelbase.dll+0x69424=57/s kernelbase.dll+0x6a7cc=57/s kernel32.dll+0x23d1c=57/s ntdll.dll+0x281ac=57/s
+[free-delay] #6 release of 0x703df80000+0xf10000 held for 2000 ms (1 in flight)
+[xp-api-top] 08:42:30.844 116 samples: ntdll.dll+0x71aac=2362/s ntdll.dll+0x67dcc=1406/s ntdll.dll+0x6784c=1350/s kernelbase.dll+0x237ec=506/s kernelbase.dll+0x6d470=281/s kernelbase.dll+0x68a34=225/s ntdll.dll+0x67d10=169/s kernelbase.dll+0x21d1c=56/s kernelbase.dll+0x69470=56/s kernel32.dll+0x23d1c=56/s ntdll.dll+0x27cc8=56/s
+[xp-api-top] 08:42:32.007 67 samples: ntdll.dll+0x71aac=1760/s ntdll.dll+0x67dcc=715/s ntdll.dll+0x67d10=330/s ntdll.dll+0x6784c=275/s kernelbase.dll+0x69424=110/s kernelbase.dll+0x69470=110/s win32u.dll+0x11edc=55/s kernelbase.dll+0x22260=55/s kernelbase.dll+0x23d88=55/s kernelbase.dll+0x51d48=55/s kernelbase.dll+0x68a34=55/s kernelbase.dll+0x68b58=55/s kernelbase.dll+0x6d470=55/s
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+E 140 [thr-term] rev=ml435 deinit #6 tid=0x140
+[free-delay] #7 release of 0x70286a0000+0x800000 held for 2000 ms (1 in flight)
+[wow-stack-free] #1 the dead thread 0128's 32-bit stack (guest 0x14a40000) is in window 0x7900000000 (live), the thread freeing its TEB is in window 0x0: the old address 0x14a40000 is not a live view -> released at the old address (as before) rev=ajan11
+[xp-api-top] 08:42:33.105 63 samples: ntdll.dll+0x71aac=1749/s ntdll.dll+0x67dcc=583/s ntdll.dll+0x6784c=350/s ntdll.dll+0x67d10=233/s kernelbase.dll+0x68a34=175/s kernelbase.dll+0x6d470=175/s win32u.dll+0x11edc=117/s kernelbase.dll+0x69470=117/s kernelbase.dll+0x22260=58/s ucrtbase.dll+0x5e880=58/s ntdll.dll+0x281ac=58/s
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f6bd450 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8eada0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=53% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ff789e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-stacks] ---- 73 threads ----
+[thread-stacks] port=0x103 "" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=1 x8=0x0 x18=0x0 sp=0x16f6bd450
+[thread-stacks]   bt[0] libsystem_kernel.dylib`mach_msg_overwrite+0x1a8
+[thread-stacks]   bt[1] libsystem_kernel.dylib`mach_msg+0x18
+[thread-stacks]   bt[2] CoreFoundation`<redacted>+0x88
+[thread-stacks]   bt[3] CoreFoundation`<redacted>+0x254
+[thread-stacks] port=0x3303 "" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x16f8eada0
+[thread-stacks] port=0xad07 "" pc=libsystem_kernel.dylib`__semwait_signal+0x8 run=3 susp=0 cpu=0 x8=0x203883494 x18=0x0 sp=0x16fcbeac0
+[thread-stacks] port=0x4f53 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=537 x8=0x0 x18=0x0 sp=0x16ff789e0
+[xp-api-top] 08:42:34.236 63 samples: ntdll.dll+0x71aac=1981/s ntdll.dll+0x67dcc=623/s ntdll.dll+0x6784c=283/s ntdll.dll+0x67d10=283/s kernelbase.dll+0x68a34=113/s kernelbase.dll+0x6d470=113/s win32u.dll+0x11edc=57/s kernelbase.dll+0x6899c=57/s kernelbase.dll+0x69424=57/s
+[thread-sample] ml876 b3 "wine-x18-exc" teb=0x0 cpu=54% RUN pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ff78ac0 NATIVE (no FEX state) sp-cand=[ ]
+[xp-api-top] 08:42:35.302 60 samples: ntdll.dll+0x71aac=1801/s ntdll.dll+0x67dcc=600/s ntdll.dll+0x6784c=300/s ntdll.dll+0x67d10=300/s kernelbase.dll+0x69470=180/s kernelbase.dll+0x22260=120/s kernelbase.dll+0x69424=120/s kernelbase.dll+0x68a34=60/s kernelbase.dll+0x6d470=60/s kernel32.dll+0x23d1c=60/s
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.1%) over 1194 wakes; device short 0.0 ms in 0 of 468 passes (largest pass 1024 frames); ring 0..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[rip-profile] ml981 gen=1 threads=1 samples=167 buckets=7 span=0x7c5defb006 [0x10105ffa..0x7c6e001000] top: 0x10105fc0=96% 0x7c36001000=0% 0x7c4e001000=0% 0x7c6e001000=0% 0x7c4b001000=0% 0x7c56001000=0% 0x7c3168de00=0%
+[cpu-split] ml1123 gen=1 running samples=75: x64 JIT 29%, ARM64EC images 28%, native 42%
+[cpu-split] ml1123 image top (PE address/256): 0x71ffd56d00=16 0x71f5344c00=3 0x71f5347d00=1 0x71f5459c00=1
+[cpu-split] ml1123 native top: ?`?+0=24 libsystem_platform.dylib`<redacted>+0=8
+[file-census] r624 15s: case-sensitive=1 full-path-tries=506 full-path-hits=224 component-lookups=1967 shortcut-hits=1422 misses=526 scans=545 entries-scanned=68497 us-in-lookup=174796 (1% of the window) slowest=1.897 ms ...s/c:/Program Files (x86)/Steam/steamapps/common/Ori/ori_Data
+E 144 [thr-term] rev=ml435 deinit #7 tid=0x144
+[free-delay] #8 release of 0x702e9a0000+0x800000 held for 2000 ms (1 in flight)
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[sock-big] send ERROR fd=438 errno=65 rev=ml464
+[08:42:43.690] [INFO] detach-wait: presents=0 running=1 elapsed=30s
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=73 resident=1869MB dbg=DEBUGGED rev=ml525
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 9.99 s of audio in 10.00 s (99.9%) over 1191 wakes; device short 12.7 ms in 1 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[thread-stacks] port=0x4f53 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=537 x8=0x0 x18=0x0 sp=0x16ff789e0
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.0%) over 1194 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=53% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ff789e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=2 threads=1 samples=170 buckets=5 span=0x7c65efb006 [0x10105ffa..0x7c76001000] top: 0x10105fc0=97% 0x7c69001000=0% 0x7c76001000=0% 0x7c73001000=0% 0x7c4e001000=0%
+[cpu-split] ml1123 gen=2 running samples=84: x64 JIT 32%, ARM64EC images 19%, native 48%
+[cpu-split] ml1123 image top (PE address/256): 0x71ffd56d00=16
+[cpu-split] ml1123 native top: ?`?+0=26 libsystem_platform.dylib`<redacted>+0=15
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.0%) over 1193 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[window] 0x7048000000..0x7400000000 regions=616 occupied=8368 MB of 15232 MB free=6863 MB maxhole=6862 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x11e200000..0x7817000000 regions=81158 occupied=463178 MB of 487310 MB free=40884 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 2731 MB in 454 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +3016 MB, largest free gap 13368 MB
+[08:43:13.716] [INFO] detach-wait: presents=0 running=1 elapsed=60s
+[freeze] alive t+60s beats=2 gaps=0 iter=239 gen=1 threads=73 resident=1868MB dbg=DEBUGGED rev=ml525
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 9.98 s of audio in 10.00 s (99.8%) over 1194 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[dns] madeira-bcd begin #36 "p2p-lax1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #36 "p2p-lax1.discovery.steamserver.net" = 0 after 5 ms (4 result(s))
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.0%) over 1195 wakes; device short 0.0 ms in 0 of 468 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[rip-profile] ml981 gen=3 threads=1 samples=156 buckets=7 span=0x7c6cefb006 [0x10105ffa..0x7c7d001000] top: 0x10105fc0=96% 0x7c7d001000=0% 0x7c5b001000=0% 0x7c6e001000=0% 0x7c4e001000=0% 0x7c70001000=0% 0x7c4b001000=0%
+E 98 [thr-term] rev=ml435 deinit #8 tid=0x98
+[08:43:43.747] [INFO] detach-wait: presents=0 running=1 elapsed=90s
+[freeze] alive t+90s beats=3 gaps=0 iter=358 gen=1 threads=73 resident=2477MB dbg=DEBUGGED rev=ml525
+[rip-profile] ml981 gen=4 threads=1 samples=161 buckets=8 span=0x7c9aefb006 [0x10105ffa..0x7cab001000] top: 0x10105fc0=95% 0x7c8f001000=1% 0x7c4e001000=0% 0x7cab001000=0% 0x7c36001000=0% 0x7c76001000=0% 0x7ca2001000=0% 0x7c9a001000=0%
+[footprint] rev=ml1060 fast phys=2436 MB compressed=296 MB internal=2136 MB
+[footprint] rev=ml1060 fast phys=2458 MB compressed=326 MB internal=2129 MB
+[footprint] rev=ml1060 fast phys=2480 MB compressed=355 MB internal=2121 MB
+[footprint] rev=ml1060 fast phys=2500 MB compressed=377 MB internal=2119 MB
+[footprint] rev=ml1060 fast phys=2517 MB compressed=413 MB internal=2101 MB
+[footprint] rev=ml1060 fast phys=2539 MB compressed=455 MB internal=2081 MB
+[08:44:13.783] [INFO] detach-wait: presents=0 running=1 elapsed=120s
+[freeze] alive t+120s beats=4 gaps=0 iter=477 gen=1 threads=73 resident=2714MB dbg=DEBUGGED rev=ml525
+[rip-profile] ml981 gen=5 threads=1 samples=163 buckets=4 span=0x7ca4efb006 [0x10105ffa..0x7cb5001000] top: 0x10105fc0=98% 0x7cb5001000=0% 0x7c97001000=0% 0x7ca2001000=0%
+[dns] madeira-bcd begin #37 "p2p-lax1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #37 "p2p-lax1.discovery.steamserver.net" = 0 after 9 ms (4 result(s))
+[rip-profile] ml981 gen=6: no guest threads found (no plausible RIP at x28+0x18)
+[srv-stuck] tid=011c teb=0x7900160000 age=136603ms op=1 flags=00000003 timeout=9223372036854775807 alertable=1 nhandles=1 caller=0x10c2cff3c
+[srv-stuck]   tid=011c suspend=0 rev=ml714
+[srv-stuck]   h[0]=00000210 obj=0x132e1ac60 type=Semaphore raw_obj=0x132e1ac60 raw_waiters=0 sync_obj=0x1340ed560 sync_waiters=1 thread_wait=0x1352783f0 state=LINKED Semaphore count=0 max=256 cell=-1
+[srv-stuck] tid=0120 teb=0x7900150000 age=34562ms op=1 flags=00000002 timeout=-1600160554243 alertable=0 nhandles=1 caller=0x10c2d1fa4
+[srv-stuck]   tid=0120 suspend=0 rev=ml714
+[srv-stuck]   h[0]=000002a8 obj=0x137e2c8c0 type=Event raw_obj=0x137e2c8c0 raw_waiters=0 sync_obj=0x137e2a9e0 sync_waiters=1 thread_wait=0x707cdc7020 state=LINKED Event manual=0 signaled=0 cell=116
+[08:44:43.845] [INFO] detach-wait: presents=0 running=1 elapsed=150s
+[freeze] alive t+150s beats=5 gaps=0 iter=596 gen=1 threads=73 resident=3162MB dbg=DEBUGGED rev=ml525
+[window] 0x7048000000..0x7400000000 regions=1281 occupied=11032 MB of 15232 MB free=4199 MB maxhole=4198 MB@0x70ee800000 rev=ml787 (periodic)
+[window] 0x11e200000..0x7817000000 regions=81977 occupied=466328 MB of 487310 MB free=37733 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[08:45:13.906] [INFO] detach-wait: presents=0 running=1 elapsed=180s
+[freeze] alive t+181s beats=6 gaps=0 iter=715 gen=1 threads=73 resident=2595MB dbg=DEBUGGED rev=ml525
+[dns] madeira-bcd begin #38 "p2p-lax1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #38 "p2p-lax1.discovery.steamserver.net" = 0 after 8 ms (4 result(s))
+[08:45:43.963] [INFO] detach-wait: presents=0 running=1 elapsed=210s
+[freeze] alive t+211s beats=7 gaps=0 iter=834 gen=1 threads=73 resident=2245MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[rip-profile] ml981 gen=9 threads=1 samples=166 buckets=7 span=0x7ca4efb006 [0x10105ffa..0x7cb5001000] top: 0x10105fc0=96% 0x7c69001000=0% 0x7c97001000=0% 0x7c65001000=0% 0x7ca2001000=0% 0x7c4e001000=0% 0x7cb5001000=0%
+[thread-stacks]   pc is PE code: libwow64fex.dll+0x14cf0 (base=0x71f5330000 va=0x71f5344cf0)
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[window] 0x7048000000..0x7400000000 regions=1700 occupied=12708 MB of 15232 MB free=2523 MB maxhole=2522 MB@0x7157400000 rev=ml787 (periodic)
+[window] 0x11e200000..0x7817000000 regions=82410 occupied=468011 MB of 487310 MB free=36050 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[08:46:14.008] [INFO] detach-wait: presents=0 running=1 elapsed=240s
+[freeze] alive t+241s beats=8 gaps=0 iter=953 gen=1 threads=74 resident=2273MB dbg=DEBUGGED rev=ml525
+[rip-profile] ml981 gen=10 threads=1 samples=162 buckets=5 span=0x7ca9efb006 [0x10105ffa..0x7cba001000] top: 0x10105fc0=97% 0x7cb5001000=0% 0x7ca8001000=0% 0x7cba001000=0% 0x7c9d001000=0%
+[dns] madeira-bcd begin #39 "p2p-lax1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #39 "p2p-lax1.discovery.steamserver.net" = 0 after 9 ms (4 result(s))
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[rip-profile] ml981 gen=11 threads=1 samples=170 buckets=5 span=0x7c91efb006 [0x10105ffa..0x7ca2001000] top: 0x10105fc0=97% 0x7c94001000=1% 0x7c83001000=0% 0x7c62001000=0% 0x7ca2001000=0%
+[08:46:44.035] [INFO] detach-wait: presents=0 running=1 elapsed=270s
+[freeze] alive t+271s beats=9 gaps=0 iter=1072 gen=1 threads=73 resident=3111MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[rip-profile] ml981 gen=12 threads=1 samples=167 buckets=4 span=0x7c91efb006 [0x10105ffa..0x7ca2001000] top: 0x10105fc0=98% 0x7c7a001000=0% 0x7ca2001000=0% 0x7c56001000=0%
+[footprint] rev=ml1060 fast phys=7152 MB compressed=4066 MB internal=3080 MB
+[footprint] rev=ml1060 fast phys=7179 MB compressed=4066 MB internal=3107 MB
+[footprint] rev=ml1060 fast phys=7202 MB compressed=4066 MB internal=3129 MB
+[08:47:14.090] [INFO] detach-wait: presents=0 running=1 elapsed=300s
+[freeze] alive t+301s beats=10 gaps=0 iter=1191 gen=1 threads=73 resident=3951MB dbg=DEBUGGED rev=ml525
+[window] 0x7048000000..0x7400000000 regions=2104 occupied=14324 MB of 15232 MB free=907 MB maxhole=906 MB@0x71bc400000 rev=ml787 (periodic)
+[window] 0x11e200000..0x7817000000 regions=82828 occupied=469629 MB of 487310 MB free=34432 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+E 74 [iOS-xrem] via=section tracker=0x149eadfd8 0x70353f0000-0x70353f1000
+[footprint] rev=ml1060 fast phys=7229 MB compressed=4066 MB internal=3158 MB
+[footprint] rev=ml1060 fast phys=7247 MB compressed=4066 MB internal=3175 MB
+[08:47:16.653] [INFO] [steam-launch-view] reveal reason=button scene=waiting t=304s
+[launch-view] dismissed reason=show-desktop logs=1
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.0%) over 1194 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[footprint] rev=ml1060 fast phys=7264 MB compressed=4065 MB internal=3189 MB
+[dns] madeira-bcd begin #40 "p2p-lax1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #40 "p2p-lax1.discovery.steamserver.net" = 0 after 9 ms (4 result(s))
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=53% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ff789e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b3 "wine-x18-exc" teb=0x0 cpu=54% RUN pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ff77680 NATIVE (no FEX state) sp-cand=[ ]
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.01 s (100.0%) over 1194 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[rip-profile] ml981 gen=13 threads=1 samples=164 buckets=5 span=0x7c83efb006 [0x10105ffa..0x7c94001000] top: 0x10105fc0=96% 0x7c94001000=1% 0x7c76001000=0% 0x7c36001000=0% 0x7c8f001000=0%
+[cpu-split] ml1123 gen=13 running samples=74: x64 JIT 36%, ARM64EC images 16%, native 47%
+[cpu-split] ml1123 image top (PE address/256): 0x71ffd56d00=7 0x71f5339300=2 0x71f5344c00=2 0x71f5344d00=1
+[cpu-split] ml1123 native top: ?`?+0=30 libsystem_platform.dylib`<redacted>+0=5
+[thread-stacks] port=0xe727 "" pc=libsystem_platform.dylib`_platform_memmove+0x118 run=1 susp=0 cpu=998 x8=0x80d7 x18=0x0 sp=0x16f746160
+[thread-stacks] port=0x4f53 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=534 x8=0x0 x18=0x0 sp=0x16ff789e0
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.01 s (100.0%) over 1195 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[frontend] graceful close requested
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[08:47:44.126] [INFO] detach-wait: presents=0 running=1 elapsed=330s
+[freeze] alive t+331s beats=11 gaps=0 iter=1310 gen=1 threads=75 resident=4019MB dbg=DEBUGGED rev=ml525
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.0%) over 1195 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=99% RUN pc=libsystem_platform.dylib`_platform_memmove+0x58 lr=Foundation`$s10Foundation4DataV11InlineSliceV21ensureUniqueReferenceyyF+0x13c sp=0x16f746100 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=22 first=explorer.exe@0x106570000
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=53% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ff789e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b1 "" teb=0x0 cpu=100% RUN pc=libsystem_platform.dylib`_platform_memmove+0x58 lr=Foundation`$s10Foundation4DataV11InlineSliceV21ensureUniqueReferenceyyF+0x13c sp=0x16f746100 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b2 "" teb=0x7900300000 cpu=46% RUN pc=libsystem_kernel.dylib`write+0x8 lr=Madeira`unixcall_wine_dbg_write+0x20 sp=0x1204ffb30 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x50 pc=0x151ba3314 user-sp=0x120cfe580 user-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=100% RUN pc=Foundation`<redacted>+0x20 lr=Foundation`<redacted>+0x20 sp=0x16f7461a0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b3 "wine-x18-exc" teb=0x0 cpu=53% RUN pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ff789e0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x7900310000 modules=9 first=ori.exe@0x7900400000
+[thread-sample] ml876 b3 "" teb=0x7900300000 cpu=46% RUN pc=0x151b9ad50 lr=0x16d43de38 sp=0x120cfeef0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[rip-profile] ml981 gen=14 threads=1 samples=162 buckets=7 span=0x7c97efb006 [0x10105ffa..0x7ca8001000] top: 0x10105fc0=96% 0x7c4e001000=0% 0x7ca2001000=0% 0x7c54001000=0% 0x7c5b001000=0% 0x7c8f001000=0% 0x7ca8001000=0%
+[rip-profile] ml1111 RUNNING samples=73 (45% of all) guest top: 0x10105fc0=91% 0x7c4e001000=1% 0x7ca2001000=1% 0x7c54001000=1% 0x7c5b001000=1% 0x7c8f001000=1% 0x7ca8001000=1%
+[rip-profile] ml1111 RUNNING in native callees=73 (100% of running) host pc top: 0x71ffd56d40=39% 0x16d253c40=34% 0x1a1e5d1c0=9% 0x151b9ad40=6% 0x151cd6c80=2% 0x151ccb380=2% 0x151cd6cc0=2% 0x151dcb9c0=1%
+[cpu-split] ml1123 gen=14 running samples=73: x64 JIT 34%, ARM64EC images 16%, native 49%
+[cpu-split] ml1123 image top (PE address/256): 0x71ffd56d00=5 0x71f5344c00=4 0x71f5339300=2 0x71f5439900=1
+[cpu-split] ml1123 native top: ?`?+0=29 libsystem_platform.dylib`<redacted>+0=7
+[thread-stacks] port=0xe727 "" pc=libsystem_platform.dylib`_platform_memmove+0x58 run=1 susp=0 cpu=877 x8=0x10000 x18=0x0 sp=0x16f746100
+[thread-stacks] port=0x4f53 "wine-x18-exc" pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 run=3 susp=0 cpu=538 x8=0x0 x18=0x0 sp=0x16ff789e0
+[thread-stacks] port=0x12c3b "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x7030886fc0
+[thread-stacks] port=0x17683 "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x703099efc0
+[thread-stacks] port=0xd613 "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=1 x8=0x1337fa081 x18=0x0 sp=0x7030a2ab30
+[thread-stacks]   bt[0] libsystem_pthread.dylib`start_wqthread+0x8
+[thread-stacks] port=0x1d9ef "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=0 x8=0x132d3b401 x18=0x0 sp=0x16fa82b30
+[thread-stacks]   bt[0] libsystem_pthread.dylib`start_wqthread+0x8
+[thread-stacks] port=0x9c63 "" pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 run=3 susp=0 cpu=1 x8=0x132d3b401 x18=0x0 sp=0x170432b30
+[thread-stacks]   bt[0] libsystem_pthread.dylib`start_wqthread+0x8
+[thread-stacks] port=0xc923 "" pc=?`?+0x0 run=3 susp=0 cpu=0 x8=0x0 x18=0x0 sp=0x0
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 9.98 s of audio in 10.00 s (99.8%) over 1193 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[footprint] rev=ml358 phys=5050 MB (peak 7264) internal=1171 MB compressed=3872 MB external=192 MB reusable=2847 MB (cycle=171)
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[footprint] rev=ml358 phys=2618 MB (peak 7264) internal=1300 MB compressed=1311 MB external=192 MB reusable=4589 MB (cycle=172)
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[footprint] rev=ml358 phys=1453 MB (peak 7264) internal=734 MB compressed=711 MB external=192 MB reusable=5598 MB (cycle=173)
+[footprint] rev=ml358 phys=1453 MB (peak 7264) internal=735 MB compressed=711 MB external=192 MB reusable=5598 MB (cycle=174)
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[waiters]  tid=00d4 addr=0x7901faa97c age=338s INF w0=00000000 w1=00000000
+[waiters]  tid=00d0 addr=0x7901faa97c age=338s INF w0=00000000 w1=00000000
+[footprint] rev=ml358 phys=1453 MB (peak 7264) internal=735 MB compressed=711 MB external=192 MB reusable=5598 MB (cycle=175)
+[xp] 08:48:05.632 +351.76 dt=291 cpu=301 (thr 301) P=300 E=2 run=333 pgw=0.0 GHz P=3.98 E=2.03 Minst=4186 IPC=3.50 mJ=1373 pin=0 rdKB=0 fpMB=1453
+[hwinput] keyboard focus: elsewhere (app inactive)
+[xp] 08:48:05.946 +352.07 dt=314 cpu=371 (thr 370) P=327 E=44 run=424 pgw=7.8 GHz P=3.69 E=2.94 Minst=3754 IPC=2.81 mJ=1032 pin=109 rdKB=3808 fpMB=1500
+[fault-cost] ml685 emulated-store faults=1413 total=4 ms avg=2905 ns dropped=0 (one handler thread serves all threads)
+[xp] 08:48:06.218 +352.34 dt=272 cpu=284 (thr 284) P=278 E=7 run=317 pgw=0.0 GHz P=3.54 E=2.69 Minst=3231 IPC=3.23 mJ=802 pin=0 rdKB=0 fpMB=1501
+[xp] 08:48:06.481 +352.60 dt=263 cpu=273 (thr 273) P=271 E=2 run=301 pgw=0.0 GHz P=3.53 E=1.90 Minst=3323 IPC=3.46 mJ=802 pin=0 rdKB=0 fpMB=1501
+[av-detail] ml613 #11603968 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[av-detail] ml613 #11608064 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[av-detail] ml613 #11612160 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[xp] 08:48:06.806 +352.93 dt=326 cpu=334 (thr 334) P=332 E=1 run=369 pgw=0.0 GHz P=3.60 E=1.78 Minst=4179 IPC=3.48 mJ=1030 pin=0 rdKB=0 fpMB=1501
+[ios_audio] ml1230 pacing stream=0x134231c00 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.0%) over 1195 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[av-detail] ml613 #11616256 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[av-detail] ml613 #11620352 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[xp] 08:48:07.071 +353.19 dt=264 cpu=272 (thr 272) P=269 E=3 run=302 pgw=0.0 GHz P=3.70 E=2.42 Minst=3451 IPC=3.44 mJ=915 pin=0 rdKB=0 fpMB=1457
+[waiters]  tid=00c8 addr=0x7901f8b638 age=340s INF w0=00000001 w1=00000000
+[waiters]  tid=00c4 addr=0x7901f8b630 age=340s INF w0=00000001 w1=00000000
+[waiters]  tid=00d4 addr=0x7901faa97c age=340s INF w0=00000000 w1=00000000
+[waiters]  tid=00d0 addr=0x7901faa97c age=340s INF w0=00000000 w1=00000000
+[footprint] rev=ml358 phys=1457 MB (peak 7264) internal=739 MB compressed=711 MB external=194 MB reusable=5174 MB (cycle=176)
+[av-detail] ml613 #11624448 p0=WRITE p1=0x7903ec0227 hostpc=0x16d253c74 hinsn=0xb8e48304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=3 base=0x16cff8000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[mach-deliver] rev=ml369 #11627800 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[mach-deliver] rev=ml369 #11627900 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[mach-deliver] rev=ml369 #11628000 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[mach-deliver] rev=ml369 #11628100 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[mach-deliver] rev=ml369 #11628200 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50
+[mach-deliver] rev=ml369 #11628300 code=c0000005 pc=0x16d253c74 excaddr=0x16d253c74 addr=0x7903ec0227 frame=0x120cfeef0 teb=0x7900300000 disp=0x71ffd56d50

@@ -100,6 +100,13 @@ for r in recs['rules']:
                             line_builds=[builds(line) for line in r['config']],
                             small_builds=[builds(line) for line in r.get('smallRAMConfig', [])],
                             match=r.get('match'))
+# Turing Complete (build 726): pin the new profile before comparing older snapshots.
+_turing = next(r for r in recs['rules'] if r['id'] == 'turing-complete')
+assert _turing['version'] == 1 and _turing['minBuild'] == 726 and _turing['match'] == {'steamAppIDs': [1444480]}
+assert _turing['config'] == ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.FEX_SMCCHECKS = full', 'env.MADEIRA_FEX_EXEC_RECHECK = 1',
+                             'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'gl-backend = zink']
+assert [r['id'] for r in recs['rules'] if 'MADEIRA_FEX_EXEC_RECHECK' in json.dumps(r['config'])] == ['turing-complete']
+presets.pop('turing-complete')
 # ROUND707A-BEGIN (generated from the list before and after round 707: lead-scratch gen707test.py)
 # Round 707 (owner 2026-11-22): the rows the round changed, before any older pin reads them (rounds stack: the newest comes off first):
 # (version now, config now, smallRAMConfig now, match now; the version before, its config, smallRAMConfig and match, and how many
@@ -2460,6 +2467,13 @@ RecommendationsStore.builtInURL = URL(fileURLWithPath: ProcessInfo.processInfo.e
 RecommendationsStore.directory = URL(fileURLWithPath: ProcessInfo.processInfo.environment["BCD_TEST_RECS_DIR"]!, isDirectory: true)
 RecommendationsStore.build = 602
 check(R.active.origin == .builtIn && R.all.count == @RULE_COUNT@ && R.standard?.id == "standard", "the built-in list")
+let turingAt726 = RecommendationsStore.builtInFile()?.list(build: 726, origin: .builtIn)
+let turingAt725 = RecommendationsStore.builtInFile()?.list(build: 725, origin: .builtIn)
+let turingInstall = steam + #"\Turing Complete"#
+check(turingAt726?.match(windowsPath: turingInstall, steamAppID: 1444480, fileExists: { _ in true })?.id == "turing-complete"
+      && turingAt725?.match(windowsPath: turingInstall, steamAppID: 1444480, fileExists: { _ in true }) == nil
+      && turingAt726?.match(windowsPath: "Turing Complete.exe", steamAppID: nil, fileExists: { _ in true }) == nil,
+      "Turing Complete's executable page recheck is scoped to its Steam entry on the first build that ships it")
 // Upstream port 2026-10-25 (build 602): The Adventures of Elliot's rule and lines are for this build and later; an older build reads the list without the rule.
 check(RecommendationsStore.builtInFile()?.list(build: 601, origin: .builtIn).rules.contains { $0.recommendation.id == "the-adventures-of-elliot" } == false
       && RecommendationsStore.builtInFile()?.list(build: 602, origin: .builtIn).rules.contains { $0.recommendation.id == "the-adventures-of-elliot" } == true

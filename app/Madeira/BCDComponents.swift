@@ -5,6 +5,7 @@
 
 import SwiftUI
 import UIKit
+// Modified by BCD on 2026-12-03 for the Edition library sleeves and section headings.
 
 /// How much room the interface has (docs/BCD-UI-ARCHITECTURE.md): an iPhone on its side
 /// (the main, console-like layout), an iPhone upright, or an iPad.
@@ -344,6 +345,48 @@ struct BCDHairline: UIViewRepresentable {
     }
 }
 
+// Modified by BCD on 2026-12-03. Library records and Playroom read the same live state.
+extension BCDGameState {
+    var displayDot: Color? {
+        switch self {
+        case .ready: return BCDStyle.mint
+        case .downloading, .installing, .queued: return BCDStyle.lavender
+        case .updateAvailable: return BCDStyle.amber
+        case .broken: return BCDStyle.alert
+        case .notInstalled: return nil
+        }
+    }
+}
+
+extension BCDGame {
+    var arcadeInstallDescription: String {
+        let status: String
+        switch state {
+        case .ready: status = "Installed"
+        case .notInstalled: status = size.map { "Not installed · " + BCDFormat.bytes($0) } ?? "Not installed"
+        case .queued: status = "Waiting to download"
+        case .downloading(let p): status = "Downloading · \(Int(max(0, min(1, p)) * 100))%"
+        case .installing(let p): status = "Installing · \(Int(max(0, min(1, p)) * 100))%"
+        case .updateAvailable(let bytes): status = bytes > 0 ? "Update · " + BCDFormat.bytes(bytes) : "Update available"
+        case .broken(let reason): status = reason.isEmpty ? "Needs repair" : reason
+        }
+        return state.isInstalled && place == .externalDrive ? status + " · on the external drive" : status
+    }
+}
+
+struct BCDArcadeGameStatus: View {
+    let game: BCDGame
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Circle().fill(game.state.displayDot ?? .clear).frame(width: 7, height: 7)
+                .overlay { if game.state.displayDot == nil { Circle().strokeBorder(BCDEdition.secondaryInk, lineWidth: 1.5) } }
+                .accessibilityHidden(true)
+            Text(game.arcadeInstallDescription).font(BCDStyle.body(12))
+                .foregroundStyle(BCDEdition.secondaryInk).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// The small coloured dot and words under a library card: Ready, Not installed, 34%...
 struct BCDGameStatusLine: View {
     let game: BCDGame
@@ -373,15 +416,7 @@ struct BCDGameStatusLine: View {
         case .broken: return "Needs a look"
         }
     }
-    private var dot: Color? {
-        switch game.state {
-        case .ready: return BCDStyle.mint
-        case .downloading, .installing, .queued: return BCDStyle.lavender
-        case .updateAvailable: return BCDStyle.amber
-        case .broken: return BCDStyle.alert
-        case .notInstalled: return nil
-        }
-    }
+    private var dot: Color? { game.state.displayDot }
     private var text: String {
         switch game.state {
         case .ready:
@@ -404,9 +439,10 @@ struct BCDEyebrow: View {
     let text: String
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 11, weight: .heavy, design: .rounded))
-            .tracking(2.2)
-            .foregroundStyle(BCDStyle.textSoft)
+            .font(.system(size: 11, weight: BCDInterfaceDesign.isEdition ? .bold : .heavy,
+                          design: BCDInterfaceDesign.isEdition ? .monospaced : .rounded))
+            .tracking(BCDInterfaceDesign.isEdition ? 1.25 : 2.2)
+            .foregroundStyle(BCDInterfaceDesign.isEdition ? BCDStyle.lavender : BCDStyle.textSoft)
     }
 }
 
@@ -435,8 +471,9 @@ struct BCDStatusChip: View {
             Text(text).font(BCDStyle.label(12)).lineLimit(1)
         }
         .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(BCDStyle.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(BCDStyle.stroke, lineWidth: 1))
+        .bcdArcadeGlass(in: Capsule(), interactive: false) {
+            Capsule().fill(BCDStyle.surface).overlay(Capsule().strokeBorder(BCDStyle.stroke))
+        }
     }
 }
 

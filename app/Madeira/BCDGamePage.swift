@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Modified 2026-12-03: Edition presentation for game details and options.
+// Modified 2026-12-04: storefront install entry and compatibility reports.
 // Portions copyright 2026 Paulo Eduardo Correa (pauloec): the native iPhone Duo interface (Liquid Glass, system tabs, controller navigation, Windows desktop on Home), from thebcd69/bcd-games pull request #43; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 // Portions copyright 2026 creeper4004: colour profiles and Settings > Appearance, from thebcd69/bcd-games pull request #27; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 
@@ -1443,8 +1445,8 @@ struct BCDGamePending: Equatable {
 extension View {
     /// Opens a game's page full screen over the shell (Home, Library). `from` names the screen
     /// B and the back button return to.
-    func bcdGamePage(_ game: Binding<BCDGame?>, from: String) -> some View {
-        modifier(BCDGamePagePresenter(game: game, from: from))
+    func bcdGamePage(_ game: Binding<BCDGame?>, from: String, startInstall: Bool = false) -> some View {
+        modifier(BCDGamePagePresenter(game: game, from: from, startInstall: startInstall))
     }
 }
 
@@ -1453,12 +1455,13 @@ private struct BCDGamePagePresenter: ViewModifier {
     @EnvironmentObject private var focus: BCDFocus
     @Binding var game: BCDGame?
     let from: String
+    let startInstall: Bool
 
     @ViewBuilder func body(content: Content) -> some View {
         if BCDDuoFeatures.active {
             content.navigationDestination(isPresented: Binding(get: { game != nil }, set: { if !$0 { game = nil } })) {
                 if let opened = game {
-                    BCDGamePage(gameID: opened.id, from: from, embeddedInNavigation: true) { game = nil }
+                    BCDGamePage(gameID: opened.id, from: from, embeddedInNavigation: true, startInstall: startInstall) { game = nil }
                         .environmentObject(store)
                         .environmentObject(focus)
                         .navigationTitle(opened.title)
@@ -1475,7 +1478,7 @@ private struct BCDGamePagePresenter: ViewModifier {
             .onChange(of: game?.id) { old, new in if old != nil && new == nil { BCDPresentation.didClose() } }
         } else {
             content.fullScreenCover(item: $game, onDismiss: BCDPresentation.didClose) { opened in
-                BCDGamePage(gameID: opened.id, from: from) { game = nil }
+                BCDGamePage(gameID: opened.id, from: from, startInstall: startInstall) { game = nil }
                     .environmentObject(store)
                     .environmentObject(focus)
             }
@@ -1535,6 +1538,10 @@ struct BCDGamePage: View {
     @State private var options: BCDGameOptionsPage?
     /// The Steam Workshop page, full screen over this one while it is up (it holds the controller's buttons).
     @State private var workshop: BCDWorkshopRoute?
+    @State private var compatibilityGame: BCDGame?
+    @State private var achievements: BCDAchievementRoute?
+    @State private var modsGame: BCDGame?
+    @State private var didRequestInstall = false
     /// The layout as the size classes last said. Closures handed to the focus outlive the render
     /// that made them, so they read this, never the environment they captured.
     @State private var phoneUpright = false
@@ -1542,14 +1549,17 @@ struct BCDGamePage: View {
     let from: String
     let close: () -> Void
     private let preview: (panel: BCDGameOptionsPage?, ask: BCDGameAction?, after: Double)
+    private let startInstall: Bool
 
     /// `backend`: BCDGameDetailSource's unless given. `panel` and `ask` open Options or a
     /// question `after` seconds, once the page stands: Cloud saves for the Play question's Choose
     /// saves, the Library section for a game just added, the preview app's screenshots (which
     /// turn the screen first).
     init(gameID: String, from: String, backend: BCDGameDetailBackend? = nil,
-         panel: BCDGameOptionsPage? = nil, ask: BCDGameAction? = nil, after: Double = 1, embeddedInNavigation: Bool = false, close: @escaping () -> Void) {
+         panel: BCDGameOptionsPage? = nil, ask: BCDGameAction? = nil, after: Double = 1, embeddedInNavigation: Bool = false,
+         startInstall: Bool = false, close: @escaping () -> Void) {
         self.embeddedInNavigation = embeddedInNavigation
+        self.startInstall = startInstall
         self.from = from
         self.close = close
         preview = (panel, ask, after)
@@ -1567,8 +1577,12 @@ struct BCDGamePage: View {
                                        hints: focus.controllerActive && !focus.hints.isEmpty)
             ZStack {
                 if let game = model.game {
-                    backdrop(game, m)
-                    if m.upright { upright(game, m) } else { landscape(game, m) }
+                    if BCDInterfaceDesign.isEdition {
+                        editionPage(game, m)
+                    } else {
+                        backdrop(game, m)
+                        if m.upright { upright(game, m) } else { landscape(game, m) }
+                    }
                 } else {
                     BCDBackdrop()
                     gone
@@ -1599,17 +1613,19 @@ struct BCDGamePage: View {
                 hintBar(m, beside: options != nil && !phoneUpright && model.pending == nil)
             }
         }
+        .bcdEdgeBack(when: { canGoBackFromEdge }, perform: backFromEdge)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { if embeddedInNavigation { pageWidth = $0 } }
         .coordinateSpace(name: BCDFocus.space)
         .environment(\.bcdLayout, layout)
         .foregroundStyle(BCDStyle.text)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(BCDEdition.colorScheme)
         .onAppear(perform: appeared)
         .onDisappear {
+            // A child cover owns focus while the game and its Options are still underneath it.
+            guard !gameCoverOpen else { return }
             if embeddedInNavigation {
-                // Our full-screen Workshop cover keeps this page and its Options panel underneath it.
-                if workshop == nil { BCDDuoPageOwner.release(owner) }
-            } else { model.leave(); focus.closeLayer(Self.layer) }
+                BCDDuoPageOwner.release(owner)
+            } else { visible = false; model.leave(); focus.closeLayer(Self.layer) }
         }
         .onChange(of: model.pending) { old, new in
             guard !embeddedInNavigation || visible else { return }
@@ -1658,6 +1674,14 @@ struct BCDGamePage: View {
             }
         }
         .bcdWorkshop($workshop)
+        .bcdCompatibility($compatibilityGame)
+        .fullScreenCover(item: $achievements, onDismiss: BCDPresentation.didClose) { route in
+            BCDAchievementPage(route: route) { achievements = nil }
+                .environmentObject(focus)
+        }
+        .fullScreenCover(item: $modsGame, onDismiss: BCDPresentation.didClose) { game in
+            BCDModsView(game: game) { modsGame = nil }.environmentObject(focus)
+        }
         .onChange(of: model.details) { _, _ in installButtons() }
         // A game BCD finds it cannot install (a store's look at its files) loses Install while the page is open: the focus goes to Back.
         .onChange(of: model.plan.main == nil) { _, none in
@@ -1674,6 +1698,8 @@ struct BCDGamePage: View {
     static let askLayer = "game.ask."
     static let dlcLayer = BCDDLCChooserView.layer
 
+    private var gameCoverOpen: Bool { workshop != nil || compatibilityGame != nil || achievements != nil || modsGame != nil }
+
     private func deactivateEmbeddedPage() {
         guard visible else { return }
         visible = false
@@ -1684,7 +1710,7 @@ struct BCDGamePage: View {
     }
 
     private func appeared() {
-        if embeddedInNavigation && visible && BCDDuoPageOwner.owns(owner) {
+        if visible && (!embeddedInNavigation || BCDDuoPageOwner.owns(owner)) {
             // Returning from our own cover must not reset the panel or replace its focus layer.
             installButtons()
             return
@@ -1697,6 +1723,10 @@ struct BCDGamePage: View {
         focus.openLayer(Self.layer)
         if focus.focused == nil { focus.focused = model.plan.main != nil ? "game.main" : "game.back" }
         installButtons()
+        if startInstall && !didRequestInstall {
+            didRequestInstall = true
+            if let action = model.plan.main?.action, case .install = action { model.request(action) }
+        }
         if preview.panel != nil || preview.ask != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + preview.after) {
                 guard !embeddedInNavigation || visible else { return }
@@ -1713,8 +1743,8 @@ struct BCDGamePage: View {
     /// back or closes.
     private func installButtons() {
         if embeddedInNavigation { guard visible, !focus.layerOpen || focus.ownsLayerTree(Self.layer) else { return } }   // native Duo interface only
-        // The Steam Workshop page is up over this one: its buttons are in force.
-        guard workshop == nil else { return }
+        // A child cover's buttons are in force.
+        guard !gameCoverOpen else { return }
         // The DLC chooser: A switches a row or presses a button, X selects all, Y none, B goes back to the question (short words: four hints must fit an upright phone).
         if model.chooser != nil {
             focus.setHandlers([(BCDHint(button: .a, title: "Switch"), {}),
@@ -1757,6 +1787,21 @@ struct BCDGamePage: View {
     }
 
     // MARK: Options
+
+    private var canGoBackFromEdge: Bool {
+        visible && !gameCoverOpen && model.pending == nil && model.chooser == nil
+            && focus.ownsLayer(options == nil ? Self.layer : Self.panelLayer)
+    }
+
+    private func backFromEdge() {
+        guard canGoBackFromEdge else { return }
+        guard let page = options else { close(); return }
+        if let back = page.back(model.details) {
+            showOptions(back.page, focusing: back.focus)
+        } else {
+            closeOptions()
+        }
+    }
 
     private var hasOptions: Bool { !BCDGameOptionsList.sections(model.details, game: model.game).isEmpty }
 
@@ -1809,7 +1854,10 @@ struct BCDGamePage: View {
     private func optionsList(_ game: BCDGame, _ page: BCDGameOptionsPage) -> BCDGameOptionsList {
         BCDGameOptionsList(game: game, model: model, page: page,
                            show: { showOptions($0, focusing: $1) }, close: closeOptions,
-                           openWorkshop: { if let id = Int(game.id.dropFirst("steam.".count)), game.id.hasPrefix("steam.") { workshop = .game(id) } })
+                           openWorkshop: { if let id = Int(game.id.dropFirst("steam.".count)), game.id.hasPrefix("steam.") { workshop = .game(id) } },
+                           openCompatibility: { compatibilityGame = game },
+                           openAchievements: { achievements = BCDAchievementRoute(game) },
+                           openMods: { modsGame = game })
     }
 
     /// An upright phone: Options rises from the bottom over most of the screen.
@@ -1878,6 +1926,189 @@ struct BCDGamePage: View {
                 }
                 .ignoresSafeArea()
         }
+    }
+
+    // MARK: Edition poster
+
+    /// The poster, actions and facts share one scroll view on both the full-screen and Duo routes.
+    /// All actions keep the classic page's focus identifiers and the model's existing requests.
+    private func editionPage(_ game: BCDGame, _ m: BCDGamePageMetrics) -> some View {
+        let plan = model.plan
+        return ZStack(alignment: .topLeading) {
+            BCDEdition.paper.ignoresSafeArea()
+            ScrollViewReader { scroller in
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 22) {
+                        if m.size.width >= 600 {
+                            HStack(alignment: .top, spacing: m.pad ? 34 : 22) {
+                                let posterWidth = min(220, m.size.width * 0.24)
+                                editionJacket(game, width: posterWidth)
+                                VStack(alignment: .leading, spacing: 12) {
+                                    editionMasthead(game, size: m.pad ? 48 : 38)
+                                    editionPlayControls(plan)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        } else {
+                            HStack(alignment: .bottom, spacing: 18) {
+                                editionMasthead(game, size: 40)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                editionJacket(game, width: min(150, m.size.width * 0.35))
+                            }
+                            editionPlayControls(plan)
+                        }
+                        if !plan.notes.isEmpty { editionNotes(plan.notes) }
+                        achievementButton(game)
+                        editionFacts(game)
+                    }
+                    .frame(maxWidth: 900, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.horizontal, m.gutter)
+                    .padding(.top, embeddedInNavigation ? 16 : 58)
+                    .padding(.bottom, m.bottomRoom)
+                }
+                .onChange(of: focus.focused) { _, id in
+                    guard let id, id.hasPrefix(Self.layer), !id.hasPrefix(Self.panelLayer),
+                          !id.hasPrefix(Self.askLayer), !id.hasPrefix(Self.dlcLayer) else { return }
+                    withAnimation(.easeOut(duration: 0.2)) { scroller.scrollTo(id, anchor: .center) }
+                }
+            }
+            if !embeddedInNavigation {
+                Button(action: close) {
+                    Label(from, systemImage: "arrow.left").font(BCDStyle.label(15))
+                        .foregroundStyle(BCDEdition.blue).padding(.horizontal, 14)
+                        .frame(minHeight: 44).bcdArcadeActionSurface()
+                }
+                    .buttonStyle(.plain)
+                    .bcdFocusable("game.back", cornerRadius: BCDEdition.controlRadius, action: close)
+                    .padding(.leading, m.gutter).padding(.top, 12)
+                    .accessibilityLabel("Back to \(from)")
+                    .id("game.back")
+            }
+        }
+    }
+
+    private func editionJacket(_ game: BCDGame, width: CGFloat) -> some View {
+        BCDEditionCover(game: game)
+            .frame(width: width, height: width * 1.5)
+            .overlay(Rectangle().strokeBorder(BCDEdition.ink.opacity(0.25), lineWidth: 1))
+            .shadow(color: .black.opacity(0.18), radius: 3, x: 2, y: 3)
+            .rotationEffect(.degrees(-3)).padding(5)
+    }
+
+    private func editionMasthead(_ game: BCDGame, size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(BCDGameText.storeLine(game, developer: model.details.developer))
+                .textCase(.uppercase).tracking(1.15).font(BCDEdition.caption(11)).foregroundStyle(BCDEdition.blue)
+                .lineLimit(2)
+            Text(game.title).font(BCDEdition.display(size)).tracking(-0.8).foregroundStyle(BCDEdition.ink)
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private func editionPlayControls(_ plan: BCDGamePagePlan) -> some View {
+        Rectangle().fill(BCDEdition.ink).frame(height: 2)
+        if let progress = plan.progress { editionProgress(progress) }
+        editionActions(plan)
+        if let line = plan.installLine {
+            Text(line).font(BCDStyle.body(13)).foregroundStyle(BCDEdition.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func editionProgress(_ progress: BCDGamePagePlan.Progress) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(progress.title).font(BCDStyle.label(15)).foregroundStyle(BCDEdition.ink).monospacedDigit()
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(BCDEdition.rule)
+                    Rectangle().fill(BCDEdition.blue)
+                        .frame(width: proxy.size.width * max(0, min(1, progress.fraction)))
+                }
+            }.frame(height: 4)
+            if !progress.detail.isEmpty {
+                Text(progress.detail).font(BCDStyle.body(13)).foregroundStyle(BCDEdition.secondaryInk)
+                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.85)
+            }
+            if let failed = progress.failed {
+                Label(failed, systemImage: "exclamationmark.triangle.fill")
+                    .font(BCDStyle.body(13)).foregroundStyle(BCDStyle.alert)
+            }
+        }
+    }
+
+    private func editionActions(_ plan: BCDGamePagePlan) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let main = plan.main {
+                let run = { model.request(main.action) }
+                Button(action: run) { Label(main.title, systemImage: main.symbol) }
+                    .buttonStyle(BCDEditionGameActionStyle(primary: main.action != .pause))
+                    .bcdFocusable("game.main", cornerRadius: BCDEdition.controlRadius, action: run)
+                    .id("game.main")
+            }
+            ForEach(otherButtons(plan)) { item in
+                Button(action: item.run) { Label(item.title, systemImage: item.symbol) }
+                    .buttonStyle(BCDEditionGameActionStyle(primary: false))
+                    .bcdFocusable(item.id, cornerRadius: BCDEdition.controlRadius, action: item.run)
+                    .id(item.id)
+            }
+        }
+    }
+
+    private func editionNotes(_ notes: [BCDGamePagePlan.Note]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(notes.enumerated()), id: \.offset) { index, note in
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: note.warning ? "exclamationmark.triangle.fill" : "info.circle.fill")
+                        .foregroundStyle(note.warning ? BCDEdition.orange : BCDEdition.blue)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(note.text).font(BCDStyle.body(14)).foregroundStyle(BCDEdition.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let fix = note.fix {
+                            let run = { model.request(fix.action) }
+                            Button(action: run) { Label(fix.title, systemImage: fix.symbol) }
+                                .buttonStyle(BCDEditionGameActionStyle(primary: false))
+                                .bcdFocusable("game.fix.\(index)", cornerRadius: BCDEdition.controlRadius, action: run)
+                                .id("game.fix.\(index)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func editionFacts(_ game: BCDGame) -> some View {
+        let facts = BCDGameFact.list(game, model.details)
+        return VStack(spacing: 0) {
+            ForEach(Array(facts.enumerated()), id: \.element.id) { _, fact in
+                if fact.label == "Store", let page = model.details.storePage {
+                    let open = { openURL(page) }
+                    Button(action: open) { editionFactRow(fact, link: true) }
+                        .buttonStyle(.plain)
+                        .bcdFocusable("game.store", cornerRadius: 2, action: open)
+                        .accessibilityLabel("\(fact.value) store page")
+                        .id("game.store")
+                } else {
+                    editionFactRow(fact, link: false)
+                }
+                Rectangle().fill(BCDEdition.rule).frame(height: 1)
+            }
+        }
+        .overlay(alignment: .top) { Rectangle().fill(BCDEdition.ink).frame(height: 2) }
+    }
+
+    private func editionFactRow(_ fact: BCDGameFact, link: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(fact.label).font(BCDStyle.body(13)).foregroundStyle(BCDEdition.secondaryInk)
+            Spacer(minLength: 8)
+            Text(fact.value).font(BCDStyle.label(13)).foregroundStyle(link ? BCDEdition.blue : BCDEdition.ink)
+                .multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
+            if link {
+                Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(BCDEdition.blue)
+            }
+        }
+        .padding(.vertical, 11).contentShape(Rectangle())
     }
 
     // MARK: Layouts
@@ -1972,6 +2203,19 @@ struct BCDGamePage: View {
                 Text(line).font(BCDStyle.body(m.pad ? 15 : 13)).foregroundStyle(BCDStyle.textSoft)
             }
             notes(plan.notes, m)
+            achievementButton(game)
+        }
+    }
+
+    @ViewBuilder private func achievementButton(_ game: BCDGame) -> some View {
+        if let route = BCDAchievementRoute(game) {
+            Button { achievements = route } label: {
+                Label("Achievements", systemImage: "medal").frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .bcdFocusable("game.achievements", cornerRadius: 12) { achievements = route }
+            .accessibilityIdentifier("game.achievements")
+            .id("game.achievements")
         }
     }
 
@@ -2197,6 +2441,20 @@ private struct BCDGameHints: View {
     }
 }
 
+/// Game actions share the Library toolbar's glass and accessible solid shape.
+private struct BCDEditionGameActionStyle: ButtonStyle {
+    let primary: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(BCDStyle.label(16)).multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .padding(.horizontal, 16)
+            .foregroundStyle(primary ? BCDEdition.onBlue : BCDEdition.blue)
+            .bcdArcadeActionSurface(primary: primary)
+            .opacity(configuration.isPressed ? 0.72 : 1)
+    }
+}
+
 /// A rounded, content-sized button beside the main action.
 private struct BCDGameChipStyle: ButtonStyle {
     var height: CGFloat = 50
@@ -2314,6 +2572,9 @@ private struct BCDGameOptionsList: View {
     let close: () -> Void
     /// The Steam Workshop row: opens the game's Workshop page over the page.
     var openWorkshop: () -> Void = {}
+    var openCompatibility: () -> Void = {}
+    var openAchievements: () -> Void = {}
+    var openMods: () -> Void = {}
     @EnvironmentObject private var focus: BCDFocus
     @State private var sharing: BCDGameShare?
     /// A saves backup handed to the share sheet: a copy, removed once the sheet closes.
@@ -2376,14 +2637,18 @@ private struct BCDGameOptionsList: View {
                 .accessibilityLabel("Back")
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(BCDStyle.heading(20)).lineLimit(1)
-                Text(game.title).font(BCDStyle.body(13)).foregroundStyle(BCDStyle.textSoft).lineLimit(1)
+                Text(title).font(BCDStyle.heading(20)).lineLimit(BCDInterfaceDesign.isEdition ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: BCDInterfaceDesign.isEdition)
+                Text(game.title).font(BCDStyle.body(13)).foregroundStyle(BCDStyle.textSoft).lineLimit(BCDInterfaceDesign.isEdition ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: BCDInterfaceDesign.isEdition)
             }
             Spacer(minLength: 8)
             Button(action: close) {
                 Image(systemName: "xmark").font(.system(size: 14, weight: .bold))
                     .frame(width: 38, height: 38)
                     .background(BCDStyle.surfaceRaised, in: Circle())
+                    .padding(BCDInterfaceDesign.isEdition ? 3 : 0)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .bcdFocusable("game.panel.close", cornerRadius: 19, action: close)
@@ -2443,8 +2708,22 @@ private struct BCDGameOptionsList: View {
 
     private func sectionViews(_ sections: [BCDGameSection]) -> some View {
         ForEach(sections) { section in
-            BCDEyebrow(text: section.title).padding(.top, 10).padding(.leading, 4)
-            ForEach(section.rows) { BCDGameRowView(row: $0) }
+            if BCDInterfaceDesign.isEdition {
+                Text(section.title)
+                    .font(.system(size: 17, weight: .bold).width(.condensed))
+                    .foregroundStyle(BCDStyle.text)
+                    .padding(.top, 12).padding(.leading, 4)
+                VStack(spacing: 6) {
+                    ForEach(section.rows) { BCDGameRowView(row: $0) }
+                }
+                .padding(8)
+                .background(BCDStyle.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(BCDStyle.stroke, lineWidth: 1).allowsHitTesting(false))
+            } else {
+                BCDEyebrow(text: section.title).padding(.top, 10).padding(.leading, 4)
+                ForEach(section.rows) { BCDGameRowView(row: $0) }
+            }
             if let note = section.note {
                 Text(note).font(BCDStyle.body(12)).foregroundStyle(BCDStyle.textSoft).padding(.horizontal, 4)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2465,10 +2744,14 @@ private struct BCDGameOptionsList: View {
         var copyLink: () -> Void
         var backUp: () -> Void
         var restore: () -> Void
+        var openCompatibility: () -> Void
+        var openAchievements: () -> Void
+        var openMods: () -> Void
     }
 
     private var commands: Commands {
-        Commands(show: show, copyLink: copyLink, backUp: backUp, restore: { importFile(.saves) })
+        Commands(show: show, copyLink: copyLink, backUp: backUp, restore: { importFile(.saves) },
+                 openCompatibility: openCompatibility, openAchievements: openAchievements, openMods: openMods)
     }
 
     private func copyLink() {
@@ -2555,6 +2838,19 @@ private struct BCDGameOptionsList: View {
             rows.append(BCDGameRow(id: "config", title: "Game config", symbol: "doc.text", value: BCDGameText.settings(count),
                                    detail: message("config") ?? "Config lines for this game alone, for switches Options has no row for.",
                                    chevron: true, run: { commands?.show(.config, nil) }))
+        }
+        if let game, !game.isWindowsDesktop {
+            rows.append(BCDGameRow(id: "compatibility-reports", title: "Compatibility reports", symbol: "checkmark.seal",
+                                   detail: "Device results, your own test and FPS measurement.", chevron: true,
+                                   run: { commands?.openCompatibility() }))
+            if BCDAchievementRoute(game) != nil {
+                rows.append(BCDGameRow(id: "achievements", title: "Achievements", symbol: "trophy", chevron: true,
+                                       run: { commands?.openAchievements() }))
+                if game.state.isInstalled {
+                    rows.append(BCDGameRow(id: "mods", title: "Mods", symbol: "puzzlepiece", chevron: true,
+                                           run: { commands?.openMods() }))
+                }
+            }
         }
         if d.shortcut {
             rows.append(BCDGameRow(id: "shortcut", title: "Add to Home Screen", symbol: "apps.iphone.badge.plus",
@@ -2960,11 +3256,43 @@ private struct BCDGameRowView: View {
                 .disabled(!row.enabled)
                 .opacity(row.enabled ? 1 : 0.55)
                 .bcdFocusable(row.focusID, cornerRadius: 14) { if row.enabled { row.run() } }
+                .accessibilityIdentifier(row.focusID)
                 .id(row.focusID)
         }
     }
 
-    /// The title, the value and the arrow on one line; what it does under them, across the row.
+    private var titleText: some View {
+        Text(row.title).font(BCDStyle.label(15))
+            .foregroundStyle(row.tone == .destructive ? BCDStyle.alert : BCDStyle.text)
+    }
+
+    private func valueText(_ value: String) -> some View {
+        Text(value).font(BCDStyle.body(14))
+            .foregroundStyle(row.tone == .warning ? BCDGameColors.amber : BCDStyle.textSoft)
+    }
+    @ViewBuilder private var changeMark: some View {
+        if row.changed { Circle().fill(BCDStyle.lavender).frame(width: 7, height: 7).accessibilityLabel("changed") }
+    }
+
+    /// Keep an entire option and its value together. If both do not fit across,
+    /// give the value its own line instead of shrinking it into an ellipsis.
+    private func arcadeValue(_ value: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                titleText.fixedSize()
+                Spacer(minLength: 0)
+                valueText(value).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                titleText
+                valueText(value)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .multilineTextAlignment(.leading)
+    }
+
     private var content: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .center, spacing: 10) {
@@ -2973,17 +3301,18 @@ private struct BCDGameRowView: View {
                         .foregroundStyle(row.tone == .destructive ? BCDStyle.alert : BCDStyle.lavender)
                         .frame(width: 26)
                 }
-                Text(row.title).font(BCDStyle.label(15))
-                    .foregroundStyle(row.tone == .destructive ? BCDStyle.alert : BCDStyle.text)
-                    .lineLimit(2).layoutPriority(1)
-                Spacer(minLength: 8)
-                if row.changed { Circle().fill(BCDStyle.lavender).frame(width: 7, height: 7).accessibilityLabel("changed") }
-                if let on = row.toggle {
-                    BCDGameSwitch(on: on)
-                } else if let value = row.value {
-                    Text(value).font(BCDStyle.body(14))
-                        .foregroundStyle(row.tone == .warning ? BCDGameColors.amber : BCDStyle.textSoft)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                if BCDInterfaceDesign.isEdition, row.toggle == nil, let value = row.value {
+                    arcadeValue(value)
+                    changeMark
+                } else {
+                    titleText.lineLimit(BCDInterfaceDesign.isEdition ? nil : 2).layoutPriority(1)
+                    Spacer(minLength: 8)
+                    changeMark
+                    if let on = row.toggle {
+                        BCDGameSwitch(on: on)
+                    } else if let value = row.value {
+                        valueText(value).lineLimit(1).minimumScaleFactor(0.8)
+                    }
                 }
                 if row.chevron {
                     Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(BCDStyle.textSoft.opacity(0.7))
@@ -2998,8 +3327,8 @@ private struct BCDGameRowView: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 11)
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-        .background(row.still ? BCDStyle.surface.opacity(0.55) : BCDStyle.surface,
-                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(BCDInterfaceDesign.isEdition ? BCDStyle.surfaceRaised : (row.still ? BCDStyle.surface.opacity(0.55) : BCDStyle.surface),
+                    in: RoundedRectangle(cornerRadius: BCDInterfaceDesign.isEdition ? BCDEdition.controlRadius : 14, style: .continuous))
         .contentShape(Rectangle())
     }
 }

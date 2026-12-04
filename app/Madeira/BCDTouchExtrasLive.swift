@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 
 import Foundation
 import UIKit
@@ -112,7 +113,7 @@ final class BCDAimStick: @unchecked Sendable {
                         stickPush(BCDAimMath.stickPush(dx: travel.dx, dy: travel.dy, settings), now: t.timestamp)
                         taken.append(t)
                     }
-                } else if let counts = touch.moved(id: id, to: point, settings) {
+                } else if let counts = touch.moved(id: id, to: point, settings, time: t.timestamp) {
                     post(counts, now: t.timestamp)
                     taken.append(t)
                 }

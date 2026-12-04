@@ -417,15 +417,8 @@ static char *g_prefix_path = NULL;
  * seconds passed) it calls wine_session_abandon(), which does what the boot thread would have done. That work,
  * wine_session_end(), is shared with the boot thread's own tail and runs once per session.
  *
- * Program name: setprogname() keeps the POINTER it is given (Darwin's libc does not copy). Wine's
- * set_process_name (build/ntdll-unix/env_ios.c) hands it the program's file name, which lies inside exe_path[],
- * a local of wine_process_thread: on the boot thread's stack. When that thread is gone its stack is unmapped
- * and the next getprogname() in the app (ICU's date formatting on BCD's game page, XPC's name for the network
- * state in AssistantServices, ...) faults on a native thread: [mach-deliver] NATIVE-THREAD DECLINE in
- * _platform_strlen / strcmp / strncasecmp_l, at an address 0x1270-0x1670 below the boot thread's TSD base (GTA IV
- * 0x16d621a87 = exe_path + 23, where the file name starts in the program's full path; Dead Space DVXWGA, Tomb Raider
- * TXPQM1, PES 2013 B39EXN, NFS Most Wanted XM2BC1 the same shape, Dead Space after a session that ended cleanly).
- * The hook gives the app's own name back as soon as the initial process ends, and wine_session_end() again. */
+ * Modified by BCD (2026-12-02): env_ios.c retains the host's libc program name for the entire session.
+ * Restoring it on exit was too late for native readers during an active session (555GW4). */
 static volatile int g_wine_main_returned = 0;   /* __wine_main came back (or long-jumped back) on the boot thread */
 static int g_launch_exit_claim = 0;             /* the first end of the initial process is taken */
 static volatile int g_launch_exit_seen = 0;     /* ... and its code and time are stored */
@@ -433,17 +426,11 @@ static volatile int g_launch_exit_boot = 0;     /* an end of it ran on the boot 
 static volatile int g_launch_exit_code = 0;
 static volatile uint64_t g_launch_exit_ns = 0;
 static int g_session_end_claim = 0;             /* wine_session_end() has run for this session */
-static char *g_app_progname = NULL;             /* the app's own getprogname(), taken before the first session */
 
 static uint64_t wine_session_now_ns(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
-}
-
-static void wine_progname_restore(void) {
-    const char *name = __atomic_load_n(&g_app_progname, __ATOMIC_ACQUIRE);
-    if (name) setprogname(name);
 }
 
 void wine_session_note_launch_exit(int status) {
@@ -455,7 +442,6 @@ void wine_session_note_launch_exit(int status) {
         g_launch_exit_ns = wine_session_now_ns();
         __atomic_store_n(&g_launch_exit_seen, 1, __ATOMIC_RELEASE);
     }
-    wine_progname_restore();
 }
 
 /* 1: the program ended off the boot thread and __wine_main has not come back (and the session's end work has
@@ -1143,6 +1129,33 @@ static void madeira_link_wbem(NSFileManager *fm, NSString *prefix, NSString *sys
     }
     dprintf(STDERR_FILENO, "[WineProc] %s\\wbem: %d/%zu links\n", system_dir.UTF8String,
             linked, sizeof(wbem) / sizeof(wbem[0]));
+}
+
+/* Modified by BCD (2026-12-02): wine.inf registers SAPI at Speech/Common/sapi.dll.
+ * Keep the 64-bit opt-in at that location without replacing a prefix's own SAPI. */
+static BOOL madeira_link_sapi_optin(NSFileManager *fm, NSString *sys32, NSString *src, BOOL enabled)
+{
+    NSString *dir = [sys32 stringByAppendingPathComponent:@"Speech/Common"];
+    NSString *dst = [dir stringByAppendingPathComponent:@"sapi.dll"];
+    NSString *target = [fm destinationOfSymbolicLinkAtPath:dst error:nil];
+    NSString *targetDir = target.stringByDeletingLastPathComponent;
+    BOOL ours = [target isEqualToString:src] ||
+                ([target.lastPathComponent isEqualToString:@"sapi-optin.dll"] &&
+                 [targetDir.lastPathComponent isEqualToString:@"arm64ec-windows"] &&
+                 [targetDir.stringByDeletingLastPathComponent.pathExtension isEqualToString:@"app"]);
+
+    if (!enabled) {
+        if (ours) [fm removeItemAtPath:dst error:nil];
+        return NO;
+    }
+    if (![fm fileExistsAtPath:src]) return NO;
+    if ([target isEqualToString:src]) return YES;
+    if (ours) {
+        if (![fm removeItemAtPath:dst error:nil]) return NO;
+    } else if (target || [fm fileExistsAtPath:dst]) return NO;
+
+    if (![fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil]) return NO;
+    return [fm createSymbolicLinkAtPath:dst withDestinationPath:src error:nil];
 }
 
 /* The empty system directories wine.inf creates in every Wine prefix
@@ -3374,6 +3387,16 @@ static void *wine_process_thread(void *arg) {
                 }
                 if (([wanted containsObject:@"wmadmod"] || [wanted containsObject:@"wmvdecod"] || [wanted containsObject:@"mfasfsrcsnk"]) && !getenv("MADEIRA_WG_64BIT")) setenv("MADEIRA_WG_64BIT", "1", 0);
                 NSString *ecDir = [bundlePath stringByAppendingPathComponent:@"arm64ec-windows"];
+                NSString *sapiSource = [ecDir stringByAppendingPathComponent:@"sapi-optin.dll"];
+                BOOL wantSAPI = [wanted containsObject:@"sapi"];
+                BOOL linkedSAPI = madeira_link_sapi_optin(fm, sys32Dir, sapiSource, wantSAPI);
+                if (wantSAPI && [fm fileExistsAtPath:sapiSource]) {
+                    [wanted removeObject:@"sapi"];
+                    if (linkedSAPI)
+                        dprintf(STDERR_FILENO, "[WineProc] MADEIRA_OPTIN_DLLS: sapi.dll -> sapi-optin.dll (Speech/Common)\n");
+                    else
+                        dprintf(STDERR_FILENO, "[WineProc] SAPI opt-in: the existing Speech/Common DLL was kept or the link was unavailable\n");
+                }
                 NSArray *optDirs = use_arm64ec
                     ? @[ [prefix stringByAppendingPathComponent:@"drive_c/windows/sysx64"], sys32Dir ]
                     : @[ [prefix stringByAppendingPathComponent:@"drive_c/windows/sysx64"] ];
@@ -3381,6 +3404,7 @@ static void *wine_process_thread(void *arg) {
                     if (![file hasSuffix:@"-optin.dll"]) continue;
                     NSString *name = [file substringToIndex:file.length - 10];
                     if ([name isEqualToString:@"wer"] || [name isEqualToString:@"wintypes"]) continue;
+                    if ([name isEqualToString:@"sapi"]) continue;
                     NSString *src = [ecDir stringByAppendingPathComponent:file];
                     NSString *dll = [name stringByAppendingString:@".dll"];
                     if ([wanted containsObject:name]) {
@@ -3968,16 +3992,16 @@ static void *wine_process_thread(void *arg) {
          * affected. MADEIRA_WAIT_CHILDREN=0 ends the session with the main
          * process, as before. */
         {
-            extern int madeira_live_game_children(char *buf, int len, double max_age);
+            extern int madeira_live_game_children(char *buf, int len, double max_age, int main_exit);
             const char *wc = getenv("MADEIRA_WAIT_CHILDREN");
             char names[256];
-            int n = madeira_live_game_children(names, sizeof names, 60.0);
+            int n = madeira_live_game_children(names, sizeof names, 60.0, wine_ios_exit_code);
             if (n > 0 && !(wc && wc[0] == '0')) {
                 dprintf(STDERR_FILENO, "[WineProc] madeira-bcd: the main process exited but %d child process(es) "
                         "it started still run (%s) -- a launcher started the game; the session goes on until "
                         "they exit (MADEIRA_WAIT_CHILDREN=0 ends it with the main process)\n", n, names);
                 unsigned ticks = 0;
-                while ((n = madeira_live_game_children(names, sizeof names, -1.0)) > 0) {
+                while ((n = madeira_live_game_children(names, sizeof names, -1.0, wine_ios_exit_code)) > 0) {
                     usleep(200 * 1000);
                     /* madeira-bcd (round 624, agent R S26; 1EXE6P): at 10 s and 30 s too, not only every 60 s (an installs-only session
                      * offers its restart 45 s after the batch: the line names what keeps it open before that) */
@@ -4025,7 +4049,6 @@ static void wine_session_end(void)
     }
     if (__atomic_exchange_n(&g_session_end_claim, 1, __ATOMIC_ACQ_REL)) return;
     g_wine_running = 0;
-    wine_progname_restore();
     /* ml1184: these belong to the launch that just ended; a later session in this app
      * run gets its own from its game, or bcd.cfg's. */
     unsetenv("MADEIRA_FASTSYNC"); unsetenv("MADEIRA_FASTSYNC_SEM");
@@ -4189,12 +4212,7 @@ int wine_process_start(const char *prefix_path) {
 
     LOG("Starting Wine process with prefix: %{public}s", prefix_path);
 
-    /* madeira-bcd (round 577, "Session end" above): this session's own bookkeeping, and the app's own program
-     * name, taken once before any session has handed setprogname() a pointer of its own. */
-    if (!g_app_progname) {
-        const char *own = getprogname();
-        if (own && *own) __atomic_store_n(&g_app_progname, strdup(own), __ATOMIC_RELEASE);
-    }
+    /* madeira-bcd (round 577, "Session end" above): reset this session's exit bookkeeping. */
     g_wine_main_returned = 0; g_launch_exit_claim = 0; g_launch_exit_seen = 0; g_launch_exit_boot = 0;
     g_launch_exit_code = 0; g_launch_exit_ns = 0; g_session_end_claim = 0;
     { extern void madeira_child_table_new_session(void); madeira_child_table_new_session(); }   /* madeira-bcd (round 707, G1-S15): no process of an earlier session counts in this one */

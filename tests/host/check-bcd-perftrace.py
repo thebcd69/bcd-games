@@ -97,16 +97,16 @@ cls = block(live, "@MainActor final class BCDPerfTraceLive {")
 began = block(cls, "func began() {")
 check(cls.count("Timer(") == 1 and "Timer(" in began and "RunLoop.main.add(t" in began and "DispatchSource" not in cls and "DispatchQueue" not in cls,
       "one timer, made in began() and nowhere else; no queue of its own")
-# Porthole port, item 11: the [benchmark] line's key (off by default) may also start the sampler, without a file.
-check(began.index("let records = BCDTraceRules.records(switchOn: Self.switchOn, guidedRun: Self.guidedRun)")
-      < began.index("guard records || benchmark != nil, let store = Self.store else { return }") < began.index("Timer("),
-      "... only after the switch or a guided debug run says so")
+# The benchmark key and the separate, manually armed FPS sample can use the same timer.
+check(began.index("var records = BCDTraceRules.records(switchOn: Self.switchOn, guidedRun: Self.guidedRun)")
+      < began.index("guard records || benchmark != nil || performanceRequest != nil else { return }") < began.index("Timer("),
+      "the timer only starts for the trace, existing benchmark or an individually armed sample")
 check("t.tolerance = 0.25" in began and "BCDTraceRules.intervalSeconds" in began, "a second, with a tolerance the system may fold into another wake-up")
 stop = block(cls, "private func stop() {")
 check("timer?.invalidate()" in stop and "timer = nil" in stop and "handle?.close()" in stop, "the session's end stops the timer and closes the file")
 check("madeira_gpu_meter_enable" not in live, "the GPU meter is never turned on for the trace (it costs a completion handler per frame)")
 check("bcd_frame_reader_start()" in began and "bcd_frame_ring_drain(&reader" in cls and "BCDFrameRing" not in live, "the frame ring is read through a reader of the trace's own")
-check("if !UIDevice.current.isBatteryMonitoringEnabled {" in began and "batteryMonitored = true" in began
+check("if (records || benchmark != nil) && !UIDevice.current.isBatteryMonitoringEnabled {" in began and "batteryMonitored = true" in began
       and "if batteryMonitored { UIDevice.current.isBatteryMonitoringEnabled = false; batteryMonitored = false }" in stop,
       "battery monitoring is turned on only when it was off, and off again")
 check("UserDefaults.standard.bool(forKey: switchKey)" in cls and 'static let switchKey = "madeira.bcd.trace"' in cls,
@@ -115,8 +115,10 @@ check("static var guidedRun = false" in cls and "UserDefaults" not in cls.split(
       "a guided run's request is never saved: an app closed meanwhile forgets it")
 check('appendingPathComponent("logs").appendingPathComponent(BCDTraceRules.folder, isDirectory: true)' in cls,
       "the traces live in Documents/logs/traces: the log list reads only logs/*.txt, so it does not show them")
-check("systemFileNumber" in began and "store.url(inode: inode)" in began, "the file is named after the session log's inode")
-check("store.prune(keep: BCDTraceRules.keptFiles - 1)" in began, "the newest 20 are kept (19 old ones and this one)")
+trace_file = block(cls, "private func prepareTraceFile() -> Bool {")
+check("prepareTraceFile()" in began and "systemFileNumber" in trace_file and "store.url(inode: inode)" in trace_file,
+      "the file is named after the session log's inode")
+check("store.prune(keep: BCDTraceRules.keptFiles - 1)" in trace_file, "the newest 20 are kept (19 old ones and this one)")
 sample = block(cls, "private func sample() {")
 check(sample.count("handle.write(contentsOf:") == 1 and "fsync" not in sample and "synchronize" not in sample,
       "one write a second, no sync")

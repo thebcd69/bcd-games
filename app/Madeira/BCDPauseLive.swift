@@ -36,6 +36,7 @@ enum BCDPauseLive {
         pausedAt = Date()
         madeira_audio_set_paused(1)
         bcd_pause_set(1)
+        recordGateChange(true)
         bcd_phone_rumble_stop()
         LogStore.shared.log("[pause] the game is paused at its next frame")
     }
@@ -44,6 +45,7 @@ enum BCDPauseLive {
         guard paused else { return }
         paused = false
         bcd_pause_set(0)
+        recordGateChange(false)
         madeira_audio_set_paused(0)
         LogStore.shared.log("[pause] resumed")
     }
@@ -55,7 +57,16 @@ enum BCDPauseLive {
     static func clear() {
         paused = false
         bcd_pause_set(0)
+        recordGateChange(false)
         madeira_audio_set_paused(0)
+    }
+
+    private static func recordGateChange(_ paused: Bool) {
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { BCDPerfTraceLive.shared.performancePauseGateChanged(paused) }
+        } else {
+            DispatchQueue.main.async { BCDPerfTraceLive.shared.performancePauseGateChanged(paused) }
+        }
     }
 
     /// Whether the game has been drawing frames through Direct3D lately, so that Pause has something to stop: the present counter moved

@@ -2,6 +2,7 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 // Portions copyright 2026 creeper4004: colour profiles and Settings > Appearance, from thebcd69/bcd-games pull request #27; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+// Modified by BCD on 2026-12-03 to fit start actions beside the live log.
 
 import Foundation
 import SwiftUI
@@ -285,7 +286,10 @@ struct BCDStartingScreen: View {
 
     @ViewBuilder private func buttons(_ info: BCDStartingInfo) -> some View {
         let any = info.canClose || info.canShowDesktop || info.canShowGame || info.canSkip
-        HStack(spacing: 8) {
+        let layout = BCDInterfaceDesign.isEdition
+            ? AnyLayout(BCDArcadeFlow(gap: 8, rowGap: 6))
+            : AnyLayout(HStackLayout(spacing: 8))
+        layout {
             if info.canClose { pill("Close session", "xmark", primary: true) { act(.close) } }
             if info.canShowDesktop { pill("Show desktop", "macwindow") { act(.showDesktop) } }
             if info.canShowGame { pill("Show the game", "play.rectangle") { act(.showGame) } }

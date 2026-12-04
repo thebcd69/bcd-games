@@ -30,4 +30,11 @@ static inline int ios_mz_view_reaches( uintptr_t view_base, uintptr_t view_size,
     return base >= view_base && base - view_base < view_size;
 }
 
+/* Modified by BCD (2026-12-02): an MZ page inside a view does not prove that its image fits. */
+static inline int ios_mz_view_contains_range( uintptr_t view_base, uintptr_t view_size, uintptr_t base, uintptr_t size )
+{
+    if (!size || size - 1 > UINTPTR_MAX - base || !ios_mz_view_reaches( view_base, view_size, base )) return 0;
+    return size <= view_size - (base - view_base);
+}
+
 #endif /* IOS_MZ_VIEW_H */

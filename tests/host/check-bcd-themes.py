@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 creeper4004
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+# Modified by BCD on 2026-12-03 to cover in-place design switches and existing 727 profiles.
 """Exercise the real palette and profile store on the host without the game engine."""
 import subprocess
 import tempfile
@@ -18,17 +19,94 @@ for p in presets { let decoded = try BCDThemeProfile.decode(p.encoded()); requir
 let suite = "bcd-theme-test-" + UUID().uuidString
 let defaults = UserDefaults(suiteName: suite)!
 defer { defaults.removePersistentDomain(forName: suite) }
-let store = BCDThemeStore(defaults: defaults, presets: presets)
+let design = BCDInterfaceDesign(defaults: defaults)
+let store = BCDThemeStore(defaults: defaults, presets: presets, design: design)
 require(store.current == .original, "existing look on first start")
+require(design.edition && store.displayed == .edition, "fresh Arcade uses Paper")
+_ = try BCDThemeProfile.edition.validated()
+require(BCDThemeProfile.edition.rgb("ground").contrast(with: BCDThemeProfile.edition.rgb("accentSoft")) >= 7, "highlight text contrast")
+require(defaults.persistentDomain(forName: suite)?.isEmpty != false, "first display writes no preferences")
+require(design.railPosition == .right && store.railColor.hex == "#234AE3" && design.libraryLayout == .list, "first Arcade bar is on the right and the library starts in list view")
+for position in [BCDInterfaceDesign.RailPosition.top, .bottom, .system] {
+    design.railPosition = position
+    let saved = BCDInterfaceDesign(defaults: defaults).railPosition
+    require(saved == position && saved.isHorizontal == (position != .system), "new positions preserve their layout on restart")
+}
+for profile in [.edition, .editionDark] as [BCDThemeProfile] {
+    require(profile.arcadeBackdropTint != profile.rgb("ground"), "Arcade stock has a visible gradient")
+}
+for profile in presets + [.edition, .editionDark] {
+    for amount in stride(from: 0.0, through: 1.0, by: 0.05) {
+        let background = profile.rgb("ground").mixed(with: profile.arcadeBackdropTint, amount: amount)
+        for role in ["text", "textSoft", "accentSoft"] {
+            require(background.contrast(with: profile.rgb(role)) >= 4.5, "contrast across the \(profile.name) backdrop for \(role)")
+        }
+    }
+}
+design.libraryLayout = .gallery
+design.railPosition = .right
+let existing = BCDInterfaceDesign(defaults: defaults)
+require(existing.libraryLayout == .gallery && existing.railPosition == .right, "gallery and an explicitly selected right bar survive relaunch")
+design.railPosition = .left
+design.setRail(BCDThemeRGB(hex: "#F9E95E"), dark: false)
+require(BCDInterfaceDesign(defaults: defaults).railPosition == .left && store.railInk.hex == "#000000", "physical left persists and light fills get dark icons")
+store.setArcadeDark(true)
+require(store.railOverride == nil && store.railColor.hex == "#23252A" && store.railInk.hex == "#FFFFFF", "dark defaults to graphite")
+require(store.railIconBacking == nil, "graphite needs no icon backing")
+design.setRail(BCDThemeRGB(hex: "#777777"), dark: true)
+require(store.railIconBacking!.contrast(with: store.railInk) >= 6, "middle gray glass keeps legible ink")
+design.setRail(BCDThemeRGB(hex: "#530B48"), dark: true)
+store.setArcadeDark(false)
+require(store.railColor.hex == "#F9E95E", "changing Dark leaves the Light override intact")
+design.setRail(nil, dark: false)
+require(store.railColor.hex == "#234AE3" && BCDInterfaceDesign(defaults: defaults).darkRail?.hex == "#530B48", "reset only the current rail color")
+defaults.set("bad", forKey: "bcd.interface.arcade.rail.light")
+defaults.set("unknown", forKey: "bcd.interface.arcade.rail.position")
+defaults.set("unknown", forKey: "bcd.interface.arcade.library.layout")
+let repaired = BCDInterfaceDesign(defaults: defaults)
+require(repaired.railPosition == .right && repaired.lightRail == nil && repaired.libraryLayout == .list, "invalid preferences use the defaults")
+design.setRail(nil, dark: true)
+var designUpdates = 0
+withObservationTracking { _ = store.displayed } onChange: { designUpdates += 1 }
+design.edition = false
+require(designUpdates == 1 && store.displayed == .original, "classic restores and redraws 727")
+require(!BCDInterfaceDesign(defaults: defaults).edition, "classic restored after restart")
+require(defaults.data(forKey:"bcd.appearance.v1") == nil, "switching writes no 727 theme data")
+design.edition = true
 var updates = 0
 withObservationTracking { _ = store.current.rgb("accent").hex } onChange: { updates += 1 }
 store.select("ocean")
+require(store.isDark && store.railColor.hex == "#23252A", "rail uses the active profile brightness")
 require(updates == 1, "nested palette reads notify SwiftUI")
 require(BCDThemeStore(defaults: defaults, presets: presets).current.id == "ocean", "selection persisted")
+let originalState = defaults.data(forKey: "bcd.appearance.v1")
+defaults.removeObject(forKey: "bcd.appearance.useEditionPalette") // an explicit palette saved by 727
+let upgraded = BCDThemeStore(defaults: defaults, presets: presets, design: design)
+require(upgraded.current.id == "ocean" && upgraded.displayed == .edition, "paper presentation retains the saved 727 profile")
+upgraded.select("bcd-arcade")
+require(upgraded.displayed == .edition, "Edition palette can be restored")
+design.edition = false
+require(upgraded.displayed.id == "ocean" && defaults.data(forKey: "bcd.appearance.v1") == originalState, "exact previous colors after rollback")
+design.edition = true
+upgraded.setArcadeDark(true)
+require(upgraded.displayed == .editionDark && BCDInterfaceDesign(defaults: defaults).dark, "Arcade dark mode persists")
+_ = try BCDThemeProfile.editionDark.validated()
+require(BCDThemeProfile.editionDark.rgb("ground").contrast(with: BCDThemeProfile.editionDark.rgb("accentSoft")) >= 7, "dark action contrast")
+let reloadedDesign = BCDInterfaceDesign(defaults: defaults)
+require(BCDThemeStore(defaults: defaults, presets: presets, design: reloadedDesign).displayed == .editionDark, "dark after a cold start")
+design.edition = false
+require(upgraded.displayed.id == "ocean" && defaults.data(forKey: "bcd.appearance.v1") == originalState, "classic retains its original 727 profile in dark mode")
+design.edition = true
+require(upgraded.displayed == .editionDark, "returning to Arcade restores dark")
+upgraded.setArcadeDark(false)
+require(upgraded.displayed == .edition && !BCDInterfaceDesign(defaults: defaults).dark, "Light restores paper")
 for r in [0.0, 0.25, 0.5, 0.75, 1.0] {
  for g in [0.0, 0.25, 0.5, 0.75, 1.0] {
   for b in [0.0, 0.25, 0.5, 0.75, 1.0] {
    _ = try BCDThemeProfile.generated(main: BCDThemeRGB(red:r,green:g,blue:b)).validated()
+   design.setRail(BCDThemeRGB(red:r,green:g,blue:b), dark: store.isDark)
+   require(store.railColor.contrast(with: store.railInk) >= 4.5, "readable icons for arbitrary fills")
+   if let backing = store.railIconBacking { require(backing.contrast(with: store.railInk) >= 5.5, "midtones protect the area under the glyph") }
   }
  }
 }

@@ -52,7 +52,7 @@ for f in ("build/ntdll-unix/server_ios.c", "build/ntdll-unix/process_ios.c"):
 step = ("      - name: Check the app for weak C imports newer than its oldest iOS\n"
         "        run: python3 tools/check-weak-libsystem.py build-out/Madeira.xcarchive/Products/Applications/Madeira.app\n")
 check("CI: the weak-import check runs on the archived app before packaging",
-      step in ci and ci.index(step) < ci.index("      - name: Package Madeira and Madeira2 unsigned IPAs"))
+      step in ci and ci.index(step) < ci.index("      - name: Package the BCD unsigned IPA"))
 check("CI runs this check", "run: python3 tests/host/check-weak-libsystem.py" in ci)
 
 spec = importlib.util.spec_from_file_location("cwl", R / "tools/check-weak-libsystem.py")

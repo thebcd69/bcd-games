@@ -1,0 +1,299 @@
+[20:37:18.490] [INFO] Checking entitlements...
+[20:37:18.491] [INFO] [build] v0.1.724 (724)
+[20:37:18.491] [INFO] [device] model=iPhone18,2 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=11695MB available=8168MB cores=6
+[20:37:18.491] [INFO] [device] address-map=[0x100514000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[20:37:18.492] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[20:37:18.510] [INFO] [device] settings: low-power=0 thermal=nominal screen=1320x2868@3.0x max-fps=120 utc-offset=+05:00 free-disk=101GB stikdebug-url=0
+[20:37:18.513] [INFO] [device] gpu="Apple A19 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[20:37:23.470] [INFO] [bcd-ui] play local
+[20:37:23.475] [INFO] Requesting JIT with Built-in StikJIT...
+[20:37:24.882] [INFO] [autotune] ACIII: no layer this start (kept 0, candidate [], layer 0 line(s), held back by the player's own keys [], launch file ok)
+[20:37:24.884] [INFO] [bcd] library launch ACIII.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[20:37:24.932] [INFO] Session log: logs/ACIII.exe-2026-12-01_20-37-24.txt
+[20:37:24.944] [INFO] Running full Wine sequence...
+[20:37:24.944] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100514000,0x8000000000) 512GB available=8156MB low-power=0 thermal=nominal
+[20:37:24.945] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[20:37:24.945] [INFO] [launch-step] d3d9-x64 begin
+[20:37:24.946] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D10/D3D11/D3D12/D3D9
+[20:37:24.946] [INFO] [launch-step] game-setup begin
+[20:37:24.950] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[20:37:24.951] [INFO] Allocating 896MB JIT pool via debugger...
+[20:37:24.951] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[20:37:24.951] [INFO] [jit-debugger] attached=1 at the pool request
+[20:37:24.951] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=0
+[20:37:24.952] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[20:37:24.953] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[20:37:24.953] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[20:37:25.792] [INFO] [jit-pool] request A answered after 838 ms
+[20:37:25.792] [INFO] RX pool at 0x148000000
+[20:37:25.812] [OK] JIT pool ready (debugger still attached).
+[20:37:25.812] [INFO] BRK suspension lasted 0.86s
+[20:37:25.814] [INFO] Detaching debugger...
+[20:37:25.817] [OK] Debugger detached.
+[20:37:25.818] [OK] [early-detach] rev=ml524 took 5 ms
+[20:37:25.823] [INFO] Starting wineserver...
+[phase] wine-start             t+  0.902s rev=ml526
+[20:37:25.852] [wineserver] send_client_fd: fd=36 handle=0x3a2 msg_fd_unix=33 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/dcd413c2b191b1c3.cfg (read)
+[WineProc] Target exe: C:\Games\Assassins Creed III Remastered\ACIII.exe (bundle=arm64ec-windows)
+[wine-mono] ml1275 neither this build nor a download has Wine Mono -- a .NET Framework game then exits 0xffffffff with "Wine Mono is not installed"; Settings > .NET Framework downloads it
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\Games\Assassins Creed III Remastered\ACIII.exe
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=34 reply=39/40 wait=41/42 rev=ml586
+[20:37:26.132] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=34 reply=39/40 wait=41/42 rev=ml586
+[Wine init_process] reply_pipe=40, sending init_first_thread...
+[20:37:26.132] [Wine init_process] reply_pipe=40, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7518 MB + phys_footprint=673 MB = 8192 MB (hw.memsize says 11695 MB)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Assassins-Creed-3-R-<redacted>.com/Assassins Creed III Remastered/ACIII.exe') = 0x0
+ml985: preferred base 0x140000000+0x38a5000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x38a8000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x38ac000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x123c00000+0x38a5000 (ac3_engine_win64_fn.exe) → pool 0x148007000 used=0x38b3000/0x27000000 tramp+0x0
+[copy-verify] ac3_engine_win64_fn.exe: OK, 2216 .text pages executable (copy @0x148007000)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x14b8b0000 used=0x39e8000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x14b8b0000)
+[window] 0x7048000000..0x7400000000 regions=81 occupied=8211 MB of 15232 MB free=7020 MB maxhole=7020 MB@0x7048000000 rev=ml787 (periodic)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[x64-data-imp] ml1245 importer pe=0x123c00000 IAT window 0x125ea1000+0xc80: 382 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x123c00000 IAT window 0x125ea1000+0xc80: 382 slot(s), 0 data import(s) bound
+[hwinput] keyboard focus: program (app active)
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+0024:err:module:alloc_tls_slot [tls-life] ml704 slot=0 module=L"ACIII.exe" base=0000000123C00000 callbacks=0000000125EA93F0 rawsize=280 zerofill=0
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x14b9eb000 used=0x3e17000/0x27000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14b9eb000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x14be14000 used=0x3f48000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x14be14000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x14bf48000 used=0x4010000/0x27000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14bf48000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x14c010000 used=0x4310000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x14c010000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000014BDC3B88 log=000000014BDC2B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[window] 0x123c00000..0x7807000000 regions=80060 occupied=462283 MB of 486964 MB free=41176 MB maxhole=16496 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 4 MB in 3 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +8 MB, largest free gap 16376 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=801 MB (peak 801) internal=799 MB compressed=0 MB external=101 MB reusable=5 MB (cycle=1)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[file-fail] ml665 #23 NtCreateFile status=0xc0000034 disp=1 access=0x80100080 options=0x00000060 unix=(none) name=\??\C:\Games\Assassins Creed III Remastered\unix\var\mobile\Containers\Data\Application\<uuid>\Documents\wine\.config\fex-emu\AppConfig\ACIII.exe.json
+I 24 FEX: branch-history-v1 madeira-bcd enabled=false exe=ACIII.exe
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+I 24 FEX: launcher-smc-v1 madeira-bcd enabled=false mode=1 exe=ACIII.exe
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+E 24 [iOS-xins] tracker=0x14bdb9fd8 ACIII.exe sec=0x123c01000-0x125ea04dc
+D 24 Load module ACIII.exe (aciii.exe-bd7502ad38bd0d03): 123C00000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module uplay_r1_loader64.dll (uplay_r1_loader64.dll-2481be552f045d05): 71FE2C0000
+[x64-data-imp] ml1245 importer pe=0x71fe2c0000 IAT window 0x71fe31f000+0x3b0: 116 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fe2c0000 IAT window 0x71fe31f000+0x3b0: 116 slot(s), 0 data import(s) bound
+D 24 Load module SHELL32.dll (shell32.dll-a220962968ad1278): 71FD940000
+D 24 Load module shlwapi.dll (shlwapi.dll-ce1cdcc1d59e3a45): 71FD890000
+D 24 Load module shcore.dll (shcore.dll-3f5429270fe01a6d): 71FD810000
+[x64-data-imp] ml1245 importer pe=0x71fe2c0000 IAT window 0x71fe31f000+0x3b0: 116 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fe2c0000 IAT window 0x71fe31f000+0x3b0: 116 slot(s), 0 data import(s) bound
+[copy-verify] cfgmgr32.dll: OK, 4 .text pages executable (copy @0x14d728000)
+[copy-verify] rpcrt4.dll: OK, 19 .text pages executable (copy @0x14d7ac000)
+[copy-verify] cryptbase.dll: OK, 1 .text pages executable (copy @0x14d8a0000)
+[copy-verify] ole32.dll: OK, 23 .text pages executable (copy @0x14d924000)
+[copy-verify] combase.dll: OK, 11 .text pages executable (copy @0x14da48000)
+D 24 Load module d3d11.dll (d3d11.dll-8ad678a9894b5214): 71FC320000
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14bdb9fd8 0x7c00411000-0x7c00420000
+D 24 Load module DINPUT8.dll (dinput8.dll-fa63f814948e9838): 71FBB80000
+[copy-verify] iphlpapi.dll: OK, 4 .text pages executable (copy @0x14ecd8000)
+[jit-pool] image 0x71fb8d0000+0x90000 (dnsapi.dll) → pool 0x14ed7c000 used=0x6e10000/0x27000000 tramp+0x4000
+D 24 Load module dnsapi.dll (dnsapi.dll-2edb73fb7e267a8a): 71FB8D0000
+[jit-pool] image 0x71fb850000+0x80000 (nsi.dll) → pool 0x14ee10000 used=0x6e94000/0x27000000 tramp+0x4000
+D 24 Load module nsi.dll (nsi.dll-4a9d70fb6c86a57d): 71FB850000
+[jit-pool] image 0x71fb7c0000+0x90000 (version.dll) → pool 0x14ee94000 used=0x6f28000/0x27000000 tramp+0x4000
+D 24 Load module VERSION.dll (version.dll-f3f7d5759bd2c065): 71FB7C0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[jit-pool] image 0x71fb720000+0xa0000 (imm32.dll) → pool 0x14ef28000 used=0x6fcc000/0x27000000 tramp+0x4000
+D 24 Load module imm32.dll (imm32.dll-d32ec4d784d2a68d): 71FB720000
+[jit-pool] image 0x71fb670000+0xb0000 (uxtheme.dll) → pool 0x14efcc000 used=0x7080000/0x27000000 tramp+0x4000
+D 24 Load module uxtheme.dll (uxtheme.dll-4e1d696344b97035): 71FB670000
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x71fb670000-0x71fb720000
+[image-reload] unmapped image 0x71fb670000+0xb0000: 1 pool copy marked
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x71fb710000 size=0x1000 type=0x3000 protect=0x40
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x7028520000-0x7028521000
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x7028520000-0x7028521000
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x7028520000-0x7028521000
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x7028520000-0x7028521000
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x7028520000-0x7028521000
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x7028520000-0x7028521000
+[unixlib] opengl32 (GL-absent stub table) (module 0x71fbc30000) -> 64-bit table (0x10419b0b0)
+[jit-pool] L"\\??\\C:\\windows\\system32\\dbghelp.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\windows\\system32\\dbghelp.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x71fb620000-0x71fb710000
+[image-reload] unmapped image 0x71fb620000+0xf0000: 1 pool copy marked
+[jit-pool] L"\\??\\C:\\windows\\system32\\dbghelp.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\windows\\system32\\dbghelp.dll": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+E 24 [iOS-xrem] via=section tracker=0x14bdb9fd8 0x71fb620000-0x71fb710000
+[image-reload] unmapped image 0x71fb620000+0xf0000: 1 pool copy marked
+[jit-pool] STALE image mapping purged on add: pe=0x71fb670000+0xb0000 jit=0x14efcc000 owner=0x0 (overlaps new image 0x71fb620000+0xf0000)
+[jit-pool] image 0x71fb620000+0xf0000 (dbghelp.dll) → pool 0x14f084000 used=0x7178000/0x27000000 tramp+0x4000
+D 24 Load module dbghelp.dll (dbghelp.dll-043eb877bc0ae473): 71FB620000
+[vfree] ml842 # base=0x7c05801000 size=0xf000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c006a1000 size=0xf000 type=0x4000 tid=0024
+0024:err:seh:call_seh_handlers [exc] ml811 code=40010006 addr=000000014C028110 flags=0 nparams=2 tid=0024 hit=1
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "..d:\tc\p4\code\f\ac3\extern\techgroup\framework\gear\private\src\core\win64\platform.cpp(334) : ASSERT FAILURE: ( m_L2CacheSize == -1 ) || ( static_cast< unsigned int >( m_L2CacheSize ) == GEAR_KB( L2Unified ) )()."
+[set-ctx] ml946 distinct#2 tid=0024 req pc=0x71fe6c350c sp=0x702780f360 flags=00400007 status=00000000 | frame pc=0x71fe6c350c sp=0x702780f360 | is_ec(frame.pc)=1 ec_cur=1
+[task-exc] BREAKPOINT #1 pc=0x14c0278a8 insn=0xd43e0000 imm=0xf000 other rev=ml523
+[int3-guest] guest_rip=0x71fe440ad0 x28=0x7c00801140 read=1 rev=ml554
+[int3-guest]   GUEST RAX=0x000000014bfb8000 RCX=0x000000014bb06fe8 RDX=0x0052004500460046 RBX=0x000000000000000f rev=ml578
+[int3-guest]   GUEST RSP=0x000000702780f5a8 RBP=0x00000000ffffffff RSI=0x0000000000000100 RDI=0x0000000000002000 rev=ml578
+[int3-guest]   GUEST R8=0x0000000000000000 R9=0x0000000000000000 R10=0x00000000000002df R11=0x0000000000000155 rev=ml578
+[int3-guest]   GUEST R12=0x0000000000000001 R13=0x0000000000001000 R14=0x0000000126e019a0 R15=0x0000000055035a01 rev=ml578
+[int3-guest]   CODE rip-16..rip+15: 48 8b c4 48 89 58 20 55 5d e9 6a 6d f9 ff cc cc | 48 8b c4 48 89 58 20 55 5d e9 ca 6d f9 ff cc cc (r624)
+[int3-guest]   HOST x8 =0x000000702780f5a8 x9 =0x000000014c0278a8 x10=0x000000016e2b23c0 x11=0x000000014bb071f0
+[int3-guest]   HOST x12=0x0000000000000001 x13=0x0000000000000007 x14=0x000000000002f800 x15=0x000000000000020b
+[int3-guest]   HOST x16=0x00000000d63f0200 x17=0x000000014c088404 x18=0x00000071fffe0000 x19=0x0000000000000001
+[int3-guest]   HOST x20=0x0000000000001000 x21=0x0000000126e019a0 x22=0x0000000055035a01 x23=0x0000000000060b5c
+[int3-guest]   HOST x24=0x0000000000000000 x25=0x0000000000000100 x26=0x0000000000002000 x27=0x000000000000000f
+[int3-guest]   HOST x28=0x0000007c00801140 x29=0x000000702780f5a0 x30=0x000000014c088424 x31=0x0000000000000000
+[store-undecoded] #1 rev=ml350 insn=0xd43e0000 pc=0x14c0278a8 addr=0x14c0278a8 rw_addr=0x70040278a8 — an instruction fetch, not a data store: nothing to emulate (night round 2026-11-11)
+[fault_rip] cnt=1 rip=0x71fe440ad0 pc=0x14c0278a8 addr=0x14c0278a8 kr=1(INVALID_ADDRESS) entryprot=5 nowprot=5 region=0x14c024000+0x4000 [first] rev=ml555
+[mach_exc] UNHANDLED #1 pc=0x14c0278a8 addr=0x14c0278a8 x18=0x71fffe0000 type=6 lr=0x14c088424 sp=0x702780f500 x16=0xd63f0200 x17=0x14c088404
+[guest-code] rev=ml333 pool_rip=0x14c090ad0 (PE 0x71fe440ad0): 48 8b c4 48 89 58 20 55 5d e9 ca 6d f9 ff cc cc
+[ec-fault-regs] x8=0x702780f5a8 x9=0x14c0278a8 x10=0x16e2b23c0 x11=0x14bb071f0 x0=0x14bb06fe8 x2=0x0 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[fault-host] 14c0277a8: f9400508 d63f0100 34000100 b0000568 f944c508 d63f0100 2a0003e8 2a1f03e0
+[fault-host] 14c0277c8: 140b653e 14000017 52818640 2a1f03e1 2a1303e2 9400f15d b4000240 b0000568
+[fault-host] 14c0277e8: aa0003f4 f9401108 d63f0100 b0000568 2a0003f3 aa1403e0 f9408508 d63f0100
+[fault-host] 14c027808: 340000d3 b0000568 2a1303e0 f944c508 d63f0100 140b652e 7100027f 1a9f17e0
+[fault-host] 14c027828: f9400bfe a8c253f3 d65f03c0 000609d5 a9be53f3 f9000bfe 2a0003e2 52810600
+[fault-host] 14c027848: 2a1f03e1 9400f141 b4000240 b0000568 aa0003f4 f9401908 d63f0100 b0000568
+[fault-host] 14c027868: 2a0003f3 aa1403e0 f9408508 d63f0100 340000d3 b0000568 2a1303e0 f944c508
+[fault-host] 14c027888: d63f0100 140b6517 7100027f 1a9f17e0 f9400bfe a8c253f3 d65f03c0 00060b5d
+[fault-host] 14c0278a8: d43e0000 d65f03c0 000611b5 d10083ff 00000000 00000000 00000000 00000000
+[nls-probe] upcase ptr: pool[x16+0x4e0]=0xdead1  PE[pe+0xc04e0]=0xe3e3e3e428e684c9  (x16=0xd63f0200 pe=0x71fe3c0000 rva_pc=0x278a8)
+[mach_exc] insn_stream PC-12..PC+8: a8c253f3 d65f03c0 00060b5d [d43e0000] d65f03c0 000611b5 d10083ff
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x7028084f70 *(gs_cached+0x58)=0x7028084f70
+[x86_live] RAX=0x702780f5a8 RCX=0x14bb06fe8 RDX=0x52004500460046 RBX=0xf RSP=0x60b5c RBP=0x702780f5a0 RSI=0x100 RDI=0x2000
+[x86_live]  R8=0x0  R9=0x0 R10=0x702780f5b0 R11=0x155 R12=0x1 R13=0x1000 R14=0x126e019a0 R15=0x55035a01
+[x86_live] State.RIP=0x71fe440ad0 callret_sp=0x7c01001000
+[exc-disp] raise tid=0024 code=c000001d flags=0 addr=0x14c0278a8 pc=14c0278a8 nparams=0 p0=0 p1=0
+0024:err:seh:prepare_exception_arm64ec [rtcs] pre: code=c000001d addr=000000014C0278A8 armPc=000000014C0278A8 ecRip=000000014C0278A8 rtcs=000000014BB02F1C insim=0
+0024:err:seh:prepare_exception_arm64ec [rtcs] post: code=c000001d addr=000000014C0278A8 ecRip=000000014C0278A8 ecRsp=000000702780F500 armPc=000000014C0278A8
+0024:err:seh:call_seh_handlers [exc] ml811 code=c000001d addr=000000014C0278A8 flags=0 nparams=0 tid=0024 hit=1
+0024:err:seh:ios_seh_xlate_note [seh-xlate] ml603 handler=000000012485B948 GUEST left in PE space (icall -> FEX) -> 000000012485B948  module=L"ACIII.exe"+0xc5b948
+0024:err:seh:call_seh_handlers [unwind-root] ml633 ACCEPTING terminal root frame 7027810000 (== stack hi) ControlPc=71ffd32dd8 handler=00000071FFCF5388 — this is the unhandled-exception filter frame
+wine: Unhandled illegal instruction at address 000000014C0278A8 (thread 0024), starting debugger...
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc000001d) syscalls=0 unix_calls=1256
+[term-stack] rip=14c0881fc stack=[71fe360000..71fe3a0000]
+[guest-insn] #1 code=c000001d rip=0x14c0881fc: no registered x64 text window
+[guest-insn] CURRENT address=0x14c0881ec valid=0xffffffffffff bytes=fd 83 00 91 e8 02 00 90 10 dd 41 f9 00 02 3f d6 e0 03 08 aa fd 7b 42 a9 ff c3 00 91 c0 03 5f d6 e6 9f ba ad e8 27 01 ad ea 2f 02 ad ec 37 03 ad
+[term-stack] g0-7: 14c0e4000 702780dde0 7027810000 702780f450 702780db18 702780db40 702780ebd0 7027810000
+[term-stack] g8-15: 702780ebd0 702780e3f0 14b8d5388 10 702780dde0 0 c0000005 702780f450
+[unwind] term ml661 begin rip=14c0881fc rsp=702780db18 window=[702780db18..702800db18) max=32
+[unwind] term ml661 #00 pc=14c0881fc rsp=702780db18  kernelbase.dll+0x781fc
+[unwind] term ml662 #00 nv: rbx=702780f450 rbp=702780db40 rsi=702780ebd0 rdi=7027810000 r12=702780dde0 r13=0 r14=c0000005 r15=702780f450
+[unwind] term ml662   rbx=702780f450: 1d0000c0 00000000 00000000 00000000 a878024c 01000000 00000000 00000000
+[unwind] term ml662   rbp=702780db40: 648b024c 01000000 648b024c 01000000 3631feff 71000000 02000000 70000000
+[unwind] term ml661 stop: ret pc 0 repeats or is null
+[unwind] term ml661 end
+[term-stack] ml660 sp+030:   ? 71ffcf5388  ntdll.dll+0x25388
+[term-stack] ml660 sp+0f0:   ? 71fe6e1b0c  kernel32.dll+0x31b0c
+[term-stack] ml660 sp+0f8:   ? 71fe6d6468  kernel32.dll+0x26468
+[term-stack] ml660 sp+100:   ? 71ffd32dd8  ntdll.dll+0x62dd8
+[term-stack] ml660 sp+108: CALL 12467ea49  ac3_engine_win64_fn.exe+0xa7ea49
+[term-stack] ml660 sp+110: CALL 123cd5344  ac3_engine_win64_fn.exe+0xd5344
+[term-stack] ml660 sp+118: CALL 123cda879  ac3_engine_win64_fn.exe+0xda879
+[term-stack] ml660 sp+120: CALL 123cdaa84  ac3_engine_win64_fn.exe+0xdaa84
+[term-stack] ml660 sp+128: CALL 124857883  ac3_engine_win64_fn.exe+0xc57883
+[term-stack] used greg=0x702780dde0, scanned 512 qwords, 9 code-like
+[Wine ntdll/server] process_exit_wrapper(-1073741795)
+[WineProc] Wine exited with code -1073741795 (caught by longjmp)
+[WineProc] stopping wineserver...
+[xp-names] m4698405 "wine-x18-exc"
+[xp] 20:37:26.747 +0.54 dt=271 cpu=117 (thr 17) P=111 E=5 run=120 pgw=0.0 GHz P=3.92 E=2.24 Minst=2094 IPC=4.66 mJ=509 pin=0 rdKB=4 fpMB=885
+[20:37:26.946] [INFO] [session] length=2s play=0s frames=0 stalls=0/0s peak=885MB limit=8191MB thermal=nominal lpm=0 api=D3D10/D3D11/D3D12/D3D9/64 res=1408x648 cap=60 game=ACIII
+[20:37:26.955] [INFO] [exit-report] status=0xc000001d
+[frontend] returned to library
+[xp] 20:37:27.015 +0.80 dt=268 cpu=144 (thr 142) P=31 E=113 run=152 pgw=0.0 GHz P=2.24 E=1.78 Minst=1018 IPC=3.77 mJ=64 pin=0 rdKB=0 fpMB=886
+[xp] 20:37:27.281 +1.06 dt=258 cpu=323 (thr 310) P=64 E=259 run=351 pgw=0.0 GHz P=3.93 E=2.59 Minst=3537 IPC=3.84 mJ=375 pin=1 rdKB=88 fpMB=889
+[20:37:27.583] [INFO] [autotune] ACIII: crashed at stage 2 after 2 s; matched ; status stuck; next nothing; tried retry: reverted; trial retry: 2 s at stage 2 (crashed) vs best 2 s at stage 2 (crashed) -> reverted; read bcd-log.txt (2351 lines)
+[xp] 20:37:27.592 +1.38 dt=319 cpu=337 (thr 352) P=53 E=284 run=371 pgw=0.0 GHz P=4.15 E=2.59 Minst=3684 IPC=3.86 mJ=339 pin=0 rdKB=0 fpMB=893
+[xp] 20:37:27.852 +1.64 dt=261 cpu=15 (thr 15) P=4 E=11 run=22 pgw=0.0 GHz P=2.29 E=1.57 Minst=49 IPC=1.82 mJ=6 pin=0 rdKB=0 fpMB=893
+[xp] 20:37:28.178 +1.97 dt=326 cpu=65 (thr 65) P=27 E=38 run=72 pgw=0.0 GHz P=2.64 E=2.12 Minst=302 IPC=1.97 mJ=43 pin=0 rdKB=0 fpMB=894
+[footprint] rev=ml358 phys=899 MB (peak 899) internal=897 MB compressed=0 MB external=143 MB reusable=5 MB (cycle=2)
+[20:37:28.614] [INFO] Detaching debugger...
+[footprint] rev=ml1060 fast phys=899 MB compressed=0 MB internal=897 MB
+[footprint] rev=ml358 phys=899 MB (peak 899) internal=897 MB compressed=0 MB external=143 MB reusable=5 MB (cycle=3)
+[footprint] rev=ml358 phys=899 MB (peak 899) internal=898 MB compressed=0 MB external=143 MB reusable=5 MB (cycle=4)
+[footprint] rev=ml358 phys=899 MB (peak 899) internal=898 MB compressed=0 MB external=143 MB reusable=5 MB (cycle=5)
+[footprint] rev=ml358 phys=899 MB (peak 899) internal=897 MB compressed=0 MB external=143 MB reusable=5 MB (cycle=6)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=3% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8ea230 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% RUN pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16f972b30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x17008c9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+30s beats=1 gaps=0 iter=118 gen=1 threads=13 resident=1047MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x17008c9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-stale-heal" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x17011af20 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16fcbab30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "com.apple.UIKit.inProcessAnimationManag" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_wait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x1c sp=0x16fc2ec40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% RUN pc=libswiftCore.dylib`$sSs5index_8offsetBySS5IndexVAD_SitF+0x38 lr=Foundation`<redacted>+0x308 sp=0x1702bd690 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=2: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=895 MB (peak 899) internal=894 MB compressed=0 MB external=143 MB reusable=9 MB (cycle=26)
+[footprint] rev=ml358 phys=895 MB (peak 899) internal=894 MB compressed=0 MB external=143 MB reusable=9 MB (cycle=27)
+[footprint] rev=ml358 phys=895 MB (peak 899) internal=894 MB compressed=0 MB external=143 MB reusable=9 MB (cycle=28)
+[footprint] rev=ml358 phys=896 MB (peak 899) internal=894 MB compressed=0 MB external=143 MB reusable=9 MB (cycle=29)
+[window] 0x7048000000..0x7400000000 regions=298 occupied=8265 MB of 15232 MB free=6966 MB maxhole=6966 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x123c00000..0x7807000000 regions=80288 occupied=462344 MB of 486964 MB free=41115 MB maxhole=16496 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 86 MB in 34 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +92 MB, largest free gap 16292 MB
+[footprint] rev=ml358 phys=896 MB (peak 899) internal=895 MB compressed=0 MB external=143 MB reusable=9 MB (cycle=30)
+[freeze] alive t+60s beats=2 gaps=0 iter=236 gen=1 threads=16 resident=1047MB dbg=DEBUGGED rev=ml525
+[hwinput] keyboard focus: elsewhere (responder)
+[xp] 20:38:27.012 +60.80 dt=316 cpu=31 (thr 30) P=0 E=31 run=34 pgw=0.0 GHz P=0.00 E=1.40 Minst=88 IPC=2.06 mJ=3 pin=0 rdKB=0 fpMB=900
+[footprint] rev=ml358 phys=900 MB (peak 900) internal=899 MB compressed=0 MB external=149 MB reusable=9 MB (cycle=31)
+[xp] 20:38:27.316 +61.11 dt=305 cpu=14 (thr 15) P=0 E=14 run=16 pgw=0.0 GHz P=0.00 E=0.93 Minst=27 IPC=2.05 mJ=1 pin=0 rdKB=0 fpMB=900
+[xp] 20:38:27.574 +61.36 dt=258 cpu=23 (thr 23) P=0 E=23 run=25 pgw=0.0 GHz P=0.00 E=0.95 Minst=44 IPC=2.03 mJ=1 pin=0 rdKB=0 fpMB=900
+[xp] 20:38:27.855 +61.64 dt=281 cpu=55 (thr 55) P=14 E=41 run=75 pgw=0.0 GHz P=1.69 E=1.56 Minst=133 IPC=1.51 mJ=12 pin=0 rdKB=0 fpMB=900
+[20:38:27.856] [xp] 20:38:27.855 +61.64 dt=281 cpu=55 (thr 55) P=14 E=41 run=75 pgw=0.0 GHz P=1.69 E=1.56 Minst=133 IPC=1.51 mJ=12 pin=0 rdKB=0 fpMB=900
+[20:38:28.179] [xp] 20:38:28.179 +61.97 dt=323 cpu=144 (thr 143) P=18 E=125 run=155 pgw=0.0 GHz P=1.63 E=2.15 Minst=1026 IPC=3.44 mJ=49 pin=0 rdKB=0 fpMB=902

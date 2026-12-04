@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 
 import Foundation
 
@@ -50,6 +51,10 @@ enum BCDInputMenu {
                                    kind: .choice(BCDAimSettings.verticalChoices.map { BCDChoice(id: String($0), title: "\($0) %") }, selected: String(aim.vertical))))
             rows.append(BCDMenuRow(id: "in.aim-invert", title: "Invert up and down", kind: .toggle(aim.invertY)))
             rows.append(BCDMenuRow(id: "in.aim-tap", title: "A tap is a click", kind: .toggle(aim.tapClicks)))
+            if aim.output == .mouse {
+                rows.append(BCDMenuRow(id: "in.aim-accel", title: "Mouse acceleration",
+                                       detail: "Faster finger swipes turn farther.", kind: .toggle(aim.mouseAcceleration)))
+            }
         }
         return BCDMenuSection(id: "aim", title: "Aim mode", rows: rows)
     }

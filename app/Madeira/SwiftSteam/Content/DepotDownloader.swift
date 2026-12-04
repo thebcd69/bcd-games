@@ -198,7 +198,7 @@ final class DepotDownloader {
                 }
                 dlcKeyApps[depot.depotID] = issued.appID
             }
-            let key: Data
+            var key: Data
             do {
                 key = try await depotKey(depotID: depot.depotID, appID: dlcKeyApps[depot.depotID] ?? app.appID)
             } catch SteamError.depotKeyNotFound(let refused) {
@@ -213,11 +213,28 @@ final class DepotDownloader {
                 throw SteamError.depotKeyNotFound(refused)
             }
             if session.steamID != 0 { accountID = session.steamID }
-            let contentAppID = dlcKeyApps[depot.depotID] ?? (!app.freeToDownload ? (depot.fromApp ?? app.appID) : app.appID)
+            var contentAppID = dlcKeyApps[depot.depotID] ?? (!app.freeToDownload ? (depot.fromApp ?? app.appID) : app.appID)
             // A beta's own manifest is requested under its branch name.
-            let manifest = try await fetchManifest(depotID: depot.depotID, appID: contentAppID,
+            let manifest: DepotManifest
+            do {
+                manifest = try await fetchManifest(depotID: depot.depotID, appID: contentAppID,
                                                    manifestGID: gid, key: key, hosts: hosts,
                                                    branch: depot.hasOwnManifest(app.branch) ? app.branch : nil)
+            } catch SteamError.contentRefused(let status) where
+                (status == 401 || status == 403) && depot.dlcAppID == nil && !app.freeToDownload &&
+                app.branch == SteamAppInfo.publicBranch && depot.fromApp == contentAppID && contentAppID != app.appID {
+                // Modified by BCD (2026-12-02): a shared public depot can belong to a different app in PICS while its
+                // download permission is scoped to the installing app. Require this account's depot license and fresh
+                // authorization from Steam before using that second request context (Send Log 2KGGBS).
+                try Task.checkCancellation()
+                guard accountID != 0, await ownedDepots()?.contains(depot.depotID) == true,
+                      session.steamID == accountID else { throw SteamError.contentRefused(status) }
+                key = try await depotKey(depotID: depot.depotID, appID: app.appID, refresh: true)
+                SteamLog.event("[steam-depot] shared-context depot=\(depot.depotID) from=\(contentAppID) app=\(app.appID)")
+                contentAppID = app.appID
+                manifest = try await fetchManifest(depotID: depot.depotID, appID: contentAppID,
+                                                   manifestGID: gid, key: key, hosts: hosts, requireRequestCode: true)
+            }
             var auth: [String: String] = [:]
             for host in pool {
                 auth[host] = await cdnAuthFragment(depotID: depot.depotID, appID: contentAppID, host: host)
@@ -968,10 +985,10 @@ final class DepotDownloader {
     }
 
     func fetchManifest(depotID: UInt32, appID: UInt32, manifestGID: UInt64,
-                               key: Data, hosts: [String], branch: String? = nil) async throws -> DepotManifest {
+                       key: Data, hosts: [String], branch: String? = nil, requireRequestCode: Bool = false) async throws -> DepotManifest {
         let cacheFolder = manifestCacheFolder
         let cacheFile = cacheFolder?.appendingPathComponent(Self.manifestCacheName(depotID: depotID, manifestGID: manifestGID, key: key))
-        if let cacheFile, FileManager.default.fileExists(atPath: cacheFile.path) {
+        if !requireRequestCode, let cacheFile, FileManager.default.fileExists(atPath: cacheFile.path) {
             let parseStarted = Date()
             let depotCache = depotCache
             let manifest = await Task.detached(priority: .userInitiated) { () -> DepotManifest? in
@@ -989,7 +1006,8 @@ final class DepotDownloader {
             try? FileManager.default.removeItem(at: cacheFile)   // unreadable: ask again
         }
         let fetchStarted = Date()
-        var requestCode = try await manifestRequestCode(depotID: depotID, appID: appID, manifestGID: manifestGID, branch: branch)
+        var requestCode = try await manifestRequestCode(depotID: depotID, appID: appID, manifestGID: manifestGID,
+                                                        branch: branch, requireCode: requireRequestCode)
         var lastError: Error = SteamError.manifestFetchFailed("None of the content servers sent it.")
         // The manifest carries the SHA-1s chunks are checked against, so it comes over HTTPS whenever an HTTPS server is
         // in the list (the last-resort host always is one); plain-HTTP hosts serve chunks only.
@@ -1009,7 +1027,8 @@ final class DepotDownloader {
             if round == 1 {
                 guard !refusals.isEmpty else { break }
                 SteamLog.event("[steam-depot] manifest refused app=\(appID) depot=\(depotID) code=\(requestCode == 0 ? "none" : "yes") tokens=\(authorized)/\(servers.count) refusals=\(refusals.joined(separator: ",")) retry=fresh-code")
-                requestCode = try await manifestRequestCode(depotID: depotID, appID: appID, manifestGID: manifestGID, branch: branch)
+                requestCode = try await manifestRequestCode(depotID: depotID, appID: appID, manifestGID: manifestGID,
+                                                           branch: branch, requireCode: requireRequestCode)
                 refusals = []; authorized = 0
             }
             for host in servers {
@@ -1145,8 +1164,8 @@ final class DepotDownloader {
 
     // MARK: - Depot Key
 
-    func depotKey(depotID: UInt32, appID: UInt32, logRefusal: Bool = true) async throws -> Data {
-        if let cached = depotKeys[depotID] { return cached }
+    func depotKey(depotID: UInt32, appID: UInt32, logRefusal: Bool = true, refresh: Bool = false) async throws -> Data {
+        if !refresh, let cached = depotKeys[depotID] { return cached }
         try await session.ensureConnected()
 
         var request = CMsgClientGetDepotDecryptionKey()
@@ -1175,7 +1194,8 @@ final class DepotDownloader {
 
     // MARK: - Manifest Request Code
 
-    private func manifestRequestCode(depotID: UInt32, appID: UInt32, manifestGID: UInt64, branch: String? = nil) async throws -> UInt64 {
+    private func manifestRequestCode(depotID: UInt32, appID: UInt32, manifestGID: UInt64, branch: String? = nil,
+                                     requireCode: Bool = false) async throws -> UInt64 {
         try await session.ensureConnected()
         var encoder = ProtobufEncoder()
         encoder.writeUInt32(fieldNumber: 1, value: appID)
@@ -1200,7 +1220,7 @@ final class DepotDownloader {
                 if tag.fieldNumber == 1 {
                     // manifest_request_code is fixed64 on the wire
                     let code = tag.wireType == .fixed64 ? try decoder.readFixed64() : try decoder.readVarint()
-                    if code != 0 { return code }
+                    if code != 0 && (!requireCode || eresult == 1) { return code }
                     continue
                 }
                 try decoder.skip(wireType: tag.wireType)
@@ -1210,6 +1230,7 @@ final class DepotDownloader {
         if eresult != 1 {
             SteamLog.event("[steam-depot] manifest-code refused app=\(appID) depot=\(depotID) eresult=\(eresult) tries=3")
         }
+        if requireCode { throw SteamError.manifestFetchFailed("Steam did not authorize the file list for this app.") }
         return 0
     }
 
@@ -1343,9 +1364,9 @@ final class DepotDownloader {
 
     /// Unified-service GetCDNAuthToken → "?auth=…" query fragment for this
     /// depot on this host. An empty token is normal outside regional edge
-    /// networks. Cached per depot and host.
+    /// networks. Cached per app, depot and host.
     private func cdnAuthFragment(depotID: UInt32, appID: UInt32, host: String, refresh: Bool = false) async -> String {
-        let cacheKey = "\(depotID)|\(host)"
+        let cacheKey = "\(appID)|\(depotID)|\(host)"
         if !refresh, let cached = cdnAuthTokens[cacheKey], cached.until > Date() { return cached.fragment }
 
         // host_name must be the bare hostname, not the https:// URL

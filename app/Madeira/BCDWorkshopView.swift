@@ -2,6 +2,8 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
+// Modified by BCD on 2026-12-03 for the selected interface appearance.
+
 import SwiftUI
 
 // The Steam Workshop pages (docs/BCD-UI-ARCHITECTURE.md): the Library's Workshop area (the installed Steam games, those with a Workshop first)
@@ -121,7 +123,7 @@ struct BCDWorkshopCover: View {
         .coordinateSpace(name: BCDFocus.space)
         .environment(\.bcdLayout, layout)
         .foregroundStyle(BCDStyle.text)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(BCDEdition.colorScheme)
         .onAppear {
             focus.openLayer(Self.layer)
             backend?.onChange = { tick += 1 }
@@ -374,10 +376,13 @@ struct BCDWorkshopCover: View {
             HStack(alignment: .top, spacing: 12) {
                 preview(item)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.title).font(BCDStyle.label(15)).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(item.title).font(BCDStyle.label(15)).lineLimit(BCDInterfaceDesign.isEdition ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                     statusView(item, status)
                     if !item.summary.isEmpty {
-                        Text(item.summary).font(BCDStyle.body(12)).foregroundStyle(BCDStyle.textSoft).lineLimit(2).multilineTextAlignment(.leading)
+                        Text(item.summary).font(BCDStyle.body(12)).foregroundStyle(BCDStyle.textSoft)
+                            .lineLimit(BCDInterfaceDesign.isEdition ? nil : 2).fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.leading)
                     }
                 }
                 Spacer(minLength: 6)
@@ -570,25 +575,30 @@ struct BCDWorkshopCover: View {
         }
     }
 
-    private var orderChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(BCDWorkshopOrder.allCases) { item in
-                    let chosen = searched.isEmpty && order == item
-                    Button { choose(item) } label: {
-                        Text(item.title)
-                            .font(BCDStyle.label(14))
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .foregroundStyle(chosen ? BCDStyle.text : BCDStyle.textSoft)
-                            .background(chosen ? BCDStyle.surfaceRaised : Color.clear, in: Capsule())
-                            .overlay(Capsule().strokeBorder(chosen ? AnyShapeStyle(BCDStyle.glow) : AnyShapeStyle(BCDStyle.stroke), lineWidth: chosen ? 2 : 1))
-                    }
-                    .buttonStyle(.plain)
-                    .bcdFocusable("workshop.order.\(item.rawValue)", cornerRadius: 18) { choose(item) }
-                    .id("workshop.order.\(item.rawValue)")
-                }
+    @ViewBuilder private var orderChips: some View {
+        if BCDInterfaceDesign.isEdition {
+            BCDArcadeFlow(gap: 8) { orderButtons }.padding(.vertical, 6)
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) { orderButtons }.padding(.vertical, 6)
             }
-            .padding(.vertical, 6)
+        }
+    }
+
+    private var orderButtons: some View {
+        ForEach(BCDWorkshopOrder.allCases) { item in
+            let chosen = searched.isEmpty && order == item
+            Button { choose(item) } label: {
+                Text(item.title)
+                    .font(BCDStyle.label(14))
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .foregroundStyle(chosen ? BCDStyle.text : BCDStyle.textSoft)
+                    .background(chosen ? BCDStyle.surfaceRaised : Color.clear, in: Capsule())
+                    .overlay(Capsule().strokeBorder(chosen ? AnyShapeStyle(BCDStyle.glow) : AnyShapeStyle(BCDStyle.stroke), lineWidth: chosen ? 2 : 1))
+            }
+            .buttonStyle(.plain)
+            .bcdFocusable("workshop.order.\(item.rawValue)", cornerRadius: 18) { choose(item) }
+            .id("workshop.order.\(item.rawValue)")
         }
     }
 

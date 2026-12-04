@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 
 import Foundation
 
@@ -86,6 +87,11 @@ enum BCDInputPage {
                 BCDGameSetting(id: "aim-tap", title: "A tap is a click", kind: .toggle, value: aim.tapClicks ? "1" : "0", defaultValue: "0",
                                note: "A short tap in the zone clicks the left mouse button (fire). Off, a tap does nothing; put a fire button on the touch controls instead."),
             ]
+            if aim.output == .mouse {
+                settings.append(BCDGameSetting(id: "aim-accel", title: "Mouse acceleration",
+                                               kind: .toggle, value: aim.mouseAcceleration ? "1" : "0", defaultValue: "0",
+                                               note: "Faster swipes turn farther. Only applies when the finger moves the mouse."))
+            }
         }
         return BCDGameSettingGroup(id: "aim", title: "Aim mode", symbol: "scope", settings: settings,
                                    headline: aim.isOn ? aim.zone.title + " · " + number(aim.sensitivity) + "×" : "Off")

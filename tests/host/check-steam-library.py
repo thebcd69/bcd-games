@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright 2026 125hz
 # Madeira Converter Exception: see LICENSE-EXCEPTION.md
+# Modified by BCD (thebcd69), 2026-12-03: exercise download task ownership and foreground recovery.
 # Portions copyright 2026 ft7t8drgwf-wq and wamei: code taken from https://github.com/willfaust/Madeira (pull requests #381 and #490)
 # under GPL-3.0-or-later and modified for BCD in October and November 2026. See THIRD-PARTY-NOTICES.md.
 # Portions copyright 2026 intraducine and David Brookes: code taken from https://github.com/willfaust/Madeira (pull request #464)
@@ -168,7 +169,7 @@ require(re.findall(r'<key>UIBackgroundModes</key>\s*<array>(.*?)</array>', info,
         re.findall(r'<string>([^<]*)</string>', re.findall(r'<key>UIBackgroundModes</key>\s*<array>(.*?)</array>', info, re.S)[0]) == ['audio'],
         'Info.plist asks for one background mode, audio (BackgroundRun.swift, off until the player turns it on)')
 background = sources['SteamDownloadBackground.swift']
-require('hasSuffix(".download.*")' in background and '+ "queue"' in background and 'BGContinuedProcessingTaskRequest(identifier: identifier' in background,
+require('bundleID + ".download.queue"' in background and 'permitted.contains(bundleID + ".download.*")' in background and 'BGContinuedProcessingTaskRequest(identifier: identifier' in background,
         'the continued-processing task uses the permitted identifier, made concrete')
 require('SteamSignIn.flag("MADEIRA_BACKGROUND_DOWNLOADS", default: true)' in background and
         'SteamSignIn.flag("MADEIRA_DOWNLOAD_NOTIFICATIONS", default: true)' in background,
@@ -176,6 +177,17 @@ require('SteamSignIn.flag("MADEIRA_BACKGROUND_DOWNLOADS", default: true)' in bac
 require('if #available(iOS 26.0, *), Self.continuedEnabled { submitContinued() }' in background and 'BackgroundRun.shared.beginTask(' in background
         and 'pauseForBackground()' in background, 'iOS 26 continues in the background; otherwise the grace period (BackgroundRun.beginTask, the same iOS task) ends in a clean pause')
 owned_text = sources['SteamOwnedLibrary.swift']
+with tempfile.TemporaryDirectory(prefix="bcd-steam-background-") as background_work:
+    directory = Path(background_work)
+    manager_source = re.sub(r'^import (UIKit|BackgroundTasks|UserNotifications)$', '', background, flags=re.M)
+    (directory / 'Coordinator.swift').write_text('import Foundation\n' + manager_source)
+    fixture = (root / 'tests/fixtures/steam-background-lifecycle.swift').read_text()
+    methods = [block(owned_text, start) for start in ('func pauseForBackground()', 'func resumeAfterBackground()', 'func pause(_ appID: Int)')]
+    (directory / 'Fixture.swift').write_text(fixture.replace('// PRODUCTION_QUEUE_METHODS', '\n'.join(methods)))
+    binary = directory / 'check'
+    subprocess.run([SWIFTC, '-swift-version', '5', '-parse-as-library', str(directory / 'Coordinator.swift'),
+                    str(directory / 'Fixture.swift'), '-o', str(binary)], check=True)
+    subprocess.run([str(binary)], check=True, timeout=30)
 require('SteamDownloadBackground.shared.downloadStarted(appID: appID' in owned_text and 'SteamDownloadBackground.shared.progress(progress)' in owned_text
         and 'outcome: outcome, queueEmpty: queue.isEmpty)' in owned_text, 'every download reports its start, progress and outcome')
 content_view = (app / 'ContentView.swift').read_text()
@@ -424,6 +436,7 @@ class State:
         self.manifest_requests = []
         self.denied = 0
         self.refuse_manifests = False   # every manifest request is refused with 403, whatever the authorization
+        self.refuse_uncoded_manifests = False
         self.chunk_hook = None          # called with the chunk's sha (hex) just before the healthy server serves it
 
     def reset_counters(self):
@@ -452,7 +465,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if parts[2] == 'manifest':
                 gid, code = int(parts[3]), parts[5] if len(parts) > 5 else ''
                 with state.lock: state.manifest_requests.append((depot, gid))
-                if state.refuse_manifests:
+                if state.refuse_manifests or (state.refuse_uncoded_manifests and not code):
                     return self.reply(403)
                 if parts[4] != '5' or code != str(state.request_code) or (depot, gid) not in state.manifests:
                     return self.reply(404)
@@ -1492,10 +1505,12 @@ func packageBuffer(apps: [UInt32], depots: [UInt32]) -> Data {
     for depot in depots {
         let id = UInt32(depot["id"] as! Int)
         session.keys[id] = hexData(depot["key"] as! String)
-        depotSection += "\"\(id)\" { \"config\" { \"oslist\" \"windows\" } \"manifests\" { \"public\" { \"gid\" \"\(depot["gid"] as! Int)\" \"size\" \"1\" \"download\" \"1\" } } } "
+        let from = (depot["fromApp"] as? Int).map { "\"depotfromapp\" \"\($0)\" " } ?? ""
+        depotSection += "\"\(id)\" { \(from)\"config\" { \"oslist\" \"windows\" } \"manifests\" { \"public\" { \"gid\" \"\(depot["gid"] as! Int)\" \"size\" \"1\" \"download\" \"1\" } } } "
     }
     session.licenses = [31]
-    session.packageBuffers = [31: packageBuffer(apps: [appID], depots: depots.map { UInt32($0["id"] as! Int) })]
+    let owned = (fx["ownedDepots"] as? [Int]).map { $0.map { UInt32($0) } } ?? depots.map { UInt32($0["id"] as! Int) }
+    session.packageBuffers = [31: packageBuffer(apps: [appID], depots: owned)]
     let name = fx["name"] as! String
     session.appInfo = [appID: "\"appinfo\" { \"common\" { \"name\" \"\(name)\" \"type\" \"Game\" \"oslist\" \"windows\" } \"config\" { \"installdir\" \"\(name)\" } " +
         "\"depots\" { \(depotSection) \"branches\" { \"public\" { \"buildid\" \"5000\" } } } }"]
@@ -1506,7 +1521,7 @@ func packageBuffer(apps: [UInt32], depots: [UInt32]) -> Data {
     downloader.manifestCacheFolder = (fx["manifestCache"] as? String).map { URL(fileURLWithPath: $0) }
     var lastProgress = SteamDownloadProgress()
     do {
-        _ = try await downloader.install(app, steamApps: steamApps) { lastProgress = $0 }
+        _ = try await downloader.install(app, steamApps: steamApps, ownedDepots: { try? await fetcher.ownedDepotIDs() }) { lastProgress = $0 }
         print("RESULT install=ok")
     } catch {
         print("RESULT install=failed reason=\(SteamOwnedLibrary.reason(error))")
@@ -1514,6 +1529,9 @@ func packageBuffer(apps: [UInt32], depots: [UInt32]) -> Data {
         if case SteamError.contentRefused = error { downloader.forgetAuthorization() }
     }
     print("RESULT codes=\(session.codeRequests.count) auths=\(session.authRequests.count) keys=\(session.keyRequests.count) done=\(lastProgress.doneBytes) total=\(lastProgress.totalBytes)")
+    let codeApps = session.codeRequests.map { String($0.app) }.joined(separator: ",")
+    let authApps = session.authRequests.map { String($0.app) }.joined(separator: ",")
+    print("RESULT codeApps=\(codeApps) authApps=\(authApps)")
     for line in loggedEvents where line.hasPrefix("[steam-depot]") { print("LOG \(line)") }
 }
 
@@ -1940,6 +1958,29 @@ try:
     require(result.get('install') == 'failed' and result.get('codes') == '3' and
             any(l.startswith('[steam-depot] manifest-code refused app=9400 depot=9401 eresult=2 tries=3') for l in logs('x-code-refused')),
             '#493: a request code refused three times is logged with its EResult, and the manifest is then tried without one')
+
+    # BioShock Remastered 2KGGBS: the borrowed depot's owner app gets no code, even though the installing app owns the depot.
+    borrowed = dict(add_depot(depot_r, 94), fromApp=9399)
+    state.refuse_uncoded_manifests = True
+    shared_fx = scenario('Shared Content', 9400, [borrowed], 'root-shared-refused-owner', codeEResults=[15]*6 + [1])
+    result = run_extra('x-code-retry', shared_fx, 'shared-refused-owner')
+    require(result.get('install') == 'ok' and result.get('codeApps') == ','.join(['9399']*6 + ['9400']) and
+            result.get('authApps', '').split(',')[-1] == '9400' and result.get('keys') == '2',
+            'the installed app obtains its own fresh key, request code and CDN authorization after the owned shared depot was refused')
+    no_license = dict(shared_fx, tmp=str(work/'root-shared-no-license'), ownedDepots=[])
+    result = run_extra('x-code-retry', no_license, 'shared-no-license')
+    require(result.get('reason') == 'refused-403' and result.get('codes') == '6' and result.get('keys') == '1',
+            'a refused shared depot missing from the account license keeps the original refusal')
+    no_code = dict(shared_fx, tmp=str(work/'root-shared-no-code'), codeEResults=[15])
+    result = run_extra('x-code-retry', no_code, 'shared-no-code')
+    require(result.get('install') == 'failed' and result.get('codes') == '9' and
+            '9400' not in result.get('authApps', '').split(',') and not list((work/'root-shared-no-code').rglob('appmanifest_*.acf')),
+            'the installing-app retry cannot contact a CDN or complete without its own authorized request code')
+    owner_ok = dict(shared_fx, tmp=str(work/'root-shared-owner-works'), codeEResults=[1])
+    result = run_extra('x-code-retry', owner_ok, 'shared-owner-works')
+    require(result.get('install') == 'ok' and result.get('codeApps') == '9399' and result.get('keys') == '1',
+            'a working shared depot uses its original owner app without a fallback')
+    state.refuse_uncoded_manifests = False
 
     KEY_C = rng.randbytes(32)
     CUSTOM_C = data(12000, 41)

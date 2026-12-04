@@ -125,6 +125,8 @@ try! "640\n".write(to: oldOne, atomically: true, encoding: .utf8)
 expect(MadeiraConfig.url?.lastPathComponent == "bcd.cfg", "the file is Documents/bcd.cfg")
 expect(!MadeiraConfig.present && MadeiraConfig.get("pool") == nil && MadeiraConfig.get("wx") == nil,
        "only the old files: nothing is read")
+expect((try? MadeiraConfig.resetOverrides(keeping: ["pool"])) == 0 && !MadeiraConfig.present,
+       "reset of a fresh install creates no file")
 expect(MadeiraConfig.set("swap-mb", "2048"), "set() writes")
 let new = docs.appendingPathComponent("bcd.cfg")
 expect((try? String(contentsOf: new, encoding: .utf8)) == "swap-mb = 2048\n", "set() creates bcd.cfg with that one line")
@@ -154,6 +156,25 @@ if let support = FileManager.default.urls(for: .applicationSupportDirectory, in:
 } else {
     print("skip: Application Support is outside the scratch home here; the merged game config is checked by source")
 }
+let bom = Data([0xef, 0xbb, 0xbf])
+let retained = Data("# caf".utf8) + Data([0xe9]) + Data(" = comment\r\n\r\nnot an assignment\n = invalid\n".utf8)
+let memory = Data("  pool  =  640".utf8)
+let custom = Data("user.opt = first\r\nuser.opt=last=part\nfence-chain = 6\r\n".utf8)
+let fixture = bom + custom + retained + memory
+let gameBefore = MadeiraConfig.gameURL.flatMap { try? Data(contentsOf: $0) }
+let gameEnv = getenv("MADEIRA_CFG_GAME").map { String(cString: $0) }
+try! fixture.write(to: new)
+expect((try? MadeiraConfig.resetOverrides(keeping: ["pool"])) == 2, "all copies of each override removed together")
+expect((try? Data(contentsOf: new)) == bom + retained + memory, "BOM, non-UTF8 comments, CRLF, malformed lines and dedicated memory are byte-exact")
+expect((try? MadeiraConfig.resetOverrides(keeping: ["pool"])) == 0 && MadeiraConfig.all() == ["pool": "640"], "repeat reset is a no-op")
+expect(gameEnv == getenv("MADEIRA_CFG_GAME").map { String(cString: $0) } &&
+       gameBefore == MadeiraConfig.gameURL.flatMap { try? Data(contentsOf: $0) }, "reset leaves the active per-game config and launch environment intact")
+try! FileManager.default.removeItem(at: new)
+try! FileManager.default.createDirectory(at: new, withIntermediateDirectories: false)
+let sentinel = new.appendingPathComponent("must-survive")
+try! memory.write(to: sentinel)
+do { _ = try MadeiraConfig.resetOverrides(keeping: []); expect(false, "unreadable config must report an error") }
+catch { expect((try? Data(contentsOf: sentinel)) == memory, "read failure leaves the original intact") }
 exit(failed == 0 ? 0 : 1)
 '''
     if SWIFTC:

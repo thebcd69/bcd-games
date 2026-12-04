@@ -156,10 +156,13 @@ check("pack's new parts default to nothing, and a line is dropped only when the 
 check("the line's key is read once at a session's start (bcd.cfg or the game's line, a named constant: no catalog churn)",
       "benchmark = BCDBenchmark.on(MadeiraConfig.gameValue(BCDBenchmark.key) ?? MadeiraConfig.get(BCDBenchmark.key)) ? [] : nil" in trace_live)
 began = block(trace_live, "func began() {")
-check("without the trace's switch and without the key, began() returns before anything is made, as before",
-      "guard records || benchmark != nil, let store = Self.store else { return }" in began
+check("the trace, benchmark or explicitly armed local measurement is required to start the timer",
+      "guard records || benchmark != nil || performanceRequest != nil else { return }" in began
       and began.index("guard records || benchmark != nil") < began.index("Timer("))
-check("the trace file is made only when the trace records", "if records {" in began and began.index("if records {") < began.index("store.url(inode: inode)"))
+trace_file = block(trace_live, "private func prepareTraceFile() -> Bool {")
+check("only a requested trace opens a trace file, regardless of the other measurement modes",
+      "if records && !prepareTraceFile()" in began and "store.url(inode: inode)" in trace_file
+      and "createFile(" not in began and "guard performanceRequest != nil else { return }" in began)
 sample = block(trace_live, "private func sample() {")
 check("a second is written to the file only when there is one; the line keeps its samples only when asked",
       "guard let handle else { return }" in sample and "benchmark?.append(s)" in sample

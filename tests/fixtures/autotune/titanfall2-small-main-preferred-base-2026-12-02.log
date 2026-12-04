@@ -1,0 +1,287 @@
+[11:43:14.331] [INFO] Checking entitlements...
+[11:43:14.332] [INFO] [build] v0.1.724 (724)
+[11:43:14.333] [INFO] [device] model=iPhone18,1 idiom=phone os=iOS Version 27.0 (Build 24A437) ram=11722MB available=8166MB cores=6
+[11:43:14.333] [INFO] [device] address-map=[0x100770000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[11:43:14.333] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[11:43:14.357] [INFO] [device] settings: low-power=0 thermal=nominal screen=1206x2622@3.0x max-fps=120 utc-offset=+01:00 free-disk=137GB stikdebug-url=0
+[11:43:14.361] [INFO] [device] gpu="Apple A19 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[11:43:16.901] [INFO] Requesting JIT with Built-in StikJIT...
+[11:43:21.950] [INFO] [bcd-ui] play local
+[11:43:21.968] [INFO] [autotune] Titanfall® 2: no layer this start (kept 0, candidate [], layer 0 line(s), held back by the player's own keys [], launch file ok)
+[11:43:21.970] [INFO] [bcd] library launch Titanfall2.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[11:43:22.378] [INFO] Running full Wine sequence...
+[11:43:22.379] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100770000,0x8000000000) 512GB available=8152MB low-power=0 thermal=nominal
+[11:43:22.386] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[11:43:22.386] [INFO] [launch-step] d3d9-x64 begin
+[11:43:22.387] [INFO] [launch-step] game-setup begin
+[11:43:22.391] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[11:43:22.391] [INFO] Allocating 896MB JIT pool via debugger...
+[11:43:22.391] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[11:43:22.391] [INFO] [jit-debugger] attached=1 at the pool request
+[11:43:22.391] [INFO] [jit-age] attach age=4s source=enable-jit method=builtin thermal=0
+[11:43:22.392] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[11:43:22.393] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[11:43:22.393] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=4s source=enable-jit method=builtin
+[11:43:23.140] [INFO] [jit-pool] request A answered after 746 ms
+[11:43:23.140] [INFO] RX pool at 0x148000000
+[11:43:23.150] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[11:43:23.151] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[11:43:23.158] [OK] JIT pool ready (debugger still attached).
+[11:43:23.159] [INFO] BRK suspension lasted 0.77s
+[11:43:23.162] [INFO] Detaching debugger...
+[11:43:23.166] [OK] Debugger detached.
+[11:43:23.168] [OK] [early-detach] rev=ml524 took 6 ms
+[11:43:23.169] [INFO] Starting wineserver...
+[11:43:23.191] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.809s rev=ml526
+[11:43:23.200] [wineserver] send_client_fd: fd=38 handle=0x3a2 msg_fd_unix=35 proc=0020 tid=0000
+[swap] ml1150 app: helper memory takes more (env.MADEIRA_POOL_MORE)
+[swap] ml1150 pool: regions of 512 MB, guard margin 1024 MB
+[swap] ml1150 pool: 4 x 512 MB registered, extension exited
+[swap] ml1150 pool: memory-pressure source with BCD's own limit events apart
+[game-cfg] <container>/Library/Application Support/GameConfigs/5edc7af14ac7fab2.cfg (read)
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\External\Games\Titanfall 2\Titanfall2.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 367 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 367 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\External\Games\Titanfall 2\Titanfall2.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/External/Games/Titanfall 2) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\External\Games\Titanfall 2\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[swap] ml1150 pool: 4 regions, taking more (MADEIRA_POOL_MORE): takes stop below 1024 MB available (now 5444 MB) or at critical system pressure; reservations under the file's floor: off, 0 KB; FEX arena: off (MADEIRA_POOL_MARGIN_MB, MADEIRA_POOL_MIN_KB, MADEIRA_POOL_FEX)
+[valloc] ml959 # base=0x70a7000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[swap] ml1077 backed 0x71ffe00000+0x200000 (file off 8796093022208 MB): 2 MB in 1 extents, peak 2 MB, 0 refused
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=36 reply=42/43 wait=44/45 rev=ml586
+[11:43:23.709] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=36 reply=42/43 wait=44/45 rev=ml586
+[Wine init_process] reply_pipe=43, sending init_first_thread...
+[11:43:23.709] [Wine init_process] reply_pipe=43, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7510 MB + phys_footprint=681 MB = 8192 MB (hw.memsize says 11722 MB)
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/External/Games/Titanfall 2/Titanfall2.exe') = 0x0
+ml977: NOT releasing the window for 0x140000000+0x1b4000 (under the 64MB floor) -- a relocatable image sharing the default ImageBase must not starve the fixed-base one
+ml985: preferred base 0x140000000+0x1b3000 REFUSED status=0xc0000018 image_flags=0 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x1b4000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x1b8000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x11d000000+0x1b3000 (titanfall2.exe) → pool 0x148006000 used=0x1be000/0x27000000 tramp+0x0
+[copy-verify] titanfall2.exe: OK, 4 .text pages executable (copy @0x148006000)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x1481bc000 used=0x2f4000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x1481bc000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[x64-data-imp] ml1245 importer pe=0x11d000000 IAT window 0x11d00f000+0x250: 72 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11d000000 IAT window 0x11d00f000+0x250: 72 slot(s), 0 data import(s) bound
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x70a7000320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x1482f7000 used=0x723000/0x27000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x1482f7000)
+[window] 0x7048000000..0x7400000000 regions=91 occupied=9760 MB of 15232 MB free=5487 MB maxhole=5487 MB@0x70a7974000 rev=ml787 (periodic)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x148720000 used=0x854000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x148720000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x148854000 used=0x91c000/0x27000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x148854000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x14891c000 used=0xc1c000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x14891c000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=00000001486CFB88 log=00000001486CEB50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[swap] ml1077 backed 0x70a7980000+0x100000 (file off 8796093022210 MB): 3 MB in 2 extents, peak 3 MB, 0 refused
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[swap] ml1077 backed 0x70a7df0000+0x24c000 (file off 8796093022211 MB): 5 MB in 3 extents, peak 5 MB, 0 refused
+[window] 0x12488c000..0x7887000000 regions=80063 occupied=464277 MB of 488999 MB free=43265 MB maxhole=18544 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 4 MB in 3 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +8 MB, largest free gap 16376 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=698 MB (peak 698) internal=697 MB compressed=0 MB external=82 MB reusable=6 MB (cycle=1)
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module Titanfall2.exe (titanfall2.exe-b21e2d6bd2d595d4): 11D000000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module USER32.dll (user32.dll-7d4349728057d260): 71FE140000
+D 24 Load module gdi32.dll (gdi32.dll-c5970f8a59a953f3): 71FE050000
+[jit-pool] image 0x71fdfa0000+0xb0000 (advapi32.dll) → pool 0x148f40000 used=0xff4000/0x27000000 tramp+0x4000
+[copy-verify] advapi32.dll: OK, 8 .text pages executable (copy @0x148f40000)
+D 24 Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): 71FDFA0000
+[jit-pool] image 0x71fdf20000+0x80000 (sechost.dll) → pool 0x148ff4000 used=0x1078000/0x27000000 tramp+0x4000
+[copy-verify] sechost.dll: OK, 4 .text pages executable (copy @0x148ff4000)
+D 24 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FDF20000
+[jit-pool] image 0x71fde10000+0x110000 (msvcrt.dll) → pool 0x149078000 used=0x118c000/0x27000000 tramp+0x4000
+[copy-verify] msvcrt.dll: OK, 29 .text pages executable (copy @0x149078000)
+D 24 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 71FDE10000
+[jit-pool] image 0x71fdd70000+0xa0000 (win32u.dll) → pool 0x14918c000 used=0x1230000/0x27000000 tramp+0x4000
+[copy-verify] win32u.dll: OK, 8 .text pages executable (copy @0x14918c000)
+D 24 Load module win32u.dll (win32u.dll-e45aa71e43175410): 71FDD70000
+[x64-data-imp] ml1245 importer pe=0x11d000000 IAT window 0x11d00f000+0x250: 72 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11d000000 IAT window 0x11d00f000+0x250: 72 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11d000000 IAT window 0x11d00f000+0x250: 72 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11d000000 IAT window 0x11d00f000+0x250: 72 slot(s), 0 data import(s) bound
+[swap] ml1077 backed 0x70a8210000+0x180000 (file off 8796093022213 MB): 6 MB in 4 extents, peak 6 MB, 0 refused
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[jit-pool] image 0x71fdcd0000+0xa0000 (imm32.dll) → pool 0x149230000 used=0x12d4000/0x27000000 tramp+0x4000
+[copy-verify] imm32.dll: OK, 5 .text pages executable (copy @0x149230000)
+D 24 Load module imm32.dll (imm32.dll-d32ec4d784d2a68d): 71FDCD0000
+[jit-pool] image 0x71fdc50000+0x80000 (cryptbase.dll) → pool 0x1492d4000 used=0x1358000/0x27000000 tramp+0x4000
+[copy-verify] cryptbase.dll: OK, 1 .text pages executable (copy @0x1492d4000)
+D 24 Load module cryptbase.dll (cryptbase.dll-e47fe560728c2647): 71FDC50000
+[store-noalias] #1 rev=ml348 addr=0x140016e10 insn=0xb8e60006 pc=0x16e0006ec NO pool/anon alias | region 0x140000000+0x8000000 prot=0 max=7 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fffe0000 stack=(0x70a7020000,0x70a7820000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml372 teb cand1=0x71fffe0000 stack=(0x70a7020000,0x70a7820000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71fe3a0000 (pc=0x16e0006ec x18=0x71fffe0000 registry=0x71fffe0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #1 p0=READ p1=0x140016e10 hostpc=0x16e0006ec hinsn=0xb8e60006 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=1 base=0x16dffc000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=1 rip=0x11d005d91 pc=0x16e0006ec addr=0x140016e10 kr=2(PROTECTION_FAILURE) entryprot=0 nowprot=0 region=0x140000000+0x8000000 [first] rev=ml555
+[mach_exc] UNHANDLED #1 pc=0x16e0006ec addr=0x140016e10 x18=0x71fffe0000 type=1 lr=0x16effc274 sp=0x71fe3a0000 x16=0x1482159a4 x17=0x71fe39ff20
+[guest-code] rev=ml333 pool_rip=0x14800bd91 (PE 0x11d005d91): 90 48 89 bb c0 00 00 00 48 85 ff 75 0e 48 8b 05
+[ec-fault-regs] x8=0x140016e10 x9=0x0 x10=0x16e0006d0 x11=0x0 x0=0x140016e10 x2=0x88 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[rwx-fault] rev=ajan5-mhs3 #1 guest rip=0x11d0049d8 (block entry 0x11d005d91) rva 0x49d8, section #0 '.text' rva 0x1000+0xd771 chars 0x60000020 (R-X CODE) | host region 0x11d000000+0x10000 prot=r-- max=rw- | Wine vprot of the 4 KB pages of host page 0x11d004000: 25 25 25 25 (this page 25) | trap: armed (a guest store here faults) | pool copy: 0x14800a9d8 | 32 bytes at rip, loaded image: f0 ff 01 48 8b 81 d8 00 00 00 48 85 c0 74 03 f0 ff 00 48 8b 81 e8 00 00 00 48 85 c0 74 03 f0 ff | pool copy: f0 ff 01 48 8b 81 d8 00 00 00 48 85 c0 74 03 f0 ff 00 48 8b 81 e8 00 00 00 48 85 c0 74 03 f0 ff | image and pool copy equal
+[fault-host] 16e0005ec: 8a06116b 8b0b014a a940294b cb06014a b400006a f945b38b f9000f86 d61f0160
+[fault-host] 16e00060c: 6effc20c 00000001 00000000 000000b8 00000000 1d007504 00000001 00000018
+[fault-host] 16e00062c: 00000000 00000004 00000028 00000000 00000000 8a250180 00003206 d503201f
+[fault-host] 16e00064c: d503201f 00000050 10ffffea f900038a b945eb8b 3400004b d4395fc0 aa1703e8
+[fault-host] 16e00066c: d503201f d902011b f81f8efd f84086fd 910002ff d28fb989 f2bffa69 f2c00e29
+[fault-host] 16e00068c: f943338b d61f0160 6effc20c 00000001 00000000 00000080 00000000 ffd61ce0
+[mach_exc] insn_stream PC-12..PC+8: 3400004b d4395fc0 52800026 [b8e60006] d94d8008 d503201f f100011f
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x70a785cc00 *(gs_cached+0x58)=0x70a785cc00
+[x86_live] RAX=0x140016e10 RCX=0x140016e10 RDX=0x148412fe8 RBX=0x70a785fa80 RSP=0x70a781ff08 RBP=0x70a781ffd0 RSI=0xa RDI=0x0
+[x86_live]  R8=0x88  R9=0x88 R10=0x70a781ff10 R11=0x70a78540e0 R12=0x0 R13=0x0 R14=0x0 R15=0x0
+[x86_live] State.RIP=0x11d005d91 callret_sp=0x7c01001000
+[store-noalias] #2 rev=ml348 addr=0x140016e10 insn=0xb8e60006 pc=0x16e0006ec NO pool/anon alias | region 0x140000000+0x8000000 prot=0 max=7 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fffe0000 stack=(0x70a7020000,0x70a7820000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml372 teb cand1=0x71fffe0000 stack=(0x70a7020000,0x70a7820000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71fe3a0000 (pc=0x16e0006ec x18=0x71fffe0000 registry=0x71fffe0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #2 p0=READ p1=0x140016e10 hostpc=0x16e0006ec hinsn=0xb8e60006 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=1 base=0x16dffc000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=2 rip=0x11d005d91 pc=0x16e0006ec addr=0x140016e10 kr=2(PROTECTION_FAILURE) entryprot=0 nowprot=0 region=0x140000000+0x8000000 rev=ml555
+[mach_exc] UNHANDLED #2 pc=0x16e0006ec addr=0x140016e10 x18=0x71fffe0000 type=1 lr=0x16effc274 sp=0x71fe3a0000 x16=0x1482159a4 x17=0x71fe39ff20
+[guest-code] rev=ml333 pool_rip=0x14800bd91 (PE 0x11d005d91): 90 48 89 bb c0 00 00 00 48 85 ff 75 0e 48 8b 05
+[ec-fault-regs] x8=0x140016e10 x9=0x0 x10=0x16e0006d0 x11=0x0 x0=0x140016e10 x2=0x88 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[fault-host] 16e00064c: d503201f 00000050 10ffffea f900038a b945eb8b 3400004b d4395fc0 aa1703e8
+[fault-host] 16e00066c: d503201f d902011b f81f8efd f84086fd 910002ff d28fb989 f2bffa69 f2c00e29
+[fault-host] 16e00068c: f943338b d61f0160 6effc20c 00000001 00000000 00000080 00000000 ffd61ce0
+[fault-host] 16e0006ac: 00000071 0000000e 00000000 00000005 00000028 00000000 00000000 31250180
+[fault-host] 16e0006cc: 00000000 00000150 10ffffea f900038a b945eb8b 3400004b d4395fc0 52800026
+[fault-host] 16e0006ec: b8e60006 d94d8008 d503201f f100011f 00000000 00000000 00000000 00000000
+[mach_exc] insn_stream PC-12..PC+8: 3400004b d4395fc0 52800026 [b8e60006] d94d8008 d503201f f100011f
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x70a785cc00 *(gs_cached+0x58)=0x70a785cc00
+[x86_live] RAX=0x140016e10 RCX=0x140016e10 RDX=0x148412fe8 RBX=0x70a785fa80 RSP=0x70a781ff08 RBP=0x70a781ffd0 RSI=0xa RDI=0x0
+[x86_live]  R8=0x88  R9=0x88 R10=0x70a781ff10 R11=0x70a78540e0 R12=0x0 R13=0x0 R14=0x0 R15=0x0
+[x86_live] State.RIP=0x11d005d91 callret_sp=0x7c01001000
+0024:err:seh:bus_handler [bus-rgn] si_code=1 addr=0x140016e10 pc=0x16e0006ec pc_in_pool=1 readable=0
+0024:err:seh:bus_handler [bus-rgn]   region=0x140000000+0x8000000 prot=0 max=7 share_mode=2 user_tag=0
+0024:err:seh:bus_handler [bus-rgn]   OWNER extpager=0 resident=0 swapped=0 dirtied=0 reusable=0 refcnt=1 shadow=0  purgeable=not-purgeable(0x0) rev=ml560
+0024:err:seh:bus_handler [bus-rgn]   VERDICT <== ANONYMOUS, NEVER RESIDENT — never materialised rev=ml560
+0024:err:seh:bus_handler [bus-rgn]   PROVENANCE NO file mapping covers this address (anonymous — EOF/backing story does NOT apply) rev=ml561
+0024:err:seh:bus_handler [bus-rgn]   PAGE-CENSUS 16KB pages from 0x140000000: [XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX]  ('.'=materialises 'X'=fails; fault is at +0x16e10) rev=ml561
+[fault-rgn] addr=0x140016e10 page=0x140014000 vprot prev/this/next=00/00/00 region=unknown/foreign
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[fault-rgn]   VIEW BELOW: none holds the byte before the fault
+[fault-rgn]   VIEW ABOVE: no view in the next 1 MB
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[fault-rgn]   small-view history: no view under 1 MB within 0x40000 of this address in the last 2048 records
+0024:err:seh:bus_handler BUS->AV: unreadable target addr=0x140016e10 pc=0x16e0006ec rw=0 rev=ml420
+[exc-disp] raise tid=0024 code=c0000005 flags=0 addr=0x16e0006ec pc=16e0006ec nparams=2 p0=0 p1=140016e10
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 RIP=0x16e0006ec RX from -32, 64 of 64 bytes: 00 00 00 00 50 01 00 00 ea ff ff 10 8a 03 00 f9 8b eb 45 b9 4b 00 00 34 c0 5f 39 d4 26 00 80 52 06 00 e6 b8 08 80 4d d9 1f 20 03 d5 1f 01 00 f1 60 00 00 54 26 00 80 52 06 01 e6 b8 08 80 4e d9
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 no RW alias for 0x16e0006ec (not an anon-JIT page)
+D 24 Exception: Code: C0000005 Address: 16E0006EC AV READ of 140016E10
+[set-ctx] ml946 distinct#2 tid=0024 req pc=0x71ffd315d0 sp=0x70a781faa0 flags=00400007 status=00000000 | frame pc=0x71ffd315d0 sp=0x70a781faa0 | is_ec(frame.pc)=1 ec_cur=1
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 RIP=0x11d0049d8 RX from -32, 64 of 64 bytes: ff c7 48 89 03 48 63 c7 48 8d 5b 08 48 83 f8 0a 72 e5 48 8b 5c 24 30 48 83 c4 20 5f c3 cc cc cc f0 ff 01 48 8b 81 d8 00 00 00 48 85 c0 74 03 f0 ff 00 48 8b 81 e8 00 00 00 48 85 c0 74 03 f0 ff
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 no RW alias for 0x11d0049d8 (not an anon-JIT page)
+D 24 Exception: Code: C0000005 Address: 11D0049D8 AV READ of 140016E10
+0024:err:seh:call_seh_handlers [exc] ml811 code=c0000005 addr=000000011D0049D8 flags=0 nparams=2 tid=0024 hit=1
+[valloc] ml959 # base=0x7c00611000 size=0xf000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c00611000 zero_bits=0x0 limit=0x0
+0024:err:seh:call_seh_handlers [unwind-root] ml633 ACCEPTING terminal root frame 70a7820000 (== stack hi) ControlPc=71ffd32dd8 handler=00000071FFCF5388 — this is the unhandled-exception filter frame
+wine: Unhandled page fault on read access to 0000000140016E10 at address 000000011D0049D8 (thread 0024), starting debugger...
+[swap] ml1077 backed 0x70a83b0000+0x100000 (file off 8796093022214 MB): 7 MB in 5 extents, peak 7 MB, 0 refused
+[valloc] ml959 # base=0x70a83b0000 size=0x100000 type=0x2000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x70a83b0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x70a83b0000 zero_bits=0x0 limit=0x0
+[vfree] ml842 # base=0x70a83b0000 size=0x0 type=0x8000 tid=0024
+[free-delay] #1 release of 0x70a83b0000+0x100000 held for 2000 ms (1 in flight)
+E 24 [iOS-xrem] via=aligned #1 tracker=0x1486c5fd8 0x70a83b0000-0x70a84b0000
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000005) syscalls=0 unix_calls=432
+[term-stack] rip=14823a284 stack=[71fe360000..71fe3a0000]
+[term-stack] g0-7: 14829e000 70a781fe50 70a781ff70 70a781fe50 70a781e7c8 70a781e7f0 70a781f5d0 70a781ff70
+[term-stack] g8-15: 70a781f5d0 70a781edf0 11d002c64 10 11d002c64 14828c000 11d002333 70a781f5d0
+[unwind] term ml661 begin rip=14823a284 rsp=70a781e7c8 window=[70a781e7c8..70a801e7c8) max=32
+[unwind] term ml661 #00 pc=14823a284 rsp=70a781e7c8  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+010:   ? 11d0049d8  titanfall2.exe+0x49d8
+[term-stack] ml660 sp+0b8: CALL 11d005db8  titanfall2.exe+0x5db8
+[term-stack] ml660 sp+0e0:   ? 11d000000  titanfall2.exe+0x0
+[term-stack] ml660 sp+0e8: CALL 11d005e2e  titanfall2.exe+0x5e2e
+[term-stack] ml660 sp+118: CALL 11d002333  titanfall2.exe+0x2333
+[term-stack] ml660 sp+128: CALL 11d002289  titanfall2.exe+0x2289
+[term-stack] used greg=0x70a781fe50, scanned 512 qwords, 6 code-like
+[Wine ntdll/server] process_exit_wrapper(-1073741819)
+[WineProc] Wine exited with code -1073741819 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[xp] 11:43:24.378 +0.63 dt=301 cpu=12 (thr 12) P=3 E=10 run=14 pgw=0.0 GHz P=1.55 E=0.89 Minst=17 IPC=1.31 mJ=1 pin=0 rdKB=0 fpMB=736
+[11:43:24.381] [INFO] [session] length=2s play=0s frames=0 stalls=0/0s peak=736MB limit=8191MB thermal=nominal lpm=0 res=1408x648 cap=60 game=Titanfall® 2
+[11:43:24.389] [INFO] [exit-report] status=0xc0000005
+[frontend] returned to library
+[xp-names] m3086349 uses 85% of a core; its stack, innermost first: libsystem_kernel.dylib`mach_msg2_trap+0x8 <- libsystem_kernel.dylib`mach_msg2_internal+0x4c <- libsystem_kernel.dylib`mach_msg_overwrite+0x1a8 <- libsystem_kernel.dylib`mach_msg+0x18 <- CoreFoundation`<redacted>+0x88 <- CoreFoundation`<redacted>+0x254 <- CoreFoundation`<redacted>+0x158 <- GraphicsServices`GSEventRunModal+0x78 <- UIKitCore`UIApplicationMain+0x150 <- SwiftUI`<redacted>+0xa8 <- SwiftUI`<redacted>+0x88 <- SwiftUI`$s7SwiftUI3AppPAAE4mainyyFZ+0xac <- Madeira`$s7Madeira0A3AppV5$mainyyFZ+0x28 <- Madeira`main+0xc
+[xp-names] m3086357 uses 96% of a core; its stack, innermost first: libswiftCore.dylib`swift_release+0x54 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xe34 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5ErrorRzRi__r0_lF+0x718 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVF+0x8c <- Madeira`$s7Madeira18AutoTuneLogScannerC4scan_7signalsACSg10Foundation3URLV_SayAA0bC6SignalVGtFZ+0x2cc <- Madeira`$s7Madeira8AutoTuneO7analyse33_9361EE6511332B07C7FB8781177D38CELL_3end3logyAC6MarkerAELLV_AA0bC10SessionEndV10Foundation3URLVtFZ+0x4d0 <- Madeira`$s7Madeira8AutoTuneO12sessionEndedyyAA0bC10SessionEndVFZyyYbcfU_+0x108 <- Madeira`$sIegh_IeyBh_TR+0x30 <- libdispatch.dylib`<redacted>+0x20 <- libdispatch.dylib`<redacted>+0x10 <- libdispatch.dylib`<redacted>+0x1e8 <- libdispatch.
+[xp] 11:43:24.674 +0.91 dt=283 cpu=639 (thr 581) P=239 E=400 run=669 pgw=0.3 GHz P=3.83 E=2.43 Minst=8004 IPC=4.24 mJ=1190 pin=2 rdKB=284 fpMB=753
+[11:43:24.794] [INFO] [autotune] Titanfall® 2: crashed at stage 2 after 2 s; matched ; status stuck; next nothing; tried retry: reverted; trial retry: 2 s at stage 2 (crashed) vs best 2 s at stage 2 (crashed) -> reverted; read bcd-log.txt (1404 lines)
+[xp] 11:43:24.944 +1.19 dt=283 cpu=127 (thr 135) P=4 E=123 run=129 pgw=0.0 GHz P=2.77 E=2.58 Minst=1411 IPC=4.29 mJ=60 pin=0 rdKB=0 fpMB=752
+[xp] 11:43:25.216 +1.46 dt=272 cpu=12 (thr 12) P=0 E=12 run=13 pgw=0.0 GHz P=0.00 E=1.04 Minst=21 IPC=1.62 mJ=1 pin=0 rdKB=0 fpMB=752
+[xp] 11:43:25.525 +1.77 dt=309 cpu=13 (thr 13) P=0 E=13 run=14 pgw=0.0 GHz P=0.00 E=0.83 Minst=19 IPC=1.82 mJ=1 pin=0 rdKB=0 fpMB=752
+[xp] 11:43:25.790 +2.04 dt=265 cpu=46 (thr 44) P=0 E=46 run=50 pgw=0.0 GHz P=0.00 E=1.18 Minst=76 IPC=1.41 mJ=4 pin=0 rdKB=0 fpMB=752
+[footprint] rev=ml358 phys=755 MB (peak 755) internal=754 MB compressed=0 MB external=93 MB reusable=5 MB (cycle=2)
+[swap] ml1077 stats: 7 MB file-backed now (peak 7), 5 extents, file used 0 of 4096 MB, backs 5 releases 0 unbacks 0 refused 0 | coverage wide: disk 0 MB of 4096 cap, reservations 2, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 7 MB in use (peak 7), 5 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 5352 MB available
+[11:43:26.217] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=745 MB (peak 755) internal=744 MB compressed=0 MB external=95 MB reusable=10 MB (cycle=3)
+[footprint] rev=ml358 phys=745 MB (peak 755) internal=744 MB compressed=0 MB external=95 MB reusable=10 MB (cycle=4)
+[footprint] rev=ml358 phys=745 MB (peak 755) internal=744 MB compressed=0 MB external=95 MB reusable=10 MB (cycle=5)
+[footprint] rev=ml358 phys=745 MB (peak 755) internal=744 MB compressed=0 MB external=95 MB reusable=10 MB (cycle=6)
+[footprint] rev=ml358 phys=745 MB (peak 755) internal=744 MB compressed=0 MB external=95 MB reusable=10 MB (cycle=7)
+[xp] 11:43:36.721 +12.97 dt=259 cpu=142 (thr 141) P=107 E=36 run=156 pgw=1.9 GHz P=3.38 E=1.62 Minst=1152 IPC=2.75 mJ=273 pin=31 rdKB=452 fpMB=749
+[xp] 11:43:37.038 +13.29 dt=318 cpu=9 (thr 9) P=4 E=5 run=11 pgw=0.0 GHz P=1.64 E=1.65 Minst=31 IPC=2.03 mJ=3 pin=0 rdKB=0 fpMB=749
+[xp] 11:43:37.335 +13.58 dt=297 cpu=30 (thr 30) P=0 E=30 run=33 pgw=0.0 GHz P=0.00 E=1.29 Minst=91 IPC=2.32 mJ=3 pin=0 rdKB=0 fpMB=749
+[xp] 11:43:37.655 +13.90 dt=319 cpu=15 (thr 14) P=0 E=15 run=15 pgw=0.0 GHz P=0.00 E=0.82 Minst=26 IPC=2.17 mJ=1 pin=0 rdKB=0 fpMB=749
+[xp] 11:43:37.975 +14.22 dt=321 cpu=63 (thr 63) P=19 E=44 run=79 pgw=0.0 GHz P=1.73 E=1.40 Minst=163 IPC=1.74 mJ=15 pin=0 rdKB=0 fpMB=749
+[footprint] rev=ml358 phys=749 MB (peak 755) internal=749 MB compressed=0 MB external=101 MB reusable=10 MB (cycle=8)
+[xp] 11:43:38.229 +14.48 dt=254 cpu=26 (thr 26) P=0 E=26 run=34 pgw=0.0 GHz P=0.00 E=1.09 Minst=45 IPC=1.61 mJ=2 pin=0 rdKB=0 fpMB=749

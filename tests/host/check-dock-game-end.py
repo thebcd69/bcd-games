@@ -770,7 +770,6 @@ int main(void)
     uint32_t status = 0;
     int32_t code = -1;
     double seconds = -1;
-    g_app_progname = strdup("Madeira");
     g_wine_thread = pthread_self();
 
     /* no session running: nothing */

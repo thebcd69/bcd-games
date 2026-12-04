@@ -158,7 +158,12 @@ check("Options › Steam gets a Steam Workshop row, only for an installed game S
       'kind: .opens(.workshop)' in page_live and "steam.game(appID)?.workshop != false || items > 0" in page_live
       and "SteamOwnedLibrary.workshopEnabled, steam.signedIn" in page_live and "case .workshop: row.run = { openWorkshop() }" in page)
 check("the game page opens the Workshop page over itself and gives it the controller's buttons",
-      ".bcdWorkshop($workshop)" in page and "guard workshop == nil else { return }" in page and "workshop = .game(id)" in page)
+      ".bcdWorkshop($workshop)" in page and "guard !gameCoverOpen else { return }" in page and "workshop = .game(id)" in page
+      and "private var gameCoverOpen: Bool { workshop != nil" in page)
+mods_view = read(APP / "BCDModsView.swift")
+check("Mods opens the same per-game Workshop with a signed-in backend",
+      "BCDWorkshopSource.backend?.available == true" in mods_view and "workshop = .game(Int(steam.appID))" in mods_view
+      and ".bcdWorkshop($workshop)" in mods_view)
 check("the Library's Workshop button is under the Steam chip only, when BCD is signed in and a Steam game is installed",
       "filter == .store(.steam) && BCDWorkshopSource.backend?.available == true" in library and ".bcdWorkshop($workshop)" in library
       and '"library.workshop", "Workshop", "square.stack.3d.up"' in library)

@@ -1,0 +1,472 @@
+[21:31:50.513] [INFO] Checking entitlements...
+[21:31:50.514] [INFO] [build] v0.1.724 (724)
+[21:31:50.514] [INFO] [device] model=iPhone16,1 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=7681MB available=6122MB cores=6
+[21:31:50.514] [INFO] [device] address-map=[0x102f64000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[21:31:50.515] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[21:31:50.527] [INFO] [device] settings: low-power=0 thermal=nominal screen=1179x2556@3.0x max-fps=120 utc-offset=+04:00 free-disk=4GB stikdebug-url=1
+[21:31:50.532] [INFO] [device] gpu="Apple A17 Pro GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[21:31:53.712] [INFO] Requesting JIT with Built-in StikJIT...
+[21:32:12.613] [INFO] [bcd-ui] play local
+[21:32:12.627] [INFO] [autotune] Samson: this session adds env.MADEIRA_OPTIN_DLLS = sfc,sfc_os,tbs (trying sfc-tbs-dll-optin)
+[21:32:12.629] [INFO] [bcd] library launch CJSteam-Win64-Shipping.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[21:32:12.637] [INFO] Session log: logs/CJSteam-Win64-Shipping.exe-2026-12-01_21-32-12.txt
+[21:32:12.653] [INFO] Running full Wine sequence...
+[21:32:12.653] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x102f64000,0x8000000000) 512GB available=6104MB low-power=0 thermal=nominal
+[21:32:12.654] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_OPTIN_DLLS=sfc,sfc_os,tbs
+[21:32:12.655] [INFO] [launch-step] d3d9-x64 begin
+[21:32:12.655] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11 / D3D12 / OpenGL
+[21:32:12.655] [INFO] [launch-step] game-setup begin
+[21:32:12.661] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[21:32:12.662] [INFO] Allocating 896MB JIT pool via debugger...
+[21:32:12.662] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[21:32:12.662] [INFO] [jit-debugger] attached=1 at the pool request
+[21:32:12.662] [INFO] [jit-age] attach age=17s source=enable-jit method=builtin thermal=0
+[21:32:12.663] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[21:32:12.664] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 576MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[21:32:12.664] [INFO] [jit-pool] request A: size=576MB attempt=0 attach-age=17s source=enable-jit method=builtin
+[21:32:13.553] [INFO] [jit-pool] request A answered after 888 ms
+[21:32:13.553] [INFO] RX pool at 0x148000000
+[21:32:13.562] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 603979776 bytes (partial)
+[21:32:13.563] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 603979776 bytes (partial)
+[21:32:13.572] [OK] JIT pool ready (debugger still attached).
+[21:32:13.573] [INFO] BRK suspension lasted 0.91s
+[21:32:13.575] [INFO] Detaching debugger...
+[21:32:13.580] [OK] Debugger detached.
+[21:32:13.582] [OK] [early-detach] rev=ml524 took 7 ms
+[21:32:13.590] [INFO] Starting wineserver...
+[21:32:13.614] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.960s rev=ml526
+[21:32:13.621] [wineserver] send_client_fd: fd=37 handle=0x3a2 msg_fd_unix=22 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Program Files\Samson\CJ\Binaries\Win64\CJSteam-Win64-Shipping.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 367 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 367 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] MADEIRA_OPTIN_DLLS: tbs.dll -> tbs-optin.dll (Wine's tbs.dll for this game)
+[WineProc] MADEIRA_OPTIN_DLLS: sfc.dll -> sfc-optin.dll (Wine's sfc.dll for this game)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] MFC mfc140.dll linked (MADEIRA_MFC=0 leaves it out)
+[WineProc] MFC mfc140u.dll linked (MADEIRA_MFC=0 leaves it out)
+[WineProc] Symlinked 12 MS VC++ Runtime DLLs over arm64ec builtins (skipped 2 for native EC SEH)
+[WineProc] argv[1] = C:\Program Files\Samson\CJ\Binaries\Win64\CJSteam-Win64-Shipping.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Program Files/Samson/CJ/Binaries/Win64) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Program Files\Samson\CJ\Binaries\Win64\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=0,MOPS=?,ECV=1,WFXT=0
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x12049c000..0x7804000000 (486971 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=33 reply=40/41 wait=42/43 rev=ml586
+[21:32:13.942] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=33 reply=40/41 wait=42/43 rev=ml586
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=5517 MB + phys_footprint=626 MB = 6144 MB (hw.memsize says 7681 MB)
+ml992: clamping reported physical memory 7681 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files/Samson/CJ/Binaries/Win64/CJSteam-Win64-Shipping.exe') = 0x0
+ml985: map_image_view size=0xbef5000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x100010000..0x73fffeffff
+ml985: preferred base 0x140000000+0xbef5000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0xbef8000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0xbefc000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[data-align] CJSteam-Win64-Shipping.exe shifted +0x3000 so .data lands on a 16KB page
+[window] 0x7048000000..0x7400000000 regions=66 occupied=8193 MB of 15232 MB free=7038 MB maxhole=7038 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x12049c000..0x7804000000 regions=73883 occupied=462339 MB of 486971 MB free=24632 MB maxhole=16448 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=1008 MB (peak 1008) internal=1007 MB compressed=0 MB external=77 MB reusable=6 MB (cycle=1)
+[jit-pool] image 0x1208a0000+0xbef5000 (CJSteam-Win64-Shipping.exe) → pool 0x148007000 used=0xbf03000/0x24000000 tramp+0x0
+[copy-verify] CJSteam-Win64-Shipping.exe: OK, 8712 .text pages executable (copy @0x148007000)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x153f00000 used=0xc038000/0x24000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x153f00000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 289)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[x64-data-imp] ml1245 importer pe=0x1208a0000 IAT window 0x1290bf000+0x2158: 1025 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x1208a0000 IAT window 0x1290bf000+0x2158: 1025 slot(s), 0 data import(s) bound
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[jit-pool] image 0x71fe8a0000+0x421000 (libarm64ecfex.dll) → pool 0x15403b000 used=0xc467000/0x24000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x15403b000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x154464000 used=0xc598000/0x24000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x154464000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x154598000 used=0xc660000/0x24000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x154598000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x154660000 used=0xc960000/0x24000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x154660000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000154413B88 log=0000000154412B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 7681 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 7681 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module CJSteam-Win64-Shipping.exe (cjsteam-win64-shipping.exe-88b7936817fa74a8): 1208A0000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71FE220000
+D 24 Load module winemetal.dll (winemetal.dll-5dde309614d342ae): 71FE1F0000
+D 24 Load module GDI32.dll (gdi32.dll-c5970f8a59a953f3): 71FE100000
+D 24 Load module user32.dll (user32.dll-7d4349728057d260): 71FDEE0000
+[x64-data-imp] ml1245 importer pe=0x1208a0000 IAT window 0x1290c1000+0x158: 36 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x1208a0000 IAT window 0x1290c1000+0x158: 36 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x1208a0000 IAT window 0x1290bf000+0x1000: 501 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x1208a0000 IAT window 0x1290bf000+0x1000: 501 slot(s), 0 data import(s) bound
+[copy-verify] winmm.dll: OK, 9 .text pages executable (copy @0x155634000)
+[copy-verify] msacm32.dll: OK, 4 .text pages executable (copy @0x155758000)
+[copy-verify] shell32.dll: OK, 34 .text pages executable (copy @0x1557ec000)
+[copy-verify] shlwapi.dll: OK, 8 .text pages executable (copy @0x156170000)
+[copy-verify] jsproxy.dll: OK, 1 .text pages executable (copy @0x156c40000)
+[x64-data-imp] ml1245 importer pe=0x1208a0000 IAT window 0x1290bf000+0x1000: 501 slot(s), 5 data import(s) bound
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[unixlib] opengl32 (GL-absent stub table) (module 0x71fbf10000) -> 64-bit table (0x106beb0b0)
+[bigres] tid=0024 #1 size=0x20010000 (512 MB) type=0x102000 prot=0x1 hint=0x0 peb=0x71ffff0000 total=512 MB
+[xp-names] m3578991 "wine-x18-exc"
+[xp] 21:32:14.757 +0.62 dt=321 cpu=330 (thr 328) P=330 E=1 run=342 pgw=7.8 GHz P=3.74 E=1.61 Minst=6111 IPC=4.95 mJ=1351 pin=85 rdKB=1792 fpMB=1117
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x16affc000 size=0x1000000 -> free-list rev=ml438
+[xp] 21:32:15.075 +0.94 dt=318 cpu=320 (thr 320) P=319 E=0 run=321 pgw=0.0 GHz P=3.75 E=1.73 Minst=4235 IPC=3.53 mJ=1217 pin=0 rdKB=0 fpMB=1236
+E 24 [iOS-xrem] via=section tracker=0x154409fd8 0x7027880000-0x7027881000
+E 24 [iOS-xrem] via=section tracker=0x154409fd8 0x7027880000-0x7027881000
+E 24 [iOS-xrem] via=section tracker=0x154409fd8 0x7027880000-0x7027881000
+E 24 [iOS-xrem] via=section tracker=0x154409fd8 0x7027880000-0x7027881000
+E 24 [iOS-xrem] via=section tracker=0x154409fd8 0x7027880000-0x7027881000
+E 24 [iOS-xrem] via=section tracker=0x154409fd8 0x7027980000-0x7027990000
+[xp] 21:32:15.397 +1.26 dt=322 cpu=348 (thr 348) P=347 E=1 run=353 pgw=3.8 GHz P=3.72 E=1.80 Minst=5022 IPC=3.88 mJ=1345 pin=6 rdKB=6004 fpMB=1265
+[xp] 21:32:15.722 +1.59 dt=325 cpu=548 (thr 335) P=480 E=68 run=561 pgw=0.5 GHz P=3.53 E=2.05 Minst=6949 IPC=3.79 mJ=1592 pin=0 rdKB=4624 fpMB=1435
+[xp] 21:32:16.028 +1.89 dt=306 cpu=302 (thr 300) P=301 E=1 run=299 pgw=1.3 GHz P=3.64 E=1.52 Minst=5513 IPC=5.04 mJ=1212 pin=3 rdKB=5264 fpMB=1460
+[footprint] rev=ml358 phys=1466 MB (peak 1466) internal=1464 MB compressed=0 MB external=120 MB reusable=6 MB (cycle=2)
+[xp] 21:32:16.340 +2.21 dt=312 cpu=421 (thr 421) P=420 E=1 run=431 pgw=0.0 GHz P=3.43 E=1.58 Minst=7090 IPC=4.91 mJ=1439 pin=0 rdKB=36 fpMB=1466
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=6a030000:01000000 -> 0 hAdapter=0x40000000
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000000 -> 0
+[vkmt] tid=0024 OpenAdapterFromLuid luid=6a030000:01000000 -> 0 hAdapter=0x40000040
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "[madeira-d3d12] D3D12CreateDevice(adapter=0000007025458470, feature level 0xb000, create)."
+[madeira-d3d12] D3D12CreateDevice(adapter=0000007025458470, feature level 0xb000, create)
+[madeira-d3d12] D3D12CreateDevice(adapter=0000007025458470, feature level 0xb000, create)
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000040 -> 0
+[image-reload] unmapped image 0x71faf20000+0xc0000: 1 pool copy marked
+D 24 Add image SMC interval: 71FAC01000 - 71FADCE000
+D 24 Add image SMC interval: 71FADCE000 - 71FAEC0000
+D 24 Add image SMC interval: 71FAC01000 - 71FADCE000
+D 24 Add image SMC interval: 71FADCE000 - 71FAEC0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[footprint] rev=ml358 phys=1605 MB (peak 1605) internal=1603 MB compressed=0 MB external=122 MB reusable=6 MB (cycle=3)
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #1 hwnd=0x10028 class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #2 hwnd=0x10028 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #2 hwnd=0x10028 class='OleMainThreadWndClass' text="" rev=ml853
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"C:\\windows\\system32\\gameux.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:ole:apartment_add_dll couldn't load in-process dll L"C:\\windows\\system32\\gameux.dll"
+[win-pos] #3 hwnd=0x20028 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #3 hwnd=0x20028 class='Static' text="" rev=ml853
+[win-pos] #4 hwnd=0x20028 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #4 hwnd=0x20028 class='Static' text="SplashScreenGuard" rev=ml853
+[win-pos] #5 hwnd=0x20028 after=0x0 flags=0000181f vis={0,0,132,38} surface=0x0 rev=ml505 style=14c00000 visible=0 parent=0x10022
+[win-name] #5 hwnd=0x20028 class='Static' text="SplashScreenGuard" rev=ml853
+[win-pos] #6 hwnd=0x1003c after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #6 hwnd=0x1003c class='OleMainThreadWndClass' text="" rev=ml853
+[win-name] #7 hwnd=0x1003c class='OleMainThreadWndClass' text="" rev=ml853
+[free-delay] #1 release of 0x703d9a0000+0x150000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x703daf0000+0x150000 held for 2000 ms (2 in flight)
+[blit] #1 rop=cc0020  SRC phys=0,0 896x504 vis={0,0,896,504}  DST phys=0,0 896x504 vis={0,0,896,504} rev=ml506
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"C:\\windows\\system32\\explorerframe.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:ole:apartment_add_dll couldn't load in-process dll L"C:\\windows\\system32\\explorerframe.dll"
+[launch-view] dismissed reason=surface logs=0
+[vkmt] tid=0024 OpenAdapterFromLuid luid=6a030000:01000000 -> 0 hAdapter=0x40000080
+[madeira-d3d12] D3D12CreateDevice(adapter=000000702E9E2FE0, feature level 0xc000, create)
+[madeira-d3d12] D3D12CreateDevice(adapter=000000702E9E2FE0, feature level 0xc000, create)
+[madeira-d3d12] command queue: type 0
+[madeira-d3d12] command queue: type 0
+[madeira-d3d12] command queue: type 3
+[madeira-d3d12] command queue: type 3
+[madeira-d3d12] command queue: type 2
+[madeira-d3d12] command queue: type 2
+[madeira-d3d12] ml1057 live GPU backing (estimated) total=137MB: tex-RT=1MB/2 (peak 1) tex-DS=0MB/0 (peak 0) tex-UAV=0MB/1 (peak 0) tex-sampled=0MB/35 (peak 0) tex-MSAA=0MB/0 (peak 0) buf-private=64MB/2 (peak 64) buf-shared=72MB/5 (peak 72)
+[madeira-d3d12] ml1057 live GPU backing (estimated) total=137MB: tex-RT=1MB/2 (peak 1) tex-DS=0MB/0 (peak 0) tex-UAV=0MB/1 (peak 0) tex-sampled=0MB/35 (peak 0) tex-MSAA=0MB/0 (peak 0) buf-private=64MB/2 (peak 64) buf-shared=72MB/5 (peak 72)
+[madeira-d3d12] ml1060 shader libraries created: 0, 0 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] ml1060 shader libraries created: 0, 0 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] metal-gap: Metal 288 MB = standalone textures 3 (1 MB as Metal sizes them, 1 MB estimated) + texture heaps 64 MB + application heaps 64 MB + buffers 136 MB + argument ring chunks 0 (0 MB) + the rest 23 MB; frees waiting for the GPU: 0
+[madeira-d3d12] metal-gap: Metal 288 MB = standalone textures 3 (1 MB as Metal sizes them, 1 MB estimated) + texture heaps 64 MB + application heaps 64 MB + buffers 136 MB + argument ring chunks 0 (0 MB) + the rest 23 MB; frees waiting for the GPU: 0
+[x64-data-imp] ml1245 importer pe=0x71f89e0000 IAT window 0x71f8a1a000+0x380: 100 slot(s), 3 data import(s) bound
+[win-name] #29 hwnd=0x10058 class='UnrealWindow' text="Samson - A Tyndalston Story  " rev=ml853
+[win-pos] #30 hwnd=0x10058 after=0x0 flags=80000014 vis={0,0,1424,656} surface=0x1343f2400 rev=ml505 style=94000000 visible=1 parent=0x10020
+[win-name] #30 hwnd=0x10058 class='UnrealWindow' text="Samson - A Tyndalston Story  " rev=ml853
+[hwinput] keyboard focus: program (program cursor)
+[madeira-d3d12] command queue: type 0
+[madeira-d3d12] command queue: type 0
+[winios] game window hwnd=0x10058 presents through Metal; its GDI surface is not drawn
+[swap-diag] #1 layer 0x134264a80: drawable 800x600 format 80 -> 1424x656 format 90, set on the iOS main thread (dispatch_sync) ...
+[swap-diag] #1 layer 0x134264a80: drawable 800x600 format 80 -> 1424x656 format 90, set on the iOS main thread (dispatch_sync) ...
+[vkmt] tid=0024 OpenAdapterFromLuid luid=6a030000:01000000 -> 0 hAdapter=0x400000c0
+[vkmt] tid=0024 CloseAdapter hAdapter=0x400000c0 -> 0
+[madeira-d3d12] command queue: type 2
+[madeira-d3d12] command queue: type 2
+[madeira-d3d12] tex-defer = 1: a released texture is kept until two more command buffers have completed (build 666)
+[madeira-d3d12] tex-defer = 1: a released texture is kept until two more command buffers have completed (build 666)
+[swap-diag] #1 layer 0x134264a80: drawable 1424x656 format 90 -> 1424x656 format 90, set on the iOS main thread (dispatch_sync) ...
+[swap-diag] #1 layer 0x134264a80: drawable 1424x656 format 90 -> 1424x656 format 90, set on the iOS main thread (dispatch_sync) ...
+[win-pos] #31 hwnd=0x2004c after=0x0 flags=000018bf vis={264,76,1160,580} surface=0x10661a448 rev=ml505 style=84000000 visible=0 parent=0x10020
+[win-name] #31 hwnd=0x2004c class='SplashScreenClass' text="" rev=ml853
+E 98 [thr-term] rev=ml435 deinit #1 tid=0x98
+[free-delay] #3 release of 0x703d7e0000+0x1b9000 held for 2000 ms (3 in flight)
+E 70 [thr-term] rev=ml435 deinit #2 tid=0x70
+[madeira-d3d12] shader cache: 0 hits, 1 misses, 1 stored
+[madeira-d3d12] shader cache: 0 hits, 1 misses, 1 stored
+[bg-qos] the game is process 0020 (presenting thread 0084); socialclubhelper.exe;launcher.exe;rockstarservice.exe;dockhost.exe run at utility QoS once it has presented for 60 s (MADEIRA_BG_QOS_PROCS, MADEIRA_BG_QOS_DELAY_S)
+E 9C [thr-term] rev=ml435 deinit #3 tid=0x9c
+[21:32:19.435] [INFO] Game is presenting (#1, splash) — early detach in 20s
+[free-delay] #4 release of 0x7053f60000+0x800000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x70547f0000+0xfd0000 held for 2000 ms (5 in flight)
+[footprint] rev=ml358 phys=2447 MB (peak 2447) internal=2070 MB compressed=40 MB external=145 MB reusable=1 MB (cycle=4)
+[free-delay] #6 release of 0x7027180000+0x10a000 held for 2000 ms (4 in flight)
+[free-delay] #7 release of 0x7028040000+0x4fd000 held for 2000 ms (5 in flight)
+[free-delay] #8 release of 0x7032790000+0x72a000 held for 2000 ms (6 in flight)
+[footprint] rev=ml1060 fast phys=2446 MB compressed=72 MB internal=2066 MB
+[footprint] rev=ml1060 fast phys=2514 MB compressed=173 MB internal=2033 MB
+[madeira-d3d12] shader cache: 353 hits, 647 misses, 647 stored
+[madeira-d3d12] shader cache: 353 hits, 647 misses, 647 stored
+[xp-api-top] 21:32:21.297 4096 samples: kernelbase.dll+0x6d470=2620901/s ntdll.dll+0x67dcc=1171845/s ucrtbase.dll+0x7fbd0=1037440/s ucrtbase.dll+0x61610=999638/s ntdll.dll+0x6784c=604823/s ntdll.dll+0x6886c=554421/s ntdll.dll+0x680ec=518720/s ucrtbase.dll+0x7f56c=411616/s ntdll.dll+0x68788=151206/s ucrtbase.dll+0x75118=140705/s ntdll.dll+0x68bc8=111304/s ucrtbase.dll+0x62e08=77703/s ucrtbase.dll+0x627fc=67203/s ucrtbase.dll+0x8123c=58802/s ucrtbase.dll+0x750b4=56702/s ucrtbase.dll+0x7c5d0=4200/s d3d12.dll+0x6a7f0=2100/s kernelbase.dll+0x40124=2100/s kernelbase.dll+0x69424=2100/s ucrtbase.dll+0x7f298=2100/s ucrtbase.dll+0x81210=2100/s ntdll.dll+0x67d10=2100/s ntdll.dll+0x71aac=2100/s
+[madeira-d3d12] shader cache: 791 hits, 1209 misses, 1209 stored
+[madeira-d3d12] shader cache: 791 hits, 1209 misses, 1209 stored
+[footprint] rev=ml358 phys=2496 MB (peak 2496) internal=1925 MB compressed=264 MB external=147 MB reusable=1 MB (cycle=5)
+[xp-api-top] 21:32:22.754 4096 samples: kernelbase.dll+0x6d470=851523/s ucrtbase.dll+0x75118=568346/s ntdll.dll+0x6784c=416123/s ntdll.dll+0x67dcc=407481/s ucrtbase.dll+0x61610=200749/s ucrtbase.dll+0x7fbd0=100375/s ucrtbase.dll+0x627fc=39219/s ucrtbase.dll+0x8123c=26589/s ntdll.dll+0x6886c=25925/s ntdll.dll+0x680ec=25260/s ucrtbase.dll+0x750b4=17948/s ntdll.dll+0x68bc8=15289/s ntdll.dll+0x68788=14624/s ucrtbase.dll+0x62e08=3988/s d3d12.dll+0x53ab8=3324/s ntdll.dll+0x71aac=3324/s kernelbase.dll+0x22b7c=1329/s kernelbase.dll+0x69424=665/s ucrtbase.dll+0x7f56c=665/s
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"xaudio2_9redist.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+E CC [thr-term] rev=ml435 deinit #4 tid=0xcc
+[win-pos] #32 hwnd=0x2003e after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #32 hwnd=0x2003e class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #33 hwnd=0x2003e after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #33 hwnd=0x2003e class='OleMainThreadWndClass' text="" rev=ml853
+[jit-pool] image 0x71f5c00000+0x3b000 (AkConvolutionReverb.dll) → pool 0x15c5e6000 used=0x14626000/0x24000000 tramp+0x0
+D D8 Load module AkConvolutionReverb.dll (akconvolutionreverb.dll-e8defbb35806961d): 71F5C00000
+[jit-pool] image 0x71f5bd0000+0x2c000 (AkStereoDelay.dll) → pool 0x15c625000 used=0x14655000/0x24000000 tramp+0x0
+D D8 Load module AkStereoDelay.dll (akstereodelay.dll-fabf663e64a463a5): 71F5BD0000
+[jit-pool] image 0x71f5b70000+0x60000 (AkReflect.dll) → pool 0x15c655000 used=0x146b9000/0x24000000 tramp+0x0
+D D8 Load module AkReflect.dll (akreflect.dll-957575e8a57fd1f7): 71F5B70000
+[jit-pool] image 0x71f5b20000+0x42000 (MasteringSuite.dll) → pool 0x15c6b8000 used=0x146fc000/0x24000000 tramp+0x0
+D D8 Load module MasteringSuite.dll (masteringsuite.dll-89a8972254f78faa): 71F5B20000
+[jit-pool] image 0x71f5ad0000+0x41000 (CrankcaseAudioREVModelPlayer.dll) → pool 0x15c6fe000 used=0x14746000/0x24000000 tramp+0x0
+[copy-verify] CrankcaseAudioREVModelPlayer.dll: OK, 8 .text pages executable (copy @0x15c6fe000)
+D D8 Load module CrankcaseAudioREVModelPlayer.dll (crankcaseaudiorevmodelplayer.dll-4860699fa75d70e0): 71F5AD0000
+[footprint] rev=ml1060 fast phys=2648 MB compressed=385 MB internal=1956 MB
+[madeira-d3d12] shader cache: 1421 hits, 1579 misses, 1579 stored
+[madeira-d3d12] shader cache: 1421 hits, 1579 misses, 1579 stored
+[footprint] rev=ml1060 fast phys=2888 MB compressed=373 MB internal=2088 MB
+[footprint] rev=ml1060 fast phys=2932 MB compressed=360 MB internal=2146 MB
+[footprint] rev=ml1060 fast phys=2952 MB compressed=343 MB internal=2183 MB
+[madeira-d3d12] ml1060 shader libraries created: 1413, 20 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] metal-gap: Metal 445 MB = standalone textures 13 (64 MB as Metal sizes them, 61 MB estimated) + texture heaps 64 MB + application heaps 128 MB + buffers 152 MB + argument ring chunks 9 (0 MB) + the rest 35 MB; frees waiting for the GPU: 0
+[madeira-d3d12] metal-gap: Metal 445 MB = standalone textures 13 (64 MB as Metal sizes them, 61 MB estimated) + texture heaps 64 MB + application heaps 128 MB + buffers 152 MB + argument ring chunks 9 (0 MB) + the rest 35 MB; frees waiting for the GPU: 0
+[xp-api-top] 21:32:24.140 4096 samples: ntdll.dll+0x71aac=2312928/s kernelbase.dll+0x6d470=26665/s ntdll.dll+0x68788=8116/s ntdll.dll+0x6784c=4058/s kernelbase.dll+0x690f4=3478/s ntdll.dll+0x67dcc=3478/s ntdll.dll+0x6886c=3478/s kernelbase.dll+0x69470=2898/s ntdll.dll+0x68bc8=2898/s ntdll.dll+0x680ec=2319/s ucrtbase.dll+0x61610=1159/s d3d12.dll+0x60290=580/s d3d12.dll+0x61bd0=580/s d3d12.dll+0x66730=580/s ucrtbase.dll+0x627fc=580/s ucrtbase.dll+0x62e08=580/s
+[footprint] rev=ml358 phys=2980 MB (peak 2980) internal=2216 MB compressed=339 MB external=151 MB reusable=1 MB (cycle=6)
+[madeira-d3d12] shader cache: 1421 hits, 2579 misses, 2579 stored
+[madeira-d3d12] shader cache: 1421 hits, 2579 misses, 2579 stored
+[xp-api-top] 21:32:25.701 4096 samples: ucrtbase.dll+0x61610=1306289/s kernelbase.dll+0x6d470=569350/s ntdll.dll+0x6784c=250634/s ntdll.dll+0x67dcc=244649/s ucrtbase.dll+0x62e08=112972/s ntdll.dll+0x71aac=107735/s kernel32.dll+0x26678=95016/s ucrtbase.dll+0x627fc=81550/s kernelbase.dll+0x69424=29178/s d3d12.dll+0x66730=27682/s kernelbase.dll+0x68a34=24689/s d3d12.dll+0x55788=20200/s dxgi.dll+0x2234=13467/s ntdll.dll+0x68788=12719/s d3d12.dll+0x4f840=11222/s ntdll.dll+0x68bc8=11222/s kernelbase.dll+0x6d4c0=9726/s ntdll.dll+0x680ec=9726/s ntdll.dll+0x6886c=8230/s d3d12.dll+0x4fd10=7482/s kernelbase.dll+0x69470=6733/s d3d12.dll+0x53ab8=5985/s d3d12.dll+0x619c8=5985/s ntdll.dll+0x68e28=5985/s d3d12.dll+0x6330c=5237/s d3d12.dll+0x64c68=5237/s d3d12.dll+0x4f9d8=4489/s d3d12.dll+0x5f004=4489/s
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+[xp-api-top] 21:32:26.945 2780 samples: ucrtbase.dll+0x61610=31251/s kernelbase.dll+0x6d470=30440/s ntdll.dll+0x67dcc=13598/s ntdll.dll+0x6784c=13121/s ntdll.dll+0x71aac=5916/s kernel32.dll+0x26678=4771/s d3d12.dll+0x65e30=3721/s kernelbase.dll+0x69fec=3674/s d3d12.dll+0x619bc=3388/s ucrtbase.dll+0x627fc=2672/s ucrtbase.dll+0x62e08=2338/s kernelbase.dll+0x69424=1956/s ntdll.dll+0x68bc8=1765/s kernelbase.dll+0x68a34=1622/s ntdll.dll+0x68788=1384/s ntdll.dll+0x680ec=1336/s d3d12.dll+0x6517c=1193/s d3d12.dll+0x53ab8=954/s ntdll.dll+0x6886c=859/s d3d12.dll+0x6330c=668/s ucrtbase.dll+0x801d0=668/s d3d12.dll+0x619c8=620/s d3d12.dll+0x66730=573/s d3d12.dll+0x64c68=477/s user32.dll+0x4b324=382/s d3d12.dll+0x585e8=239/s d3d12.dll+0x6131c=239/s dxgi.dll+0x2234=191/s
+[xp-api-top] 21:32:28.204 1774 samples: kernelbase.dll+0x6d470=25423/s ntdll.dll+0x67dcc=9864/s ntdll.dll+0x6784c=9457/s ntdll.dll+0x668d4=7678/s ucrtbase.dll+0x61610=4983/s d3d12.dll+0x619bc=3864/s kernelbase.dll+0x69fec=3661/s kernel32.dll+0x26678=3559/s d3d12.dll+0x65e30=3458/s ntdll.dll+0x71aac=3203/s d3d12.dll+0x6517c=1881/s ntdll.dll+0x68bc8=1525/s kernelbase.dll+0x69424=1475/s kernelbase.dll+0x68a34=1271/s ntdll.dll+0x68788=1220/s ntdll.dll+0x680ec=1068/s ucrtbase.dll+0x627fc=864/s ucrtbase.dll+0x801d0=661/s ntdll.dll+0x6886c=661/s d3d12.dll+0x53ab8=610/s d3d12.dll+0x60ea8=508/s user32.dll+0x4b324=458/s d3d12.dll+0x585e8=407/s d3d12.dll+0x64c68=407/s ucrtbase.dll+0x62e08=356/s d3d12.dll+0x6131c=305/s d3d12.dll+0x619c8=305/s d3d12.dll+0x61ca0=254/s
+[madeira-d3d12] shader cache: 1424 hits, 4576 misses, 4575 stored
+[madeira-d3d12] shader cache: 1424 hits, 4576 misses, 4575 stored
+[madeira-d3d12] shader cache: 1424 hits, 4576 misses, 4576 stored
+[madeira-d3d12] shader cache: 1424 hits, 4576 misses, 4576 stored
+[madeira-d3d12] metal-gap: Metal 692 MB = standalone textures 16 (74 MB as Metal sizes them, 71 MB estimated) + texture heaps 64 MB + application heaps 128 MB + buffers 348 MB + argument ring chunks 157 (9 MB) + the rest 67 MB; frees waiting for the GPU: 4
+[madeira-d3d12] metal-gap: Metal 692 MB = standalone textures 16 (74 MB as Metal sizes them, 71 MB estimated) + texture heaps 64 MB + application heaps 128 MB + buffers 348 MB + argument ring chunks 157 (9 MB) + the rest 67 MB; frees waiting for the GPU: 4
+[madeira-d3d12] shader cache: 1489 hits, 5511 misses, 5511 stored
+[madeira-d3d12] shader cache: 1489 hits, 5511 misses, 5511 stored
+[ios_audio] ml1230 pacing stream=0x1359ea900 lead 60 ms: client wrote 9.98 s of audio in 10.01 s (99.7%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[madeira-d3d12] shader cache: 1986 hits, 6014 misses, 6014 stored
+[madeira-d3d12] shader cache: 1986 hits, 6014 misses, 6014 stored
+[thread-sample] ml876 b0 "" teb=0x0 cpu=15% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ce9a230 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16cfaa290 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16d152ac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16d7549e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "PSOPrecompilePool #1" teb=0x70595b0000 cpu=97% RUN pc=libsystem_platform.dylib`_platform_memchr+0x4c lr=libmetalirconverter.dylib`_ZL20sanitizeFunctionNameN4llvm9StringRefE+0x24 sp=0x133b06d00 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "PSOPrecompilePool #3" teb=0x7059590000 cpu=97% RUN pc=libsystem_platform.dylib`_platform_memcmp+0x0 lr=libmetalirconverter.dylib`_ZN4llvm3ARM9parseArchENS_9StringRefE+0x5c sp=0x13b207730 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b2 "RHIThread" teb=0x71ffe60000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0x12030e840 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x153f5b1c8 user-sp=0x704c54fd40 user-cand=[ CJSteam-Win64-Shipping.exe+0x1411df0 CJSteam-Win64-Shipping.exe+0x15a332f CJSteam-Win64-Shipping.exe+0x1411df0 CJSteam-Win64-Shipping.exe+0x13b185d CJSteam-Win64-Shipping.exe+0x328db7b CJSteam-Win64-Shipping.exe+0x15a8966 ]
+[thread-sample] ml876 b2 "RenderThread 0" teb=0x71ffe50000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x131a8f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ CJSteam-Win64-Shipping.exe+0xb0d6e00 CJSteam-Win64-Shipping.exe+0xb0d6e00 kernel32.dll+0x1350c ]
+[thread-sample] ml876 modmap peb=0x71ffff0000 modules=79 first=CJSteam-Win64-Shipping.exe@0x1208a0000
+[thread-sample] ml876 b3 "GameThread" teb=0x71fffe0000 cpu=1% RUN pc=libsystem_kernel.dylib`swtch_pri+0x8 lr=libsystem_pthread.dylib`cthread_yield+0x24 sp=0x12c99f9e0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ]
+[thread-sample] ml876 b3 "RHIThread" teb=0x71ffe60000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0x12030e840 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x153f5b1c8 user-sp=0x704c54fd40 user-cand=[ CJSteam-Win64-Shipping.exe+0x1411df0 CJSteam-Win64-Shipping.exe+0x15a332f CJSteam-Win64-Shipping.exe+0x1411df0 CJSteam-Win64-Shipping.exe+0x13b185d CJSteam-Win64-Shipping.exe+0x328db7b CJSteam-Win64-Shipping.exe+0x15a8966 ]
+[thread-sample] ml876 b3 "RenderThread 0" teb=0x71ffe50000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x131a8f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ CJSteam-Win64-Shipping.exe+0xb0d6e00 CJSteam-Win64-Shipping.exe+0xb0d6e00 kernel32.dll+0x1350c ]
+[thread-sample] ml876 b3 "RTHeartBeat 0" teb=0x71ffe40000 cpu=0% RUN pc=libsystem_kernel.dylib`swtch_pri+0x8 lr=libsystem_pthread.dylib`cthread_yield+0x24 sp=0x131c8fa50 NATIVE (unresolved: hostPC outside block) sp-cand=[ CJSteam-Win64-Shipping.exe+0x1411df0 CJSteam-Win64-Shipping.exe+0x15a4cfd CJSteam-Win64-Shipping.exe+0x9001948 CJSteam-Win64-Shipping.exe+0x8cb2618 CJSteam-Win64-Shipping.exe+0x328e3a0 ]
+[thread-sample] ml876 burst done
+[21:32:39.595] [OK] Early detach: game presenting and settled
+[rip-profile] ml981 gen=1 threads=7 samples=1400 buckets=3 span=0x718b976 [0x121dcc018..0x128f5798e] top: 0x128f57980=71% 0x121e17b80=14% 0x121dcc000=14%
+[cpu-split] ml1123 gen=1 running samples=0: x64 JIT 0%, ARM64EC images 0%, native 0%
+[cpu-split] ml1123 image top (PE address/256):
+[cpu-split] ml1123 native top:
+[footprint] rev=ml358 phys=3454 MB (peak 3501) internal=2517 MB compressed=453 MB external=143 MB reusable=54 MB (cycle=14)
+[21:32:41.601] [INFO] Detaching debugger...
+[file-census] r624 27s: case-sensitive=1 full-path-tries=5358 full-path-hits=145 component-lookups=28817 shortcut-hits=18444 misses=10308 scans=10373 entries-scanned=78269 us-in-lookup=3034866 (11% of the window) slowest=4.537 ms ...uments/wine/dosdevices/c:/Program Files/Samson/Engine/Config
+[madeira-d3d12] metal-gap: Metal 956 MB = standalone textures 15 (66 MB as Metal sizes them, 63 MB estimated) + texture heaps 64 MB + application heaps 128 MB + buffers 548 MB + argument ring chunks 795 (49 MB) + the rest 99 MB; frees waiting for the GPU: 8
+[madeira-d3d12] metal-gap: Metal 956 MB = standalone textures 15 (66 MB as Metal sizes them, 63 MB estimated) + texture heaps 64 MB + application heaps 128 MB + buffers 548 MB + argument ring chunks 795 (49 MB) + the rest 99 MB; frees waiting for the GPU: 8
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=53077 dport=53076 nb=0 ret=-1 plen=16 rev=ml478
+[apc-requeue] on (MADEIRA_APC_REQUEUE=0 restores dropping async I/O APCs for busy threads)
+[apc-requeue] #1 async I/O APC status=00000000 for busy thread 004c -> waiting thread 0028
+[dns] madeira-bcd begin #1 "telemetry.liquidswords.net" "443" family=0 flags=0x0 type=1
+[vmode] synthesized CURRENT = 1424x656 @60Hz
+[dns] madeira-bcd end #1 "telemetry.liquidswords.net" = 0 after 212 ms (2 result(s))
+E 124 [thr-term] rev=ml435 deinit #5 tid=0x124
+[srv-conn] owner=32 wsfam=23 ufam=30 lport=53078 dport=443 nb=1 ret=-1 plen=28 rev=ml478
+[srv-conn-done] dport=443 event=|HUP err=61 fd=586 peer=NO path=SYNTHESIZED-or-still-connecting rev=ml576
+[sock-big] send ERROR fd=591 errno=32 rev=ml464
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=53079 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=|HUP err=61 fd=586 peer=NO path=SYNTHESIZED-or-still-connecting rev=ml576
+[sock-big] send ERROR fd=591 errno=32 rev=ml464
+[madeira-d3d12] shader cache: 2646 hits, 6354 misses, 6353 stored
+[madeira-d3d12] shader cache: 2646 hits, 6354 misses, 6353 stored
+[footprint] rev=ml358 phys=3723 MB (peak 3723) internal=2757 MB compressed=443 MB external=144 MB reusable=54 MB (cycle=15)
+[mem-burst] rev=624 +328 MB in 509 ms phys=3754 internal=2790 compressed=442 other=522 | guest commits since the last sample: n=2625, 375 MB, biggest 16 MB tid=006c | swap backed=0 MB | pool head=327 MB tail=144 MB
+[ios_audio] ml1230 pacing stream=0x1359ea900 lead 60 ms: client wrote 10.03 s of audio in 10.01 s (100.2%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.1 ms; clamped 0 samples
+[footprint] rev=ml1060 fast phys=3869 MB compressed=441 MB internal=2847 MB
+[freeze] alive t+30s beats=1 gaps=0 iter=118 gen=1 threads=83 resident=3019MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml1060 fast phys=3940 MB compressed=522 MB internal=2844 MB
+E 7C [iOS-xrem] via=aligned #3520 tracker=0x154409fd8 0x709f600000-0x709f640000
+[footprint] rev=ml358 phys=3948 MB (peak 3948) internal=2738 MB compressed=571 MB external=143 MB reusable=51 MB (cycle=16)
+E F0 [thr-term] rev=ml435 deinit #6 tid=0xf0
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (754,382) hit win=00010058 thread=0x1357b2a00
+E 3C [iOS-xrem] via=aligned #3584 tracker=0x154409fd8 0x70a7170000-0x70a72c4000
+E 3C [iOS-xrem] via=aligned #3648 tracker=0x154409fd8 0x7078920000-0x7078971000
+[jit-pool] bump-probe off=0x14744000 size=0x94000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x71f5500000+0x90000 (xinput1_4.dll) → pool 0x15c744000 used=0x147d8000/0x24000000 tramp+0x4000
+D 24 Load module XINPUT1_4.dll (xinput1_4.dll-a6149d377931f54f): 71F5500000
+[win-pos] #34 hwnd=0x20038 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #34 hwnd=0x20038 class='__wine_xinput_devnotify' text="" rev=ml853
+[win-pos] #35 hwnd=0x20038 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #35 hwnd=0x20038 class='__wine_xinput_devnotify' text="" rev=ml853
+014c:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=014c status=00000001 caller=00000001545BE474
+E 14C [thr-term] rev=ml435 deinit #7 tid=0x14c
+E A0 [iOS-xrem] via=aligned #3712 tracker=0x154409fd8 0x70a81c0000-0x70a81f0000
+[footprint] rev=ml1060 fast phys=4079 MB compressed=645 MB internal=2800 MB
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] VS(gs): converted library has no function 'VoxelizeVS'
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] geometry pipeline: conversion incomplete (vs 0, gs 'VoxelizeGS', stage-in 1, max prims 7); the geometry shader is DROPPED for this pipeline
+[madeira-d3d12] ml1060 shader libraries created: 5873, 106 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] ml1060 shader libraries created: 5873, 106 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[xp-api-top] 21:32:46.581 4096 samples: ucrtbase.dll+0x61610=129109/s kernelbase.dll+0x6d470=66316/s ntdll.dll+0x67dcc=20906/s ntdll.dll+0x6784c=18072/s ntdll.dll+0x71aac=13401/s ucrtbase.dll+0x62e08=13095/s kernel32.dll+0x26678=11104/s ucrtbase.dll+0x627fc=8423/s d3d12.dll+0x66730=3293/s kernelbase.dll+0x69424=3293/s kernelbase.dll+0x68a34=3063/s ntdll.dll+0x68bc8=2297/s ucrtbase.dll+0x75118=1455/s ntdll.dll+0x68788=1455/s d3d12.dll+0x55788=1378/s d3d12.dll+0x4f840=1225/s user32.dll+0x4b324=996/s kernelbase.dll+0x6d4c0=996/s kernelbase.dll+0x69470=842/s d3d12.dll+0x60290=689/s dxgi.dll+0x2234=613/s d3d12.dll+0x4f9d8=613/s kernel32.dll+0x23e2c=536/s ucrtbase.dll+0x8518c=459/s d3d12.dll+0x585e8=383/s d3d12.dll+0x5f004=383/s d3d12.dll+0x64c68=383/s d3d12.dll+0x5f290=306/s
+[footprint] rev=ml358 phys=4062 MB (peak 4062) internal=2786 MB compressed=645 MB external=140 MB reusable=47 MB (cycle=17)
+[madeira-d3d12] ml1057 live GPU backing (estimated) total=418MB: tex-RT=65MB/15 (peak 78) tex-DS=0MB/0 (peak 0) tex-UAV=0MB/1 (peak 0) tex-sampled=65MB/259 (peak 65) tex-MSAA=0MB/0 (peak 0) buf-private=64MB/2 (peak 109) buf-shared=224MB/16 (peak 484)
+[madeira-d3d12] ml1060 shader libraries created: 5873, 106 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] ml1060 shader libraries created: 5873, 106 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] metal-gap: Metal 892 MB = standalone textures 17 (133 MB as Metal sizes them, 128 MB estimated) + texture heaps 64 MB + application heaps 320 MB + buffers 288 MB + argument ring chunks 795 (49 MB) + the rest 36 MB; frees waiting for the GPU: 0
+[madeira-d3d12] metal-gap: Metal 892 MB = standalone textures 17 (133 MB as Metal sizes them, 128 MB estimated) + texture heaps 64 MB + application heaps 320 MB + buffers 288 MB + argument ring chunks 795 (49 MB) + the rest 36 MB; frees waiting for the GPU: 0
+[xp-api-top] 21:32:47.609 4096 samples: ucrtbase.dll+0x61610=130889/s kernelbase.dll+0x6d470=68063/s ntdll.dll+0x67dcc=18894/s ntdll.dll+0x6784c=17224/s ntdll.dll+0x71aac=14037/s ucrtbase.dll+0x62e08=11609/s kernel32.dll+0x26678=10471/s ucrtbase.dll+0x627fc=9181/s d3d12.dll+0x66730=2959/s ntdll.dll+0x68788=2959/s kernelbase.dll+0x68a34=2580/s kernelbase.dll+0x69424=2352/s ntdll.dll+0x68bc8=1821/s kernelbase.dll+0x6d4c0=1442/s d3d12.dll+0x55788=1290/s user32.dll+0x4b324=1062/s d3d12.dll+0x6330c=911/s d3d12.dll+0x4f840=759/s dxgi.dll+0x2234=683/s d3d12.dll+0x64c68=683/s kernelbase.dll+0x69470=683/s ucrtbase.dll+0x8518c=531/s ntdll.dll+0x68e28=455/s d3d12.dll+0x60290=379/s d3d12.dll+0x603f0=379/s d3d12.dll+0x666c4=379/s kernel32.dll+0x23e2c=379/s ntdll.dll+0x71d04=379/s
+[footprint] rev=ml358 phys=3970 MB (peak 4062) internal=2696 MB compressed=643 MB external=140 MB reusable=47 MB (cycle=18)
+[xp-api-top] 21:32:48.713 4096 samples: ucrtbase.dll+0x61610=134394/s kernelbase.dll+0x6d470=66744/s ntdll.dll+0x6784c=19178/s ntdll.dll+0x67dcc=18876/s ntdll.dll+0x71aac=14043/s ucrtbase.dll+0x62e08=11778/s kernel32.dll+0x26678=10193/s ucrtbase.dll+0x627fc=7928/s kernelbase.dll+0x68a34=3247/s d3d12.dll+0x66730=2718/s kernelbase.dll+0x69424=1812/s ntdll.dll+0x68788=1661/s ntdll.dll+0x68bc8=1586/s kernelbase.dll+0x6d4c0=1057/s d3d12.dll+0x55788=906/s user32.dll+0x4b324=906/s d3d12.dll+0x64c68=755/s ucrtbase.dll+0x8518c=680/s d3d12.dll+0x5f004=529/s d3d12.dll+0x5fdc0=529/s kernelbase.dll+0x68958=453/s kernelbase.dll+0x69470=453/s d3d12.dll+0x4f840=378/s d3d12.dll+0x6330c=378/s mmdevapi.dll+0x135e4=378/s win32u.dll+0x111bc=378/s ntdll.dll+0x68e28=378/s dxgi.dll+0x2234=302/s
+[xp-api-top] 21:32:49.858 4096 samples: ucrtbase.dll+0x61610=130349/s kernelbase.dll+0x6d470=74951/s ntdll.dll+0x67dcc=19791/s ntdll.dll+0x6784c=18837/s ucrtbase.dll+0x62e08=13909/s ntdll.dll+0x71aac=12796/s ucrtbase.dll+0x627fc=10809/s kernel32.dll+0x26678=10491/s d3d12.dll+0x66730=3577/s kernelbase.dll+0x68a34=2702/s kernelbase.dll+0x69424=2702/s ntdll.dll+0x68788=1749/s d3d12.dll+0x4f840=1510/s kernelbase.dll+0x6d4c0=1510/s d3d12.dll+0x55788=1431/s user32.dll+0x4b324=1431/s ntdll.dll+0x68bc8=1033/s ucrtbase.dll+0x8518c=874/s d3d12.dll+0x603f0=795/s d3d12.dll+0x64c68=795/s d3d12.dll+0x6330c=715/s kernelbase.dll+0x69470=636/s d3d12.dll+0x4f9d8=556/s d3d12.dll+0x5f004=556/s d3d12.dll+0x504f4=477/s dxgi.dll+0x2234=397/s d3d12.dll+0x6131c=397/s d3d12.dll+0x666a8=397/s
+[footprint] rev=ml358 phys=3972 MB (peak 4062) internal=2691 MB compressed=643 MB external=140 MB reusable=48 MB (cycle=19)
+[xp] 21:32:50.939 +36.81 dt=277 cpu=235 (thr 236) P=106 E=130 run=473 pgw=2.8 GHz P=1.99 E=1.82 Minst=569 IPC=1.27 mJ=70 pin=28 rdKB=620 fpMB=3972 | pres 16/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 194.3 cmt 1.4) pool=0.0 caller-ecl 88/5.8
+[xp-api-top] 21:32:50.939 4096 samples: ucrtbase.dll+0x61610=138960/s kernelbase.dll+0x6d470=76371/s ntdll.dll+0x6784c=19934/s ntdll.dll+0x67dcc=19113/s ntdll.dll+0x71aac=14273/s ucrtbase.dll+0x62e08=12961/s ucrtbase.dll+0x627fc=11402/s kernel32.dll+0x26678=10336/s d3d12.dll+0x66730=3937/s kernelbase.dll+0x68a34=3281/s ntdll.dll+0x68788=2543/s kernelbase.dll+0x69424=2133/s ntdll.dll+0x68bc8=1395/s d3d12.dll+0x55788=1312/s kernelbase.dll+0x69470=1148/s kernelbase.dll+0x6d4c0=1148/s dxgi.dll+0x2234=902/s d3d12.dll+0x4f840=902/s d3d12.dll+0x603f0=902/s d3d12.dll+0x64c68=902/s user32.dll+0x4b324=656/s d3d12.dll+0x4fd10=574/s ntdll.dll+0x68e28=574/s d3d12.dll+0x60290=492/s kernelbase.dll+0x68958=410/s kernel32.dll+0x23e2c=410/s ucrtbase.dll+0x801d0=410/s ucrtbase.dll+0x8518c=410/s
+[xp] 21:32:51.217 +37.08 dt=278 cpu=254 (thr 253) P=110 E=144 run=491 pgw=0.0 GHz P=1.99 E=2.08 Minst=645 IPC=1.25 mJ=86 pin=0 rdKB=0 fpMB=3972 | pres 17/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 199.9 cmt 2.7) pool=0.0 caller-ecl 79/9.0
+[srv-input] btn msg=0x201 at (747,418) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (747,418) hit win=00010058 thread=0x1357b2a00
+[srv-input] btn msg=0x201 at (747,418) hit win=00010058 thread=0x1357b2a00
+[xp] 21:32:51.470 +37.34 dt=252 cpu=264 (thr 262) P=156 E=108 run=375 pgw=0.2 GHz P=2.76 E=2.08 Minst=1219 IPC=1.86 mJ=255 pin=1 rdKB=788 fpMB=3975 | pres 9/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 125.6 cmt 1.3) pool=0.0 caller-ecl 45/4.9
+[span-census] FREE #31 0x7c64c10000+0x1000000 tid=0084 live=15 rev=ml435
+[transient] list#4957 heap 0000007037AD2390 +0 size 262144 KB dim 1 flags 0 -> hr 0
+[transient] list#4957 heap 0000007037AD2390 +0 size 262144 KB dim 1 flags 0 -> hr 0
+[transient] list#4957 heap 0000007037AD2390 +0 size 0 KB dim 3 flags 0x1 -> hr 0
+[transient] list#4957 heap 0000007037AD2390 +0 size 0 KB dim 3 flags 0x1 -> hr 0
+[transient] list#4957 heap 0000007037AD2390 +0 size 0 KB dim 3 flags 0x1 -> hr 0
+[transient] list#4957 heap 0000007037AD2390 +0 size 0 KB dim 3 flags 0x1 -> hr 0
+[transient] list#4957 heap 0000007037AD2390 +131072 size 0 KB dim 3 flags 0x1 -> hr 0
+[xp] 21:32:51.784 +37.65 dt=315 cpu=371 (thr 373) P=212 E=159 run=577 pgw=0.2 GHz P=3.64 E=2.10 Minst=2681 IPC=2.42 mJ=677 pin=8 rdKB=56 fpMB=3982 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 4/28.7
+[madeira-d3d12] ml1057 live GPU backing (estimated) total=395MB: tex-RT=34MB/15 (peak 78) tex-DS=0MB/0 (peak 0) tex-UAV=0MB/1 (peak 0) tex-sampled=65MB/259 (peak 65) tex-MSAA=0MB/0 (peak 0) buf-private=64MB/2 (peak 109) buf-shared=232MB/19 (peak 484)
+[madeira-d3d12] ml1057 live GPU backing (estimated) total=395MB: tex-RT=34MB/15 (peak 78) tex-DS=0MB/0 (peak 0) tex-UAV=0MB/1 (peak 0) tex-sampled=65MB/259 (peak 65) tex-MSAA=0MB/0 (peak 0) buf-private=64MB/2 (peak 109) buf-shared=232MB/19 (peak 484)
+[madeira-d3d12] ml1060 shader libraries created: 5883, 106 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] ml1060 shader libraries created: 5883, 106 MB of metallib (one per pipeline STAGE, never shared between pipelines)
+[madeira-d3d12] metal-gap: Metal 1157 MB = standalone textures 17 (103 MB as Metal sizes them, 98 MB estimated) + texture heaps 64 MB + application heaps 576 MB + buffers 296 MB + argument ring chunks 795 (49 MB) + the rest 68 MB; frees waiting for the GPU: 1
+[madeira-d3d12] metal-gap: Metal 1157 MB = standalone textures 17 (103 MB as Metal sizes them, 98 MB estimated) + texture heaps 64 MB + application heaps 576 MB + buffers 296 MB + argument ring chunks 795 (49 MB) + the rest 68 MB; frees waiting for the GPU: 1
+[rb-tex] madeira-bcd new readback #1: fmt 115 1x1 level 0 (texture 1x1, 1 mips)
+[rb-tex] madeira-bcd new readback #2: fmt 115 9x1 level 0 (texture 9x1, 1 mips)
+[mem-burst] rev=624 +284 MB in 250 ms phys=4269 internal=2679 compressed=636 other=954 | guest commits since the last sample: n=9, 0 MB, biggest 0 MB tid=0084 | swap backed=0 MB | pool head=327 MB tail=144 MB
+[footprint] rev=ml1060 fast phys=4269 MB compressed=636 MB internal=2679 MB
+[ios_audio] ml1230 pacing stream=0x13beb4c00 lead 60 ms: client wrote 9.98 s of audio in 10.00 s (99.8%) over 15 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2752..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[span-census] ALLOC #48 0x7c40c10000+0x1000000 tid=00e0 live=17 rev=ml435
+[xp] 21:32:52.057 +37.92 dt=267 cpu=432 (thr 401) P=189 E=243 run=653 pgw=8.6 GHz P=3.45 E=2.10 Minst=2517 IPC=2.17 mJ=499 pin=9 rdKB=5772 fpMB=4446 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 10/311.8
+[xp-api-top] 21:32:52.057 4096 samples: kernelbase.dll+0x6d470=446732/s ntdll.dll+0x68bc8=193162/s ucrtbase.dll+0x627fc=190991/s ntdll.dll+0x68788=180140/s ntdll.dll+0x67dcc=112859/s ntdll.dll+0x6784c=103815/s ucrtbase.dll+0x61610=69451/s ntdll.dll+0x6886c=39066/s ntdll.dll+0x680ec=37620/s kernel32.dll+0x26678=31108/s ntdll.dll+0x71aac=26768/s kernelbase.dll+0x6ceec=17363/s ucrtbase.dll+0x62e08=7596/s kernelbase.dll+0x69424=4341/s kernelbase.dll+0x68a34=3617/s ucrtbase.dll+0x8518c=3256/s ucrtbase.dll+0x75118=2532/s d3d12.dll+0x58a84=1809/s ucrtbase.dll+0x3bb48=1447/s d3d12.dll+0x5a828=1085/s kernelbase.dll+0x69470=1085/s d3d12.dll+0x62034=723/s user32.dll+0x4b324=723/s dxgi.dll+0x2234=362/s d3d12.dll+0x4f9d8=362/s d3d12.dll+0x55788=362/s d3d12.dll+0x585e8=362/s d3d12.dll+0x60290=362/s
+E 88 [iOS-xrem] via=aligned #3776 tracker=0x154409fd8 0x708c660000-0x708c66a000
+[mem-burst] rev=624 +658 MB in 251 ms phys=4927 internal=2516 compressed=835 other=1576 | guest commits since the last sample: n=921, 330 MB, biggest 4 MB tid=0040 | swap backed=0 MB | pool head=327 MB tail=144 MB
+[footprint] rev=ml1060 fast phys=4927 MB compressed=835 MB internal=2516 MB
+E 88 [iOS-xrem] via=aligned #3840 tracker=0x154409fd8 0x708c340000-0x708c350000
+[span-census] FREE #32 0x7c68410000+0x1000000 tid=012c live=17 rev=ml435
+[xp] 21:32:52.383 +38.25 dt=332 cpu=926 (thr 955) P=383 E=543 run=2186 pgw=54.7 GHz P=3.60 E=2.11 Minst=3537 IPC=1.40 mJ=973 pin=75 rdKB=65676 fpMB=5816 | pres 0/0 thr=0.0 ecl 0/0.0 sig 0/0.0 wait 0/0.0 prs=0.0 (flush 0.0 lat 0/0.0 draw 0.0 cmt 0.0) pool=0.0 caller-ecl 0/230.0
+[mem-burst] rev=624 +894 MB in 260 ms phys=5821 internal=1854 compressed=1488 other=2479 | guest commits since the last sample: n=480, 587 MB, biggest 4 MB tid=0034 | swap backed=0 MB | pool head=327 MB tail=144 MB
+[footprint] rev=ml1060 fast phys=5821 MB compressed=1488 MB internal=1854 MB
+[footprint] rev=r624 90% of the limit: phys=5821 MB limit=6143 MB (322 MB left) threads=86; the next full cycle walks the physical map
+[mip0] r#584 475x219x1 dx34 flags 0x4: MipLevels 0 (D3D12: the full chain, 9 levels) -> 1 level(s); GetDesc answers 0 (bcd.cfg mip0-full = 1 resolves it)
+[mip0] r#584 475x219x1 dx34 flags 0x4: MipLevels 0 (D3D12: the full chain, 9 levels) -> 1 level(s); GetDesc answers 0 (bcd.cfg mip0-full = 1 resolves it)
+[transient] list#4976 heap 0000007037AD2390 +393216 size 8 KB dim 1 flags 0x4 -> hr 0
+[transient] list#4976 heap 0000007037AD2390 +262144 size 8 KB dim 1 flags 0x4 -> hr 0
+[transient] list#4976 heap 0000007037AD2390 +262144 size 8 KB dim 1 flags 0x4 -> hr 0
+[transient] list#4976 heap 0000007037AD2390 +393216 size 8 KB dim 1 flags 0x4 -> hr 0
+[transient] list#4976 heap 0000007037AD2390 +327680 size 8 KB dim 1 flags 0x4 -> hr 0
+[transient] list#4976 heap 0000007037AD2390 +458752 size 8 KB dim 1 flags 0x4 -> hr 0
+[transient] list#4976 heap 0000007037AD2390 +458752 size 8 KB dim 1 flags 0x4 -> hr 0
+[madeira-d3d12] shader cache: 3062 hits, 6938 misses, 6938 stored
+[madeira-d3d12] shader cache: 3062 hits, 6938 misses, 6938 stored
+[ios_audio] ml2303 slot=1 first audible buffer 10.69 s after create_stream (peak 0.001; endpoint running, mute=0, paused=0, held=0, halt=0)
+[madeira-d3d12] CS converted at runtime: 25040 bytes of DXIL -> 34564 bytes of metallib, entry 'NodeAndClusterCull' (taken from the bytecode)
+[madeira-d3d12] CS converted at runtime: 20892 bytes of DXIL -> 28160 bytes of metallib, entry 'NodeAndClusterCull' (taken from the bytecode)
+[madeira-d3d12] CS converted at runtime: 25040 bytes of DXIL -> 34564 bytes of metallib, entry 'NodeAndClusterCull' (taken from the bytecode)
+[madeira-d3d12] CS converted at runtime: 20892 bytes of DXIL -> 28160 bytes of metallib, entry 'NodeAndClusterCull' (taken from the bytecode)
+[madeira-d3d12] CS converted at runtime: 34192 bytes of DXIL -> 45844 bytes of metallib, entry 'NodeAndClusterCull' (taken from the bytecode)
+[madeira-d3d12] CS converted at runtime: 34192 bytes of DXIL -> 45844 bytes of metallib, entry 'NodeAndClusterCull' (taken from the bytecode)

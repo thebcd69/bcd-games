@@ -74,7 +74,6 @@ wf = (root / ".github/workflows/build-ipa.yml").read_text()
 steps = re.findall(r"\n      - name: (.+)", wf)
 idx = {n: i for i, n in enumerate(steps)}
 b = next((i for i, n in enumerate(steps) if n.startswith("Build d3d11-src.dll")), None)
-# "Package unsigned IPA" until the paired apps (ca82558), "Package Madeira and Madeira2 unsigned IPAs" since
 package = next((i for i, n in enumerate(steps) if n.startswith("Package") and "unsigned IPA" in n), None)
 check("workflow has the d3d11-src.dll step", b is not None)
 check("workflow has the step that packages the unsigned IPA", package is not None)

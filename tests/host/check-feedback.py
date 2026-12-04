@@ -196,7 +196,7 @@ check("let privacy = \"BCD sends what you write, the BCD build, the iOS version 
       "Feedback: the privacy line, word for word")
 check(all(w in view for w in ('title: BCDFeedbackAttach.title', 'Label(sending ? "Sending…" : "Send"', "TextEditor(text: $draft.text)",
                               'case .bug: return "Bug"', 'case .idea: return "Idea"', 'case .other: return "Other"',
-                              "\\(used) / \\(BCDFeedbackRules.maxCharacters)", "Sent. Your code: ", 'title: "Sent"'))
+                              "\\(used) of \\(BCDFeedbackRules.maxCharacters) characters", "Sent. Your code: ", 'title: "Sent"'))
       and "ForEach(BCDFeedbackKind.allCases)" in view and "backend.sent.prefix(5)" in view,
       "Feedback: three kind chips, the message with a counter, Attach my last game's log (BCDFeedbackAttach.title), Send and its status, the sent list")
 check('static let title = "Attach my last game\'s log"' in (APP / "BCDFeedbackAttach.swift").read_text(), "Feedback: the attach row's title (tests/host/check-feedback-attach.py holds the rest)")

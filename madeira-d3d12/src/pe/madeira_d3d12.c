@@ -19937,7 +19937,7 @@ static HRESULT device_CreateGraphicsPipelineState_impl(ID3D12Device *This,
     int has_vd = 0, is_depth;
     static unsigned said_inputs, said_pso;
     struct mad_lzkey lzv, lzp;   /* madeira-bcd pso-lazy-libs */
-    int lz_on;
+    int lz_on, gs_object_library = 0;
     HRESULT hr;
     if (!desc || !out) return E_INVALIDARG;
     if (!desc->VS.pShaderBytecode) { d3d12_log("[madeira-d3d12] pipeline has no vertex shader\n"); return E_INVALIDARG; }
@@ -19975,14 +19975,20 @@ static HRESULT device_CreateGraphicsPipelineState_impl(ID3D12Device *This,
         if (desc->GS.pShaderBytecode && !mad_bc_is_dxbc(desc->GS.pShaderBytecode, desc->GS.BytecodeLength)) {   /* ml927: geometry-shader pipeline -> converter mesh emulation; ml1147: DXIL only */
             struct madeira_ir_input_layout *L = calloc(1, sizeof *L);
             struct mad_convert_opts ov, og;
+            obj_handle_t vertex;
             char gsname[64];
             if (!L) { pso_Release((ID3D12PipelineState *)p); return E_OUTOFMEMORY; }
             mad_build_input_layout(desc, p, L);
+            /* Modified by BCD (2026-12-02): a geometry object function has a specialised
+             * entry point. Keep its library and let the mesh pipeline link it with stage-in. */
+            gs_object_library = mad_cfg_int_pe("dxil-gs-object-library", 0) == 1;
             memset(&ov, 0, sizeof ov); ov.gs_emulation = 1; ov.topology = (UINT)desc->PrimitiveTopologyType; ov.layout = L->n ? L : NULL;
+            if (gs_object_library) { ov.lib_only = 1; ov.layout = L; }
             ov.lib2_out = &p->si_lib; ov.vs_output_size = &p->gs_vertex_size; ov.name_out = p->vs_name; ov.name_cap = sizeof p->vs_name;
-            p->vs_fn = mad_convert_stage_opts(d, rs, desc->VS.pShaderBytecode, desc->VS.BytecodeLength, NULL, &p->vs_lib, "VS(gs)",
-                                              vsin, 32, &nvsin, NULL, locs, &nl, &ov);
-            if (p->vs_fn) mad_apply_reflected_layout(p, rs, locs, nl, "VS");
+            vertex = mad_convert_stage_opts(d, rs, desc->VS.pShaderBytecode, desc->VS.BytecodeLength, NULL, &p->vs_lib, "VS(gs)",
+                                            vsin, 32, &nvsin, NULL, locs, &nl, &ov);
+            if (!gs_object_library) p->vs_fn = vertex;
+            if (vertex) mad_apply_reflected_layout(p, rs, locs, nl, "VS");
             memset(&og, 0, sizeof og); og.gs_emulation = 1; og.topology = (UINT)desc->PrimitiveTopologyType; og.gs_max_prims = &p->gs_max_prims;
             og.name_out = gsname; og.name_cap = sizeof gsname; gsname[0] = 0;
             nl = 0;
@@ -19993,16 +19999,18 @@ static HRESULT device_CreateGraphicsPipelineState_impl(ID3D12Device *This,
                 else gsname[0] = 0;
             }
             { UINT ln = L->n; free(L); L = NULL;
-            if (p->vs_fn && gsname[0] && (!ln || p->si_lib) && p->gs_max_prims) {
+            if (vertex && gsname[0] && p->gs_max_prims &&
+                (gs_object_library ? p->si_lib && p->gs_vertex_size : !ln || p->si_lib)) {
                 p->gs_emu = 1;
                 snprintf(p->gs_name, sizeof p->gs_name, "%s", gsname);
             } else {
                 d3d12_log("[madeira-d3d12] geometry pipeline: conversion incomplete (vs %d, gs '%s', stage-in %d, max prims %u); the geometry shader is DROPPED for this pipeline\n",
-                          !!p->vs_fn, gsname, !!p->si_lib, p->gs_max_prims);
+                          !!vertex, gsname, !!p->si_lib, p->gs_max_prims);
                 if (p->si_lib) { NSObject_release(p->si_lib); p->si_lib = 0; }
                 if (p->gs_lib) { NSObject_release(p->gs_lib); p->gs_lib = 0; }
                 if (p->vs_fn) { NSObject_release(p->vs_fn); p->vs_fn = 0; }
                 if (p->vs_lib) { NSObject_release(p->vs_lib); p->vs_lib = 0; }
+                gs_object_library = 0;
                 nvsin = 0; nl = 0;
             } }
         }
@@ -20152,7 +20160,7 @@ static HRESULT device_CreateGraphicsPipelineState_impl(ID3D12Device *This,
         mad_dxil_dump_one("gs", en, desc->GS.pShaderBytecode, desc->GS.BytecodeLength);
         mad_dxil_dump_one("ps", en, desc->PS.pShaderBytecode, desc->PS.BytecodeLength);
     }
-    if (!p->vs_fn || (desc->PS.pShaderBytecode && !p->ps_fn)) {
+    if ((!p->vs_fn && !gs_object_library) || (desc->PS.pShaderBytecode && !p->ps_fn)) {
         /* madeira-bcd pso-placeholder (bcd.cfg or the game's own file, off by
          * default): the ml1138 placeholder rule for a vertex or pixel stage the
          * converter refused -- the pipeline exists, has no Metal pipeline, and its
@@ -20163,7 +20171,7 @@ static HRESULT device_CreateGraphicsPipelineState_impl(ID3D12Device *This,
             LONG n = InterlockedIncrement(&g_pso_placeholders);
             if (n <= 16 || !(n % 500))
                 d3d12_log("[madeira-d3d12] pso-placeholder: the %s stage did not convert; returning a placeholder "
-                          "pipeline whose draws are skipped (%ld so far)\n", !p->vs_fn ? "vertex" : "pixel", (long)n);
+                          "pipeline whose draws are skipped (%ld so far)\n", !p->vs_fn && !gs_object_library ? "vertex" : "pixel", (long)n);
             hr = pso_QI((ID3D12PipelineState *)p, riid, out);
             pso_Release((ID3D12PipelineState *)p);
             return hr;
@@ -20336,7 +20344,11 @@ static HRESULT device_CreateGraphicsPipelineState_impl(ID3D12Device *This,
         if (!p->rps && p->gs_emu == 2) {   /* the placeholder below takes it */
             static unsigned said; if (said++ < 8) d3d12_log("[madeira-d3d12] DXIL tessellation pipeline: Metal refused it (vs '%s' ps '%s')\n", p->vs_name, p->ps_name);
             p->gs_emu = 0;
-        } else if (!p->rps) { p->gs_emu = 0; d3d12_log("[madeira-d3d12] geometry pipeline: falling back to a plain vertex pipeline (geometry shader DROPPED)\n"); }
+        } else if (!p->rps) {
+            p->gs_emu = 0;
+            if (!gs_object_library)
+                d3d12_log("[madeira-d3d12] geometry pipeline: falling back to a plain vertex pipeline (geometry shader DROPPED)\n");
+        }
     }
     /* ml1086: a hull+domain pipeline gets NO plain vertex pipeline. Its pixel
      * shader is fed by the domain shader, so the VS->PS pairing Metal checks
@@ -20345,7 +20357,7 @@ static HRESULT device_CreateGraphicsPipelineState_impl(ID3D12Device *This,
      * pipeline the game cannot create is a material it never draws. Only a
      * patch-list draw can use such a pipeline, and those go through the mesh
      * pipelines below. */
-    if (!p->gs_emu && !p->has_tess) {
+    if (!p->gs_emu && !p->has_tess && !gs_object_library) {
         if (mad_pso_lazy_on() && !(desc->GS.pShaderBytecode && desc->GS.BytecodeLength)) {
             /* madeira-bcd: descriptors kept, built by mad_pso_realize */
             p->lazy = 1; p->rp = rp; p->has_vd = has_vd; if (has_vd) p->vd = vd;

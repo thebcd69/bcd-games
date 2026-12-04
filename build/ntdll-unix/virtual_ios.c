@@ -10939,6 +10939,7 @@ static void ios_exe_win_init( void )
  * set by the mapping thread could also be read by another thread's request
  * that falls inside the window. */
 static __thread int ios_exe_win_stripped_request;
+static __thread int ios_exe_win_small_main_request;
 
 static int ios_exe_win_small_fixed(void)
 {
@@ -11039,6 +11040,13 @@ static int ios_exe_win_claim( const void *addr, size_t size )
                      "stripped: it can only run at this base, so it gets the window "
                      "(MADEIRA_EXE_WINDOW_SMALL_FIXED=0 refuses it as before)\n",
                      addr, (unsigned long)size );
+    }
+    else if (size < 64u * 1024u * 1024u && ios_exe_win_small_main_request &&
+             a == ios_exe_win_base && !ios_exe_win_resource_request)
+    {
+        static int main_n;
+        if (main_n++ < 8)
+            dprintf( 2, "[exe-window] %p+%#lx is an opted-in small main executable\n", addr, (unsigned long)size );
     }
     else if (size < 64u * 1024u * 1024u)
     {
@@ -21145,6 +21153,34 @@ static void ios_seam_trace_note( uintptr_t base, size_t alloc_size, size_t off )
     }
 }
 
+#ifdef WINE_IOS
+/* Modified by BCD (2026-12-02): the caller holds virtual_mutex. A normal read of a hole would
+ * send the fault to a second thread that needs the same mutex. Query the map without touching it. */
+static BOOL ios_mz_source_readable( uintptr_t base, size_t size )
+{
+    mach_vm_address_t at = base, end;
+
+    if (!size || size > UINTPTR_MAX - base) return FALSE;
+    end = base + size;
+    while (at < end)
+    {
+        mach_vm_address_t region = at;
+        mach_vm_size_t length = 0;
+        vm_region_basic_info_data_64_t info;
+        mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+        mach_port_t object = MACH_PORT_NULL;
+        kern_return_t kr = mach_vm_region( mach_task_self(), &region, &length, VM_REGION_BASIC_INFO_64,
+                                          (vm_region_info_t)&info, &count, &object );
+        if (object != MACH_PORT_NULL) mach_port_deallocate( mach_task_self(), object );
+        if (kr != KERN_SUCCESS || !(info.protection & VM_PROT_READ) ||
+            !ios_mz_view_reaches( region, length, at ) || length > UINTPTR_MAX - region)
+            return FALSE;
+        at = region + length;
+    }
+    return TRUE;
+}
+#endif
+
 static inline int mprotect_exec( void *base, size_t size, int unix_prot )
 {
 #ifdef WINE_IOS
@@ -22028,6 +22064,21 @@ static inline int mprotect_exec( void *base, size_t size, int unix_prot )
                         image_size = 0;
                     }
                 }
+                else if (mzv && !ios_mz_view_contains_range( (uintptr_t)mzv->base, mzv->size,
+                                                            (uintptr_t)image_base, image_size ) &&
+                         !ios_mz_source_readable( (uintptr_t)image_base, image_size ))
+                {
+                    /* Sonic Rumble 5KTS89 (724): a section view reused 64 KiB of a former image.
+                     * The old header advertised 0x5c0000 bytes, and the pool copy locked up at
+                     * the first absent page. A complete image split across readable Mach regions
+                     * keeps its normal copy. An incomplete candidate takes the existing anon path. */
+                    static unsigned int short_image_count;
+                    if (short_image_count++ < 24)
+                        dprintf( 2, "[mz-view] unreadable image source %p+0x%lx at %p+0x%lx; treating as anonymous\n",
+                                 image_base, (unsigned long)image_size, base, (unsigned long)size );
+                    image_base = NULL;
+                    image_size = 0;
+                }
             }
 
             /* ml348: the backward scan finds the NEAREST MZ below, which is not
@@ -22420,6 +22471,20 @@ static inline int mprotect_exec( void *base, size_t size, int unix_prot )
                 ios_jit_copy_refused = 2;
                 mprotect( base, size, PROT_READ );
                 errno = ENOMEM;
+                return -1;
+            }
+
+            /* A Wine view can span SizeOfImage even with a PROT_NONE run in its
+             * middle. While virtual_mutex is held, asking the fault thread to
+             * make a full copy readable deadlocks instead of finishing the map. */
+            if (!ios_mz_source_readable( (uintptr_t)image_base, image_size ))
+            {
+                static unsigned int unreadable_image_count;
+                if (unreadable_image_count++ < 24)
+                    dprintf( 2, "[mz-view] refusing whole image copy %p+0x%lx (%s): source has unreadable pages\n",
+                             image_base, (unsigned long)image_size, sc_mod );
+                ios_jit_copy_refused = 1;
+                errno = EFAULT;
                 return -1;
             }
 
@@ -30205,7 +30270,7 @@ static int ios_image_relax_enabled( void )
 
 static NTSTATUS map_image_view( struct file_view **view_ret, struct pe_image_info *image_info, SIZE_T size,
                                 ULONG_PTR limit_low, ULONG_PTR limit_high, ULONG alloc_type,
-                                BOOL is_builtin )
+                                BOOL is_builtin, BOOL allow_small_main )
 {
     unsigned int vprot = SEC_IMAGE | SEC_FILE | VPROT_COMMITTED | VPROT_READ | VPROT_EXEC | VPROT_WRITECOPY;
     void *base;
@@ -30337,11 +30402,13 @@ static NTSTATUS map_image_view( struct file_view **view_ret, struct pe_image_inf
     {
         /* see ios_exe_win_stripped_request */
         ios_exe_win_stripped_request = (image_info->image_charact & IMAGE_FILE_RELOCS_STRIPPED) != 0;
+        ios_exe_win_small_main_request = allow_small_main;
         status = map_view( view_ret, base, size, alloc_type, vprot, limit_low, limit_high, 0 );
+        ios_exe_win_small_main_request = 0;
         ios_exe_win_stripped_request = 0;
         /* ml988: commit or roll back a pending fixed-base claim. No-ops unless
          * ios_exe_win_claim granted this exact interval during the call above. */
-        ios_exe_win_commit_claim( base, size, !status );
+        ios_exe_win_commit_claim( base, allow_small_main ? ROUND_SIZE( 0, size, host_page_mask ) : size, !status );
         if (!status) return status;
 
         /* ml985: the preferred base is refused. Report it UNCONDITIONALLY, with
@@ -30452,7 +30519,7 @@ static NTSTATUS map_image_view( struct file_view **view_ret, struct pe_image_inf
 static NTSTATUS virtual_map_image( HANDLE mapping, void **addr_ptr, SIZE_T *size_ptr, HANDLE shared_file,
                                    ULONG_PTR limit_low, ULONG_PTR limit_high, ULONG alloc_type,
                                    USHORT machine, struct pe_image_info *image_info,
-                                   UNICODE_STRING *nt_name, BOOL is_builtin, off_t offset)
+                                   UNICODE_STRING *nt_name, BOOL is_builtin, BOOL allow_small_main, off_t offset)
 {
     int unix_fd = -1, needs_close;
     int shared_fd = -1, shared_needs_close = 0;
@@ -30488,7 +30555,7 @@ static NTSTATUS virtual_map_image( HANDLE mapping, void **addr_ptr, SIZE_T *size
 
     server_enter_uninterrupted_section( &virtual_mutex, &sigset );
 
-    status = map_image_view( &view, image_info, size, limit_low, limit_high, alloc_type, is_builtin );
+    status = map_image_view( &view, image_info, size, limit_low, limit_high, alloc_type, is_builtin, allow_small_main );
     /* ml366: NAME the image whose placement failed. ml365's mmdevapi load
      * returned c0000017 with zero attributable evidence — the [va-scan]
      * FAILED line was storm-gated and nothing tied a placement failure to a
@@ -30802,7 +30869,7 @@ static unsigned int virtual_map_section( HANDLE handle, PVOID *addr_ptr, ULONG_P
                                            !NtCurrentTeb()->Tib.ArbitraryUserPointer;
 #endif
             res = virtual_map_image( handle, addr_ptr, size_ptr, shared_file, limit_low, limit_high,
-                                     alloc_type, machine, image_info, &nt_name, FALSE, offset.QuadPart );
+                                     alloc_type, machine, image_info, &nt_name, FALSE, FALSE, offset.QuadPart );
 #ifdef WINE_IOS
             ios_map_resource_view = 0;
             ios_exe_win_resource_request = 0;
@@ -31674,7 +31741,7 @@ NTSTATUS virtual_map_builtin_module( HANDLE mapping, void **module, SIZE_T *size
     else
     {
         status = virtual_map_image( mapping, module, size, shared_file, limit_low, limit_high, 0,
-                                    machine, image_info, &nt_name, TRUE, offset );
+                                    machine, image_info, &nt_name, TRUE, FALSE, offset );
         virtual_fill_image_information( image_info, info );
     }
 
@@ -31712,9 +31779,18 @@ NTSTATUS virtual_map_module( HANDLE mapping, void **module, SIZE_T *size, SECTIO
                            module, size, limit_low, limit_high, 0 );
     if (status == STATUS_IMAGE_ALREADY_LOADED)
     {
+        /* Modified by BCD (2026-12-02): Titanfall 2 still reads its preferred image base after
+         * relocation. Only the initial executable load may use this per-program experiment. */
+        const char *small_main = getenv( "MADEIRA_EXE_WINDOW_SMALL_MAIN" );
+        BOOL allow_small_main = small_main && *small_main && !image_info->map_addr &&
+                                image_info->map_size < 64u * 1024u * 1024u &&
+                                image_info->machine == IMAGE_FILE_MACHINE_AMD64 &&
+                                !(image_info->image_charact & (IMAGE_FILE_DLL | IMAGE_FILE_RELOCS_STRIPPED)) &&
+                                ios_image_file_is( &nt_name, small_main );
+
         ios_exe_win_wait_for_handoff( image_info );
         status = virtual_map_image( mapping, module, size, shared_file, limit_low, limit_high, 0,
-                                    machine, image_info, &nt_name, FALSE, 0 );
+                                    machine, image_info, &nt_name, FALSE, allow_small_main, 0 );
         virtual_fill_image_information( image_info, info );
     }
     if (status == STATUS_CONFLICTING_ADDRESSES && (image_info->image_charact & IMAGE_FILE_RELOCS_STRIPPED))
@@ -39608,7 +39684,16 @@ static inline __attribute__((always_inline)) NTSTATUS ios_nt_impl_NtAllocateVirt
                      * page is a deliberate forbidden zone PA never commits, so it
                      * costs nothing that it may be unmappable. */
                     uint64_t slot;
-                    for (slot = 0x7000000000ULL; slot < 0x8000000000ULL; slot += align_unit)
+                    const uint64_t bias = off ? align_unit - off : 0;
+                    /* Modified by BCD (2026-12-02): the tracked range starts at the slot. The only
+                     * supported overhang is PartitionAlloc's 64 KiB guard. A larger offset gives
+                     * the caller a successful reservation with no entry backing its early commits. */
+                    const BOOL supported_bias = !bias || bias == 0x10000;
+                    if (!supported_bias)
+                        dprintf( 2, "[soft-pool] refused unsupported hint %p size=%#lx: returned base would "
+                                 "precede its tracked slot by %#llx\n", hint, (unsigned long)*size_ptr,
+                                 (unsigned long long)bias );
+                    for (slot = 0x7000000000ULL; supported_bias && slot < 0x8000000000ULL; slot += align_unit)
                     {
                         void *probe_addr = (void *)(uintptr_t)slot;
                         SIZE_T probe_sz = 0x10000;
@@ -39650,7 +39735,7 @@ static inline __attribute__((always_inline)) NTSTATUS ios_nt_impl_NtAllocateVirt
                         ios_soft[ios_soft_n].commits = 0;
                         ios_soft[ios_soft_n].collisions = 0;
                         ios_soft_n++;
-                        *ret = (void *)(uintptr_t)(off ? slot + off - align_unit : slot);
+                        *ret = (void *)(uintptr_t)(slot - bias);
                         st = STATUS_SUCCESS;
                         dprintf(2, "[soft-pool] GRANTED soft 0x%llx (base returned %p, size=0x%lx)"
                                    " — unbacked, commits materialise on demand\n",

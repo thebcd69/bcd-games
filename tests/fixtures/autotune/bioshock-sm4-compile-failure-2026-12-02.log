@@ -1,0 +1,447 @@
+[14:18:53.800] [INFO] Checking entitlements...
+[14:18:53.801] [INFO] [build] v0.1.721 (721)
+[14:18:53.802] [INFO] [device] model=iPhone18,2 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=11695MB available=8152MB cores=6
+[14:18:53.802] [INFO] [device] address-map=[0x100348000,0x8000000000) 512GB increased-memory=1 extended-va=1
+[14:18:53.803] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=365d left=363d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=1 appid-match=0 wildcard=0 lc=0
+[14:18:53.821] [INFO] [device] settings: low-power=0 thermal=nominal screen=1320x2868@3.0x max-fps=120 utc-offset=-06:00 free-disk=661GB stikdebug-url=1
+[14:18:53.824] [INFO] [device] gpu="Apple A19 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[14:18:56.230] [INFO] [bcd-ui] play local
+[14:18:56.234] [INFO] Requesting JIT with Built-in StikJIT...
+[14:18:57.558] [INFO] [bcd] library launch Bioshock.exe: avx=0 wine-vcrt=0 nvidia=1 game-config=1 metalfx=off lc=0
+[14:18:57.598] [INFO] Running full Wine sequence...
+[14:18:57.598] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100348000,0x8000000000) 512GB available=8132MB low-power=0 thermal=nominal
+[14:18:57.600] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_FILE_TRACE=1 env.MADEIRA_FILE_TRACE_LIMIT=20000 env.MADEIRA_X86_FAULT_DUMP=1 win.version=win7
+[14:18:57.600] [INFO] [launch-step] d3d9-x64 begin
+[14:18:57.602] [INFO] [launch-step] game-setup begin
+[14:18:57.608] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[14:18:57.613] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[14:18:57.613] [INFO] Allocating 896MB JIT pool via debugger...
+[14:18:57.613] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[14:18:57.614] [INFO] [jit-debugger] attached=1 at the pool request
+[14:18:57.614] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=0
+[14:18:57.614] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[14:18:57.616] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[14:18:57.616] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[14:18:58.375] [INFO] [jit-pool] request A answered after 758 ms
+[14:18:58.375] [INFO] RX pool at 0x148000000
+[14:18:58.384] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[14:18:58.385] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[14:18:58.396] [OK] JIT pool ready (debugger still attached).
+[14:18:58.397] [INFO] BRK suspension lasted 0.78s
+[14:18:58.398] [INFO] Detaching debugger...
+[14:18:58.404] [OK] Debugger detached.
+[14:18:58.404] [OK] [early-detach] rev=ml524 took 6 ms
+[14:18:58.404] [INFO] Starting wineserver...
+[14:18:58.426] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.820s rev=ml526
+[14:18:58.433] [wineserver] send_client_fd: fd=36 handle=0x3a2 msg_fd_unix=23 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/2b6341831effc3bb.cfg (read)
+[game-cfg]   win.version = win7
+[madeira-env] game MADEIRA_X86_FAULT_DUMP=1
+[madeira-env] game MADEIRA_FILE_TRACE=1
+[WineProc] PE probe: machine=0x14c (i386: WoW64)
+[WineProc] Target exe: C:\Games\Bioshock\Builds\Release\Bioshock.exe (bundle=aarch64-windows)
+[WineProc] system32\wbem: 0/5 links
+[WineProc] Symlinked 149 DLLs from aarch64-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from arm64ec-windows -> sys32
+[WineProc] Farm sysx64: 365 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] kernel32.dll -> kernel32-usd.dll (GetTickCount reads KUSER_SHARED_DATA directly; MADEIRA_USD_DIRECT=0 keeps the shipped one)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\Games\Bioshock\Builds\Release\Bioshock.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Games/Bioshock/Builds/Release) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Games\Bioshock\Builds\Release\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x123400000..0x7817000000 (487228 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[wow-window] session armed: a 32-bit process is expected
+[wow-window] B=0x7100000000: reserved exactly 4GB; guard BORROWED from the pre-existing PROT_NONE region at 0x7200000000
+[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard borrowed)
+[wow-window] adopted placeholder B=0x7100000000..0x7200000000 guard=borrowed
+[wow-window] reserved B=0x7100000000..0x7200000000 (slot 0) guard=borrowed
+[wow-window] main-process window reserved (i386 main image)
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x717ffe0000 size=0x10000 type=0x2000 prot=0x1 tid=0000 | req_hint=0x717ffe0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 LIMIT-VIOLATED base=0x717fde0000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x7fffffff limit=0x7fffffff  <== RESULT EXCEEDS THE REQUESTED LIMIT
+[valloc] ml959 # base=0x717ffc0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x717ffc0000 zero_bits=0x0 limit=0x0
+[wow-window] slot 0 B=0x7100000000 bound to peb=0x717ffd0000
+[fdtrace] pipes tid=0000 peb=0x717ffd0000 master=34 reply=39/40 wait=41/42 rev=ml586
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7489 MB + phys_footprint=702 MB = 8192 MB (hw.memsize says 11695 MB)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Bioshock-<redacted>.com/Bioshock/Builds/Release/Bioshock.exe') = 0x0
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x118000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x70ffef0000+0x110000 (ntdll.dll) → pool 0x148004000 used=0x11c000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148004000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[file-trace] madeira-bcd on: every guest open / attribute query, 20000 lines (MADEIRA_FILE_TRACE)
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=437 peb=0x717ffd0000
+[jit-pool] image 0x70ffe80000+0x70000 (wow64.dll) → pool 0x14811c000 used=0x190000/0x27000000 tramp+0x4000
+[copy-verify] wow64.dll: OK, 5 .text pages executable (copy @0x14811c000)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[file-fail] ml665 #1 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\windows\system32\wow64cpu.dll
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"\\??\\C:\\windows\\system32\\wow64cpu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:wow:load_cpu_dll CPU backend wow64cpu.dll not available, falling back to the platform default xtajit.dll
+[data-align] libwow64fex.dll shifted +0x2000 so .data lands on a 16KB page
+[jit-pool] image 0x70ffab0000+0x3c4000 (libwow64fex.dll) → pool 0x148192000 used=0x55e000/0x27000000 tramp+0x4000
+[copy-verify] libwow64fex.dll: OK, 121 .text pages executable (copy @0x148192000)
+ml957: libwow64fex.dll backing 0x70ffab0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[window] 0x7048000000..0x7400000000 regions=145 occupied=12294 MB of 15232 MB free=2937 MB maxhole=2937 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x70ff990000+0x120000 (ucrtbase.dll) → pool 0x14855c000 used=0x680000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 39 .text pages executable (copy @0x14855c000)
+[jit-pool] image 0x70ff8f0000+0xa0000 (KERNEL32.dll) → pool 0x148680000 used=0x728000/0x27000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148680000)
+[jit-pool] image 0x70ff780000+0x170000 (kernelbase.dll) → pool 0x148728000 used=0x8a8000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148728000)
+ml992: clamping reported physical memory 11695 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[jit-pool] image 0x70ff700000+0x80000 (wow64win.dll) → pool 0x1488a8000 used=0x92c000/0x27000000 tramp+0x4000
+[copy-verify] wow64win.dll: OK, 8 .text pages executable (copy @0x1488a8000)
+[jit-pool] image 0x70ff670000+0x90000 (win32u.dll) → pool 0x14892c000 used=0x9c0000/0x27000000 tramp+0x4000
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14892c000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[bigres] tid=0024 #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x717ffd0000 total=256 MB
+E [wow64-ctor] madeira-bcd: Threads@0x148519ee0 max_load_factor=1 bucket_count=0 size=0 (1 = the static initialiser ran)
+E [va-profile] ml787 deferred selector log (333 bytes):
+[va-profile] ml787 advertised-maxapp(NOT the task ceiling)=0x7fffffffff -- the usable ceiling is TASK_VM_INFO.max_address, which is far lower
+[va-profile] ml706 cand0 base=0x7c00000000 PROBE-OK got=0x7c00000000
+[va-profile] ml750 cand0 256MB-reserve OK got=0x7c00000000
+[va-profile] ml706 SELECTED base=0x7c00000000 end=0x7fffffffff
+E [va-profile] ml787 FEX host arena = [0x7c00000000, 0x7fffffffff]
+[unixlib] libwow64fex.dll (module 0x70ffab0000) -> 64-bit table (0x103faa568)
+E [jit-pool] wow64 exec allocations restricted to RX [0x148000000, 0x16f000000) (WriteOffset=0x6eb8000000, SIZE=27000000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16effc000 size=0x4000 tail_resv=0x4000 head_used=0x9c0000/0x27000000
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module Bioshock.exe (bioshock.exe-455c98aeec334407): 7110900000
+D 24 Load module ntdll.dll (ntdll.dll-3903096a822cf148): 71FFF40000
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16dffc000 size=0x1000000 tail_resv=0x1004000 head_used=0x9c0000/0x27000000
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14851a018 0x7100110000-0x7100113000
+E 24 [dep-off] DEP disabled for this process: a committed readable page becomes executable when the guest first branches into it
+D 24 Load module kernel32.dll (kernel32.dll-3a7c334be0310591): 717BED0000
+D 24 Load module kernelbase.dll (kernelbase.dll-1ba254728b491761): 717BC40000
+[window] 0x123400000..0x7817000000 regions=80138 occupied=466302 MB of 487228 MB free=37677 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 99 MB in 19 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +112 MB, largest free gap 16272 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=749 MB (peak 749) internal=747 MB compressed=0 MB external=145 MB reusable=6 MB (cycle=1)
+E 24 [iOS-xrem] via=section tracker=0x14851a018 0x7100110000-0x7100111000
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=437 peb=0x717ffd0000
+D 24 Load module comdlg32.dll (comdlg32.dll-bb2c8312510038b7): 717BB40000
+D 24 Load module shell32.dll (shell32.dll-a228d6296a573ead): 717B220000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x717a251000-0x717a252000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x717a251000-0x717a252000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x717a251000-0x717a252000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x717a251000-0x717a252000
+D 24 Load module DINPUT8.dll (dinput8.dll-fa6b38149532b2f5): 717A1B0000
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[free-delay] #1 release of 0x7101330000+0x100000 held for 2000 ms (1 in flight)
+[gdi-shared] session table 0x7027370000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=83 p1=717a5e129d
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=2 p1=717a5e10a0
+[exc-disp] dispatch tid=0024 code=406d1388 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=4 p0=1000 p1=7110fd27b0
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #1 hwnd=0x10028 class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #2 hwnd=0x10028 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #2 hwnd=0x10028 class='OleMainThreadWndClass' text="" rev=ml853
+[free-delay] #2 release of 0x7101c30000+0x128000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x7101f00000+0x12c000 held for 2000 ms (3 in flight)
+[stale-heal]   3 slot(s) in the copy of 0x70ffab0000 (libwow64fex.dll) -> 0x148073294 for peb=0x717ffd0000 (owner=0x0 mapper=0x717ffd0000)
+[xp] 14:18:59.266 +0.53 dt=259 cpu=263 (thr 263) P=262 E=1 run=263 pgw=0.0 GHz P=4.12 E=1.03 Minst=6478 IPC=6.00 mJ=1519 pin=0 rdKB=0 fpMB=791
+[unixlib] opengl32 (GL-absent stub table) (module 0x71793c0000) -> wow64 table (0x103fb2568)
+D 24 Load module dxgi.dll (dxgi.dll-ba2afa35b19d2d7f): 7179DB0000
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=75030000:01000000 -> 0 hAdapter=0x40000000
+[unixlib] opengl32 (GL-absent stub table) (module 0x71793c0000) -> wow64 table (0x103fb2568)
+[vkmt] tid=0024 CreateDevice hAdapter=0x40000000 -> 0 hDevice=0x40000040
+[vkmt] tid=0024 DestroyDevice hDevice=0x40000040 -> 0
+[free-delay] #4 release of 0x7028ff0000+0x100000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x71042f0000+0x800000 held for 2000 ms (5 in flight)
+[free-delay] #6 release of 0x70298f0000+0x100000 held for 2000 ms (6 in flight)
+[free-delay] #7 release of 0x7104af0000+0x800000 held for 2000 ms (7 in flight)
+[free-delay] #8 release of 0x70274f0000+0x100000 held for 2000 ms (8 in flight)
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000000 -> 0
+[exc-disp] dispatch tid=0024 code=406d1388 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=4 p0=1000 p1=7111025ba0
+[exc-disp] dispatch tid=0024 code=406d1388 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=4 p0=1000 p1=7111025ba0
+[exc-disp] dispatch tid=0024 code=406d1388 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=4 p0=1000 p1=7111025ba0
+[vkmt] tid=0024 OpenAdapterFromLuid luid=75030000:01000000 -> 0 hAdapter=0x40000080
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[win-pos] #3 hwnd=0x3002e after=0x0 flags=0000003c vis={916,435,1203,541} surface=0x1039e1c90 rev=ml505 style=84000a44 visible=0 parent=0x10020
+[win-name] #3 hwnd=0x3002e class='#32770' text="" rev=ml853
+[win-pos] #4 hwnd=0x10030 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x1039e1c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #4 hwnd=0x10030 class='IME' text="" rev=ml853
+[win-pos] #5 hwnd=0x10030 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x1039e1c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #5 hwnd=0x10030 class='IME' text="Default IME" rev=ml853
+[win-pos] #6 hwnd=0x3002e after=0x0 flags=00000018 vis={916,435,1203,541} surface=0x1039e1c90 rev=ml505 style=84000a44 visible=0 parent=0x10020
+[win-name] #6 hwnd=0x3002e class='#32770' text="" rev=ml853
+[win-name] #7 hwnd=0x10032 class='Static' text="" rev=ml853
+[win-name] #10 hwnd=0x3002e class='#32770' text="" rev=ml853
+[win-name] #11 hwnd=0x3002e class='#32770' text="" rev=ml853
+[win-name] #17 hwnd=0x3002e class='#32770' text="" rev=ml853
+[blit] #1 rop=cc0020  SRC phys=0,0 343x82 vis={0,0,343,82}  DST phys=0,0 343x82 vis={0,0,343,82} rev=ml506
+[blit] #2 rop=cc0020  SRC phys=0,0 343x82 vis={0,0,343,82}  DST phys=0,0 343x82 vis={0,0,343,82} rev=ml506
+[xp] 14:18:59.516 +0.78 dt=250 cpu=247 (thr 227) P=239 E=8 run=249 pgw=0.0 GHz P=4.11 E=2.40 Minst=4916 IPC=4.90 mJ=1259 pin=63 rdKB=4 fpMB=844
+[launch-view] dismissed reason=surface logs=0
+[xp] 14:18:59.837 +1.10 dt=321 cpu=329 (thr 329) P=327 E=3 run=336 pgw=0.0 GHz P=4.08 E=1.73 Minst=8177 IPC=6.11 mJ=1927 pin=0 rdKB=0 fpMB=849
+[xp] 14:19:00.159 +1.42 dt=323 cpu=327 (thr 327) P=326 E=1 run=329 pgw=0.0 GHz P=4.06 E=1.16 Minst=8207 IPC=6.19 mJ=1883 pin=0 rdKB=0 fpMB=851
+[xp] 14:19:00.426 +1.69 dt=267 cpu=269 (thr 269) P=268 E=1 run=272 pgw=0.0 GHz P=4.05 E=1.08 Minst=6756 IPC=6.21 mJ=1547 pin=0 rdKB=0 fpMB=853
+[xp] 14:19:00.741 +2.00 dt=315 cpu=315 (thr 315) P=314 E=1 run=315 pgw=0.0 GHz P=4.06 E=1.09 Minst=7819 IPC=6.13 mJ=1784 pin=0 rdKB=0 fpMB=854
+[footprint] rev=ml358 phys=858 MB (peak 858) internal=856 MB compressed=0 MB external=149 MB reusable=6 MB (cycle=2)
+[footprint] rev=ml358 phys=889 MB (peak 889) internal=888 MB compressed=0 MB external=149 MB reusable=6 MB (cycle=3)
+[footprint] rev=ml358 phys=885 MB (peak 889) internal=884 MB compressed=0 MB external=149 MB reusable=6 MB (cycle=4)
+[footprint] rev=ml358 phys=906 MB (peak 906) internal=905 MB compressed=0 MB external=149 MB reusable=6 MB (cycle=5)
+[footprint] rev=ml358 phys=884 MB (peak 906) internal=883 MB compressed=0 MB external=149 MB reusable=6 MB (cycle=6)
+D 24 Load module RICHED32.DLL (riched32.dll-6d4c0886e9a4a559): 71793A0000
+D 24 Load module riched20.dll (riched20.dll-87cd7a1199e91955): 7179320000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"openal32.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+D 24 Load module mmdevapi.dll (mmdevapi.dll-57d37935ca187f34): 71792E0000
+D 24 Load module version.dll (version.dll-f3fe55759ad7f065): 71792C0000
+E 24 [iOS-xrem] via=aligned #2496 tracker=0x14851a018 0x7107ec0000-0x7107ec9000
+[exc-disp] dispatch tid=0024 code=406d1388 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=4 p0=1000 p1=711100016c
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16fab6230 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16fb3eb30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1703709e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[14:19:28.568] [INFO] detach-wait: presents=0 running=1 elapsed=30s
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=20 resident=1064MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1703709e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=2: no guest threads found (no plausible RIP at x28+0x18)
+[term-stack] 32-bit throw eip=7bc52f79 esp=0091c1d0 ebp=0091c224 eax=0091c1d0 ecx=0000000c edx=0091c248 ebx=00000000 esi=00000003 edi=7bede6dc (WoW64's saved registers at this system call; window 0x7100000000, teb32 7ffc2000, 57 modules)
+[term-stack] 32-bit sp+00c: ret 7bc52f79 kernelbase.dll+0x12f79 (an indirect call before it)
+[term-stack] 32-bit sp+058: ret 7a65edcc msvcr80.dll+0xedcc (an indirect call before it)
+[term-stack] 32-bit sp+084: ret 10cacd64 Bioshock.exe+0x3acd64 (a direct call before it)
+[term-stack] 32-bit sp+094: ret 10cced60 Bioshock.exe+0x3ced60 (a direct call before it)
+[term-stack] 32-bit sp+0c0: ret 1091f939 Bioshock.exe+0x1f939 (a direct call before it)
+[term-stack] 32-bit sp+0f4: ret 10914b07 Bioshock.exe+0x14b07 (an indirect call before it)
+[term-stack] 32-bit sp+158: ret 10914b14 Bioshock.exe+0x14b14 (an indirect call before it)
+[term-stack] 32-bit sp+17c: ret 1090b174 Bioshock.exe+0xb174 (a direct call before it)
+[term-stack] 32-bit sp+1a8: ret 1090bba3 Bioshock.exe+0xbba3 (a direct call before it)
+[exc-disp] dispatch tid=0024 code=e06d7363 flags=1 addr=0x717bc52f79 pc=148135be8 nparams=3 p0=19930520 p1=91c260
+[exc-disp] dispatch tid=0024 code=e06d7363 flags=1 addr=0x717bc52f79 pc=148135be8 nparams=3 p0=19930520 p1=919c4c
+[win-name] #28 hwnd=0x1006c class='BioshockUnrealWWindowsViewportWindow' text="" rev=ml853
+[win-pos] #29 hwnd=0x1006c after=0x0 flags=00001967 vis={0,0,1030,800} surface=0x11101af40 rev=ml505 style=14ca0000 visible=1 parent=0x10020
+[win-name] #29 hwnd=0x1006c class='BioshockUnrealWWindowsViewportWindow' text="Bioshock" rev=ml853
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[vmode] synthesized CURRENT = 2120x976 @60Hz
+[vkmt] tid=0024 CreateDevice hAdapter=0x40000080 -> 0 hDevice=0x400000c0
+[winios] game window hwnd=0x1006c presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x1006c not drawn (presents through Metal)
+warn:  [present] ml1175 commitBeforePresent=1 (d3d11.commitBeforePresent=0 records the present into the frame's last chunk)
+[vmode] synthesized CURRENT = 2120x976 @60Hz
+[vmode] synthesized CURRENT = 2120x976 @60Hz
+[vmode] synthesized CURRENT = 2120x976 @60Hz
+[win-pos] #30 hwnd=0x1006c after=0xffffffffffffffff flags=80000832 vis={0,0,1024,768} surface=0x11101a400 rev=ml505 style=14000000 visible=1 parent=0x10020
+[win-name] #30 hwnd=0x1006c class='BioshockUnrealWWindowsViewportWindow' text="Bioshock" rev=ml853
+[win-pos] #31 hwnd=0x1006c after=0x0 flags=8000183f vis={0,0,1024,768} surface=0x1039e1c90 rev=ml505 style=04000000 visible=0 parent=0x10020
+[win-name] #31 hwnd=0x1006c class='BioshockUnrealWWindowsViewportWindow' text="Bioshock" rev=ml853
+[win-pos] #32 hwnd=0x1006c after=0x0 flags=8000193f vis={0,0,1024,768} surface=0x11101af40 rev=ml505 style=14000000 visible=1 parent=0x10020
+[win-name] #32 hwnd=0x1006c class='BioshockUnrealWWindowsViewportWindow' text="Bioshock" rev=ml853
+[file-census] r624 10s: case-sensitive=1 full-path-tries=22410 full-path-hits=3709 component-lookups=108492 shortcut-hits=71090 misses=37400 scans=37402 entries-scanned=936520 us-in-lookup=8615631 (86% of the window) slowest=0.340 ms ...9-DC61E1C91C87/Documents/wine/dosdevices/c:/windows/system32
+D 24 Load module d3dx10_33.dll (d3dx10_33.dll-70988015cf0d0a5d): 7179240000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x7179241000-0x7179242000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x7179241000-0x7179242000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x7179241000-0x7179242000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x7179241000-0x7179242000
+E 24 [iOS-xrem] via=protect tracker=0x14851a018 0x7179241000-0x7179242000
+D 24 Load module D3DCompiler_33.dll (d3dcompiler_33.dll-ac5fd4739176ac70): 7179200000
+[win-pos] #33 hwnd=0x3002e after=0x0 flags=000018bf vis={888,447,1231,529} surface=0x1039e1c90 rev=ml505 style=84000a44 visible=0 parent=0x10020
+[win-name] #33 hwnd=0x3002e class='#32770' text="" rev=ml853
+[win-pos] #34 hwnd=0x3002e after=0x0 flags=0000181f vis={888,447,1231,529} surface=0x1039e1c90 rev=ml505 style=84000a44 visible=0 parent=0x10020
+[win-name] #34 hwnd=0x3002e class='#32770' text="" rev=ml853
+[exc-disp] dispatch tid=0024 code=406d1388 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=4 p0=1000 p1=7110fd2424
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail BIG: granting 0x8000000 (tail_resv=0x1004000) rev=ml480
+[jit-pool] tail EC_CODE rx=0x165ffc000 size=0x8000000 tail_resv=0x9004000 head_used=0x9c0000/0x27000000
+[14:19:52.863] [INFO] Game is presenting (#1, splash) — early detach in 20s
+[jit-pool] tail FREE rx=0x16dffc000 size=0x1000000 -> free-list rev=ml438
+[window] 0x7048000000..0x7400000000 regions=1968 occupied=12297 MB of 15232 MB free=2934 MB maxhole=2934 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x123400000..0x7817000000 regions=82008 occupied=466525 MB of 487228 MB free=37454 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 1126 MB in 146 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +1192 MB, largest free gap 15192 MB
+[freeze] alive t+60s beats=2 gaps=0 iter=238 gen=1 threads=33 resident=1274MB dbg=DEBUGGED rev=ml525
+[14:19:58.675] [INFO] detach-wait: presents=364 running=1 elapsed=60s
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1703709e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[ios_audio] ml1230 pacing stream=0x123025600 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.1%) over 1196 wakes; device short 0.0 ms in 0 of 468 passes (largest pass 1024 frames); ring 0..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[rip-profile] ml981 gen=3 threads=1 samples=196 buckets=3 span=0xff1ae5fc [0xde0000..0xfff8e5fc] top: 0x79d91d00=54% 0xde0000=35% 0xfff8e5c0=10%
+[cpu-split] ml1123 gen=3 running samples=194: x64 JIT 79%, ARM64EC images 14%, native 5%
+[cpu-split] ml1123 image top (PE address/256): 0x70ffabe300=7 0x70ffbbb800=5 0x70ffbb5500=4 0x70ffbb4c00=2 0x70ffbb4a00=2 0x70ffabe200=2 0x70ffbb4900=1 0x70ffbbb600=1 0x70ffbb5700=1 0x70ffbb4e00=1 0x70ffbbb700=1 0x70ffbb5300=1 0x70fff58400=1
+[cpu-split] ml1123 native top: libobjcMsgSend.dylib`objc_msgSend+0=2 Madeira`__wine_unix_call_dispatcher+0x30=2 libsystem_pthread.dylib`pthread_once+0x54=1 Madeira`__wine_unix_call_dispatcher+0x70=1 Madeira`ff_tx_dcstI_init_int32_c+0x7ab8=1 libsystem_pthread.dylib`pthread_once+0x14=1 IOSurface`<redacted>+0xb4=1 libsystem_kernel.dylib`__kqueue_workloop_ctl+0x1c=1
+[ios_audio] ml1230 pacing stream=0x123025600 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.1%) over 1199 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[14:20:13.098] [OK] Early detach: game presenting and settled
+[14:20:15.099] [INFO] Detaching debugger...
+[ios_audio] ml1230 pacing stream=0x123025600 lead 60 ms: client wrote 10.01 s of audio in 10.01 s (100.0%) over 1200 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 416..1440 frames; worst late wake 0.0 ms; clamped 0 samples
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1703709e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x717ffd0000 modules=9 first=Bioshock.exe@0x7110900000
+[thread-sample] ml876 b2 "" teb=0x71027d0000 cpu=99% RUN pc=0x166060a5c lr=0x16605f13c sp=0x7032def350 GUEST rip=0x797e811b callret=[ ] rsp=0x0 stack-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=0% RUN pc=libsystem_kernel.dylib`_kernelrpc_mach_port_deallocate_trap+0x8 lr=libsystem_kernel.dylib`mach_port_deallocate+0x1c sp=0x16fce0cd0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0x717ffd0000 modules=9 first=Bioshock.exe@0x7110900000
+[thread-sample] ml876 b3 "" teb=0x71027d0000 cpu=98% RUN pc=0x1481a02a4 lr=0x148296a3c sp=0x7032deef90 NATIVE (unresolved: hostPC outside block) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[freeze] alive t+90s beats=3 gaps=0 iter=357 gen=1 threads=33 resident=1275MB dbg=DEBUGGED rev=ml525
+[exc-disp] dispatch tid=0024 code=406d1388 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=4 p0=1000 p1=7110fffa30
+[file-census] r624 41s: case-sensitive=1 full-path-tries=7404 full-path-hits=319 component-lookups=42101 shortcut-hits=27938 misses=14158 scans=14163 entries-scanned=289930 us-in-lookup=3279704 (7% of the window) slowest=0.355 ms .../dosdevices/c:/Bioshock-<redacted>.com/Bioshock/Content/System
+err:   [bc-stream] ml744 decoded total=0 BC1=0 BC2=0 BC3=0 BC4u=0 BC5u=0 BC7=0 | ALLOC-FAIL=0 | ml745 clamp xlated=0 dropped=0 | ml746 copy xlated=0 dropped=0 (lost=0 refilled=0) paths tex<-tex=0 tex<-stg=0 stg<-tex=0 stg<-stg=0 BCstg-unsup=0 | ml747 BCstg decoded=0 fail=0
+vkd3d:0080:fixme:D3DCompile2VKD3D Ignoring flags 0x1000.
+0080:err:d3dcompiler:madeira_compile_diag d3dcompile: v33 FAILED target="vs_4_0" entry="VSMain" flags=0x1000 eflags=0 src=3240 bytes hr=0x80004005 msgs=51 bytes #1
+0080:err:d3dcompiler:madeira_compile_diag d3dcompile:   ":717:3: E5013: Invalid semantic 'SV_ClipDistance'.\n"
+vkd3d:0080:fixme:D3DCompile2VKD3D Ignoring flags 0x1000.
+0080:err:d3dcompiler:madeira_compile_diag d3dcompile: v33 FAILED target="ps_4_0" entry="PSMain" flags=0x1000 eflags=0 src=3240 bytes hr=0x80004001 msgs=386 bytes #2
+0080:err:d3dcompiler:madeira_compile_diag d3dcompile:   ":627:21: E5017: Aborting due to not yet implemented feature: SM4 half3 multiplication expression.\n:639:55: E5017: Aborting due to not yet implemented feature: SM4 half3 multiplication expression.\n:639:55: E5017: Aborting due to not yet implemented feature: SM4 half3 addition expression.\n"...
+0080:err:d3dcompiler:madeira_compile_diag d3dcompile:   "not yet implemented feature: SM4 half3 multiplication expression.\n"
+[store-noalias] #1 rev=ml348 addr=0x7100000008 insn=0xb8bfc304 pc=0x1664a7498 NO pool/anon alias | region 0x7100000000+0x110000 prot=0 max=7 (prot without W = exec-downgraded page that never got dual-mapped)
+[av-detail] ml613 #1 p0=READ p1=0x7100000008 hostpc=0x1664a7498 hinsn=0xb8bfc304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x165ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=1 rip=0x0 pc=0x1664a7498 addr=0x7100000008 kr=2(PROTECTION_FAILURE) entryprot=0 nowprot=0 region=0x7100000000+0x110000 rev=ml555
+[mach_exc] UNHANDLED #1 pc=0x1664a7498 addr=0x7100000008 x18=0x7102810000 type=1 lr=0x16effc14c sp=0x7033eef350 x16=0x148069e94 x17=0x7033eef2b0
+[x86-fault] #1 a 32-bit guest faulted at guest 0x00000008 at EIP 0x10e28a20 (Bioshock.exe+0x528a20) [exact: the block table of FEX for host pc 0x1664a7498; State.rip=0x10d89222 is only the last block entry], window 0x7100000000, 59 modules in the PEB32 list; EAX=0x1266be00 ECX=0x0 EDX=0x22adb EBX=0x0 ESI=0x2552210 EDI=0x25525dc EBP=0x18c4f3b4 ESP=0x18c4f378
+[x86-fault]   registers that point into a module: none
+[x86-fault]   fault address minus each register (mod 2^32): -EAX=0xed994208 -ECX=0x8 -EDX=0xfffdd52d -EBX=0x8 -ESI=0xfdaaddf8 -EDI=0xfdaada2c -EBP=0xe73b0c54 -ESP=0xe73b0c90
+[x86-fault]   thread TEB32=0x2812000 PEB32=0x7ffd1000 StackBase=0x18c50000 StackLimit=0x18458000 DeallocationStack=0x18450000 (ESP is 0xc88 below the base) LastErrorValue=0x0 LastStatusValue=0xc000003a TlsBitmapBits=0x0000000007ffffff (27 of 64 taken) TlsExpansionSlots=0x0
+[x86-fault]   modules (name=base/size): Bioshock.exe=0x10900000/0xb38000 ntdll.dll=0xfff40000/0xab000 kernel32.dll=0x7bed0000/0x58000 kernelbase.dll=0x7bc40000/0x280000 comdlg32.dll=0x7bb40000/0xed000 shell32.dll=0x7b220000/0x904000
+[x86-fault]   modules (name=base/size): shlwapi.dll=0x7b1c0000/0x42000 shcore.dll=0x7b190000/0x13000 advapi32.dll=0x7b140000/0x33000 sechost.dll=0x7b110000/0x1b000 ucrtbase.dll=0x7b020000/0xd9000 msvcrt.dll=0x7af70000/0x9f000
+[x86-fault]   modules (name=base/size): user32.dll=0x7adb0000/0x1aa000 gdi32.dll=0x7ad20000/0x74000 win32u.dll=0x7acd0000/0x33000 comctl32.dll=0x7abc0000/0xfb000 dbghelp.dll=0x7ab30000/0x78000 PSAPI.DLL=0x7ab10000/0x7000
+[x86-fault]   modules (name=base/size): binkw32.dll=0x18000000/0x38000 WINMM.dll=0x7aa40000/0xb9000 ole32.dll=0x7a990000/0x9c000 combase.dll=0x7a930000/0x46000 rpcrt4.dll=0x7a8a0000/0x76000 cryptbase.dll=0x7a880000/0x8000
+[x86-fault]   modules (name=base/size): coml2.dll=0x7a850000/0x14000 msacm32.dll=0x7a820000/0x1a000 MSVCP80.dll=0x7a710000/0xfb000 msvcr80.dll=0x7a650000/0xa6000 MSIMG32.dll=0x7a630000/0x6000 IMM32.dll=0x7a600000/0x1b000
+[x86-fault]   modules (name=base/size): d3d9.dll=0x7a5d0000/0x1c000 d3dx9_33.dll=0x7a250000/0x36f000 DSOUND.dll=0x7a200000/0x3e000 DINPUT8.dll=0x7a1b0000/0x3c000 hid.dll=0x7a190000/0xc000 setupapi.dll=0x7a110000/0x68000
+[x86-fault]   modules (name=base/size): cfgmgr32.dll=0x7a0e0000/0x1b000 XINPUT1_3.dll=0x7a0c0000/0xe000 OLEAUT32.dll=0x7a000000/0xa6000 WSOCK32.dll=0x79fe0000/0xc000 ws2_32.dll=0x79fa0000/0x21000 iphlpapi.dll=0x79f60000/0x25000
+[x86-fault]   modules (name=base/size): dnsapi.dll=0x79f30000/0x12000 nsi.dll=0x79f10000/0x8000 gameux.dll=0x79ee0000/0x1c000 dxgi.dll=0x79db0000/0x11c000 winemetal.dll=0x79d90000/0xe000 d3d10.dll=0x79d40000/0x36000
+[x86-fault]   modules (name=base/size): d3d10core.dll=0x79c50000/0xd7000 D3D11.DLL=0x797e0000/0x45f000 d3dcompiler_39.dll=0x797a0000/0x2d000 wined3d.dll=0x794d0000/0x2b5000 opengl32.dll=0x793c0000/0xfc000 RICHED32.DLL=0x793a0000/0x7000
+[x86-fault]   modules (name=base/size): riched20.dll=0x79320000/0x66000 mmdevapi.dll=0x792e0000/0x23000 version.dll=0x792c0000/0x8000 d3dx10_33.dll=0x79240000/0x6d000 D3DCompiler_33.dll=0x79200000/0x2d000
+[fault-rgn] addr=0x7118c4f3b4 page=0x7118c4c000 vprot prev/this/next=23/23/23 region=unknown/foreign
+[fault-rgn]   IN WINE VIEW base=0x7118450000 size=0x800000 protect=0x23 off=0x7ff3b4 end=0x7118c50000
+[fault-rgn] addr=0x7102552210 page=0x7102550000 vprot prev/this/next=00/23/23 region=unknown/foreign
+[fault-rgn]   IN WINE VIEW base=0x7102550000 size=0xc000 protect=0x23 off=0x2210 end=0x710255c000
+[fault-rgn] addr=0x7100022adb page=0x7100020000 vprot prev/this/next=00/00/00 region=unknown/foreign
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[x86-fault]     out #4367 free  0x7c38441000+0xf000 type=0x4000 tid=0080 74 ms ago (low 32 bits 0x38441000)
+[x86-fault]     out #4368 free  0x7c38431000+0xf000 type=0x4000 tid=0080 74 ms ago (low 32 bits 0x38431000)
+[x86-fault]     out #4369 alloc 0x7c38431000+0xf000 type=0x1000 tid=0080 73 ms ago (low 32 bits 0x38431000)
+[x86-fault]     out #4370 alloc 0x7c38441000+0xf000 type=0x1000 tid=0080 52 ms ago (low 32 bits 0x38441000)
+[x86-fault]   the fault address 0x00000008 lies in none of the recorded allocations, large allocations, jumbo reserves or outside placements (a computed address)
+[x86-fault]   end of report #1
+[guest-code] rev=ml333 pool_rip=0x10d89222 (PE 0x10d89222) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x18c4f378 x9=0x18c4f3b4 x10=0x2552210 x11=0x25525dc x0=0x1664a7480 x2=0x13 | teb=0x7102810000 peb=0x717ffd0000 peb->EcCodeBitMap=0x0
+[wow-null32] rev=ajan7-arkham #1 the 32-bit guest used the NULL page: guest address 0x8, host pc 0x1664a7498; EAX=0x1266be00 ECX=0x0 EDX=0x22adb EBX=0x0 ESI=0x2552210 EDI=0x25525dc EBP=0x18c4f3b4 ESP=0x18c4f378 (59 modules in the PEB32 list)
+[wow-null32]   guest stack from ESP (offset:dword, module+RVA when code or data of a module): +00:10d892c6(Bioshock.exe+0x4892c6) +04:24 +08:2552210 +0c:4 +10:18c4f3cc +14:798c4c9e(D3D11.DLL+0xe4c9e) +18:161f694 +1c:79852eaf(D3D11.DLL+0x72eaf) +20:2552210 +24:24 +28:4 +2c:1 +30:18c4f42c +34:10f72ce0(Bioshock.exe+0x672ce0) +38:ffffffff +3c:18c4f3cc
+[wow-null32]   TEB32=0x2812000 PEB32=0x7ffd1000 TlsBitmapBits=0x0000000007ffffff TlsExpansionSlots=0x0; 2 cell(s) hold a value: [19]=0x115c8cc0 [22]=0x115b4880
+[wow-null32]   25 allocated index(es) whose cell is NULL in this thread: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 20 21 23 24 25 26
+[fault-host] 1664a7398: 14000002 d61f0000 58000240 d63f0000 00000000 00000000 7997fed0 00000000
+[fault-host] 1664a73b8: fffffe1c ffffffff 14000002 d61f0000 58000100 d63f0000 00000000 00000000
+[fault-host] 1664a73d8: 798c4ce0 00000000 fffffef8 ffffffff 6effc108 00000001 0000072c 00000000
+[fault-host] 1664a73f8: 798548f0 00000000 00000107 00000000 00000055 00000028 00000000 00000000
+[fault-host] 1664a7418: 03800180 34008102 45443131 12601013 81440133 03801c00 10751041 83125045
+[fault-host] 1664a7438: 12201311 03801183 20234145 10440689 12107510 23131183 14118312 058a3610
+[mach_exc] insn_stream PC-12..PC+8: f90f639f 110020f4 8b344278 [b8bfc304] d503201f b8684a74 11001108
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[exit-stk] sp+0x48: 0x14829aabc = libwow64fex.dll+0x108abc copy_owner=0x0
+[exit-stk] sp+0xa8: 0x14829aa40 = libwow64fex.dll+0x108a40 copy_owner=0x0
+[exit-stk] sp+0x1c8: 0x14829aa38 = libwow64fex.dll+0x108a38 copy_owner=0x0
+[x86_seg] State.gs_cached=0x0 TEB=0x7102810000 TEB[0x58]=0x0 *(gs_cached+0x58)=0x0
+[x86_live] RAX=0x18c4f378 RCX=0x1664a7480 RDX=0x4 RBX=0x0 RSP=0x0 RBP=0x0 RSI=0x1480c6000 RDI=0x0
+[x86_live]  R8=0x13  R9=0x0 R10=0x1266be00 R11=0x22adb R12=0x7100000000 R13=0x8 R14=0x10d89222 R15=0xab59
+[x86_live] State.RIP=0x0 callret_sp=0x0
+[store-noalias] #2 rev=ml348 addr=0x7100000008 insn=0xb8bfc304 pc=0x1664a7498 NO pool/anon alias | region 0x7100000000+0x110000 prot=0 max=7 (prot without W = exec-downgraded page that never got dual-mapped)
+[av-detail] ml613 #2 p0=READ p1=0x7100000008 hostpc=0x1664a7498 hinsn=0xb8bfc304 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x165ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=2 rip=0x0 pc=0x1664a7498 addr=0x7100000008 kr=2(PROTECTION_FAILURE) entryprot=0 nowprot=0 region=0x7100000000+0x110000 rev=ml555
+[mach_exc] UNHANDLED #2 pc=0x1664a7498 addr=0x7100000008 x18=0x7102810000 type=1 lr=0x16effc14c sp=0x7033eef350 x16=0x148069e94 x17=0x7033eef2b0
+[guest-code] rev=ml333 pool_rip=0x10d89222 (PE 0x10d89222) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x18c4f378 x9=0x18c4f3b4 x10=0x2552210 x11=0x25525dc x0=0x1664a7480 x2=0x13 | teb=0x7102810000 peb=0x717ffd0000 peb->EcCodeBitMap=0x0
+[fault-host] 1664a73f8: 798548f0 00000000 00000107 00000000 00000055 00000028 00000000 00000000
+[fault-host] 1664a7418: 03800180 34008102 45443131 12601013 81440133 03801c00 10751041 83125045
+[fault-host] 1664a7438: 12201311 03801183 20234145 10440689 12107510 23131183 14118312 058a3610
+[fault-host] 1664a7458: 44301137 24450081 43234502 23453310 23121041 03801c01 01231210 2545131c
+[fault-host] 1664a7478: 01008102 d503201f 00000058 10ffffe0 f9000380 f90f639f 110020f4 8b344278
+[fault-host] 1664a7498: b8bfc304 d503201f b8684a74 11001108 00000000 00000000 00000000 00000000
+[mach_exc] insn_stream PC-12..PC+8: f90f639f 110020f4 8b344278 [b8bfc304] d503201f b8684a74 11001108
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[exit-stk] sp+0x48: 0x14829aabc = libwow64fex.dll+0x108abc copy_owner=0x0
+[exit-stk] sp+0xa8: 0x14829aa40 = libwow64fex.dll+0x108a40 copy_owner=0x0
+[exit-stk] sp+0x1c8: 0x14829aa38 = libwow64fex.dll+0x108a38 copy_owner=0x0
+[x86_seg] State.gs_cached=0x0 TEB=0x7102810000 TEB[0x58]=0x0 *(gs_cached+0x58)=0x0
+[x86_live] RAX=0x18c4f378 RCX=0x1664a7480 RDX=0x4 RBX=0x0 RSP=0x0 RBP=0x0 RSI=0x1480c6000 RDI=0x0
+[x86_live]  R8=0x13  R9=0x0 R10=0x1266be00 R11=0x22adb R12=0x7100000000 R13=0x8 R14=0x10d89222 R15=0xab59
+[x86_live] State.RIP=0x0 callret_sp=0x0
+0080:err:seh:bus_handler [bus-rgn] si_code=1 addr=0x7100000008 pc=0x1664a7498 pc_in_pool=1 readable=0
+0080:err:seh:bus_handler [bus-rgn]   region=0x7100000000+0x110000 prot=0 max=7 share_mode=2 user_tag=0
+0080:err:seh:bus_handler [bus-rgn]   OWNER extpager=0 resident=0 swapped=0 dirtied=0 reusable=0 refcnt=1 shadow=0  purgeable=not-purgeable(0x0) rev=ml560
+0080:err:seh:bus_handler [bus-rgn]   VERDICT <== ANONYMOUS, NEVER RESIDENT — never materialised rev=ml560
+0080:err:seh:bus_handler [bus-rgn]   PROVENANCE NO file mapping covers this address (anonymous — EOF/backing story does NOT apply) rev=ml561
+0080:err:seh:bus_handler [bus-rgn]   PAGE-CENSUS 16KB pages from 0x7100000000: [XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX]  ('.'=materialises 'X'=fails; fault is at +0x8) rev=ml561
+[fault-rgn] addr=0x7100000008 page=0x7100000000 vprot prev/this/next=21/00/00 region=unknown/foreign
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[fault-rgn]   VIEW BELOW: none holds the byte before the fault
+[fault-rgn]   VIEW ABOVE: no view in the next 1 MB
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[fault-rgn]   small-view history: no view under 1 MB within 0x40000 of this address in the last 2048 records
+0080:err:seh:bus_handler BUS->AV: unreadable target addr=0x7100000008 pc=0x1664a7498 rw=0 rev=ml420
+[exc-disp] raise tid=0080 code=c0000005 flags=0 addr=0x1664a7498 pc=1664a7498 nparams=2 p0=0 p1=7100000008
+wine: Unhandled page fault on read access to 00000008 at address 10E28A20 (thread 0080), starting debugger...
+0080:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000005) syscalls=0 unix_calls=1600
+[term-stack] no FEX state on this thread (cpuarea=0x0)
+[term-stack] 32-bit terminate eip=00de0000 esp=18c4ff80 ebp=18c4ffec eax=0000002c ecx=18c4ffa0 edx=fff8f360 ebx=07e28e20 esi=00000000 edi=00000000 (WoW64's saved registers at this system call; window 0x7100000000, teb32 02812000, 59 modules)
+[term-stack] 32-bit sp+000: ret fff8e5ac ntdll.dll+0x4e5ac (an indirect call before it)
+[term-stack] 32-bit sp+004: ret fff8fe18 ntdll.dll+0x4fe18 (a direct call before it)
+[term-stack] 32-bit sp+034: ret fff8fe04 ntdll.dll+0x4fe04 (a direct call before it)
+[term-stack] 32-bit terminate: 256 of 256 stack dwords read, 3 return address(es)
+[term-code] 32-bit terminate: EIP 0x00de0000 (no module (an anonymous page)+0x0); EAX=0000002c ECX=18c4ffa0 EDX=fff8f360 ESI=00000000 EDI=00000000; 59 modules (MADEIRA_X86_FAULT_DUMP)
+[term-code] no return address of the program's image on the first 256 stack dwords
+[rip-profile] ml981 gen=4 threads=1 samples=182 buckets=3 span=0xff1ae5fc [0xde0000..0xfff8e5fc] top: 0x79d91d00=54% 0xde0000=31% 0xfff8e5c0=14%
+[srv-kill] kill_thread tid=0068 pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=006c pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=0070 pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=0074 pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=007c pid=0020 violent=1 rev=ml586
+[rip-profile] ml1111 RUNNING samples=182 (100% of all) guest top: 0x79d91d00=54% 0xde0000=31% 0xfff8e5c0=14%
+[Wine ntdll/server] process_exit_wrapper(-1073741819)
+[rip-profile] ml1111 RUNNING in native callees=182 (100% of running) host pc top: 0x166006dc0=17% 0x166006d40=11% 0x16605e880=5% 0x16605edc0=4% 0x16605f080=3% 0x1c7591580=1% 0x166032000=1% 0x166031e80=1% 0x1023e1540=1% 0x14829d340=1%
+[cpu-split] ml1123 gen=4 running samples=182: x64 JIT 80%, ARM64EC images 13%, native 5%
+[cpu-split] ml1123 image top (PE address/256): 0x70ffbb4c00=4 0x70ffbbb300=3 0x70ffbb5600=2 0x70fff58400=2 0x70fff58500=2 0x70ffbb4e00=2 0x70ffabe200=1 0x70ffc90e00=1 0x70ffbb5300=1 0x70ffbbb700=1 0x70ffbbb800=1 0x70ffbbb600=1 0x70ffbb4a00=1 0x70ffbb5200=1
+[cpu-split] ml1123 native top: IOSurface`<redacted>+0xb4=3 Madeira`__wine_unix_call_dispatcher+0x70=3 libsystem_kernel.dylib`removexattr+0xc=1 libobjcMsgSend.dylib`objc_msgSend+0=1 Madeira`_MTLSharedEvent_signaledValue+0x58=1 libsystem_pthread.dylib`pthread_once+0x14=1
+[srv-kill] kill_process pid=0020 violent=0 threads: 0080 rev=ml586
+[srv-kill] kill_thread tid=0080 pid=0020 violent=0 rev=ml586
+[xp-names] m191861 "wine-x18-exc"
+[WineProc] madeira-bcd: the program exited (status -1073741819) on a thread other than the boot thread 4.0 s ago and __wine_main never returned; ending the session here
+[WineProc] stopping wineserver...
+[14:20:35.099] [INFO] [session] length=97s play=38s frames=2260 avg=60.0 low1=59.0 low01=56.7 worst=21ms stalls=0/0s peak=1363MB limit=8191MB thermal=nominal lpm=0 api=D3D10/D3D9/DirectDraw/32 res=2120x976 cap=60 game=BioShock™
+[14:20:35.109] [INFO] [exit-report] status=0xc0000005
+[frontend] returned to library
+[hwinput] keyboard focus: elsewhere (poll)
+[footprint] rev=ml358 phys=1198 MB (peak 1215) internal=1143 MB compressed=0 MB external=154 MB reusable=7 MB (cycle=49)
+[xp-names] m191725 uses 99% of a core; its stack, innermost first: libswiftCore.dylib`<redacted>+0xd4 <- libswiftCore.dylib`<redacted>+0xd0 <- libswiftCore.dylib`<redacted>+0x3dc <- libswiftCore.dylib`$ss16IndexingIteratorV4next7ElementQzSgyF+0x26c <- Madeira`$s7Madeira18AutoTuneLogScannerC9notePairs33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWFySrys6UInt64VGzXEfU_+0x13c <- Madeira`$s7Madeira18AutoTuneLogScannerC9notePairs33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWFySrys6UInt64VGzXEfU_TA+0x24 <- Madeira`$sSa30withUnsafeMutableBufferPointeryqd__qd__SryxGzqd_0_YKXEqd_0_YKs5ErrorRd_0_r0_lF+0xfc <- Madeira`$s7Madeira18AutoTuneLogScannerC9notePairs33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xb4 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0x91c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5Er
+[footprint] rev=ml358 phys=1197 MB (peak 1215) internal=1143 MB compressed=0 MB external=154 MB reusable=7 MB (cycle=50)
+[footprint] rev=ml358 phys=1197 MB (peak 1215) internal=1143 MB compressed=0 MB external=154 MB reusable=7 MB (cycle=51)
+[14:20:40.853] [INFO] [autotune] BioShock™: crashed at stage 4 after 97 s; matched bioshock-renderer-null-after-runtime-compile; status known; next nothing; read bcd-log.txt (28867 lines; bioshock-renderer-null-after-runtime-compile from line 28327)
+[footprint] rev=ml358 phys=1194 MB (peak 1215) internal=1142 MB compressed=0 MB external=156 MB reusable=9 MB (cycle=52)
+[footprint] rev=ml358 phys=1198 MB (peak 1215) internal=1146 MB compressed=0 MB external=162 MB reusable=9 MB (cycle=53)
+[xp-names] m192813 uses 91% of a core; its stack, innermost first: libswiftCore.dylib`<redacted>+0x13c <- libswiftCore.dylib`swift_getTupleTypeMetadata2+0x64 <- libswiftCore.dylib`swift_getTupleTypeMetadata2+0x64 <- libswiftCore.dylib`<redacted>+0x17c <- libswiftCore.dylib`$ss16IndexingIteratorV4next7ElementQzSgyF+0x26c <- Madeira`$s7Madeira13LogUploadCoreO9endsLower33_D4009DD0BD41518EAE43148AD077544DLLySbSW_Sis12StaticStringVtFZ+0x1d8 <- Madeira`$s7Madeira13LogUploadCoreO12mayNeedScrubySbSWFZ+0x4c4 <- Madeira`$s7Madeira13LogUploadCoreO4pack_2to7comment7trailer4head4keep8progressSi3raw_Si6packedt10Foundation3URLV_AOSSSgSaySSGAQSbSWcSgySdcSgtKFZ4emitL_yySWF+0x3c <- Madeira`$s7Madeira13LogUploadCoreO4pack_2to7comment7trailer4head4keep8progressSi3raw_Si6packedt10Foundation3URLV_AOSSSgSaySSGAQSbSWcSgySdcSgtKFZ8emitLineL_yySWF+0x104 <- Madeira`$s7Madeira13LogUploadCoreO4pack_2to7comment7trailer4head4keep8progressSi3raw_Si6packedt10Foundation3URLV_AOSSSgSaySSGAQSbSWcSgySdcSgtKFZySWXEfU1_+0x4d4 <- Madeira`$s7Madeir
+[footprint] rev=ml358 phys=1224 MB (peak 1224) internal=1172 MB compressed=0 MB external=163 MB reusable=9 MB (cycle=54)
+[xp] 14:20:45.658 +106.92 dt=290 cpu=298 (thr 298) P=9 E=290 run=305 pgw=0.0 GHz P=1.80 E=2.59 Minst=2972 IPC=3.89 mJ=158 pin=0 rdKB=0 fpMB=1240
+[xp] 14:20:45.912 +107.18 dt=254 cpu=257 (thr 257) P=11 E=246 run=269 pgw=0.0 GHz P=2.34 E=2.59 Minst=2466 IPC=3.73 mJ=140 pin=0 rdKB=0 fpMB=1250
+[xp] 14:20:46.193 +107.46 dt=282 cpu=288 (thr 288) P=8 E=280 run=294 pgw=0.0 GHz P=1.91 E=2.59 Minst=2855 IPC=3.86 mJ=152 pin=0 rdKB=0 fpMB=1262
+12] [xp] 14:20:45.912 +107.18 dt=254 cpu=257 (thr 257) P=11 E=246 run=269 pgw=0.0 GHz P=2.34 E=2.59 Minst=2466 IPC=3.73 mJ=140 pin=0 rdKB=0 fpMB=1250
+[14:20:46.194] [xp] 14:20:46.193 +107.46 dt=282 cpu=288 (thr 288) P=8 E=280 run=294 pgw=0.0 GHz P=1.91 E=2.59 Minst=2855 IPC=3.86 mJ=152 pin=0 rdKB=0 fpMB=1262
+[14:20:46.515] [xp] 14:20:46.514 +107.78 dt=321 cpu=331 (thr 331) P=8 E=323 run=335 pgw=0.0 GHz P=1.50 E=2.59 Minst=3240 IPC=3.83 mJ=170 pin=0 rdKB=0 fpMB=1277

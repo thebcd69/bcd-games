@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 
 import Foundation
 
@@ -59,7 +60,7 @@ enum BCDInputLines {
     static let turboToggle = "turbo:"
 
     /// The lines that are a switch: off is no line.
-    static let toggles: Set<String> = ["radial", "aim-invert", "aim-tap", "pencil"]
+    static let toggles: Set<String> = ["radial", "aim-invert", "aim-tap", "aim-accel", "pencil"]
 
     /// Whether a setting of the game's page is one of this round's (checked before anything is looked up).
     static func handles(_ setting: String) -> Bool { setting.hasPrefix(turboToggle) || feature(of: setting) != nil }

@@ -6,6 +6,8 @@
 // Derived from Onboarding.swift (125hz) by BCD (thebcd69), 2026-10-18: the same setup steps with BCD's
 // own look and wording. Not BCD Material: LICENSE-BCD.md's terms cover files BCD wrote from scratch.
 
+// Modified by BCD on 2026-12-03 for the selected interface appearance.
+
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -72,7 +74,7 @@ struct OnboardingView: View {
             .foregroundStyle(BCDStyle.text)
             .tint(BCDStyle.lavender)
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(BCDEdition.colorScheme)
         .interactiveDismissDisabled()
         .sheet(isPresented: $showSignIn) { BCDSteamSignInSheet() }   // BCD's own sign-in (BCDAccountsLive.swift)
         .fileImporter(isPresented: $importingPairingFile,

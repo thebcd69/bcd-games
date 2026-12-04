@@ -3,6 +3,7 @@
 # Copyright 2026 Paulo Eduardo Correa (pauloec); thebcd69/bcd-games#43
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 # Modified by BCD (thebcd69), 2026-11-11: SteamOwnedLibrary.install now takes the Steam library of an external drive.
+# Modified by BCD (thebcd69), 2026-12-04: check the achievement revision around the desktop hold.
 """Exercise the production desktop-state subscriber and Steam hold release offline."""
 from pathlib import Path
 import subprocess
@@ -63,6 +64,7 @@ struct Entry { var desktop = true }
  static var enabled = true
  var signedIn = true
  var inSession = false
+ var achievementRevision: UInt64 = 0
  var gate = Gate()
  var resumeAfterSession = Set<Int>()
  var active: (id: Int, task: Task<Void, Never>)?
@@ -139,18 +141,22 @@ checks = r'''
   let live = Live()
   func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
   settle()
+  let revision = account.achievementRevision
   guestRunning = true; library.current = UUID(); settle()
   precondition(live.store.windowsRunning && !live.inGame)
   live.resume(11); live.resume(22)
   precondition(account.inSession && account.started.isEmpty)
+  precondition(account.achievementRevision == revision + 1)
   precondition(SteamWorkshopModel.shared.stops > 0, "desktop session also pauses Workshop downloads")
   precondition(account.resumeAfterSession == Set([11, 22]))
   // The front end stays mounted and inGame stays false throughout this stop.
   guestRunning = false; library.current = nil; settle()
   precondition(!live.inGame && !live.store.windowsRunning)
   precondition(!account.inSession && account.gate.open)
+  precondition(account.achievementRevision == revision + 2)
   precondition(account.started == [11, 22], "desktop stop releases queued jobs without foregrounding")
   library.sessionMessage = "another update"; settle()
+  precondition(account.achievementRevision == revision + 2, "reconciliation cannot invalidate achievements twice")
   precondition(account.started == [11, 22], "reconciliation cannot restart jobs twice")
   guestRunning = true; library.current = UUID(); settle()
   live.resume(33)

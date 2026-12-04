@@ -64,7 +64,7 @@ enum FeedbackUpload {
     }
 
     /// The device's model identifier ("iPhone14,2"), as the system names it.
-    private static var deviceModel: String {
+    static var deviceModel: String {
         var u = utsname()
         uname(&u)
         return withUnsafeBytes(of: &u.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }

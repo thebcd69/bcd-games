@@ -106,7 +106,8 @@ for name in ("BCDAddGame.swift", "BCDAddGameLive.swift"):
 
 # ---- the library ---------------------------------------------------------------------------------
 check("Library: a search field that filters the games by name",
-      '.searchable(text: $query, isPresented: $searching, prompt: "Find a game")' in library
+      '.searchable(text: $query, isPresented: $searching, prompt: searchPrompt)' in library
+      and 'return Text("Find a game")' in library and 'return Text("Search")' in library
       and "list = list.filter { $0.title.localizedCaseInsensitiveContains(words) }" in library)
 check("Library: native search and toolbar actions adapt to the device's reserved bars",
       '.searchable(text: $query, isPresented: $searching' in library

@@ -86,6 +86,29 @@ class SourceTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 source.release_state(release)
 
+    def test_regular_beta_release_updates_existing_source(self):
+        previous_info = {
+            "CFBundleIdentifier": "com.thebcd69.bcd", "CFBundleShortVersionString": "0.1.724",
+            "CFBundleVersion": "724", "MinimumOSVersion": "18.0",
+        }
+        permissions = {"entitlements": [], "privacy": {}}
+        previous = source.make_source(source.release_state(self.release), previous_info, permissions)
+        beta = copy.deepcopy(self.release)
+        beta.update(tag_name="v0.1.1000", name="BCD 0.1.1000 (Beta)")
+        beta["assets"][0]["browser_download_url"] = (
+            "https://github.com/thebcd69/bcd-games/releases/download/v0.1.1000/BCD.ipa"
+        )
+        beta_info = previous_info | {"CFBundleShortVersionString": "0.1.1000", "CFBundleVersion": "1000"}
+        candidate = source.make_source(source.release_state(beta), beta_info, permissions)
+        for key in ("identifier", "sourceURL"):
+            self.assertEqual(candidate[key], previous[key])
+        app = candidate["apps"][0]
+        self.assertEqual(app["bundleIdentifier"], previous["apps"][0]["bundleIdentifier"])
+        version = app["versions"][0]
+        self.assertEqual((version["version"], version["buildVersion"], version["minOSVersion"]),
+                         ("0.1.1000", "1000", "18.0"))
+        self.assertEqual(version["downloadURL"], beta["assets"][0]["browser_download_url"])
+
     def test_detect_notes_and_replaced_assets_but_ignore_download_count(self):
         state = source.release_state(self.release)
         release = copy.deepcopy(self.release)

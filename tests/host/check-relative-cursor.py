@@ -32,7 +32,7 @@ require('static let relativeCursorEnabled = directCursorEnabled && flag("MADEIRA
         "the switch is default off (only 1 turns it on) and needs the drawn cursor")
 require("&& mouseFocused && shown && (!InputSettings.shared.relative || Self.relativeCursorEnabled)\n" in hw,
         "the drawn cursor shows in Mouse-look only with the switch, and only while the program shows its cursor")
-branch = cv[cv.index("        if InputSettings.shared.relative {\n            let sens = CGFloat(InputSettings.shared.sensRel)"):]
+branch = cv[cv.index("        if input.relative {\n            let sens = CGFloat(input.sensRel * gain)"):]
 branch = branch[:branch.index("            return\n        }\n")]
 require("winios_pointer(ix, iy, F_MOVE, 0)\n" in branch
         and "if !desktopMode && HardwareInput.relativeCursorEnabled { HardwareInput.shared.stickMoved() }" in branch

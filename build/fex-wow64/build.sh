@@ -26,6 +26,7 @@ fi
 python3 "$R/tools/patch-fex-ios-wow-threads-ctor.py" "$R/FEX"
 # round 630 (A2 S3): a thread that gets no emulator state ends alone (tools/patch-fex-ios-thread-init-nomem.py); optional
 python3 "$R/tools/patch-fex-ios-thread-init-nomem.py" "$R/FEX" || echo "warning: the thread-init guard was not applied (FEX anchor changed)"
+python3 "$R/tools/patch-fex-ios-wow-smc-log.py" "$R/FEX"
 # round 630 (O2 S7): the code-invalidation walk skips a thread state without its caches; optional
 python3 "$R/tools/patch-fex-ios-inval-null-thread.py" "$R/FEX" || echo "warning: the invalidation-walk guard was not applied (FEX anchor changed)"
 # night round 2026-11-11 (G5 S3 / G7 S13): the thread-creation lock can be taken again by its owner (tools/patch-fex-ios-wow-recursive-tcm.py); optional

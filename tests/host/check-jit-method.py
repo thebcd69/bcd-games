@@ -278,8 +278,9 @@ require("LiveContainerHelper" not in (app / "BCDSetupView.swift").read_text(),
 # Build 655 (owner, 2026-11-11; a tester's idea): Home's "JIT off" chip runs Enable JIT, the same action as Settings › JIT's button
 # (BCDSettingsLive: BCDLiveStore.shared.enableJIT(); the Home store's actions are BCDLiveStore). "JIT on" and "JIT…" stay labels.
 front = (app / "BCDFrontEnd.swift").read_text()
-require(front.count("if system.jit == .off {\n                    Button { store.actions?.enableJIT() } label: { chip }") == 1
-        and front.count("if store.system.jit == .off {\n            Button { store.actions?.enableJIT() } label: { label }") == 1
+front_lines = "\n".join(line.strip() for line in front.splitlines())
+require(front_lines.count("if system.jit == .off {\nButton { store.actions?.enableJIT() } label: { chip }") == 1
+        and front_lines.count("if store.system.jit == .off {\nButton { store.actions?.enableJIT() } label: { label }") == 1
         and front.count("store.actions?.enableJIT()") == 2,
         "Home: the JIT off chip (classic and native interface) runs Enable JIT; nothing else on Home starts it")
 require("func enableJIT() { settled { [weak self] in self?.requestJIT?() } }" in (app / "BCDLiveStore.swift").read_text()

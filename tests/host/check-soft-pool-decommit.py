@@ -143,6 +143,54 @@ with tempfile.TemporaryDirectory() as tmp:
         check("a recommit's mprotect gives the page back, zero", out.get("recommit") == "0 prot=3 zero=1", r.stdout)
         check("each decommit says so (8 lines at most)", len(logs) == 3 and all("(zeroed, kept; round 624)" in l for l in logs), logs)
 
+grant_start = src.index('uint64_t slot;', src.index('else if (ios_soft_n < IOS_SOFT_MAX && *size_ptr >= 0x400000000ULL'))
+grant_end = src.index('\n                    }', src.index('"[soft-pool] GRANTED soft', grant_start))
+grant_harness = r'''
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+typedef int BOOL, NTSTATUS;
+typedef uint64_t SIZE_T;
+#define STATUS_SUCCESS 0
+static struct { uint64_t base, size, committed; unsigned commits, collisions; } ios_soft[2];
+static unsigned ios_soft_n;
+static uint64_t ios_steer_slot, ios_furniture_ceiling = 0x73ffff0000ULL;
+static int ios_soft_slot_taken(uint64_t slot) { return ios_soft_n && ios_soft[0].base == slot; }
+static int ios_ea_slot_busy(uint64_t slot, uint64_t off) { (void)slot; (void)off; return 0; }
+static int grant(uint64_t off, uint64_t *size_ptr, void **ret)
+{
+    const uint64_t align_unit = 0x400000000ULL;
+    const int ea = 0;
+    void *hint = (void *)(0x570000000000ULL + off);
+    NTSTATUS st = 0xc0000017;
+''' + src[grant_start:grant_end] + r'''
+    }
+    return st;
+}
+int main(void)
+{
+    uint64_t size = 0x400000000ULL;
+    void *base = NULL;
+    assert(grant(0x400000000ULL - 0x114900000ULL, &size, &base) == (int)0xc0000017);
+    assert(!base && !ios_soft_n);
+    assert(grant(0, &size, &base) == 0 && (uintptr_t)base == 0x7400000000ULL);
+    assert(ios_soft_n == 1 && ios_soft[0].base == (uintptr_t)base && ios_soft[0].size == size);
+    ios_soft_n = 0;
+    size += 0x10000;
+    assert(grant(0x3ffff0000ULL, &size, &base) == 0 && (uintptr_t)base == 0x73ffff0000ULL);
+    assert(ios_soft_n == 1 && ios_soft[0].base == (uintptr_t)base + 0x10000 && ios_soft[0].size == size);
+}
+'''
+with tempfile.TemporaryDirectory() as tmp:
+    srcfile = Path(tmp) / 'grant.c'
+    exe = srcfile.with_suffix('')
+    srcfile.write_text(grant_harness)
+    b = subprocess.run([cc, '-std=gnu11', '-Wall', '-Werror', str(srcfile), '-o', str(exe)], capture_output=True, text=True)
+    check('the production soft-grant loop compiles', b.returncode == 0, b.stderr)
+    if b.returncode == 0:
+        r = subprocess.run([str(exe)], capture_output=True, text=True)
+        check('untracked OpenCode bias is refused, aligned and 64 KiB guard placements stay identical', r.returncode == 0, r.stderr)
+
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 check("CI runs this check", "python3 tests/host/check-soft-pool-decommit.py" in wf)
 print("PASS: soft-pool decommit" if ok else "FAIL: soft-pool decommit")

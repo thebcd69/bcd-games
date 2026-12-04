@@ -279,7 +279,8 @@ NOT_FROM_LAYER = {"metalfx-upscale", "fps-limit", "env.MADEIRA_PAD_MODE", "pool"
 LINE = re.compile(r"^([A-Za-z0-9._-]+) = (\S.*)$")
 FIELDS = {"id", "lines", "priority", "all", "any", "none", "outcomes", "session", "api", "ramMinMB", "ramMaxMB",
           "minStage", "maxStage", "maxBuild", "imageMaxMB", "exeMaxMB", "exeMinMB", "memoryMinPct", "upgrade", "listUpgrade", "listUpgradeFailure", "noRetry", "reason",
-          "evidence", "fixedIn", "noFix", "evaluateWhenRan", "ranOnly", "swapCapHit", "partialUserKeys", "bcCensusMinPct", "lead", "whenPlayed", "unansweredJITPoolRequest", "requires32BitFaultPC", "wowFreeVAMinMB", "requiresObservedFrames", "requiresQwaveLoaderThread"}
+          "evidence", "fixedIn", "noFix", "evaluateWhenRan", "ranOnly", "swapCapHit", "partialUserKeys", "bcCensusMinPct", "lead", "whenPlayed", "unansweredJITPoolRequest", "requires32BitFaultPC", "wowFreeVAMinMB", "requiresObservedFrames", "requiresQwaveLoaderThread",
+          "requiresRepeatedShortAudioPasses"}
 ids = [r["id"] for r in rules]
 check("rule ids are unique", len(ids) == len(set(ids)))
 for r in rules:
@@ -316,7 +317,7 @@ for r in rules:
         bad.append("requires32BitFaultPC is true when present")
     if "wowFreeVAMinMB" in r and (type(r["wowFreeVAMinMB"]) is not int or r["wowFreeVAMinMB"] < 4096):
         bad.append("wowFreeVAMinMB is at least the 4096 MB window")
-    for k in ("requiresObservedFrames", "requiresQwaveLoaderThread"):
+    for k in ("requiresObservedFrames", "requiresQwaveLoaderThread", "requiresRepeatedShortAudioPasses"):
         if k in r and r[k] is not True:
             bad.append(f"{k} is true when present")
     if r.get("exeMinMB") is not None and r.get("exeMaxMB") is not None and r["exeMinMB"] > r["exeMaxMB"]:

@@ -2,6 +2,8 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
+// Modified by BCD on 2026-12-03 for the selected interface appearance.
+
 import Foundation
 import SwiftUI
 
@@ -145,7 +147,7 @@ struct BCDAddGame: View {
         .coordinateSpace(name: BCDFocus.space)
         .environment(\.bcdLayout, layout)
         .foregroundStyle(BCDStyle.text)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(BCDEdition.colorScheme)
         .onAppear {
             focus.openLayer(Self.layer)
             load(folder)

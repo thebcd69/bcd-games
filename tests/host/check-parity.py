@@ -309,7 +309,7 @@ expect(BCDDownloadButton(paused: false, failed: true) == .tryAgain && BCDDownloa
 expect(BCDDownloadButton.pause.title == "Pause" && BCDDownloadButton.resume.title == "Resume"
        && BCDDownloadButton.tryAgain.title == "Try again", "the buttons say Pause, Resume and Try again")
 let on = BCDDownloadNotes.background(continues: true), off = BCDDownloadNotes.background(continues: false)
-expect(on.contains("in the background") && on.contains("iOS shows its progress") && !on.contains("Keep BCD open"),
+expect(on.contains("in the background") && on.contains("Live Activity") && on.contains("reopen BCD to resume"),
        "iOS 26+: a download goes on in the background")
 expect(off.contains("pauses") && off.contains("picks up again") && !off.contains("in the background"),
        "before iOS 26: a download pauses after BCD leaves, and picks up again")

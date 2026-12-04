@@ -137,6 +137,26 @@ int main(int argc, char **argv)
         printf("PASS: the guard line stops after 8\n");
         return 0;
     }
+    if (!strcmp(s, "small-main") || !strcmp(s, "small-main-failed")) {
+        size_t size = ROUND_SIZE(0, 0x1b3000, host_page_mask);
+        void *base = (void *)WIN;
+        if (ios_exe_win_claim(base, size) != 0) return fail("small main claimed the window by default");
+        ios_exe_win_small_main_request = 1;
+        if (ios_exe_win_claim((char *)base + 0x4000, size) != 0) return fail("opt-in claimed at an offset");
+        ios_exe_win_resource_request = 1;
+        if (ios_exe_win_claim(base, size) != 0) return fail("opt-in leaked to a resource-only map");
+        ios_exe_win_resource_request = 0;
+        if (dealloc_n || ios_exe_win_claim(base, size) != 1) return fail("named small main could not claim");
+        ios_exe_win_small_main_request = 0;
+        int mapped = !strcmp(s, "small-main");
+        ios_exe_win_commit_claim(base, size, mapped);
+        if (mapped && (ios_exewin_st != IOS_EXEWIN_OWNED || ios_exe_win_img_size != size))
+            return fail("rounded small main claim did not commit");
+        if (!mapped && (ios_exewin_st != IOS_EXEWIN_HELD_READY || ios_exe_win_held_size != size))
+            return fail("failed small main claim was not rolled back");
+        printf("PASS: the opt-in only claims the executable base and records the real host span\n");
+        return 0;
+    }
     printf("unknown scenario %s\n", s);
     return 2;
 }
@@ -153,8 +173,8 @@ with tempfile.TemporaryDirectory(prefix='madeira-fixed-base-guard-') as director
                             '-fsanitize=address,undefined', '-o', str(exe), str(c), '-lpthread'],
                            capture_output=True, text=True)
     assert build.returncode == 0, build.stdout + build.stderr
-    for scenario in ('off', 'main', 'held', 'small', 'cap'):
-        env = {k: v for k, v in os.environ.items() if k != 'MADEIRA_FIXED_BASE_GUARD'}
+    for scenario in ('off', 'main', 'held', 'small', 'cap', 'small-main', 'small-main-failed'):
+        env = {k: v for k, v in os.environ.items() if k not in ('MADEIRA_FIXED_BASE_GUARD', 'MADEIRA_EXE_WINDOW_HANDOFF')}
         run = subprocess.run([str(exe), scenario], capture_output=True, text=True, env=env)
         print(run.stdout, end='')
         assert run.returncode == 0, (scenario, run.stdout + run.stderr)
@@ -172,3 +192,11 @@ clear_at = section.index('ios_exe_win_resource_request = 0;')
 assert set_at < map_at < clear_at, 'virtual_map_section sets the flag before virtual_map_image and clears it after'
 assert '!NtCurrentTeb()->Tib.ArbitraryUserPointer;' in section[set_at:map_at], 'loader maps (ArbitraryUserPointer) are not resource-only'
 print('PASS: virtual_map_section marks resource-only image views around virtual_map_image; the check sits between the floor and the release')
+assert 'image_info, &nt_name, FALSE, FALSE, offset.QuadPart' in section
+main = src[src.index('NTSTATUS virtual_map_module( HANDLE mapping,'):]
+main = main[:main.index('\n}\n')]
+assert 'getenv( "MADEIRA_EXE_WINDOW_SMALL_MAIN" )' in main and '!image_info->map_addr' in main
+assert 'ios_image_file_is( &nt_name, small_main )' in main and 'image_info, &nt_name, FALSE, allow_small_main, 0' in main
+assert 'image_info->machine == IMAGE_FILE_MACHINE_AMD64' in main and 'IMAGE_FILE_DLL | IMAGE_FILE_RELOCS_STRIPPED' in main
+assert 'allow_small_main ? ROUND_SIZE( 0, size, host_page_mask ) : size' in src
+print('PASS: only the main loader can opt the named x64 executable into a rounded claim')

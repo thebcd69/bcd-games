@@ -876,12 +876,16 @@ Far Cry 3, Far Cry 4 and Ubisoft Connect. Counted from the pull request's own di
 
 ### Pull requests sent to BCD, file by file
 
+Wine IOKit property strings: [Playport patch 0041](https://github.com/playportdev/playport/blob/06e83ca5/patches/wine-unix/0041-ntdll-keep-an-IOKit-string-s-terminator-inside-its-b.patch), © 2026 the Playport authors, LGPL-2.1-or-later. `tools/patch-wine-iokit-string.py` adapts it to the pinned Wine `dlls/ntdll/unix/system.c` on 2026-12-02.
+
 Each file below also carries the author's "Portions copyright" line in its header. All of it is under GPL-3.0-only (the files of the Wine unix side,
 `build/ntdll-unix/`, under LGPL-2.1-or-later like Wine); a file that was BCD's before keeps BCD's lines, and BCD's changes to the received code are marked
 "modified for BCD" in the header or at the lines.
 
 | Pull request | Author | Files and what |
 |---|---|---|
+| #73, 2026-11-23 | sky9662 | Turing Complete: opt-in executable-page recheck in `tools/patch-fex-ios-exec-recheck.py` (patches FEX `Source/Windows/Common/InvalidationTracker.cpp`), `tools/build-xtajit64.sh`, the Turing Complete entry in `recommended/recommendations.json`, its key in `app/Madeira/GameRecommendationsList.swift`, and `tests/host/check-turing-exec-recheck.py`. Adapted on 2026-12-02 for the active pin, with bounded range checks, serialized tracker updates and BCD's Zink defaults. |
+| #72, 2026-11-23 | sky9662 | Touch acceleration: `app/Madeira/BCDTouchAcceleration.swift`, `BCDAimZone.swift`, `BCDInputMenu.swift`, `BCDInputPage.swift`, `BCDInputProfile.swift`, `BCDSettingsLive.swift`, `BCDSettingsSections.swift`, `BCDTouchExtrasLive.swift`, `ContentView.swift`, `app/BCDPreview/BCDSettingsPreviewData.swift`, `app/Madeira.xcodeproj/project.pbxproj`, `tests/host/bcd_aim_checks.swift`, `check-bcd-players.py` and `check-bcd-touch-extras.py`. Adapted on 2026-12-02 to keep independent gain on the Duo lower pad. |
 | #69, 2026-11-22 | sky9662 | Multiselect and alignment guides in the touch-control editor: `app/Madeira/BCDTouchControls.swift` (marquee selection, group drag, guides), `BCDTouchEditor.swift` (the group panel and its Size slider), `BCDTouchLive.swift` (group moves, snapping, group size), `ContentView.swift` (the selection and guide state, the group pinch), `app/BCDPreview/BCDTouchPreview.swift`, `tests/host/check-touch-floating.py` |
 | #67, 2026-11-21 | noralstat | Multi-argument ExecuteIndirect from CPU-written records (`indirect-expand`, Teardown): `madeira-d3d12/src/pe/madeira_d3d12.c` (`mad_indirect_expand`, `mad_indirect_arg_size`, the skip line's reason), the catalog entry in `build/tools/gen-config-catalog.py`, `tests/host/check-d3d12-indirect-expand.py`; BCD added Teardown's recommended-settings row |
 | #64, 2026-11-20 | Taala2 | Auto-tune's `[prev-end]` skip and the exits of a system32 program Wine could not start (`app/Madeira/AutoTuneCore.swift`, `tests/host/autotune_engine_checks.swift`, the Bully fixture's stage); the exit-pool slots of a pool's first objects (`build/ntdll-unix/thread_ios.c`, `tests/host/check-exit-pool.py`); its DXC build change was not taken |

@@ -3,6 +3,7 @@
 // Madeira Converter Exception: see LICENSE-EXCEPTION.md
 // Portions copyright 2026 ft7t8drgwf-wq: code taken from https://github.com/willfaust/Madeira (pull request #498)
 // under GPL-3.0-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+// Modified by BCD (thebcd69), 2026-12-03: queue handoff, progress replay and signing diagnostics.
 
 import UIKit
 import BackgroundTasks
@@ -48,6 +49,7 @@ import UserNotifications
     private var askedNotifications = false
     private var logged = 0
     private var currentName = ""
+    private var latestProgress: SteamDownloadProgress?
 
     private func log(_ line: String) {
         guard logged < 48 else { return }
@@ -57,11 +59,16 @@ import UserNotifications
 
     private var isBackground: Bool { UIApplication.shared.applicationState != .active }
 
-    /// The permitted "<bundle id>.download.*" identifier from Info.plist, made concrete.
+    /// iOS requires the installed bundle to own both the declaration and the submitted task.
     private var taskIdentifier: String? {
+        guard let bundleID = Bundle.main.bundleIdentifier else { return nil }
         let permitted = Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String] ?? []
-        guard let wildcard = permitted.first(where: { $0.hasSuffix(".download.*") }) else { return nil }
-        return String(wildcard.dropLast()) + "queue"
+        let identifier = bundleID + ".download.queue"
+        guard permitted.contains(bundleID + ".download.*") || permitted.contains(identifier) else {
+            log("continued-processing unavailable reason=bundle-task-mismatch")
+            return nil
+        }
+        return identifier
     }
 
     /// Called once, when the library model starts.
@@ -84,15 +91,19 @@ import UserNotifications
     /// A download became active (always a user action or its queue).
     func downloadStarted(appID: Int, name: String) {
         currentName = name
+        latestProgress = nil
         requestNotificationPermission()
         if #available(iOS 26.0, *), Self.continuedEnabled { submitContinued() }
         if #available(iOS 26.0, *), let task = continued as? BGContinuedProcessingTask {
             task.updateTitle("Downloading \(name)", subtitle: "From Steam, in BCD")
+            task.progress.completedUnitCount = 0
+            task.progress.totalUnitCount = 1
         }
         if isBackground { beginGrace() }
     }
 
     func progress(_ progress: SteamDownloadProgress) {
+        latestProgress = progress
         if #available(iOS 26.0, *), let task = continued as? BGContinuedProcessingTask {
             let total = Int64(clamping: max(progress.totalBytes, 1))
             if task.progress.totalUnitCount != total { task.progress.totalUnitCount = total }
@@ -131,35 +142,52 @@ import UserNotifications
         }
         let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: "Downloading \(currentName)",
                                                        subtitle: "From Steam, in BCD")
-        request.strategy = .fail
+        request.strategy = .queue
         do {
             try BGTaskScheduler.shared.submit(request)
             continuedPending = true
             log("continued-processing submitted")
         } catch {
-            log("continued-processing refused")
+            log("continued-processing refused code=\((error as NSError).code)")
         }
     }
 
     @available(iOS 26.0, *)
     private func attach(_ task: BGContinuedProcessingTask) {
+        guard continuedPending, continued == nil else {
+            task.setTaskCompleted(success: false)
+            return
+        }
         continuedPending = false
+        guard library?.hasActiveDownload == true else {
+            task.setTaskCompleted(success: false)
+            return
+        }
         continued = task
+        endGrace()
+        task.updateTitle("Downloading \(currentName)", subtitle: "From Steam, in BCD")
         task.progress.totalUnitCount = 1
-        task.expirationHandler = { [weak self] in
+        if let latestProgress { progress(latestProgress) }
+        task.expirationHandler = { [weak self, weak task] in
             DispatchQueue.main.async {
-                self?.log("continued-processing expired; pausing downloads")
-                self?.library?.pauseForBackground()
-                self?.notify("Steam download paused", body: "Open BCD again to resume it.")
-                self?.finishContinued(success: false)
+                guard let self, let task, self.continued === task else { return }
+                self.log("continued-processing expired; pausing downloads")
+                self.library?.pauseForBackground()
+                self.notify("Steam download paused", body: "Open BCD again to resume it.")
+                self.finishContinued(success: false)
             }
         }
         log("continued-processing running")
-        if library?.hasActiveDownload != true { finishContinued(success: true) }
     }
 
     private func finishContinued(success: Bool) {
+        if #available(iOS 26.0, *), continuedPending, let registered {
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: registered)
+        }
+        continuedPending = false
+        latestProgress = nil
         if #available(iOS 26.0, *), let task = continued as? BGContinuedProcessingTask {
+            task.expirationHandler = nil
             task.setTaskCompleted(success: success)
             log("continued-processing completed success=\(success ? 1 : 0)")
         }
@@ -176,6 +204,7 @@ import UserNotifications
                 // Continued processing keeps the app running; only pause without it.
                 if self.continued == nil {
                     self.log("background time over; pausing downloads")
+                    self.finishContinued(success: false)
                     self.library?.pauseForBackground()
                     self.notify("Steam download paused", body: "Open BCD again to resume it.")
                 }

@@ -226,7 +226,7 @@ views = page[page.index("// MARK: - Opening the page"):]
 appeared = views[views.index("private func appeared() {"):]
 appeared = appeared[:appeared.index("\n    }\n")]
 check("the page opens its focus layer on appearing and closes it on leaving",
-      "focus.openLayer(Self.layer)" in appeared and "else { model.leave(); focus.closeLayer(Self.layer) }" in views
+      "focus.openLayer(Self.layer)" in appeared and "else { visible = false; model.leave(); focus.closeLayer(Self.layer) }" in views
       and "BCDDuoPageOwner.release(owner)" in views and "cleanup: deactivateEmbeddedPage" in appeared)
 buttons = views[views.index("private func installButtons() {"):]
 buttons = buttons[:buttons.index("\n    }\n")]

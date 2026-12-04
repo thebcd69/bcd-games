@@ -2,6 +2,7 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
+// Modified by BCD on 2026-12-03 to fit the Feedback character count.
 import SwiftUI
 
 // Settings › Feedback: the person says what is broken or what should be better, picks a kind
@@ -241,10 +242,10 @@ struct BCDFeedbackSettings<Backend: BCDFeedbackBackend>: View {
                 .accessibilityLabel("Close the keyboard")
             }
             Spacer(minLength: 0)
-            Text("\(used) / \(BCDFeedbackRules.maxCharacters)")
+            Text("\(used) of \(BCDFeedbackRules.maxCharacters) characters")
                 .font(BCDStyle.body(12.5)).monospacedDigit()
                 .foregroundStyle(used >= BCDFeedbackRules.maxCharacters - 100 ? BCDSettingsColor.amber : BCDStyle.textSoft)
-                .accessibilityLabel("\(used) of \(BCDFeedbackRules.maxCharacters) characters")
+                .multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 2)
     }

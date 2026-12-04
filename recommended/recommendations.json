@@ -1,8 +1,25 @@
 {
   "format": 1,
-  "version": 98,
-  "generated": "2026-11-24",
+  "version": 99,
+  "generated": "2026-12-02",
   "rules": [
+    {
+      "id": "turing-complete",
+      "title": "Turing Complete",
+      "version": 1,
+      "minBuild": 726,
+      "match": {"steamAppIDs": [1444480]},
+      "config": [
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        "env.FEX_SMCCHECKS = full",
+        "env.MADEIRA_FEX_EXEC_RECHECK = 1",
+        "env.MADEIRA_X64_IMAGE_NOCOPY = 1",
+        "gl-backend = zink"
+      ],
+      "notes": [
+        "sky9662 (BCD pull request #73, adapted 2026-12-02): the executable-page recheck and launch profile address a NoExec failure on a committed section view. Zink already advertises OpenGL 4.1 and GLSL 410 by default."
+      ]
+    },
     {
       "id": "rdr2-steam",
       "title": "Red Dead Redemption 2 (Steam)",
