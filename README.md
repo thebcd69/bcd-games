@@ -34,6 +34,13 @@
     <td><img src="assets/readme/accounts.jpg" alt="Accounts"></td>
     <td><img src="assets/readme/controllers.jpg" alt="Controllers"></td>
   </tr>
+  <tr>
+    <td><img src="assets/readme/arcade-home.jpg" alt="Arcade Playroom in dark mode"></td>
+    <td><img src="assets/readme/arcade-library.jpg" alt="Arcade Library gallery in dark mode"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="assets/readme/arcade-home-light.jpg" alt="Arcade Playroom in light mode" width="50%"></td>
+  </tr>
 </table>
 
 <a href="https://thebcd69.github.io/bcd-media/368b91fe3eed2ec6.html"><img src="assets/readme/4be504c431c8.jpg" alt="Crysis 2 Remastered running in BCD on an iPhone 17 Pro Max" width="100%"></a>
@@ -124,10 +131,9 @@ Also running: Warcraft II: Battle.net Edition. Work in progress: Ratchet & Clank
 
 ### Seen running in testers' logs and reports
 
-These games reached gameplay and were played for several minutes in the logs testers sent with
-Send Log, or were reported running on the BCD Discord (the device and frame rate are given where
-the report had them). None of them was played from start to finish, and results depend on the
-device, the iOS version and the settings.
+These games reached gameplay in BCD tests, in logs players sent, or in reports on BCD Discord.
+Results depend on the device, the iOS version and the settings. Open a game’s **Compatibility**
+page and choose **Refresh community list** to see reviewed results by device and build.
 
 - Aliens versus Predator Classic 2000 (M5 iPad Pro: keyboard and mouse)
 - Ancestors: The Humankind Odyssey
@@ -144,6 +150,8 @@ device, the iOS version and the settings.
 - Cleared Hot
 - Counter-Strike: Source (iPhone 14 Pro)
 - Dark Souls II: Scholar of the First Sin
+- Dark Souls III (freezes during combat)
+- Dead Island 2 (missing textures)
 - Dead Rising
 - Dead Space (2008)
 - DELTARUNE
@@ -165,6 +173,7 @@ device, the iOS version and the settings.
 - Kingdom Hearts III (M5 iPad Pro: highest settings, mostly 60 FPS)
 - Left 4 Dead 2 (iPad Air M2: medium settings, online play works)
 - Marie's Room
+- Marvel's Spider-Man 2 (low frame rate and stuttering)
 - Marvel's Spider-Man Remastered (iPad Air M3: 23-30 FPS, flickering)
 - Megabonk
 - METAL GEAR SOLID: Peace Walker - Master Collection Version
@@ -174,6 +183,7 @@ device, the iOS version and the settings.
 - MiSide
 - Moonlighter
 - Need for Speed: The Run (iPhone 17 Pro Max)
+- Need for Speed: Underground 2 (low frame rate during races)
 - NieR:Automata (M5 iPad Pro: lowest settings, 1728x1192, 40-60 FPS)
 - No, I'm not a Human (iPad Air M2)
 - Outlast (iPhone 17 Pro: about 45 FPS)
@@ -182,16 +192,21 @@ device, the iOS version and the settings.
 - PEAK (iPad Air M3: low settings, about 30 FPS)
 - Pizza Tower
 - PlateUp! (M1 iPad: 40 FPS)
+- The Plucky Squire (may close when reloading a checkpoint)
 - POSTAL 2 (iPhone 15)
+- Prototype (video playback can appear green)
 - Requiem: Avenging Angel (iPad M5)
 - Rise of the Tomb Raider (iPhone 17 Pro Max)
+- Risk of Rain Returns
 - Satisfactory (M1 iPad)
 - Schedule I (M5 iPad Pro)
+- Sekiro: Shadows Die Twice (low frame rate; crashes reported during combat)
 - Shadow of the Tomb Raider (M4 iPad Pro)
 - Silent Hunter III (M5 iPad Pro)
 - Slay the Spire 2
 - Sleeping Dogs: Definitive Edition (iPhone 15 Pro Max: 15-30 FPS)
 - Sonic Mania
+- South Park: The Stick of Truth
 - System Shock 2 (M5 iPad Pro: keyboard and mouse)
 - Timberborn
 - Tomb Raider (2013)
