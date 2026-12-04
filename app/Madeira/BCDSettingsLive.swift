@@ -946,6 +946,7 @@ struct BCDTouchEditorHost: View {
 @MainActor final class BCDLiveLogAccess: ObservableObject {
     static let shared = BCDLiveLogAccess()
     static let defaultsKey = "bcd.logs.liveAccess"
+    private static let requiresKey = "bcd.logs.liveRequiresKey"
     private static let portKey = "bcd.logs.livePort"
     private static let historyKey = "bcd.logs.liveHistoryMB"
     @Published private(set) var state = BCDLiveLogState.off
@@ -957,6 +958,9 @@ struct BCDTouchEditorHost: View {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         var preferences = BCDLiveLogPreferences()
+        if let saved = defaults.object(forKey: Self.requiresKey) as? Bool {
+            preferences.requiresKey = saved
+        }
         if let savedPort = UInt16(exactly: defaults.integer(forKey: Self.portKey)), savedPort != 0 {
             preferences.port = savedPort
         }
@@ -975,6 +979,14 @@ struct BCDTouchEditorHost: View {
     func setEnabled(_ on: Bool) {
         defaults.set(on, forKey: Self.defaultsKey)
         if on { start() } else { stop(.off) }
+    }
+
+    func setRequiresKey(_ required: Bool) {
+        guard required != preferences.requiresKey else { return }
+        defaults.set(required, forKey: Self.requiresKey)
+        preferences.requiresKey = required
+        if case .sharing = state { state = .starting }
+        server?.setRequiresKey(required)
     }
 
     func setPort(_ port: UInt16) {
@@ -1027,13 +1039,15 @@ struct BCDTouchEditorHost: View {
         state = .starting
         do {
             server = try BCDLiveLogServer(logURL: LogStore.shared.logFileURL, network: network, interface: interface,
-                                         port: NWEndpoint.Port(rawValue: preferences.port)!, replayBytes: preferences.historyBytes) {
+                                         port: NWEndpoint.Port(rawValue: preferences.port)!, replayBytes: preferences.historyBytes,
+                                         requiresKey: preferences.requiresKey) {
                 [weak self, weak monitor] result in
                 guard let self, let monitor else { return }
                 DispatchQueue.main.async {
                     guard self.monitor === monitor else { return }
                     switch result {
-                    case .success(let url): self.state = .sharing(url)
+                    case .success(let url):
+                        if (url.query != nil) == self.preferences.requiresKey { self.state = .sharing(url) }
                     case .failure(let error): self.stop(.failed(error.localizedDescription))
                     }
                 }
@@ -1083,6 +1097,7 @@ struct BCDLiveSwitch {
     var liveLogState: BCDLiveLogState { liveLogs.state }
     var liveLogPreferences: BCDLiveLogPreferences { liveLogs.preferences }
     func setLiveLogAccess(_ on: Bool) { liveLogs.setEnabled(on) }
+    func setLiveLogRequiresKey(_ required: Bool) { liveLogs.setRequiresKey(required) }
     func setLiveLogPort(_ port: UInt16) { liveLogs.setPort(port) }
     func setLiveLogHistoryMB(_ count: Int) { liveLogs.setHistoryMB(count) }
 
