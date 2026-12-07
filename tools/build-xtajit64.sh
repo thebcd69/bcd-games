@@ -55,12 +55,17 @@ fi
 # what reproduces the committed module, and on the macOS runner it aborts the
 # configure. Name it outright.
 # Always (re)configure: a cached tree from before the ASM flag would keep it.
+# FEX_MTUNE (default apple-a19): schedule the code for that core with -mtune, on top of TUNE_CPU's instruction set. -mtune never adds an
+# instruction, so the module still runs on every core cortex-a78's set runs on (checked with -###: target-cpu stays cortex-a78, no
+# A19-only feature such as CSSC, SME or MOPS is enabled). FEX_MTUNE= (empty) builds the plain cortex-a78 module.
+FEX_MTUNE="${FEX_MTUNE-apple-a19}"
+TUNE_FLAGS="${FEX_MTUNE:+ -mtune=$FEX_MTUNE}"
 {
     cmake -S "$R/FEX" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_TOOLCHAIN_FILE="$R/FEX/Data/CMake/toolchain_mingw.cmake" \
         -DMINGW_TRIPLE=arm64ec-w64-mingw32 -DTUNE_CPU=cortex-a78 \
         -DFEX_IOS_HOST_BUILD=ON \
-        -DCMAKE_C_FLAGS=-DFEX_IOS_HOST=1 -DCMAKE_CXX_FLAGS=-DFEX_IOS_HOST=1 \
+        -DCMAKE_C_FLAGS="-DFEX_IOS_HOST=1$TUNE_FLAGS" -DCMAKE_CXX_FLAGS="-DFEX_IOS_HOST=1$TUNE_FLAGS" \
         -DCMAKE_ASM_FLAGS=-DFEX_IOS_HOST=1 \
         -DENABLE_LTO=OFF -DENABLE_FEX_ALLOCATOR=ON -DENABLE_JEMALLOC_GLIBC_ALLOC=ON \
         -DBUILD_FEXCONFIG=OFF -DENABLE_CCACHE=OFF -DBUILD_TESTING=OFF -DBUILD_THUNKS=OFF \
