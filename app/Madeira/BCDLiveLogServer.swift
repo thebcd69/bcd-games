@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Portions copyright 2026 le0-VV: live logs over the local Wi-Fi, from thebcd69/bcd-games pull request #71 (BCD added the URL's key)
+// Portions copyright 2026 le0-VV: live logs over the local Wi-Fi, from thebcd69/bcd-games pull request #71 and #85 (strict path match; BCD kept the key mandatory and added Keychain persistence)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
 import Darwin
@@ -50,16 +50,18 @@ final class BCDLiveLogServer: @unchecked Sendable {
     private var hostname: String?
     private var clients: [ObjectIdentifier: Client] = [:]
     private var stopped = false
-    /// madeira-bcd: the key every request must carry (`/api/log?k=<key>`), new for each listener this object starts. Anyone on the same
-    /// Wi-Fi can reach the port, and the raw log holds account names and paths: only the URL the Settings row copies reads it.
-    let key: String = BCDLiveLogServer.newKey()
+    /// madeira-bcd: the key every request must carry (`/api/log?k=<key>`), new for each listener by default or reused from Keychain when opted in.
+    /// Anyone on the same Wi-Fi can reach the port, and the raw log holds account names and paths: only the URL the Settings row copies reads it.
+    let key: String
 
     init(logURL: URL, network: IPv4Network, interface: NWInterface?, port: NWEndpoint.Port = BCDLiveLogServer.defaultPort,
-         replayBytes: UInt64 = BCDLiveLogPreferences().historyBytes, status: @escaping StatusHandler) throws {
+         replayBytes: UInt64 = BCDLiveLogPreferences().historyBytes, key: String = BCDLiveLogServer.newKey(),
+         status: @escaping StatusHandler) throws {
         self.logURL = logURL
         self.network = network
         self.interface = interface
         self.replayBytes = replayBytes
+        self.key = key
         var retryIfBusy = port != .any
         do {
             listener = try Self.makeListener(network.address, interface: interface, port: port)
@@ -78,6 +80,58 @@ final class BCDLiveLogServer: @unchecked Sendable {
             for i in bytes.indices { bytes[i] = UInt8.random(in: 0...255, using: &generator) }
         }
         return bytes.map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static let persistentKeyService = "com.bcd.livelog.key"
+    private static let persistentKeyAccount = "key"
+
+    static func savedPersistentKey() -> String? {
+        let query: [CFString: Any] = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: persistentKeyService,
+            kSecAttrAccount: persistentKeyAccount,
+            kSecReturnData: true,
+            kSecMatchLimit: kSecMatchLimitOne,
+        ]
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+              let data = item as? Data,
+              let value = String(data: data, encoding: .utf8),
+              value.count == 32,
+              value.allSatisfy(\.isHexDigit) else { return nil }
+        return value
+    }
+
+    @discardableResult
+    static func savePersistentKey(_ key: String) -> Bool {
+        let data = Data(key.utf8)
+        let query: [CFString: Any] = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: persistentKeyService,
+            kSecAttrAccount: persistentKeyAccount,
+        ]
+        let attributes: [CFString: Any] = [
+            kSecValueData: data,
+            kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
+        let updated = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        if updated == errSecSuccess { return true }
+        if updated == errSecItemNotFound {
+            var entry = query
+            entry[kSecValueData] = data
+            entry[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            return SecItemAdd(entry as CFDictionary, nil) == errSecSuccess
+        }
+        return false
+    }
+
+    static func deletePersistentKey() {
+        let query: [CFString: Any] = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: persistentKeyService,
+            kSecAttrAccount: persistentKeyAccount,
+        ]
+        SecItemDelete(query as CFDictionary)
     }
 
     /// The request line's target compared with the key's in time that does not depend on where they differ.
@@ -307,7 +361,7 @@ final class BCDLiveLogServer: @unchecked Sendable {
             return
         }
         let legacy = request[2] == "HTTP/1.0"
-        guard request[1].hasPrefix("/api/log") else {
+        guard request[1].prefix(while: { $0 != "?" }) == "/api/log" else {
             reject(client, status: "404 Not Found")
             return
         }

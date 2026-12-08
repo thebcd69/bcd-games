@@ -1129,6 +1129,11 @@ enum AutoTuneBuiltInRules {
     "has": [
      "[dep-off] promoting guest"
     ]
+   },
+   {
+    "has": [
+     "[wow-window]"
+    ]
    }
   ],
   "priority": 14,
@@ -2156,6 +2161,43 @@ enum AutoTuneBuiltInRules {
   "all": [
    {
     "has": [
+     "CLR: Assert failure",
+     "m_pRegionToGenTableImmediate"
+    ]
+   },
+   {
+    "has": [
+     "createdump.exe"
+    ]
+   }
+  ],
+  "evidence": [
+   "rimworld-dotnet10-wx-assert-2026-12-04 (Send Log F3435E, build 1000)"
+  ],
+  "id": "dotnet-wx-off-net10-clipped",
+  "lines": [
+   "env.DOTNET_EnableWriteXorExecute = 0"
+  ],
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game DOTNET_EnableWriteXorExecute=0"
+    ]
+   },
+   {
+    "has": [
+     "jitinterfaceamd64.cpp"
+    ]
+   }
+  ],
+  "priority": 10,
+  "reason": "The game's .NET runtime keeps its code in two views of one memory section and spun its crash dumper; the line makes the runtime use plain executable memory.",
+  "whenPlayed": true
+ },
+ {
+  "all": [
+   {
+    "has": [
      "GC heap initialization failed with error 0x8007000E",
      "ReportEventW"
     ]
@@ -2753,7 +2795,7 @@ enum AutoTuneBuiltInRules {
    {
     "has": [
      "[spin]",
-     "d3d12.dll+0x5518c"
+     "d3d12.dll+"
     ],
     "sinceLaunch": true
    },
@@ -3071,6 +3113,60 @@ enum AutoTuneBuiltInRules {
    {
     "has": [
      "[madeira-env] game LC_ALL="
+    ]
+   }
+  ],
+  "priority": 12,
+  "reason": "The game asked for the phone's own (non-English) code page and then stopped itself with an out-of-memory error that was not one; this attempt gives Wine an English locale for this game."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[nls-getptr] type=11 id=1251"
+    ]
+   },
+   {
+    "has": [
+     "[exc-disp] dispatch",
+     "code=c0000017"
+    ]
+   }
+  ],
+  "any": [
+   {
+    "has": [
+     "Unhandled exception"
+    ]
+   },
+   {
+    "has": [
+     "ACCEPTING terminal root frame"
+    ]
+   },
+   {
+    "has": [
+     "Runtime error!"
+    ]
+   }
+  ],
+  "evidence": [
+   "prototype-nomem-cp1251-2026-12-03 (Send Log 3A51QD, build 724)"
+  ],
+  "id": "locale-en-us-ansi-nomem-cp1251",
+  "lines": [
+   "env.LC_ALL = en_US.UTF-8"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game LC_ALL="
+    ]
+   },
+   {
+    "has": [
+     "[nls-getptr] type=11 id=1254"
     ]
    }
   ],
@@ -5117,6 +5213,12 @@ enum AutoTuneBuiltInRules {
     "has": [
      "[win-name] #",
      "does not support AVX instruction sets"
+    ]
+   },
+   {
+    "has": [
+     "[win-name] #",
+     "processor with AVX2"
     ]
    }
   ],
@@ -9896,6 +9998,13 @@ enum AutoTuneBuiltInRules {
   "id": "steam-session-elsewhere-wait",
   "lines": [],
   "noFix": true,
+  "none": [
+   {
+    "has": [
+     "[dock-report] launch-game-running=1"
+    ]
+   }
+  ],
   "outcomes": [
    "hung",
    "crashed"
@@ -10750,6 +10859,11 @@ enum AutoTuneBuiltInRules {
    {
     "has": [
      "RX pool at"
+    ]
+   },
+   {
+    "has": [
+     "cannot place a usable pool"
     ]
    }
   ],
@@ -18847,11 +18961,11 @@ enum AutoTuneBuiltInRules {
    "timberborn-external-crash-handler-card-2026-11-11 (Send Log 5BM9HV, build 653)",
    "tests/host/check-external-game-scan.py"
   ],
-  "fixedIn": 660,
   "id": "library-card-starts-crash-handler",
   "lines": [],
+  "noFix": true,
   "priority": 4,
-  "reason": "This card starts the game's crash handler, not the game, so nothing happens. From build 660 Find games skips crash handlers; remove this card and find the games again, or pick the game's own program in the card's settings.",
+  "reason": "This card starts the game's crash handler, not the game, so nothing happens. Delete this card and add the game's own .exe via Add a game (or remove the card and re-scan the drive).",
   "session": "library"
  },
  {
@@ -19497,7 +19611,21 @@ enum AutoTuneBuiltInRules {
    {
     "has": [
      "[win-name] #",
+     "initialize Vulkan"
+    ]
+   }
+  ],
+  "any": [
+   {
+    "has": [
+     "[win-name] #",
      "failed to initialize Vulkan"
+    ]
+   },
+   {
+    "has": [
+     "[win-name] #",
+     "Unable to initialize Vulkan."
     ]
    }
   ],
@@ -20138,6 +20266,11 @@ enum AutoTuneBuiltInRules {
    {
     "has": [
      "[dep-off] promoting guest"
+    ]
+   },
+   {
+    "has": [
+     "[wow-window]"
     ]
    }
   ],
@@ -26235,6 +26368,12 @@ enum AutoTuneBuiltInRules {
     "has": [
      "[fexlock] UNPUB-COMPILE rip=0x7c"
     ]
+   },
+   {
+    "has": [
+     "[steer]",
+     "-> above ceiling 0x7c"
+    ]
    }
   ],
   "priority": 4,
@@ -26793,6 +26932,13 @@ enum AutoTuneBuiltInRules {
   "fixedIn": 652,
   "id": "fex-dep-off-stale-promotion",
   "lines": [],
+  "none": [
+   {
+    "has": [
+     "+0..+15: ?? ??"
+    ]
+   }
+  ],
   "priority": 3,
   "reason": "A 32-bit program ran code from memory it had freed and allocated again, and the emulator refused it. From build 652 BCD handles that case. Update BCD."
  },
@@ -29051,6 +29197,13 @@ enum AutoTuneBuiltInRules {
   "id": "x64-store-storm-played",
   "lines": [
    "env.MADEIRA_X64_RWX_PLAIN = 1"
+  ],
+  "none": [
+   {
+    "has": [
+     "MonoHacks=1"
+    ]
+   }
   ],
   "priority": 60,
   "reason": "The game played, but its .NET, Mono or Java runtime writes its code into memory that BCD handles one write at a time, tens of thousands of times a second, which takes time from the game. The line makes that memory ordinary memory for this game (build 652); it is new for these games, so auto-tune keeps it only if the game plays again without the slow writes.",
@@ -33307,6 +33460,263 @@ enum AutoTuneBuiltInRules {
   ],
   "priority": 8,
   "reason": "X-Plane's Windows renderer needs its Vulkan images and semaphores shared with the OpenGL context of its plugins, which BCD's Vulkan did not offer. The lines turn that sharing on and run the OpenGL side on the same driver (from build 669; not yet tried on a device)."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "Atomfall_dx12.exe"
+    ]
+   },
+   {
+    "has": [
+     "[smc-gen] ml636",
+     "**TAIL NEVER WRITTEN**"
+    ]
+   },
+   {
+    "has": [
+     "[guest-bytes] ml631",
+     "RX and RW **DIFFER**"
+    ]
+   },
+   {
+    "has": [
+     "NtRaiseException Unhandled exception code c0000005"
+    ]
+   }
+  ],
+  "evidence": [
+   "atomfall-anon-smc-2026-12-02 (Send Log NCBQB0, build 721, bcd-games#87)",
+   "tests/host/check-anon-store-flush.py"
+  ],
+  "fixedIn": 1002,
+  "id": "anon-store-self-modifying-stub",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[anon-store]"
+    ]
+   },
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_ANON_STORE_FLUSH=1"
+    ]
+   },
+   {
+    "has": [
+     "[madeira-env] ml1062 MADEIRA_ANON_STORE_FLUSH=1"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed"
+  ],
+  "priority": 31,
+  "reason": "The game decrypted code over memory it had already run, and BCD completed the write without telling the emulator; build 1002 adds env.MADEIRA_ANON_STORE_FLUSH = 1 and the Atomfall preset."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[madeira-d3d12] UAV reinterprets"
+    ]
+   },
+   {
+    "has": [
+     "not compatible with texture view pixelFormat"
+    ]
+   }
+  ],
+  "evidence": [
+   "kcd2-d3d12-view-format-2026-12-04 (Send Logs 57V22R, YMMYN8, build 1000)",
+   "tests/host/check-d3d12-view-format-compat.py"
+  ],
+  "fixedIn": 1002,
+  "id": "d3d12-view-format-incompatible",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[madeira-d3d12] view-format-incompatible"
+    ]
+   }
+  ],
+  "priority": 12,
+  "reason": "Direct3D 12 tried to create a texture view with a Metal format incompatible with the backing texture. Build 1002 skips incompatible format-group reinterpretations cleanly."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "System.Windows.SystemParameters.get_PowerLineStatus"
+    ]
+   },
+   {
+    "has": [
+     "System.ComponentModel.Win32Exception"
+    ]
+   }
+  ],
+  "evidence": [
+   "spiderman-launcher-battery-crash-2026-12-07 (Send Log DQH5TE, build 712)",
+   "tests/host/check-wine-battery-ios.py"
+  ],
+  "fixedIn": 1002,
+  "id": "wine-battery-state-ios-crash",
+  "lines": [],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 4,
+  "reason": "A WPF/Mono program queried battery power status through Wine's macOS IOKit path, which crashed on iOS. Build 1002 returns STATUS_NOT_IMPLEMENTED safely."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "RoGetActivationFactory",
+     "Windows.Gaming.UI.GameBar"
+    ]
+   },
+   {
+    "has": [
+     "windows.gaming.ui.gamebar.dll",
+     "status=c0000135"
+    ]
+   }
+  ],
+  "evidence": [
+   "re4-gamebar-optin-2026-12-05 (Send Logs CDFP3H, GEK9FY, 317YBV, build 1000)"
+  ],
+  "id": "re4-gamebar-optin",
+  "lines": [
+   "env.MADEIRA_OPTIN_DLLS = windows.gaming.ui.gamebar"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "MADEIRA_OPTIN_DLLS: windows.gaming.ui.gamebar.dll"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 10,
+  "reason": "Resident Evil 4 requested WinRT Windows.Gaming.UI.GameBar, which was missing; this line links BCD's optional GameBar stub DLL."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "Load module Data_DLL.dll"
+    ]
+   },
+   {
+    "has": [
+     "[wow-null32]"
+    ]
+   },
+   {
+    "has": [
+     "sonic2app.exe+0x266656"
+    ]
+   }
+  ],
+  "evidence": [
+   "sa2-modloader-loading-crash-2026-12-04 (Send Logs NFVJTK, 9DF9QC, build 1000, bcd-games#90)"
+  ],
+  "id": "sonic-adventure-2-modloader-loading-diag",
+  "lines": [
+   "env.MADEIRA_FILE_TRACE = 1",
+   "env.MADEIRA_FILE_TRACE_LIMIT = 30000",
+   "env.MADEIRA_X86_FAULT_DUMP = 1"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[file-trace] madeira-bcd on:"
+    ]
+   },
+   {
+    "has": [
+     "[x86-fault]"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 18,
+  "reason": "Sonic Adventure 2 with Mod Loader hit a null-pointer read during loading after normal file telemetry capped. These diagnostic lines capture mod/asset file loads and the faulting function on the next run."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "You must install .NET Desktop Runtime to run this application.",
+     "Architecture: x64"
+    ]
+   },
+   {
+    "has": [
+     "NtTerminateProcess",
+     "exit_code=0x80008083"
+    ]
+   }
+  ],
+  "evidence": [
+   "dotnet-desktop-runtime-missing-2026-12-07 (based on 7QAAM4, build 721)"
+  ],
+  "id": "dotnet-desktop-runtime-missing",
+  "lines": [],
+  "noFix": true,
+  "none": [
+   {
+    "has": [
+     "Load module HedgeModManager.exe"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 6,
+  "reason": "This application needs Microsoft's x64 .NET Desktop Runtime (.NET 6/8/10), not Wine Mono (which only runs .NET Framework). Install the matching x64 Windows Desktop Runtime into the Wine prefix."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "cannot reserve the alias area at 0x6000000000"
+    ]
+   },
+   {
+    "has": [
+     "[map-block] #1 fixed view 0x6000000000 +0x1000000000 refused"
+    ]
+   }
+  ],
+  "evidence": [
+   "opensmash-fixed-64gb-alias-2026-12-05 (Send Log K646A4, build 1000)"
+  ],
+  "id": "opensmash-fixed-64gb-alias-ios",
+  "lines": [],
+  "noFix": true,
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 5,
+  "reason": "OpenSmash requested a fixed 64 GB memory alias at 0x6000000000, which iOS virtual memory mappings cannot satisfy (stale LastError 126 came from an earlier optional DLL check). No setting can grant that fixed 64 GB range on iOS."
  },
  {
   "all": [

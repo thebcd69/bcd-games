@@ -47,6 +47,8 @@ struct MadeiraApp: App {
         WindowGroup {
             // BCD's interface (BCDLiveFrontEnd, shown by ContentView) is the app's only interface.
             ContentView()
+                .modifier(BCDSystemColorSchemeWatcher())
+                .background(BCDTVAccessoryBridge())
                 .modifier(BCDThemeTint())   // BCD Violet (the default) leaves the app's tint as it was; another profile tints the app
                 .modifier(ClaimGamepadEvents())
                 .onAppear {

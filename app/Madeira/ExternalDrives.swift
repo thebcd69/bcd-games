@@ -737,28 +737,43 @@ private extension URL {
 
     nonisolated private static func copyVerifyDelete(_ items: [(from: URL, to: URL)], progress: @escaping (Double) -> Void) throws {
         let fm = FileManager.default
-        func files(_ url: URL) -> [(URL, Int64)] {
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey]
+        func files(_ url: URL) -> [(URL, String, Int64)] {
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { return [] }
-            if !isDir.boolValue { return [(url, Int64((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0))] }
+            let topValues = try? url.resourceValues(forKeys: Set(keys))
+            if topValues?.isSymbolicLink == true {
+                failure = "Could not read \(url.lastPathComponent)."
+                return []
+            }
+            if !isDir.boolValue { return [(url, "", Int64(topValues?.fileSize ?? 0))] }
             // Any folder that cannot be read fails the move: a skipped folder
             // would be missing from the copy and then deleted with the original.
-            var out: [(URL, Int64)] = [], unreadable: URL?
-            let walker = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey, .isDirectoryKey, .fileSizeKey]) { failed, _ in
-                unreadable = failed; return false
+            // Relative paths are built from child names rather than string slicing
+            // because symlinked roots (/var vs /private/var) differ in prefix length.
+            var out: [(URL, String, Int64)] = [], unreadable: URL?
+            func walk(_ dir: URL, prefix: String) {
+                guard unreadable == nil else { return }
+                guard let children = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys, options: []) else {
+                    unreadable = dir; return
+                }
+                for child in children {
+                    let values = try? child.resourceValues(forKeys: Set(keys))
+                    let rel = prefix.isEmpty ? child.lastPathComponent : prefix + "/" + child.lastPathComponent
+                    if values?.isSymbolicLink == true { unreadable = child; return }
+                    if values?.isRegularFile == true { out.append((child, rel, Int64(values?.fileSize ?? 0))) }
+                    else if values?.isDirectory == true { walk(child, prefix: rel) }
+                    else { unreadable = child; return }
+                }
             }
-            while let item = walker?.nextObject() as? URL {
-                let values = try? item.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey, .fileSizeKey])
-                if values?.isRegularFile == true { out.append((item, Int64(values?.fileSize ?? 0))) }
-                else if values?.isDirectory != true { unreadable = item; break }
-            }
+            walk(url, prefix: "")
             if let unreadable { failure = "Could not read \(unreadable.lastPathComponent)." }
             return out
         }
         var failure: String?
         let sources = items.map { files($0.from) }
         if let failure { throw Failure(errorDescription: failure) }
-        let total = sources.flatMap { $0 }.reduce(Int64(0)) { $0 + $1.1 }
+        let total = sources.flatMap { $0 }.reduce(Int64(0)) { $0 + $1.2 }
         guard !sources.isEmpty, !(sources.first?.isEmpty ?? true) else { throw Failure(errorDescription: "The game's files were not found.") }
         for item in items where fm.fileExists(atPath: item.to.path) {
             throw Failure(errorDescription: "\(item.to.lastPathComponent) already exists there.")
@@ -766,7 +781,7 @@ private extension URL {
         if let parent = items.first?.to.deletingLastPathComponent() {
             try? fm.createDirectory(at: parent, withIntermediateDirectories: true)
             // FAT32 holds no file of 4 GB or more.
-            let largest = sources.flatMap { $0 }.map(\.1).max() ?? 0
+            let largest = sources.flatMap { $0 }.map(\.2).max() ?? 0
             if let type = parent.fileSystemType?.lowercased(), ["msdos", "fat", "fat32", "vfat"].contains(type), largest >= 1 << 32 {
                 throw Failure(errorDescription: "This drive is formatted FAT32, which cannot hold this game's files over 4 GB. Use an exFAT or APFS drive.")
             }
@@ -777,9 +792,7 @@ private extension URL {
         var done: Int64 = 0, lastReport = Date.distantPast
         do {
             for (index, item) in items.enumerated() {
-                let base = item.from.path
-                for (file, size) in sources[index] {
-                    let relative = file.path == base ? "" : String(file.path.dropFirst(base.count + 1))
+                for (file, relative, size) in sources[index] {
                     let dest = relative.isEmpty ? item.to : item.to.appendingPathComponent(relative)
                     try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
                     try copyFile(file, to: dest) { bytes in
@@ -792,13 +805,13 @@ private extension URL {
             }
             // Check the whole copy before anything is deleted.
             for (index, item) in items.enumerated() {
-                func listing(_ list: [(URL, Int64)], base: URL) -> [String: Int64] {
-                    Dictionary(list.map { (String($0.0.path.dropFirst(base.path.count)), $0.1) }, uniquingKeysWith: { a, _ in a })
+                func listing(_ list: [(URL, String, Int64)]) -> [String: Int64] {
+                    Dictionary(list.map { ($0.1, $0.2) }, uniquingKeysWith: { a, _ in a })
                 }
-                let copied = listing(files(item.to), base: item.to)
+                let copied = listing(files(item.to))
                 // The original is listed again, in case it changed or was only partly read.
-                let original = listing(files(item.from), base: item.from)
-                guard failure == nil, copied == original, original == listing(sources[index], base: item.from) else {
+                let original = listing(files(item.from))
+                guard failure == nil, copied == original, original == listing(sources[index]) else {
                     throw Failure(errorDescription: "The copy is incomplete (\(copied.count) of \(original.count) files).")
                 }
             }

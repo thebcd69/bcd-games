@@ -134,6 +134,8 @@ enum DockGameEndRules {
                         anyStatus: Bool = false, rendered: Bool = true, host: () -> DockHostState) -> Verdict {
         var running = 0
         var last: DockProcess?
+        var lastCrashed: DockProcess?
+        var endedOther: [DockProcess] = []
         let shared = valveShared(places)
         for p in table.processes where !p.helper {
             switch SteamLaunchScene.owner(p.path, places: places) {
@@ -146,19 +148,32 @@ enum DockGameEndRules {
                 // shows its own box when the Launcher dies; after the player's Close it is not the game either.
                 if anyStatus, isRockstarEntryStub(p.path) { break }
                 if p.running { running += 1 }
-                else if last.map({ p.endedAgo < $0.endedAgo }) ?? true { last = p }
+                else {
+                    endedOther.append(p)
+                    if last.map({ p.endedAgo < $0.endedAgo }) ?? true { last = p }
+                    if isCrash(p.status) || p.crashReported,
+                       lastCrashed.map({ p.endedAgo < $0.endedAgo }) ?? true { lastCrashed = p }
+                }
             case .unknown:
                 if p.running { running += 1 }   // a program whose folder is unknown may be the game: never end under it
             case .helper, .client:
                 break
             }
         }
-        guard let last else { return .none }
+        guard var last else { return .none }
         // Round 625 (N-S18): it closed by itself with 0, soon, having drawn nothing (its own error box, then exit).
         // Night round 2026-11-11 (G2 S11, T2 S-IS1): with any status, not only 0: a crash handler's exit code 1 (Black Mesa), an odd code of
         // the game's own (Isaac, 0x58203a6e). The other conditions below are unchanged: nothing of the game runs, the host finished.
         let shortCleanExit = !rendered && last.lived < shortExitSeconds
-        let ordinaryEnd = anyStatus || isCrash(last.status) || last.crashReported || shortCleanExit
+        var ordinaryEnd = anyStatus || isCrash(last.status) || last.crashReported || shortCleanExit
+        // B0WPX1: a wrapper/launcher that stayed alive waiting for its game child and exited 0 a moment after the child crashed
+        // is not a new session; surface the child's crash unless another game process started after that crash.
+        if !ordinaryEnd && last.status == 0,
+           let crashed = lastCrashed,
+           !endedOther.contains(where: { ($0.endedAgo + $0.lived) < crashed.endedAgo - 0.001 }) {
+            last = crashed
+            ordinaryEnd = true
+        }
         // madeira-bcd 2026-11-29 (43K3DK): a clean game exit can leave the desktop open when the Dock host crashes.
         let cleanExitAfterHostCrash = !ordinaryEnd && rendered && last.status == 0 && last.lived >= shortExitSeconds
             && running == 0 && hostCrashedAfterGame(table, gameEndedAgo: last.endedAgo, grace: grace)

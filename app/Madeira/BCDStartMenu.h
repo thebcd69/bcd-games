@@ -50,6 +50,10 @@ extern "C" {
 size_t bcd_lnk_build(const char *target, const char *arguments, const char *working_dir,
                      const char *description, uint8_t *out, size_t cap);
 
+/* UTF-8 variant for player-created desktop shortcuts: supports Unicode paths and sets IconLocation to target. */
+size_t bcd_lnk_build_utf8(const char *target, const char *arguments, const char *working_dir,
+                          const char *description, uint8_t *out, size_t cap);
+
 /* Whether a shortcut file is BCD's own: 1 when it is a readable link whose description begins with
  * BCD_LNK_MARKER, 0 when it is a readable link that is not BCD's, -1 when it cannot be read as a link. */
 int bcd_lnk_owner(const uint8_t *data, size_t len);

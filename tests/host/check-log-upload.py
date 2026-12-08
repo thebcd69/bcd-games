@@ -135,6 +135,11 @@ corpus = [
     'masked: -AUTH_PASSWORD=* -epicuserid=* -epicusername=* and -AUTH_PASSWORD=<code> -epicuserid=<id> stay',
     'page https://www.epicgames.com/activate?userCode=ABCD1234&x=1 and https://localhost/cb?code=0123456789abcdef&state=2 and exchangeCode=abcdef0123456789abcdef; not exit code=0 or barcode=1 or -AUTH_PASSWORD alone',
     'short -epicuserid=12 and -epicusername="" and -epicusername= end',
+    # PR #78 (RageMC): GitHub tokens, Bearer headers, and credential key-value pairs; hex/crash/exit-code lines stay intact.
+    'gh ghp_0123456789abcdefghij gho_ABCDEFGHIJ0123456789 ghu_abcdefghij0123456789 ghs_0123456789ABCDEFGHIJ ghr_abcdefghij0123456789 github_pat_11ABCDEFG0123456789_xyz and short ghp_123',
+    'auth Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig and Bearer <token> and bearer lowercase',
+    'kv access_token=tok_abc123&refresh_token=ref_xyz456 api_key: secret_api_1 apikey=apik2 API-Key = k3 password=mysecretpass passwd: p4 cookie=sess_999; access_token=* Bearer tok',
+    'safe exit code=0 entry=0x140000000 fault: 71016B1F99 handled',
     "",
     "x" * 20000,
 ]

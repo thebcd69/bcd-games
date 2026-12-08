@@ -391,6 +391,8 @@ final class BCDTouchPress {
     private var touching = false
     /// The press that let a held key go: its lift does nothing.
     private var swallow = false
+    /// Whether this control was already latched down when the current finger began touching.
+    private var latchedBeforeTouch = false
     private var holding: Bool { latches && action.latchable }
 
     init(action: BCDTouchAction, diameter: Double, send: @escaping (BCDTouchEvent) -> Void, tap: @escaping () -> Void = {}) {
@@ -402,7 +404,8 @@ final class BCDTouchPress {
 
     func begin() {
         touching = true
-        if down && holding && !swallow {   // build 666: the press that lets a held control go
+        latchedBeforeTouch = down && holding && !swallow
+        if latchedBeforeTouch {   // build 666: the press that lets a held control go
             swallow = true
             BCDTouchRules.press(action, down: false).forEach(send)
             down = false
@@ -431,8 +434,15 @@ final class BCDTouchPress {
     /// The finger left (BCDTouchKeyView.lift): a holding control stays down; the press that let it go does nothing more.
     func lift() {
         touching = false
+        latchedBeforeTouch = false
         if swallow { swallow = false; return }
         if holding && down { return }
+        end()
+    }
+
+    /// Cancels the active touch without latching (touchesCancelled).
+    func cancel() {
+        latchedBeforeTouch = false
         end()
     }
 
@@ -440,6 +450,7 @@ final class BCDTouchPress {
     func end() {
         touching = false
         swallow = false
+        latchedBeforeTouch = false
         guard down else { return }
         if let stick = action.keyStick {
             BCDTouchRules.stickChange(from: direction, to: -1, keys: stick.keys).forEach(send)

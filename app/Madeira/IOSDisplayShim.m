@@ -14,6 +14,7 @@
 #import <pthread.h>
 
 #include "IOSDisplayShim.h"
+#import "BCDPostFXEngine.h"
 
 // --- Types mirroring DXMT's expectations (see winemetal_unix.c lines ~1524) ---
 
@@ -256,15 +257,22 @@ void *madeira_vulkan_layer_acquire(void *hwnd) {
     if (hwnd && madeira_desktop_mode()) {
         winios_note_swapchain_hwnd(hwnd);
         CAMetalLayer *layer = winios_vulkan_layer_for_hwnd(hwnd);
-        return layer ? (void *)CFBridgingRetain(layer) : NULL;
+        void *res = layer ? (void *)CFBridgingRetain(layer) : NULL;
+        if (res) bcd_postfx_register_vulkan_layer(res);
+        return res;
     }
-    if (hwnd) return (void *)my_view_create_metal_view((macdrv_view)hwnd, NULL);
+    if (hwnd) {
+        void *res = (void *)my_view_create_metal_view((macdrv_view)hwnd, NULL);
+        if (res) bcd_postfx_register_vulkan_layer(res);
+        return res;
+    }
     pthread_mutex_lock(&g_lock);
     void *retained = g_layer ? (void *)CFBridgingRetain(g_layer) : NULL;
     pthread_mutex_unlock(&g_lock);
     return retained;
 }
 void madeira_vulkan_layer_release(void *layer) {
+    if (layer) bcd_postfx_unregister_vulkan_layer(layer);
     my_view_release_metal_view((macdrv_metal_view)layer);
 }
 

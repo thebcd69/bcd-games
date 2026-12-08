@@ -1516,7 +1516,9 @@ struct AutoTuneEngineChecks {
             let storm = "x64-store-storm-played", line = "env.MADEIRA_X64_RWX_PLAIN = 1"
             let played = report("ran", stage: 5, seconds: 300, matched: [storm])
             if let rule = rules.first(where: { $0.id == storm }) {
-                let sigs = AutoTuneEngine.signals([rule]), ones = Array(repeating: 1, count: AutoTuneEngine.signals([rule]).count)
+                let sigs = AutoTuneEngine.signals([rule])
+                let noneSet = Set(rule.none ?? [])
+                let ones = sigs.map { noneSet.contains($0) ? 0 : 1 }
                 expect(AutoTuneEngine.matches(rule, report: report("ran", stage: 5), counts: ones, signals: sigs)
                        && AutoTuneEngine.matches(rule, report: report("quit", stage: 4), counts: ones, signals: sigs),
                        "a whenPlayed rule matches a session that played (ran, quit)")

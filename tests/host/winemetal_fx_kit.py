@@ -27,7 +27,8 @@ SRC = Path(os.environ.get("DXMT_SRC_DIR", R / "dxmt")) / "src"
 REL = "dxmt/src/winemetal/unix/winemetal_unix.c"
 # The family, in the order the workflow runs it.
 FAMILY = [s for s in ("tools/patch-winemetal-framegen-live.py", "tools/patch-winemetal-present-fx.py",
-                       "tools/patch-winemetal-lsfg-pacing.py", "tools/patch-winemetal-vt-interp.py") if (R / s).is_file()]
+                       "tools/patch-winemetal-lsfg-pacing.py", "tools/patch-winemetal-vt-interp.py",
+                       "tools/patch-winemetal-postfx.py") if (R / s).is_file()]
 
 
 def have_sources():

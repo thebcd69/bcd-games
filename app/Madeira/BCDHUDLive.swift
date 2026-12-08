@@ -344,6 +344,7 @@ final class BCDHUDState: ObservableObject {
         d.thermal = Self.thermalLevel(process.thermalState)
         d.lowPower = process.isLowPowerModeEnabled
         if batteryOn {
+            if !UIDevice.current.isBatteryMonitoringEnabled { UIDevice.current.isBatteryMonitoringEnabled = true }
             let level = UIDevice.current.batteryLevel
             if level >= 0 { d.batteryPercent = Int((level * 100).rounded()) }
         }

@@ -180,16 +180,32 @@ enum BCDAchievementWire {
         }
         return v
     }
-    // Accept only Steam-controlled HTTPS image hosts, never arbitrary URLs.
-    static func imageURL(_ value: String) -> URL? {
-        guard let c = URLComponents(string: value), c.scheme?.lowercased() == "https", c.user == nil, c.password == nil,
-              c.port == nil, let host = c.host?.lowercased(),
-              ["cdn.cloudflare.steamstatic.com", "shared.cloudflare.steamstatic.com", "shared.akamai.steamstatic.com",
-               "cdn.akamai.steamstatic.com", "cdn.fastly.steamstatic.com", "shared.fastly.steamstatic.com",
-               "steamcdn-a.akamaihd.net", "steamcommunity-a.akamaihd.net"].contains(host) else { return nil }
-        return c.url
+    // Accept Steam-controlled HTTPS image hosts or bare Steam icon filenames (`<appID>/<filename>`).
+    static func imageURL(_ value: String, appID: UInt32 = 0) -> URL? {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if var c = URLComponents(string: trimmed),
+           let scheme = c.scheme?.lowercased(),
+           (scheme == "https" || scheme == "http"),
+           c.user == nil, c.password == nil, c.port == nil,
+           let host = c.host?.lowercased(),
+           ["cdn.cloudflare.steamstatic.com", "shared.cloudflare.steamstatic.com", "shared.akamai.steamstatic.com",
+            "cdn.akamai.steamstatic.com", "cdn.fastly.steamstatic.com", "shared.fastly.steamstatic.com",
+            "steamcdn-a.akamaihd.net", "steamcommunity-a.akamaihd.net", "media.steampowered.com"].contains(host) {
+            if scheme == "http" { c.scheme = "https" }
+            return c.url
+        }
+        guard appID > 0,
+              trimmed.count <= 128,
+              !trimmed.hasPrefix("."),
+              !trimmed.contains(".."),
+              trimmed.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "._-".contains($0)) }) else {
+            return nil
+        }
+        let filename = trimmed.contains(".") ? trimmed : trimmed + ".jpg"
+        return URL(string: "https://shared.fastly.steamstatic.com/community_assets/images/apps/\(appID)/\(filename)")
     }
-    static func rows(schema: Schema, user: User?) throws -> [Row] {
+    static func rows(schema: Schema, user: User?, appID: UInt32 = 0) throws -> [Row] {
         var itemKeys = Set<UInt32>(), groups = [UInt32: Group]()
         for g in schema.groups {
             guard let id = g.id, groups.updateValue(g, forKey: id) == nil else { throw Problem.inconsistent }
@@ -222,9 +238,10 @@ enum BCDAchievementWire {
             else { state = .unknown }
             if item.hidden && { if case .unlocked = state { return false }; return true }() { continue }
             let picture: String
-            if case .unlocked = state { picture = item.icon } else { picture = item.grayIcon }
+            if case .unlocked = state { picture = item.icon.isEmpty ? item.grayIcon : item.icon }
+            else { picture = item.grayIcon.isEmpty ? item.icon : item.grayIcon }
             out.append(Row(key: key, title: item.title.isEmpty ? "Achievement" : item.title,
-                           description: item.description, icon: imageURL(picture), unlock: state))
+                           description: item.description, icon: imageURL(picture, appID: appID), unlock: state))
         }
         return out
     }

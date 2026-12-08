@@ -52,7 +52,7 @@ enum BCDHUDLayout: String, CaseIterable, Codable, Identifiable {
         case .pulse: return "One small number: the frame rate. A dot appears only if something is wrong."
         case .strip: return "One line: frame rate, frame time, memory against the iOS limit and heat."
         case .tune: return "Three short lines and a 15 second graph: frame rate and its 1% low, processor and graphics load, memory, heat."
-        case .report: return "The whole picture for a bug report: graphics API and size, frame rate with its lows, a 30 second graph, load, memory, the JIT pool, heat, battery and time."
+        case .report: return "The whole picture for a bug report: graphics API and size, frame rate with its lows, a 30 second graph, load, memory, the JIT pool, heat, battery % and time."
         case .custom: return "Your own list of readings, where you want them."
         }
     }
@@ -158,7 +158,7 @@ enum BCDHUDItem: String, CaseIterable, Codable, Identifiable {
         case .jit: return "JIT pool"
         case .thermal: return "Heat"
         case .lowPower: return "Low Power Mode"
-        case .battery: return "Battery"
+        case .battery: return "Battery (%)"
         case .api: return "Graphics API"
         case .resolution: return "Resolution"
         case .metalFX: return "MetalFX"
@@ -193,7 +193,7 @@ enum BCDHUDItem: String, CaseIterable, Codable, Identifiable {
         case .jit: return "How much of the code pool is handed out."
         case .thermal: return "Cool, warm, hot or too hot."
         case .lowPower: return "Whether the device is saving power."
-        case .battery: return "The charge."
+        case .battery: return "Remaining device battery percentage."
         case .api: return "Direct3D version and 32 or 64 bit."
         case .resolution: return "The size the game draws at, and the size MetalFX makes of it."
         case .metalFX: return "The upscaling factor."
@@ -693,6 +693,11 @@ enum BCDHUDRules {
         }
     }
 
+    /// Remaining device battery percentage colour: red at or below 10%, amber under 20%.
+    static func batteryTone(_ percent: Int) -> BCDHUDTone {
+        percent <= 10 ? .hot : percent < 20 ? .warm : .normal
+    }
+
     /// The dot of layouts 1 and 2 (design rule 7): amber or red when the heat is serious or critical, less than 128 MB is left, or the
     /// frame rate has been under 60% of its limit for 3 seconds; nil when all is well. `lowFor`: seconds the rate has been that low.
     static func quietWarning(thermal: Int, freeMB: Int?, lowFor: Double) -> BCDHUDTone? {
@@ -924,7 +929,7 @@ enum BCDHUDRows {
         let heat = BCDHUDRules.heat(d.thermal)
         system.append(BCDHUDSegment(text: heat.word, tone: heat.tone))
         system.append(BCDHUDSegment(text: d.lowPower ? "LPM on" : "LPM off", tone: d.lowPower ? .warm : .soft))
-        if let battery = d.batteryPercent { system.append(BCDHUDSegment(text: "\(battery)%", tone: battery < 20 ? .warm : .normal)) }
+        if let battery = d.batteryPercent { system.append(BCDHUDSegment(text: "Batt \(battery)%", tone: BCDHUDRules.batteryTone(battery))) }
         rows.append(.line(system))
         // 7. Time and build.
         var tail = [BCDHUDSegment(text: clockTime(seconds: d.playSeconds), tone: .soft)]
@@ -1057,7 +1062,7 @@ enum BCDHUDRows {
             return BCDHUDSegment(text: d.lowPower ? "LPM on" : "LPM off", tone: d.lowPower ? .warm : .soft)
         case .battery:
             guard let level = d.batteryPercent else { return nil }
-            return BCDHUDSegment(text: "\(level)%", tone: level < 20 ? .warm : .normal)
+            return BCDHUDSegment(text: "Batt \(level)%", tone: BCDHUDRules.batteryTone(level))
         case .api:
             return d.api.map { BCDHUDSegment(text: $0, tone: .soft) }
         case .resolution:

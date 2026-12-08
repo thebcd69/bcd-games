@@ -2,6 +2,7 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
+import SwiftUI
 import UIKit
 
 // TV mode (2026-11-26, a player's request): with a TV or another external display connected (AirPlay or a cable), a game is shown
@@ -24,15 +25,31 @@ import UIKit
     private var lastSize = CGSize.zero
 
     /// Asked when an external display connects: false leaves the display to iOS's mirroring. The engine side reads bcd.cfg.
-    var wanted: () -> Bool = { true }
+    var wanted: () -> Bool = { true } {
+        didSet { syncAccessory?() }
+    }
     /// The window appeared (non-nil), went away (nil) or changed size. The engine side moves the game's picture.
     var onChange: ((UIWindow?) -> Void)?
     /// A line for the log.
     var onLog: ((String) -> Void)?
+    private var syncAccessory: (() -> Void)?
 
     /// Whether the window shows: true while a game's picture is shown. False lets iOS mirror the device between games.
     var showsPicture = false {
-        didSet { if showsPicture != oldValue { applyVisibility() } }
+        didSet {
+            if showsPicture != oldValue {
+                applyVisibility()
+                syncAccessory?()
+            }
+        }
+    }
+
+    fileprivate func attachAccessorySync(_ handler: (() -> Void)?) {
+        syncAccessory = handler
+    }
+
+    fileprivate func logMirrorWhileAvailable() {
+        log("[tv] an external display connected; tv-output = mirror: iOS mirrors the device")
     }
 
     fileprivate func connect(_ scene: UIWindowScene) {
@@ -137,5 +154,81 @@ extension UIApplication {
     /// external display these are all the window scenes, as `connectedScenes` gave them before.
     var bcdAppScenes: [UIWindowScene] {
         connectedScenes.compactMap { $0 as? UIWindowScene }.filter { $0.session.role != .windowExternalDisplayNonInteractive }
+    }
+}
+
+/// Hosts the iOS 27+ external non-interactive scene accessory registration behind `#available(iOS 27.0, *)`
+/// so TV mode works on iOS 27 SDK builds while keeping `Info.plist` for iOS 18–26.
+struct BCDTVAccessoryBridge: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        if #available(iOS 27.0, *) {
+            return BCDTVAccessoryController()
+        }
+        let vc = UIViewController()
+        vc.view.isHidden = true
+        vc.view.isUserInteractionEnabled = false
+        return vc
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
+        if #available(iOS 27.0, *), let controller = uiViewController as? BCDTVAccessoryController {
+            controller.syncAccessoryState()
+        }
+    }
+
+    static func dismantleUIViewController(_ uiViewController: UIViewController, coordinator: ()) {
+        if #available(iOS 27.0, *), let controller = uiViewController as? BCDTVAccessoryController {
+            controller.teardown()
+        }
+    }
+}
+
+@available(iOS 27.0, *)
+private final class BCDTVAccessoryController: UIViewController {
+    private var registration: UISceneAccessoryRegistration?
+    private var loggedMirrorForAvailable = false
+
+    override func loadView() {
+        let v = UIView()
+        v.isHidden = true
+        v.isUserInteractionEnabled = false
+        view = v
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let config = UISceneConfiguration(name: "BCD TV")
+        config.delegateClass = BCDTVSceneDelegate.self
+        registration = registerSceneAccessory(.externalNonInteractive(sceneConfiguration: config))
+        BCDTVOutput.shared.attachAccessorySync { [weak self] in self?.syncAccessoryState() }
+        syncAccessoryState()
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        let available = registration?.isAvailable ?? false
+        if available && !loggedMirrorForAvailable && !BCDTVOutput.shared.wanted() {
+            loggedMirrorForAvailable = true
+            BCDTVOutput.shared.logMirrorWhileAvailable()
+        } else if !available {
+            loggedMirrorForAvailable = false
+        }
+    }
+
+    func syncAccessoryState() {
+        guard let registration else { return }
+        let tv = BCDTVOutput.shared
+        let enabled = tv.wanted() && tv.showsPicture
+        if registration.isEnabled != enabled {
+            registration.isEnabled = enabled
+        }
+    }
+
+    func teardown() {
+        BCDTVOutput.shared.attachAccessorySync(nil)
+        if let registration {
+            unregisterSceneAccessory(registration)
+            self.registration = nil
+        }
     }
 }

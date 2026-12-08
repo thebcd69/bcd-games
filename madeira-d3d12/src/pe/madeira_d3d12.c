@@ -14162,6 +14162,45 @@ static UINT64 mad_texture_view_id(struct mad_device *d, struct mad_resource *r, 
     }
     if (want == r->tex_type && lvl0 == 0 && nlvl == r->tex_mips && sl0 == 0 && nsl == r->tex_layers && pf == r->tex_pf && swz == MAD_SWZ_IDENTITY)
         return r->gpu_resource_id;
+    {   /* madeira-bcd (Kingdom Come: Deliverance II, 57V22R / YMMYN8): Metal validation aborts immediately if a texture view's pixel format
+         * belongs to a different bit-width/compatibility group than its source texture (e.g. R32Uint over RG8Unorm). Fall back to the texture's
+         * own format before creating the view so Metal never terminates the process. */
+        uint32_t s_raw = (uint32_t)r->tex_pf & ~0x00F00000u, w_raw = (uint32_t)pf & ~0x00F00000u;
+        int s_grp = 0, w_grp = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            uint32_t raw = pass ? w_raw : s_raw;
+            int grp = 0;
+            switch (raw) {
+            case 1: case 10: case 11: case 12: case 13: case 14: grp = 1; break;                   /* 8-bit A8 / R8 */
+            case 20: case 22: case 23: case 24: case 25: grp = 2; break;                           /* 16-bit R16 */
+            case 30: case 31: case 32: case 33: case 34: grp = 3; break;                           /* 16-bit RG8 */
+            case 40: case 41: case 42: case 43: grp = 4; break;                                    /* 16-bit packed */
+            case 53: case 54: case 55: case 60: case 62: case 63: case 64: case 65:
+            case 70: case 71: case 72: case 73: case 74: case 80: case 81:
+            case 90: case 91: case 92: case 93: case 94: grp = 5; break;                           /* 32-bit ordinary */
+            case 103: case 104: case 105: case 110: case 112: case 113: case 114: case 115: grp = 6; break; /* 64-bit ordinary */
+            case 123: case 124: case 125: grp = 7; break;                                          /* 128-bit ordinary */
+            case 130: case 131: grp = 8; break;                                                    /* BC1 */
+            case 132: case 133: grp = 9; break;                                                    /* BC2 */
+            case 134: case 135: grp = 10; break;                                                   /* BC3 */
+            case 140: case 141: grp = 11; break;                                                   /* BC4 */
+            case 142: case 143: grp = 12; break;                                                   /* BC5 */
+            case 150: case 151: grp = 13; break;                                                   /* BC6H */
+            case 152: case 153: grp = 14; break;                                                   /* BC7 */
+            default: grp = 0; break;
+            }
+            if (pass) w_grp = grp; else s_grp = grp;
+        }
+        if (pf != r->tex_pf && s_grp && w_grp && s_grp != w_grp) {
+            static LONG said_fmt;
+            if (InterlockedIncrement(&said_fmt) <= 8)
+                d3d12_log("[madeira-d3d12] view-format-incompatible r#%u %s %ux%u: view pf=%u incompatible with texture pf=%u; using the texture's own format\n",
+                          r->serial, r->name ? r->name : "?", r->width, r->height, (unsigned)pf, (unsigned)r->tex_pf);
+            pf = r->tex_pf;
+            if (want == r->tex_type && lvl0 == 0 && nlvl == r->tex_mips && sl0 == 0 && nsl == r->tex_layers && swz == MAD_SWZ_IDENTITY)
+                return r->gpu_resource_id;
+        }
+    }
     if (want == WMTTextureTypeCube) nsl = 6;
     if (want == WMTTextureTypeCubeArray) nsl = (nsl / 6) * 6 ? (nsl / 6) * 6 : 6;
     EnterCriticalSection(&d->view_lock);   /* ml1049 */

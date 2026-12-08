@@ -241,6 +241,16 @@ let conhost = ended("C:\\windows\\system32\\conhost.exe", 0, ago: 7)
                 "with 3, a program of the game that runs keeps the session")
         require(verdict([dockhost, ended(dying, 0xC0000005, ago: 300), ended(game, 0, ago: 50)]) == .none,
                 "an early crash of one program, the game's own last end is 0: nothing (the LAST program decides)")
+        // B0WPX1: a launcher/wrapper that started before the game's crash and exited 0 just after waiting on it
+        let wrapper = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Some Game\\LauncherWrapper.exe"
+        require(verdict([dockhost, ended(dying, 0xC0000005, ago: 50, lived: 99), ended(wrapper, 0, ago: 48, lived: 102)])
+                == .end(status: 0xC0000005, file: "dyinglightgame.exe", lived: 99),
+                "wrapper started earlier and exited 0 after child crashed: surface child crash")
+        require(verdictNoPicture([dockhost, ended(dying, 0xC0000005, ago: 50, lived: 99), ended(wrapper, 0, ago: 48, lived: 102)])
+                == .end(status: 0xC0000005, file: "dyinglightgame.exe", lived: 99),
+                "wrapper lived >= 30s with no frame and exited 0 after child crashed: surface child crash")
+        require(verdict([dockhost, ended(dying, 0xC0000005, ago: 200, lived: 30), ended(game, 0, ago: 100, lived: 40)]) == .none,
+                "a separate program started after the earlier crash ended and exited 0: keep .none")
 
         // ---- round 625 (N-S18; QQ0BEX and about 40 Dock logs): it closed by itself with 0 within 30 s, before any frame
         let brotato = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Brotato\\Brotato.exe"

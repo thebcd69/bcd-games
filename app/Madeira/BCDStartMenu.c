@@ -182,12 +182,13 @@ const bcd_start_entry *bcd_start_all_entry(size_t i)
 
 #define LNK_HEADER_SIZE 0x4C
 #define LNK_MAX_TEXT    1000
-#define SLDF_LINK_INFO  0x00000002u   /* HasLinkInfo */
-#define SLDF_NAME       0x00000004u   /* HasName */
-#define SLDF_WORKINGDIR 0x00000010u   /* HasWorkingDir */
-#define SLDF_ARGS       0x00000020u   /* HasArguments */
-#define SLDF_UNICODE    0x00000080u   /* IsUnicode */
-#define SLDF_ID_LIST    0x00000001u   /* HasLinkTargetIDList */
+#define SLDF_LINK_INFO    0x00000002u   /* HasLinkInfo */
+#define SLDF_NAME         0x00000004u   /* HasName */
+#define SLDF_WORKINGDIR   0x00000010u   /* HasWorkingDir */
+#define SLDF_ARGS         0x00000020u   /* HasArguments */
+#define SLDF_ICONLOCATION 0x00000040u   /* HasIconLocation */
+#define SLDF_UNICODE      0x00000080u   /* IsUnicode */
+#define SLDF_ID_LIST      0x00000001u   /* HasLinkTargetIDList */
 
 /* CLSID_ShellLink {00021401-0000-0000-C000-000000000046}, as GUID bytes. */
 static const uint8_t lnk_clsid[16] = { 0x01, 0x14, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -271,6 +272,140 @@ size_t bcd_lnk_build(const char *target, const char *arguments, const char *work
     if ((flags & SLDF_ARGS) && !lnk_put_string(out, cap, &pos, "", arguments)) return 0;
 
     /* ExtraData: the terminal block */
+    if (pos + 4 > cap) return 0;
+    put32(out + pos, 0);
+    pos += 4;
+    return pos;
+}
+
+static size_t lnk_utf8_to_utf16(const char *s, uint16_t *out, size_t cap, int *all_ascii)
+{
+    size_t n = 0;
+    const unsigned char *p = (const unsigned char *)s;
+    *all_ascii = 1;
+    while (*p) {
+        uint32_t cp = 0;
+        if (*p < 0x80) {
+            cp = *p++;
+        } else {
+            *all_ascii = 0;
+            if ((*p & 0xE0) == 0xC0) {
+                if ((p[1] & 0xC0) != 0x80) return (size_t)-1;
+                cp = ((uint32_t)(p[0] & 0x1F) << 6) | (uint32_t)(p[1] & 0x3F);
+                if (cp < 0x80) return (size_t)-1;
+                p += 2;
+            } else if ((*p & 0xF0) == 0xE0) {
+                if ((p[1] & 0xC0) != 0x80 || (p[2] & 0xC0) != 0x80) return (size_t)-1;
+                cp = ((uint32_t)(p[0] & 0x0F) << 12) | ((uint32_t)(p[1] & 0x3F) << 6) | (uint32_t)(p[2] & 0x3F);
+                if (cp < 0x800 || (cp >= 0xD800 && cp <= 0xDFFF)) return (size_t)-1;
+                p += 3;
+            } else if ((*p & 0xF8) == 0xF0) {
+                if ((p[1] & 0xC0) != 0x80 || (p[2] & 0xC0) != 0x80 || (p[3] & 0xC0) != 0x80) return (size_t)-1;
+                cp = ((uint32_t)(p[0] & 0x07) << 18) | ((uint32_t)(p[1] & 0x3F) << 12)
+                   | ((uint32_t)(p[2] & 0x3F) << 6) | (uint32_t)(p[3] & 0x3F);
+                if (cp < 0x10000 || cp > 0x10FFFF) return (size_t)-1;
+                p += 4;
+            } else {
+                return (size_t)-1;
+            }
+        }
+        if (cp <= 0xFFFF) {
+            if (n + 1 > cap) return (size_t)-1;
+            out[n++] = (uint16_t)cp;
+        } else {
+            uint32_t v = cp - 0x10000;
+            if (n + 2 > cap) return (size_t)-1;
+            out[n++] = (uint16_t)(0xD800 + (v >> 10));
+            out[n++] = (uint16_t)(0xDC00 + (v & 0x3FF));
+        }
+    }
+    return n;
+}
+
+static int lnk_put_utf16_string(uint8_t *out, size_t cap, size_t *pos, const char *prefix,
+                                const uint16_t *u16, size_t u16_len)
+{
+    size_t plen = prefix ? strlen(prefix) : 0;
+    size_t total = plen + u16_len, i;
+    if (total > 65535 || *pos + 2 + 2 * total > cap) return 0;
+    put16(out + *pos, (uint32_t)total);
+    *pos += 2;
+    for (i = 0; i < plen; i++) put16(out + *pos + 2 * i, (uint8_t)prefix[i]);
+    for (i = 0; i < u16_len; i++) put16(out + *pos + 2 * (plen + i), u16[i]);
+    *pos += 2 * total;
+    return 1;
+}
+
+size_t bcd_lnk_build_utf8(const char *target, const char *arguments, const char *working_dir,
+                          const char *description, uint8_t *out, size_t cap)
+{
+    uint16_t target_u[LNK_MAX_TEXT + 1], desc_u[LNK_MAX_TEXT + 1], dir_u[LNK_MAX_TEXT + 1], args_u[LNK_MAX_TEXT + 1];
+    size_t target_len, desc_len, dir_len = 0, args_len = 0, ascii_len = 0;
+    int target_ascii = 1, dummy = 1;
+    size_t pos = 0, hdr_size, vol_size, info_size;
+    uint32_t flags = SLDF_LINK_INFO | SLDF_NAME | SLDF_UNICODE | SLDF_ICONLOCATION;
+
+    if (!target || !*target || !description || !out) return 0;
+    target_len = lnk_utf8_to_utf16(target, target_u, LNK_MAX_TEXT, &target_ascii);
+    desc_len = lnk_utf8_to_utf16(description, desc_u, LNK_MAX_TEXT, &dummy);
+    if (target_len == (size_t)-1 || desc_len == (size_t)-1) return 0;
+    if (working_dir && *working_dir) {
+        dir_len = lnk_utf8_to_utf16(working_dir, dir_u, LNK_MAX_TEXT, &dummy);
+        if (dir_len == (size_t)-1) return 0;
+        flags |= SLDF_WORKINGDIR;
+    }
+    if (arguments && *arguments) {
+        args_len = lnk_utf8_to_utf16(arguments, args_u, LNK_MAX_TEXT, &dummy);
+        if (args_len == (size_t)-1) return 0;
+        flags |= SLDF_ARGS;
+    }
+
+    ascii_len = target_len;
+    hdr_size = target_ascii ? 0x1Cu : 0x24u;
+    vol_size = 0x10 + 1;
+    info_size = hdr_size + vol_size + ascii_len + 1 + 1 + (target_ascii ? 0 : (2 * (target_len + 1) + 2));
+    if (cap < LNK_HEADER_SIZE + info_size) return 0;
+    memset(out, 0, LNK_HEADER_SIZE + info_size);
+
+    put32(out + 0x00, LNK_HEADER_SIZE);
+    memcpy(out + 0x04, lnk_clsid, 16);
+    put32(out + 0x14, flags);
+    put32(out + 0x18, 0x20);
+    put32(out + 0x38, 0);
+    put32(out + 0x3C, 1);
+    pos = LNK_HEADER_SIZE;
+
+    put32(out + pos + 0x00, (uint32_t)info_size);
+    put32(out + pos + 0x04, (uint32_t)hdr_size);
+    put32(out + pos + 0x08, 1);
+    put32(out + pos + 0x0C, (uint32_t)hdr_size);
+    put32(out + pos + 0x10, (uint32_t)(hdr_size + vol_size));
+    put32(out + pos + 0x14, 0);
+    put32(out + pos + 0x18, (uint32_t)(hdr_size + vol_size + ascii_len + 1));
+    if (!target_ascii) {
+        size_t u_base = hdr_size + vol_size + ascii_len + 1 + 1;
+        put32(out + pos + 0x1C, (uint32_t)u_base);
+        put32(out + pos + 0x20, (uint32_t)(u_base + 2 * (target_len + 1)));
+    }
+    put32(out + pos + hdr_size + 0x00, (uint32_t)vol_size);
+    put32(out + pos + hdr_size + 0x04, 3);
+    put32(out + pos + hdr_size + 0x08, 0);
+    put32(out + pos + hdr_size + 0x0C, 0x10);
+    for (size_t i = 0; i < ascii_len; i++) {
+        uint16_t c = target_u[i];
+        out[pos + hdr_size + vol_size + i] = (c < 0x80) ? (uint8_t)c : (uint8_t)'?';
+    }
+    if (!target_ascii) {
+        size_t u_base = hdr_size + vol_size + ascii_len + 1 + 1;
+        for (size_t i = 0; i < target_len; i++) put16(out + pos + u_base + 2 * i, target_u[i]);
+    }
+    pos += info_size;
+
+    if (!lnk_put_utf16_string(out, cap, &pos, BCD_LNK_MARKER, desc_u, desc_len)) return 0;
+    if ((flags & SLDF_WORKINGDIR) && !lnk_put_utf16_string(out, cap, &pos, NULL, dir_u, dir_len)) return 0;
+    if ((flags & SLDF_ARGS) && !lnk_put_utf16_string(out, cap, &pos, NULL, args_u, args_len)) return 0;
+    if (!lnk_put_utf16_string(out, cap, &pos, NULL, target_u, target_len)) return 0;
+
     if (pos + 4 > cap) return 0;
     put32(out + pos, 0);
     pos += 4;

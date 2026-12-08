@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
+// Portions copyright 2026 RageMC (Triptych): additional log scrub rules from thebcd69/bcd-games pull request #78 (GPL-3.0-or-later)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 //
 //  LogUploadCore.swift
@@ -48,6 +49,10 @@ enum LogUploadCore {
         (#"(?i)(-epicuserid=)(?![*<])[0-9A-Za-z]{8,64}"#, "$1<id>"),
         (#"(?i)(-epicusername=)(?![*<])(?:\\?"[^"]*?\\?"|[^\s"'\\]+)"#, "$1<name>"),
         (#"(?i)((?:exchangeCode|userCode)=|[?&]code=)(?![*<])[^&\s"'\\]+"#, "$1<code>"),
+        // 2026-12-07, RageMC (Triptych, bcd-games PR #78, GPL-3.0-or-later): GitHub tokens, Bearer headers, and common key-value secrets.
+        (#"\b(?:gh[opusr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})"#, "<token>"),
+        (#"\b(Bearer\s+)(?![<*])[^\s"']+"#, "$1<token>"),
+        (#"(?i)((?:access_token|refresh_token|api[_-]?key|password|passwd|cookie)\s*[=:]\s*)(?![*<]|Bearer\b)[^\s"'&;,]+"#, "$1<token>"),
     ].map { (try! NSRegularExpression(pattern: $0.0), $0.1) }
 
     static func scrub(_ line: String) -> String {
@@ -74,13 +79,21 @@ enum LogUploadCore {
             let c = b[i]
             switch c {
             case 0x40: return true                                   // @
-            case 0x3A:                                               // : and ::, and authorizationCode":
+            case 0x3A:                                               // : and ::, authorizationCode":, and key: secret
                 colons += 1
                 if i + 1 < n, b[i + 1] == 0x3A { return true }
                 if i >= 18, matches(b, i - 18, "authorizationCode\"") { return true }
-            case 0x3D:                                               // = after one of Epic's start arguments or a code in an address
+                if hasSecretKeyBefore(b, i) { return true }
+            case 0x3D:                                               // = after Epic's start arguments, a code in an address, or key=secret
                 if endsLower(b, i, "-auth_password") || endsLower(b, i, "-epicuserid") || endsLower(b, i, "-epicusername")
-                    || endsLower(b, i, "exchangecode") || endsLower(b, i, "usercode") || endsLower(b, i, "?code") || endsLower(b, i, "&code") { return true }
+                    || endsLower(b, i, "exchangecode") || endsLower(b, i, "usercode") || endsLower(b, i, "?code") || endsLower(b, i, "&code")
+                    || hasSecretKeyBefore(b, i) { return true }
+            case 0x42:                                               // Bearer <token>
+                if i + 6 < n, matches(b, i, "Bearer"), isSpace(b[i + 6]) { return true }
+            case 0x5F:                                               // gh[opusr]_ or github_pat_
+                if i >= 3, b[i - 3] == 0x67, b[i - 2] == 0x68,
+                   b[i - 1] == 0x6F || b[i - 1] == 0x70 || b[i - 1] == 0x72 || b[i - 1] == 0x73 || b[i - 1] == 0x75 { return true }
+                if i >= 6, matches(b, i - 6, "github_pat_") { return true }
             case 0x7E:                                               // ~ after eg1 or egoc1
                 if (i >= 3 && matches(b, i - 3, "eg1~")) || (i >= 5 && matches(b, i - 5, "egoc1~")) { return true }
             case 0x27:                                               // 's
@@ -112,6 +125,16 @@ enum LogUploadCore {
         return true
     }
 
+    /// Whether `sepIndex` (`:` or `=`, skipping preceding ASCII whitespace) follows a scrubbed credential key name.
+    private static func hasSecretKeyBefore(_ b: UnsafeRawBufferPointer, _ sepIndex: Int) -> Bool {
+        var end = sepIndex
+        while end > 0, isSpace(b[end - 1]) { end -= 1 }
+        return endsLower(b, end, "access_token") || endsLower(b, end, "refresh_token")
+            || endsLower(b, end, "api_key") || endsLower(b, end, "api-key") || endsLower(b, end, "apikey")
+            || endsLower(b, end, "password") || endsLower(b, end, "passwd") || endsLower(b, end, "cookie")
+    }
+
+    private static func isSpace(_ c: UInt8) -> Bool { c == 0x20 || (c >= 0x09 && c <= 0x0D) }
     private static func isDigit(_ c: UInt8) -> Bool { c >= 0x30 && c <= 0x39 }
     private static func lower(_ c: UInt8) -> UInt8 { c >= 0x41 && c <= 0x5A ? c + 32 : c }
     private static func matches(_ b: UnsafeRawBufferPointer, _ at: Int, _ word: StaticString) -> Bool {

@@ -36,8 +36,9 @@ with tempfile.TemporaryDirectory(prefix="bcd-mod-packages-") as directory:
     link.create_system = 3
     link.external_attr = (stat.S_IFLNK | 0o777) << 16
     archive("special-file", [(link, b"another")])
+    archive("over-32mib", [("textures/hd_4k.bin", b"\x00" * (40 << 20))])
 
-    for name, offset, value in [("bad-crc", 16, 0x1100), ("over-limit", 24, 17 << 20)]:
+    for name, offset, value in [("bad-crc", 16, 0x1100), ("over-limit", 24, 1025 << 20)]:
         path = archive(name, [("item.txt", b"some data")])
         data = bytearray(path.read_bytes())
         struct.pack_into("<I", data, data.index(b"PK\x01\x02") + offset, value)

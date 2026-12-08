@@ -70,7 +70,8 @@ else:
         block = fn[gate:fn.index("    static uint32_t BogusRIPCount = 0;", gate)]
         check("the stop is the first thing inside the host-address gate, under FEX_IOS_HOST and _WIN32",
               block.count("\n") > 5 and block.split("\n")[1] == "#if defined(FEX_IOS_HOST) && defined(_WIN32)"
-              and block.rstrip().endswith("#endif") and "if (RtlDllShutdownInProgress()) {" in block)
+              and block.rstrip().endswith("#endif")
+              and "if ((GuestRIP >= 0x7c00000000ULL || RIPInFEXCodeBuffer) && RtlDllShutdownInProgress()) {" in block)
         a, b = before.splitlines(), once.splitlines()
         ops = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
         check("nothing else changes: two insertions", len(ops) == 2 and all(o[0] == "insert" for o in ops), ops)
@@ -91,13 +92,15 @@ static int32_t g_status;
 extern "C" unsigned char RtlDllShutdownInProgress(void) { return g_shutdown; }
 extern "C" int32_t NtTerminateProcess(void*, int32_t s) { g_ends++; g_status = s; return 0; }
 namespace LogMan { namespace Msg { template <typename... A> void EFmt(const char*, A...) { g_logs++; } } }
-static void gate(uint64_t GuestRIP) {
+static void gate(uint64_t GuestRIP, bool RIPInFEXCodeBuffer = false) {
 ''' + stop + r'''
 }
 int main() {
   for (int i = 0; i < 1000; i++) gate(0x7c2be10000ull);
   if (g_ends || g_logs) { std::puts("FAIL: outside a shutdown the gate ended the process"); return 1; }
   g_shutdown = true;
+  gate(0x742be10000ull, false);
+  if (g_ends || g_logs) { std::puts("FAIL: a 0x74..0x7b guest DLL address ended the process"); return 1; }
   /* the counter is shared: the 1,000 hits above did not count (the stop counts only while the loader shuts down); one hit in a
    * shutdown is enough (v2, round 660: a spin that runs its block from the cache reaches the gate once) */
   gate(0x7c2be10000ull);

@@ -233,7 +233,7 @@ struct BCDTouchControl: View, Equatable {
             .position(x: CGFloat(item.x) * screen.width, y: CGFloat(item.y) * screen.height)
             .gesture(editDrag, including: editing ? .all : .subviews)
             .onChange(of: editing) { _, _ in rest() }
-            .onChange(of: screen) { _, _ in rest() }
+            .onChange(of: screen) { old, new in if old != new { rest() } }
             .onChange(of: item.action) { _, _ in rest() }
             .onDisappear { rest() }
             .accessibilityElement()
@@ -692,12 +692,18 @@ final class BCDTouchKeyView: UIView {
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { lift(touches) }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { lift(touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { cancel(touches) }
 
     private func lift(_ touches: Set<UITouch>) {
         guard let finger, touches.contains(where: { ObjectIdentifier($0) == finger }) else { return }
         self.finger = nil
         press?.lift()   // build 666: a holding control stays down (BCDTouchPress.lift); every other one lets go, as before
+    }
+
+    private func cancel(_ touches: Set<UITouch>) {
+        guard let finger, touches.contains(where: { ObjectIdentifier($0) == finger }) else { return }
+        self.finger = nil
+        press?.cancel()
     }
 
     override func didMoveToWindow() {

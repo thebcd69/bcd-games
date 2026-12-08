@@ -829,11 +829,17 @@ final class ControlPresetsModel: ObservableObject {
     func editingEnded(baseline: [TouchControl]) {
         guard Self.enabled else { return }
         let m = TouchControlsModel.shared
-        guard let id = m.layoutID else { return }
+        guard let id = m.layoutID else {
+            if baseline != m.controls {
+                syncSharedLayoutToGames(from: baseline, layoutID: nil, to: m.controls, newLayoutID: nil)
+            }
+            return
+        }
         if ControlPresetStore.isBuiltIn(id) {
             if baseline != m.controls {
                 m.layoutID = nil
                 log("edited built-in kept as unsaved controls=\(m.controls.count)")
+                syncSharedLayoutToGames(from: baseline, layoutID: id, to: m.controls, newLayoutID: nil)
             }
             return
         }
@@ -842,5 +848,23 @@ final class ControlPresetsModel: ObservableObject {
         store = s
         persist()
         log("saved custom layout controls=\(m.controls.count)")
+        if baseline != m.controls {
+            syncSharedLayoutToGames(from: baseline, layoutID: id, to: m.controls, newLayoutID: id)
+        }
+    }
+
+    private func syncSharedLayoutToGames(from baseline: [TouchControl], layoutID: String?, to updated: [TouchControl], newLayoutID: String?) {
+        let library = LibraryModel.shared
+        guard library.current == nil else { return }
+        for var entry in library.entries where entry.controls == baseline {
+            if newLayoutID != nil, entry.controlLayout == layoutID {
+                entry.controls = updated
+                library.save(entry)
+            } else if entry.controlLayout == nil || (layoutID != nil && entry.controlLayout == layoutID) {
+                entry.controls = nil
+                entry.controlLayout = nil
+                library.save(entry)
+            }
+        }
     }
 }

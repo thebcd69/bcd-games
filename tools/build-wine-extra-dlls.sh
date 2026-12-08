@@ -239,7 +239,8 @@ fi
 # msi.dll (opt-in since build 630) and mscms.dll (Windows' colour management), which the 64-bit set did not ship (c0000135, AIR's box, exit 4).
 # Wine's mscms imports lcms2 (the arm64ec configure has LCMS2_PE_LIBS), shlwapi and advapi32, which ship.
 # Pentiment (87WNBT, build 724) requires the ARM64EC SAPI class factory at the registered Speech/Common path.
-OPTIN_WANT="dxva2 evr xpsprint sfc sfc_os tbs twinapi.appcore mfasfsrcsnk wmvdecod wmadmod oledlg fwpuclnt sensapi ddraw msi mspatcha odbccp32 sxs rstrtmgr glu32 tdh gamingtcui qwave msvproc xinputuap httpapi dxdiagn msvcp_win bluetoothapis gameinput ntdsapi mfplay avicap32 coremessaging mscms sapi"
+# Resident Evil 4 (CDFP3H / GEK9FY / 317YBV, build 1000): RoGetActivationFactory(Windows.Gaming.UI.GameBar) needs windows.gaming.ui.gamebar.dll.
+OPTIN_WANT="dxva2 evr xpsprint sfc sfc_os tbs twinapi.appcore mfasfsrcsnk wmvdecod wmadmod oledlg fwpuclnt sensapi ddraw msi mspatcha odbccp32 sxs rstrtmgr glu32 tdh gamingtcui qwave msvproc xinputuap httpapi dxdiagn msvcp_win bluetoothapis gameinput ntdsapi mfplay avicap32 coremessaging mscms sapi windows.gaming.ui.gamebar"
 OPT=""
 MSI_WORKER="programs/msiexec/arm64ec-windows/msiexec.exe"
 BUILD_MSI_WORKER=0

@@ -225,12 +225,20 @@ final class TouchPadView: UIView {
         }
     }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { finish(touches) }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { finish(touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { cancel(touches) }
     private func finish(_ touches: Set<UITouch>) {
         for touch in touches {
             if swallowed.remove(ObjectIdentifier(touch)) != nil { continue }   // build 666: the press that let a held button go
             guard let finger = fingers.removeValue(forKey: ObjectIdentifier(touch)) else { continue }
             if latches && held == nil && fingers.isEmpty { held = finger.owner; continue }   // build 666: the button stays held
+            GamepadInput.shared.touch(owner: finger.owner, control: control, value: nil)
+        }
+        if fingers.isEmpty { changed?(.zero, held != nil); landed?(nil) }
+    }
+    private func cancel(_ touches: Set<UITouch>) {
+        for touch in touches {
+            if swallowed.remove(ObjectIdentifier(touch)) != nil { continue }
+            guard let finger = fingers.removeValue(forKey: ObjectIdentifier(touch)) else { continue }
             GamepadInput.shared.touch(owner: finger.owner, control: control, value: nil)
         }
         if fingers.isEmpty { changed?(.zero, held != nil); landed?(nil) }

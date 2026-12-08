@@ -7,6 +7,7 @@
 import SwiftUI
 // Modified by BCD on 2026-12-03 for the Edition settings index and groups.
 import UIKit
+import UniformTypeIdentifiers
 
 // Settings, full screen over the shell (docs/BCD-UI-ARCHITECTURE.md). On a phone on its side
 // and on an iPad the list of sections sits on the left and the chosen section on the right;
@@ -1524,5 +1525,50 @@ struct BCDDuoSettingsRoot: View {
         .padding(.horizontal, layout == .phonePortrait ? 16 : layout.gutter).frame(height: 40)
         .background(BCDStyle.ground.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(BCDStyle.stroke.opacity(0.7)).frame(height: 1) }
+    }
+}
+
+/// UIKit document file picker (copy-on-pick for Settings › Graphics › Import .cube LUT) so Storage's saves backup
+/// remains the sole SwiftUI `.fileImporter` in BCDSettingsSections.swift.
+@MainActor enum BCDFilePicker {
+    private static var pending: Delegate?
+
+    static func present(types: [UTType], answered: @escaping (URL) -> Void, closed: @escaping () -> Void = {}) -> Bool {
+        if let earlier = pending?.picker, earlier.presentingViewController != nil || earlier.isBeingPresented { return true }
+        let scenes = UIApplication.shared.bcdAppScenes
+        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        guard var top = scene?.keyWindow?.rootViewController else { return false }
+        while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+        picker.allowsMultipleSelection = false
+        let delegate = Delegate(answered: answered, closed: closed)
+        delegate.picker = picker
+        picker.delegate = delegate
+        picker.presentationController?.delegate = delegate
+        pending = delegate
+        top.present(picker, animated: true)
+        return true
+    }
+
+    private final class Delegate: NSObject, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
+        weak var picker: UIDocumentPickerViewController?
+        private var answered: ((URL) -> Void)?
+        private var closed: (() -> Void)?
+        init(answered: @escaping (URL) -> Void, closed: @escaping () -> Void) { self.answered = answered; self.closed = closed }
+
+        private func finish() {
+            let done = closed
+            answered = nil; closed = nil
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                BCDFilePicker.pending = nil
+                done?()
+            } }
+        }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            if let url = urls.first, let answered { answered(url) }
+            finish()
+        }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish() }
+        func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { if closed != nil { finish() } }
     }
 }

@@ -155,6 +155,10 @@ import UniformTypeIdentifiers
             if !desktop { d.groups.append(saveBackupsGroup(game, entry)) }   // round 603: BCDSaveBackups/BCDGamePageLiveSaves.swift
             if !desktop { d.groups.append(helpGroup(game, entry)) }   // round 604: BCDGamePageLiveHelp.swift (debug run, game feedback, launch check)
             if !desktop { d.groups.append(libraryGroup(entry, gog: game.store == .gog || game.store == .epic)) }
+            else {
+                d.groups.append(desktopLibraryGroup(entry))
+                d.groups.append(desktopShortcutsGroup(entry))
+            }
             // An itch.io or EA game's name and pictures are the store's too: its Library group is GOG's and Epic's (no Name or Find on Steam row).
             if !desktop, game.store == .itch || game.store == .ea || game.store == .amazon,
                let at = d.groups.lastIndex(where: { $0.id == "library" }) { d.groups[at] = libraryGroup(entry, gog: true) }
@@ -184,6 +188,24 @@ import UniformTypeIdentifiers
             if game.store == .ea { d.canRepair = BCDLiveStore.shared.eaCanRepair(game.id) }
         } else if !desktop {
             d.removal = .removeFromLibrary
+            if game.store == .local, entry.steamAppID == nil, ExternalDrives.driveName(library: entry.relativePath) == nil {
+                let protected = BCDStorageLive.protectedDriveCRoots()
+                if let rel = BCDDriveFolderCleaner.gameFolder(forRelativePath: entry.relativePath, drive: LibraryModel.drive, extraProtected: protected) {
+                    let prefix = rel.lowercased() + "/"
+                    let others = LibraryModel.shared.entries.filter { other in
+                        guard other.id != entry.id, other.desktop != true, other.steamAppID == nil else { return false }
+                        let p = other.relativePath.replacingOccurrences(of: "\\", with: "/").lowercased()
+                        return p == rel.lowercased() || p.hasPrefix(prefix)
+                    }.map(\.title)
+                    d.deleteFolder = BCDGameDeleteFolder(
+                        relativePath: rel,
+                        windowsPath: "C:\\" + rel.replacingOccurrences(of: "/", with: "\\"),
+                        bytes: entry.folderBytes,
+                        otherEntries: others,
+                        locked: BCDStorageLive.storageBusyReason()
+                    )
+                }
+            }
         }
         d.configSettings = profile.values.count
         if let rec = GameRecommendations.recommendation(for: entry) {
@@ -200,6 +222,15 @@ import UniformTypeIdentifiers
         d.canReset = !desktop
         tuning(entry, into: &d)
         d.shortcut = !desktop
+        if !desktop, (entry.steamAppID == nil || entry.startsSteamGameDirectly) {
+            let trimmedGame = game.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            let label = trimmedGame.isEmpty ? entry.title : trimmedGame
+            if let stem = BCDDesktopShortcuts.sanitizedFileStem(label) {
+                d.desktopShortcut = BCDDesktopShortcuts.existingBCDShortcut(named: stem) != nil
+            } else {
+                d.desktopShortcut = false
+            }
+        }
         d.saves = !desktop
         d.report = true
         d.sendLogAdvice = MemoryRights.lacking ? MemoryRights.sendLogAdvice : nil
@@ -336,6 +367,12 @@ import UniformTypeIdentifiers
             // madeira-bcd (Porthole port): env.MADEIRA_PRESENT_FX, the game's own line; without one, Settings' switch for every game applies.
             Self.toggle("presentfx", BCDFrameGenMenu.switchTitle, (profile.get("env.MADEIRA_PRESENT_FX") ?? MadeiraConfig.get("env.MADEIRA_PRESENT_FX")) == "1",
                         note: BCDFrameGenMenu.switchNote),
+            Self.line(BCDPostFX.presetKey, "Visual effects (Post-FX)", profile,
+                      [("", "Standard (Settings)"), ("off", "Off")] + BCDPostFX.presetChoices.filter { $0 != .off }.map { ($0.rawValue, $0.title) },
+                      note: "Native Metal post-processing (sharpening, vibrance, bloom, vignette, CRT and FXAA). Off adds zero GPU cost."),
+            Self.line(BCDPostFX.lutKey, "3D LUT (.cube)", profile,
+                      [("", "None")] + BCDPostFXLive.listLUTs().map { ($0, $0) },
+                      note: "Optional Adobe .cube color grading file imported in Settings › Graphics."),
         ]
         // MetalFX frame interpolation needs iOS 26; below it the switch is not offered (check-frame-gen-ios26.py).
         if #available(iOS 26.0, *) {
@@ -460,9 +497,15 @@ import UniformTypeIdentifiers
                            value: String(format: "%.2f", opacity), defaultValue: "0.70"),
             BCDGameSetting(id: "size", title: "Touch controls' size", kind: .choice(percent([0.5, 0.75, 1, 1.25, 1.5, 2], size)),
                            value: String(format: "%.2f", size), defaultValue: "1.00"),
-            // Round 604: what the game sees as the controller (BCDPadModel.swift): an Xbox pad through XInput, a DualSense, a generic gamepad.
-            Self.line(GamepadInput.padModeKey, "Controller API", profile, BCDPadModel.choices().map { ($0.line, $0.title) }, note: BCDPadModel.pageNote),
         ]
+        if entry.controls != nil {
+            settings.append(BCDGameSetting(id: "controls.follow", title: "Follow Settings layout", kind: .action,
+                                           note: "This game has its own touch controls. Reset to use the shared layout from Settings again."))
+        }
+        settings.append(
+            // Round 604: what the game sees as the controller (BCDPadModel.swift): an Xbox pad through XInput, a DualSense, a generic gamepad.
+            Self.line(GamepadInput.padModeKey, "Controller API", profile, BCDPadModel.choices().map { ($0.line, $0.title) }, note: BCDPadModel.pageNote)
+        )
         if GamepadInput.keyboardMouseAvailable {
             settings.append(BCDGameSetting(id: "controller", title: "Controller mode", kind: .choice([
                 BCDGameChoice(value: "", label: "The game's own support"),
@@ -842,6 +885,55 @@ import UniformTypeIdentifiers
         return BCDGameSettingGroup(id: "library", title: "Library", symbol: "books.vertical", settings: settings, headline: entry.title)
     }
 
+    private func desktopLibraryGroup(_ entry: LibraryEntry) -> BCDGameSettingGroup {
+        let raw = entry.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let displayName = (raw.isEmpty || raw == "Desktop") ? "Windows desktop" : raw
+        var settings: [BCDGameSetting] = [
+            BCDGameSetting(id: "title", title: "Name", kind: .text(prompt: "Windows desktop"), value: displayName,
+                           note: "The name your library and Home screen show. Clear to use Windows desktop."),
+            BCDGameSetting(id: "cover", title: entry.coverFile == nil ? "Choose a cover picture" : "Choose another cover picture",
+                           kind: .opens(.coverPicture), note: "A picture from Files shown on Home and in the library."),
+        ]
+        if entry.coverFile != nil {
+            settings.append(BCDGameSetting(id: "storeart", title: "Remove your cover picture",
+                                           kind: .action, note: "Restores the default Windows desktop card."))
+        }
+        settings.append(BCDGameSetting(id: "path", title: "Program", kind: .info, value: entry.windowsPath))
+        return BCDGameSettingGroup(id: "library", title: "Library", symbol: "books.vertical", settings: settings, headline: displayName)
+    }
+
+    private func desktopShortcutsGroup(_ entry: LibraryEntry) -> BCDGameSettingGroup {
+        var settings: [BCDGameSetting] = [
+            BCDGameSetting(id: "desktopshortcut.addexe", title: "Add a program (.exe) to Desktop",
+                           kind: .opens(.desktopProgramPicker),
+                           note: "Places a shortcut on the Windows Desktop for any .exe, .bat or .cmd inside drive_c.")
+        ]
+        for item in BCDDesktopShortcuts.list() {
+            if item.ownedByBCD {
+                settings.append(BCDGameSetting(
+                    id: "desktopshortcut.remove:" + item.url.lastPathComponent,
+                    title: item.name,
+                    kind: .action,
+                    value: "Shortcut on Desktop",
+                    note: "Tap to remove \(item.url.lastPathComponent) from the Windows Desktop.",
+                    question: BCDGameQuestion(
+                        title: "Remove \(item.name) from Desktop?",
+                        message: "Deletes the shortcut file (\(item.url.lastPathComponent)) from the Windows Desktop. The program itself stays.",
+                        confirm: "Remove shortcut", destructive: true, defaultCancel: true),
+                    destructive: true))
+            } else {
+                settings.append(BCDGameSetting(
+                    id: "desktopshortcut.info:" + item.url.lastPathComponent,
+                    title: item.name,
+                    kind: .info,
+                    value: "Custom .lnk",
+                    note: "Created outside BCD. Kept untouched."))
+            }
+        }
+        return BCDGameSettingGroup(id: "desktopshortcuts", title: "Desktop shortcuts", symbol: "rectangle.on.rectangle",
+                                   settings: settings, headline: "\(BCDDesktopShortcuts.list().count) shortcuts")
+    }
+
     // MARK: Location
 
     /// Where the game is installed and Move to (Madeira #464's Install Location, ExternalDrives.swift's GameMover): a Steam game
@@ -1141,6 +1233,8 @@ import UniformTypeIdentifiers
         case "presentfx":
             // Off while Settings has it on for every game needs a line of its own ("0"); otherwise off is no line at all.
             setLine(game, "env.MADEIRA_PRESENT_FX", on ? "1" : (MadeiraConfig.get("env.MADEIRA_PRESENT_FX") == "1" ? "0" : ""))
+        case BCDPostFX.presetKey, BCDPostFX.lutKey:
+            setLine(game, setting, value)
         case "gyro-aim", "gyro-sens", "gyro-hold", "gyro-invert", "gyro-deadzone", "gyro-turn":
             // madeira-bcd (2026-10-25, round 603): gyro aim, kept for the game by its path (BCDGyroStore).
             if let entry = entry(for: game) {
@@ -1163,6 +1257,7 @@ import UniformTypeIdentifiers
         case "livelogs": change(game) { $0.liveLogs = on }
         case "opacity": if let level = Double(value) { change(game) { $0.controlOpacity = min(max(level, 0.15), 1) } }
         case "size": if let level = Double(value) { change(game) { $0.controlSize = min(max(level, 0.5), 2) } }
+        case "controls.follow": change(game) { $0.controls = nil; $0.controlLayout = nil }
         case "controller": change(game) { $0.controllerMode = value.isEmpty ? nil : value }
         case "bind.vertical":
             guard let speed = Double(value), speed.isFinite else { return }
@@ -1222,9 +1317,18 @@ import UniformTypeIdentifiers
         case "installrequest": if let id = appID(game) { MadeiraDockModel.shared.setInstallRequest(id, DockInstallRequest(rawValue: value)) }
         case "title":
             let name = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty else { return }
-            change(game) { $0.title = name }
+            if game.isWindowsDesktop {
+                change(game) { $0.title = (name.isEmpty || name == "Desktop") ? "Windows desktop" : name }
+            } else {
+                guard !name.isEmpty else { return }
+                change(game) { $0.title = name }
+            }
         case "storeart": change(game) { $0.coverFile = nil }
+        case let rem where rem.hasPrefix("desktopshortcut.remove:"):
+            let fileName = String(rem.dropFirst("desktopshortcut.remove:".count))
+            let url = BCDDesktopShortcuts.desktopURL.appendingPathComponent(fileName)
+            try? BCDDesktopShortcuts.remove(url: url)
+            onChange?()
         case let move where move.hasPrefix("moveto:"):
             // Location › Move to (locationGroup): GameMover copies, checks, then deletes the original.
             let target = String(move.dropFirst("moveto:".count))
@@ -1466,6 +1570,65 @@ import UniformTypeIdentifiers
             entry.title = match.name
             entry.coverFile = nil
         }
+    }
+
+    func toggleDesktopShortcut(_ game: BCDGame) throws -> Bool {
+        guard let entry = entry(for: game), entry.desktop != true else {
+            throw BCDGameError("This program cannot be added to the Windows Desktop.")
+        }
+        guard entry.steamAppID == nil || entry.startsSteamGameDirectly else {
+            throw BCDGameError("Choose \"Start with: The game\" under Steam options before adding a Desktop shortcut.")
+        }
+        let rawTitle = game.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = rawTitle.isEmpty ? entry.title : rawTitle
+        guard let stem = BCDDesktopShortcuts.sanitizedFileStem(title) else {
+            throw BCDGameError("Choose a valid shortcut name first.")
+        }
+        if let existing = BCDDesktopShortcuts.existingBCDShortcut(named: stem) {
+            try BCDDesktopShortcuts.remove(url: existing)
+            onChange?()
+            return false
+        }
+        let winPath = entry.steamAppID != nil ? entry.launchWindowsPath : entry.windowsPath
+        let args = entry.steamAppID != nil ? entry.launchArguments : entry.arguments
+        let workDir = entry.steamWorkingWindowsPath ?? entry.workingDirectory
+        _ = try BCDDesktopShortcuts.create(name: stem, windowsPath: winPath, workingDirectory: workDir, arguments: args)
+        onChange?()
+        return true
+    }
+
+    func addDesktopShortcut(windowsPath: String, name: String) throws {
+        _ = try BCDDesktopShortcuts.create(name: name, windowsPath: windowsPath)
+        onChange?()
+    }
+
+    func deleteGameFolder(for game: BCDGame, progress: @escaping @MainActor (String) -> Void) async throws -> Int64 {
+        guard let entry = entry(for: game),
+              entry.desktop != true,
+              entry.steamAppID == nil,
+              game.store == .local,
+              ExternalDrives.driveName(library: entry.relativePath) == nil else {
+            throw BCDGameError("Only manually copied games inside drive_c can be deleted here.")
+        }
+        if let busy = BCDStorageLive.storageBusyReason() {
+            throw BCDGameError(busy)
+        }
+        let drive = LibraryModel.drive
+        let protected = BCDStorageLive.protectedDriveCRoots()
+        guard let rel = BCDDriveFolderCleaner.gameFolder(forRelativePath: entry.relativePath, drive: drive, extraProtected: protected) else {
+            throw BCDGameError("This program sits inside a shared folder. Use Settings › Storage to manage drive_c folders.")
+        }
+        progress("Deleting files…")
+        let result = try await Task.detached(priority: .userInitiated) {
+            try BCDDriveFolderCleaner.deleteFolder(relativePath: rel, in: drive, extraProtected: protected) { _, _, fraction in
+                let pct = Int((fraction * 100).rounded())
+                Task { @MainActor in progress("Deleting files… \(pct)%") }
+            }
+        }.value
+        _ = BCDStorageLive.removeDeletedFolderEntries(relativePath: rel)
+        LogStore.shared.log("[storage] deleted drive_c folder files=\(result.files) bytes=\(result.bytes)")
+        onChange?()
+        return result.bytes
     }
 
     /// The picture, at most 20 MB, becomes a JPEG at most 1200 pixels on its long side in

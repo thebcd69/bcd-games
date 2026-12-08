@@ -56,7 +56,20 @@ import Foundation
         }
     }
 
+    static func isCrashHelperName(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        return ExternalGameScan.skipAnywhere.contains(where: { lower.contains($0) })
+    }
+
+    private static func guardNotCrashHelper(_ path: String) throws {
+        let file = (path as NSString).lastPathComponent
+        if isCrashHelperName(file) {
+            throw BCDGameError("That program is a crash reporter, not the game. Pick the game's own .exe file instead.")
+        }
+    }
+
     func inspect(_ path: String) throws -> BCDProgramInfo {
+        try Self.guardNotCrashHelper(path)
         let entry = try LibraryModel.inspect(url(path))
         return BCDProgramInfo(title: entry.title, windowsPath: entry.windowsPath, bits: entry.bits, api: entry.graphicsAPI)
     }
@@ -64,6 +77,7 @@ import Foundation
     /// The program, read again and saved with its name; a program the library already holds is
     /// not added twice: its game is the answer.
     func add(_ path: String, title: String) throws -> String {
+        try Self.guardNotCrashHelper(path)
         var entry = try LibraryModel.inspect(url(path))
         let library = LibraryModel.shared
         if let known = library.entries.first(where: {

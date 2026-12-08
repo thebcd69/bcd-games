@@ -297,6 +297,74 @@ static void ios_anon_cas_note( unsigned long long addr, int handed )
     ios_anon_cas_last_addr = addr;
     ios_anon_cas_last_ms = ios_fgr_now_ns() / 1000000ull;
 }
+
+/* madeira-bcd (Atomfall, issue #87): env.MADEIRA_ANON_STORE_FLUSH = 1, off by default. The Mach store emulator
+ * completes a guest store into an anonymous executable alias without telling FEX, so code decrypted/written in
+ * place keeps running stale translations. With the switch, a guest write fault into an anonymous RWX alias is
+ * handed to FEX three times (for transient delivery absorption + FEX HandleRWXAccessViolation invalidation/single-step)
+ * and the retry on the 4th fault is emulated as usual. */
+static int ios_anon_store_flush = -1;
+static volatile unsigned ios_anon_store_handed;
+static struct { thread_t thread; unsigned long long addr; unsigned n; } ios_anon_store_last[64];
+
+static int ios_anon_store_flush_on( void )
+{
+    int v = __atomic_load_n( &ios_anon_store_flush, __ATOMIC_RELAXED );
+
+    if (v < 0)
+    {
+        const char *e = getenv( "MADEIRA_ANON_STORE_FLUSH" );   /* env.MADEIRA_ANON_STORE_FLUSH = 1 */
+        v = (e && e[0] && e[0] != '0') ? 1 : 0;
+        __atomic_store_n( &ios_anon_store_flush, v, __ATOMIC_RELAXED );
+        if (v) dprintf( STDERR_FILENO, "[anon-store] MADEIRA_ANON_STORE_FLUSH=1: stores into anonymous executable memory go to FEX first\n" );
+    }
+    return v;
+}
+
+/* Diagnostics: the first 16 events on each 16 KB page (64 pages remembered), so late pages are not flooded out. */
+static int ios_anon_store_page_say( unsigned long long addr )
+{
+    static struct { unsigned long long page; unsigned n; } seen[64];
+    unsigned long long pg = addr >> 14;
+    unsigned i = (unsigned)(pg * 2654435761u) >> 26;
+    if (seen[i].page != pg) { seen[i].page = pg; seen[i].n = 0; }
+    return seen[i].n++ < 16;
+}
+
+/* Data abort ISS.WnR bit: only delay/hand off write faults, never loads on protected alias pages. */
+static int ios_anon_store_is_write( thread_t thread )
+{
+    arm_exception_state64_t es;
+    mach_msg_type_number_t ec = ARM_EXCEPTION_STATE64_COUNT;
+    if (thread_get_state( thread, ARM_EXCEPTION_STATE64, (thread_state_t)&es, &ec ) != KERN_SUCCESS)
+        return 0;
+    {
+        uint32_t esr = (uint32_t)es.__esr, esr_ec = esr >> 26;
+        if (esr_ec == 0x24 || esr_ec == 0x25) return (esr >> 6) & 1;
+    }
+    return 0;
+}
+
+/* 1: hand this fault to FEX; 0: 4th arrival of the handed store on this thread, emulate it. */
+static int ios_anon_store_should_hand( thread_t thread, unsigned long long addr )
+{
+    unsigned slot = ((unsigned)thread * 2654435761u) >> 26;   /* 64 slots */
+
+    if (ios_anon_store_last[slot].thread == thread && ios_anon_store_last[slot].addr == addr &&
+        ++ios_anon_store_last[slot].n < 4)
+        return 1;
+    if (ios_anon_store_last[slot].thread == thread && ios_anon_store_last[slot].addr == addr)
+    {
+        ios_anon_store_last[slot].addr = 0;
+        if (ios_anon_store_page_say( addr ))
+            dprintf( STDERR_FILENO, "[anon-store] retry thread=0x%x addr=%llx emulated after the hand-off\n", (unsigned)thread, addr );
+        return 0;
+    }
+    ios_anon_store_last[slot].thread = thread;
+    ios_anon_store_last[slot].addr = addr;
+    ios_anon_store_last[slot].n = 1;
+    return 1;
+}
 #endif
 
 /***********************************************************************
@@ -5336,6 +5404,24 @@ static void *ios_mach_exception_thread( void *arg )
                     uint32_t insn; ios_fault_read_insn( (uint64_t)(uintptr_t)fault_pc, &insn );  /* ml982 */
                     int emulated = 0;
                     int anon_cas_handoff = 0;   /* madeira-bcd (build 591): MADEIRA_ANON_CAS_FLUSH, see below */
+                    if (ios_anon_store_flush_on() && !in_jit)
+                    {
+                        extern int ios_jit_pool_image_pc( uintptr_t pc, uintptr_t *pe_addr_out );
+                        if (((rx && sz && fault_pc >= rx && fault_pc < rx + sz) || ios_jit_low_contains( (uintptr_t)fault_pc )) &&
+                            !ios_jit_pool_image_pc( (uintptr_t)fault_pc, NULL ) &&
+                            ios_jit_anon_alias_lookup( fault_addr ) == rw_addr &&
+                            ((insn & 0x0a000000u) == 0x08000000u) &&
+                            ios_anon_store_is_write( thread ) &&
+                            ios_anon_store_should_hand( thread, (unsigned long long)fault_addr ))
+                        {
+                            unsigned n = __sync_add_and_fetch( &ios_anon_store_handed, 1 );
+                            anon_cas_handoff = 1;
+                            if (n <= 32 || !(n % 4096) || ios_anon_store_page_say( (unsigned long long)fault_addr ))
+                                dprintf( STDERR_FILENO, "[anon-store] #%u insn=%08x pc=%llx addr=%llx handed to FEX\n",
+                                         n, insn, (unsigned long long)fault_pc, (unsigned long long)fault_addr );
+                            goto anon_store_handed;
+                        }
+                    }
                     /* build 623 (Slay the Spire 2, 1WF6J7 / D1A9QX / KRFN07): a scalar store (STRB/STRH/STR, STUR, STR post-/pre-index,
                      * STR register offset, STLUR) whose bytes cross the end of an anonymous alias into the next 16 KB page was written
                      * whole at this alias's RW address by the branches below: the high bytes landed in whatever follows that RW view
@@ -6796,6 +6882,7 @@ wx_done: ;
                                 (rx_val == rw_val) ? "OK" : "MISMATCH");
                         }
                     }
+                    anon_store_handed: ;   /* madeira-bcd (Atomfall, issue #87): MADEIRA_ANON_STORE_FLUSH hand-off joins the not-emulated path */
                 }
             }
 
@@ -16061,8 +16148,8 @@ static void bus_handler( int signal, siginfo_t *siginfo, void *sigcontext )
 
                 {
                     static unsigned long wr_seen, wr_healed;
-                    /* madeira-bcd (S19 step 1): env.MADEIRA_ALIAS_HONOR_PROT = 1 leaves an executable alias alone, see above */
-                    int aliased = ios_alias_honor_prot_on() && ios_addr_in_exec_alias( (uintptr_t)siginfo->si_addr );
+                    /* madeira-bcd (S19 step 1): env.MADEIRA_ALIAS_HONOR_PROT = 1 or MADEIRA_ANON_STORE_FLUSH = 1 leaves an executable alias alone */
+                    int aliased = (ios_alias_honor_prot_on() || ios_anon_store_flush_on()) && ios_addr_in_exec_alias( (uintptr_t)siginfo->si_addr );
                     /* A negative result means Wine does not own a tracked view at this address. */
                     int stripped = (is_write && want > 0 && (want & PROT_WRITE) && !aliased &&
                                     host_prot >= 0 && !(host_prot & VM_PROT_WRITE));

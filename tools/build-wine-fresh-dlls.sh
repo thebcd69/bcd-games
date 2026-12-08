@@ -87,6 +87,7 @@ patch-wine-wow64-token-null-sid.py @W@
 patch-wine-kernel32-usd-direct.py @W@/dlls/kernel32/sync.c
 patch-wine-xinput-vibration.py @W@/dlls/xinput1_3/main.c
 patch-wine-wgi-host-pads.py @W@/dlls/windows.gaming.input
+patch-wine-apiset-memory-1-1-7.py @W@
 "
 
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/wine-fresh-stage.XXXXXX")"

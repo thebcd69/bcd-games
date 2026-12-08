@@ -224,7 +224,7 @@ func texts(_ plan: BCDHUDPlan?) -> [[String]] {
         check("layout 4 is the seven rows of the design",
               texts(p4) == [["D3D11 64  1408x648 > MetalFX 2x  cap 60"], ["60 FPS", "avg 16.6", "1% 52", "0.1% 38"], ["<graph>"],
                             ["CPU 41% (top 78%)", "GPU 63% 9.8 ms"], ["Mem 3.1/5.8 GB", "peak 3.4", "swap 0.4"],
-                            ["JIT 410/1024", "Cool", "LPM off", "78%"], ["42:10", "build 602"]], "\(texts(p4))")
+                            ["JIT 410/1024", "Cool", "LPM off", "Batt 78%"], ["42:10", "build 602"]], "\(texts(p4))")
         if case .graph(let g)? = p4?.rows[2] { check("layout 4's graph is at most 120 buckets and 200 pt wide", g.values.count == 120 && g.width <= 200) }
         var bare = BCDHUDData()
         bare.fps = 0
@@ -238,15 +238,18 @@ func texts(_ plan: BCDHUDPlan?) -> [[String]] {
         func one(_ item: BCDHUDItem, _ data: BCDHUDData) -> String? { BCDHUDRows.segment(item, data)?.text }
         var old = BCDHUDData()
         old.fps = 60; old.frameMs = 16.7; old.cpuTotal = 41; old.cpuTop = 78; old.gpuPercent = 63; old.gpuMs = 9.8; old.footprintMB = 2104; old.batteryPercent = 78
-        check("the old overlay's words: 60 FPS, 16.7 ms, CPU 41% (top 78%), GPU 63% (9.8 ms), 2104 MB, 78%, Cool",
+        check("the old overlay's words: 60 FPS, 16.7 ms, CPU 41% (top 78%), GPU 63% (9.8 ms), 2104 MB, Batt 78%, Cool",
               [BCDHUDItem.fps, .frameMs, .cpu, .gpu, .memUsed, .battery, .thermal].map { one($0, old) ?? "nil" }
-              == ["60 FPS", "16.7 ms", "CPU 41% (top 78%)", "GPU 63% (9.8 ms)", "2104 MB", "78%", "Cool"])
+              == ["60 FPS", "16.7 ms", "CPU 41% (top 78%)", "GPU 63% (9.8 ms)", "2104 MB", "Batt 78%", "Cool"])
         check("... and when a reading is missing: – ms, CPU –, GPU –, no battery line",
               one(.frameMs, BCDHUDData()) == "– ms" && one(.cpu, BCDHUDData()) == "CPU –" && one(.gpu, BCDHUDData()) == "GPU –" && one(.battery, BCDHUDData()) == nil)
-        check("a battery under 20% is amber", BCDHUDRows.segment(.battery, { var x = old; x.batteryPercent = 15; return x }())?.tone == .warm)
+        check("a battery under 20% is amber and <= 10% is red",
+              BCDHUDRows.segment(.battery, { var x = old; x.batteryPercent = 15; return x }())?.tone == .warm
+              && BCDHUDRows.segment(.battery, { var x = old; x.batteryPercent = 10; return x }())?.tone == .hot
+              && BCDHUDRows.segment(.battery, old)?.tone == .normal)
         let legacy = BCDHUDMigration.resolve(stored: nil, performance: true, fields: nil, everyGame: .off, legacyPlace: nil)
         let legacyPlan = BCDHUDRows.plan(layout: legacy.layout, custom: legacy.custom, data: old, width: 420)
-        check("the migrated default overlay reads as the old one did: 60 FPS · 16.7 ms · 2104 MB · 78%", texts(legacyPlan) == [["60 FPS", "16.7 ms", "2104 MB", "78%"]], "\(texts(legacyPlan))")
+        check("the migrated default overlay reads as the old one did: 60 FPS · 16.7 ms · 2104 MB · Batt 78%", texts(legacyPlan) == [["60 FPS", "16.7 ms", "2104 MB", "Batt 78%"]], "\(texts(legacyPlan))")
         check("... on a dark plate with a dot between the readings", legacyPlan?.separator == "  ·  " && legacyPlan?.background == 0.62 && legacyPlan?.textSize == 12)
         var seven = BCDHUDCustom()
         seven.items = [.fps, .frameMs, .cpu, .gpu, .memUsed, .battery, .thermal]

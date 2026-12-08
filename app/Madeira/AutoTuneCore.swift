@@ -1492,7 +1492,12 @@ enum AutoTuneEngine {
 
     /// Did `now` get further than `best`? `tried`: the rule whose lines this session added.
     /// Rules whose line answers the game's own start-up check (round 669, LAD-1; better()).
-    static let passesOwnCheck: Set<String> = ["cpu-check-avx"]
+    static let passesOwnCheck: Set<String> = [
+        "cpu-check-avx",
+        "vcrt-arm64-marker",
+        "vcrt-arm64-marker-current",
+        "vcrt-arm64-marker-newest",
+    ]
 
     static func better(_ now: AutoTuneReport, than best: AutoTuneReport, tried: String? = nil) -> Bool {
         if now.played != best.played { return now.played }

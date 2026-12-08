@@ -274,6 +274,16 @@ int main(int argc, char **argv)
         printf("%zu\n", n);
         return 0;
     }
+    if (!strcmp(cmd, "build-utf8")) {             /* build-utf8 <out> <target> <desc> [args [workdir]] */
+        uint8_t buf[16384];
+        size_t n = bcd_lnk_build_utf8(argv[3], argc > 5 && *argv[5] ? argv[5] : NULL, argc > 6 && *argv[6] ? argv[6] : NULL,
+                                      argv[4], buf, sizeof buf);
+        FILE *f;
+        if (!n) { puts("refused"); return 1; }
+        f = fopen(argv[2], "wb"); fwrite(buf, 1, n, f); fclose(f);
+        printf("%zu\n", n);
+        return 0;
+    }
     if (!strcmp(cmd, "owner")) {                  /* owner <file> */
         size_t len;
         uint8_t *b = slurp(argv[2], &len);
@@ -725,6 +735,19 @@ try:
         check("a truncated link is read as not a link", run("owner", garbage).stdout.strip() == "-1")
         garbage.write_bytes(b"\0" * 200)
         check("zero bytes are read as not a link", run("owner", garbage).stdout.strip() == "-1")
+
+        # UTF-8 / Unicode desktop shortcuts (bcd_lnk_build_utf8)
+        u_ascii = tmp / "u-ascii.lnk"
+        r_ascii = run("build-utf8", u_ascii, "C:\\Games\\Test\\game.exe", "Test Game", "-dx11", "C:\\Games\\Test")
+        check("bcd_lnk_build_utf8 builds ASCII shortcut", r_ascii.returncode == 0 and run("owner", u_ascii).stdout.strip() == "1")
+        r_load = run("load", u_ascii)
+        check("bcd_lnk_build_utf8 ASCII shortcut loads cleanly in Wine", "end=1" in r_load.stdout and "owner=1" in r_load.stdout)
+        u_uni = tmp / "u-uni.lnk"
+        r_uni = run("build-utf8", u_uni, "C:\\Games\\Ünlü Oyun™\\oyun.exe", "Ünlü Oyun", "", "C:\\Games\\Ünlü Oyun™")
+        check("bcd_lnk_build_utf8 builds Unicode shortcut", r_uni.returncode == 0 and run("owner", u_uni).stdout.strip() == "1")
+        r_uni_load = run("load", u_uni)
+        check("bcd_lnk_build_utf8 Unicode shortcut keeps LinkInfo/header structure and BCD ownership",
+              "end=1" in r_uni_load.stdout and "owner=1" in r_uni_load.stdout)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

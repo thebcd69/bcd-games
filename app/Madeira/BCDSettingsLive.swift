@@ -265,6 +265,11 @@ private enum BCDLiveKey {
     @Published private(set) var direct3D9 = ""
     @Published private(set) var orientation = ""
     @Published private(set) var hudEveryGame = BCDHUDState.everyGame == .off ? "" : BCDHUDState.everyGame.rawValue
+    @Published private(set) var postFXPreset = ""
+    @Published private(set) var postFXLUT = ""
+    @Published private(set) var postFXLUTs: [String] = []
+    @Published private(set) var postFXLive = false
+    @Published private(set) var postFXMessage: String?
     let resolutions: [BCDResolution]
     let defaultResolution = ResolutionChoices.defaultValue
     let displayRate = ProMotionIntent.panelMaxFPS
@@ -298,6 +303,11 @@ private enum BCDLiveKey {
         presentFX = values[BCDLiveKey.presentFX] == "1"
         direct3D9 = values[BCDLiveKey.direct3D9] ?? ""
         orientation = BCDOrientationChoice(setting: values[BCDLiveKey.orientation]).setting ?? ""
+        postFXPreset = BCDPostFXPreset(setting: values[BCDPostFX.presetKey]).rawValue
+        let savedLut = values[BCDPostFX.lutKey] ?? ""
+        postFXLUT = BCDPostFX.isSafeLUTName(savedLut) ? savedLut : ""
+        postFXLUTs = BCDPostFXLive.listLUTs()
+        postFXLive = values[BCDPostFX.enableKey] == "1"
     }
 
     private func write(_ key: String, _ value: String?) {
@@ -310,6 +320,28 @@ private enum BCDLiveKey {
     func setFrameCap(_ fps: Int?) { write(BCDLiveKey.frameCap, fps.map(String.init)) }
     func setMetalFX(_ value: String) { write(BCDLiveKey.metalFX, value) }
     func setPresentFX(_ on: Bool) { write(BCDLiveKey.presentFX, on ? "1" : nil) }
+    func setPostFXPreset(_ value: String) { write(BCDPostFX.presetKey, value) }
+    func setPostFXLUT(_ value: String) { write(BCDPostFX.lutKey, value) }
+    func setPostFXLive(_ on: Bool) { write(BCDPostFX.enableKey, on ? "1" : nil) }
+    func importPostFXLUT(from url: URL) {
+        do {
+            let name = try BCDPostFXLive.importLUT(from: url)
+            postFXMessage = "Imported \(name)."
+            read()
+        } catch {
+            postFXMessage = error.localizedDescription
+        }
+    }
+    func removePostFXLUT(named name: String) {
+        do {
+            try BCDPostFXLive.removeLUT(named: name)
+            if postFXLUT == name { write(BCDPostFX.lutKey, nil) }
+            postFXMessage = nil
+            read()
+        } catch {
+            postFXMessage = error.localizedDescription
+        }
+    }
 
     // madeira-bcd: Lossless Scaling's setup (BCDLosslessLive.swift); the page follows its changes.
     var lossless: BCDLossless.Setup { BCDLosslessLive.shared.setup }
@@ -592,7 +624,7 @@ struct BCDTouchEditorHost: View {
 
     var canChangeExternalDrives: Bool {
         // A download, a cloud sync or a Workshop job only keeps a drive from being removed (ExternalDrives.remove says so).
-        !externalGamesBusy && wine_process_is_running() == 0 && LibraryModel.shared.current == nil && GameMover.shared.moving == nil
+        !externalGamesBusy && !deletingDriveFolder && wine_process_is_running() == 0 && LibraryModel.shared.current == nil && GameMover.shared.moving == nil
             && !savesBusy && !addingGames && !model.busy
     }
 
@@ -715,6 +747,11 @@ struct BCDTouchEditorHost: View {
     @Published private(set) var savesMessage: String?
     @Published private(set) var addingGames = false
     @Published private(set) var addGamesMessage: String?
+    @Published private(set) var driveFolders: [BCDDriveFolderEntry] = []
+    @Published private(set) var scanningDriveFolders = false
+    @Published private(set) var deletingDriveFolder = false
+    @Published private(set) var driveFoldersMessage: String?
+    private var scanToken = 0
 
     init() {
         model.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
@@ -734,6 +771,7 @@ struct BCDTouchEditorHost: View {
 
     func refresh() {
         model.refresh()
+        refreshDriveFolders()
         let open = ExternalDrives.shared.folders.compactMap { folder in ExternalDrives.shared.mounted[folder.id].map { (folder.id, $0) } }
         if !open.isEmpty {
             DispatchQueue.global(qos: .utility).async {
@@ -810,6 +848,130 @@ struct BCDTouchEditorHost: View {
         BCDLibraryImport.run { [weak self] added in
             self?.addingGames = false
             self?.addGamesMessage = added == 0 ? "No new games found." : "\(added) game\(added == 1 ? "" : "s") added to your library."
+        }
+    }
+
+    // MARK: - Permanent drive_c folder deletion
+
+    static func storageBusyReason() -> String? {
+        if wine_process_is_running() != 0 || wineserver_is_running() != 0 || LibraryModel.shared.current != nil {
+            return "Close the running game first."
+        }
+        if GameMover.shared.moving != nil {
+            return "Wait for the game move to finish first."
+        }
+        if SteamOwnedLibrary.shared.hasStorageWork || BCDContentQueue.shared.hasWork {
+            return "Wait for active downloads or store tasks to finish first."
+        }
+        return nil
+    }
+
+    static func protectedDriveCRoots() -> Set<String> {
+        var out: Set<String> = [SteamDesktop.relativeRoot]
+        for game in SteamGamesModel.shared.games {
+            if !game.library.isEmpty, ExternalDrives.driveName(library: game.library) == nil, !game.installDir.isEmpty {
+                out.insert(game.library + "/common/" + game.installDir)
+            }
+        }
+        for record in BCDGOG.shared.installs.values {
+            if let folder = record.hostFolder, let rel = LibraryModel.relativeToDrive(folder) { out.insert(rel) }
+        }
+        for record in BCDEpic.shared.installs.values {
+            if let folder = record.hostFolder, let rel = LibraryModel.relativeToDrive(folder) { out.insert(rel) }
+        }
+        for entry in LibraryModel.shared.entries where entry.steamAppID != nil {
+            let folder = entry.relativePath.replacingOccurrences(of: "\\", with: "/")
+            if ExternalDrives.driveName(library: folder) == nil {
+                if let parent = folder.split(separator: "/").dropLast().joined(separator: "/") as String?, !parent.isEmpty {
+                    out.insert(parent)
+                }
+            }
+        }
+        return out
+    }
+
+    static func removeDeletedFolderEntries(relativePath: String) -> [String] {
+        guard let clean = BCDDriveFolderCleaner.canonicalRelative(relativePath)?.lowercased() else { return [] }
+        let prefix = clean + "/"
+        let library = LibraryModel.shared
+        let artFolder = LibraryModel.documents.appendingPathComponent("bcd-art", isDirectory: true)
+        var removed: [String] = []
+        for entry in library.entries where entry.desktop != true && entry.steamAppID == nil {
+            let p = entry.relativePath.replacingOccurrences(of: "\\", with: "/").lowercased()
+            if p == clean || p.hasPrefix(prefix) {
+                removed.append(entry.title)
+                if let cover = entry.coverFile, cover.hasPrefix(entry.id.uuidString) {
+                    try? FileManager.default.removeItem(at: artFolder.appendingPathComponent(URL(fileURLWithPath: cover).lastPathComponent))
+                }
+                library.remove(entry.id)
+            }
+        }
+        return removed
+    }
+
+    func refreshDriveFolders() {
+        scanToken += 1
+        let token = scanToken
+        scanningDriveFolders = true
+        let drive = LibraryModel.drive
+        let protected = Self.protectedDriveCRoots()
+        let entries = LibraryModel.shared.entries
+            .filter { $0.desktop != true && $0.steamAppID == nil }
+            .map { (title: $0.title, relativePath: $0.relativePath) }
+        Task.detached(priority: .utility) { [weak self] in
+            BCDDriveFolderCleaner.sweepOrphanedTombstones(in: drive)
+            let found = BCDDriveFolderCleaner.scanDeletableFolders(in: drive, extraProtected: protected, libraryEntries: entries)
+                .map {
+                    BCDDriveFolderEntry(
+                        id: $0.id, name: $0.name, relativePath: $0.relativePath,
+                        windowsPath: $0.windowsPath, bytes: $0.bytes,
+                        fileCount: $0.fileCount, linkedGames: $0.linkedGames
+                    )
+                }
+            await MainActor.run { [weak self] in
+                guard let self, self.scanToken == token else { return }
+                self.driveFolders = found
+                self.scanningDriveFolders = false
+            }
+        }
+    }
+
+    func deleteDriveFolder(_ relativePath: String) {
+        guard !deletingDriveFolder else { return }
+        if let busy = Self.storageBusyReason() {
+            driveFoldersMessage = busy
+            return
+        }
+        guard canChangeExternalDrives else {
+            driveFoldersMessage = "Finish ongoing storage work before deleting folders."
+            return
+        }
+        let drive = LibraryModel.drive
+        let protected = Self.protectedDriveCRoots()
+        let folderName = URL(fileURLWithPath: relativePath).lastPathComponent
+        deletingDriveFolder = true
+        driveFoldersMessage = "Deleting \(folderName)…"
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let outcome = Swift.Result {
+                try BCDDriveFolderCleaner.deleteFolder(relativePath: relativePath, in: drive, extraProtected: protected) { deleted, total, _ in
+                    DispatchQueue.main.async { [weak self] in
+                        self?.driveFoldersMessage = "Deleting \(folderName)… (\(deleted) / \(total) files)"
+                    }
+                }
+            }
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.deletingDriveFolder = false
+                switch outcome {
+                case .success(let freed):
+                    _ = Self.removeDeletedFolderEntries(relativePath: relativePath)
+                    LogStore.shared.log("[storage] deleted drive_c folder files=\(freed.files) bytes=\(freed.bytes)")
+                    self.driveFoldersMessage = "Deleted \(folderName): freed \(BCDFormat.bytes(freed.bytes)) (\(freed.files) files)."
+                    self.refresh()
+                case .failure(let error):
+                    self.driveFoldersMessage = error.localizedDescription
+                }
+            }
         }
     }
 }
@@ -948,11 +1110,13 @@ struct BCDTouchEditorHost: View {
     static let defaultsKey = "bcd.logs.liveAccess"
     private static let portKey = "bcd.logs.livePort"
     private static let historyKey = "bcd.logs.liveHistoryMB"
+    private static let keepKeyDefaultsKey = "bcd.logs.liveKeepKey"
     @Published private(set) var state = BCDLiveLogState.off
     @Published private(set) var preferences: BCDLiveLogPreferences
     private let defaults: UserDefaults
     private var monitor: NWPathMonitor?
     private var server: BCDLiveLogServer?
+    private var sessionKey: String?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -964,6 +1128,7 @@ struct BCDTouchEditorHost: View {
         if BCDLiveLogPreferences.historyRange.contains(savedHistory) {
             preferences.historyMB = savedHistory
         }
+        preferences.keepKeyAcrossRestarts = defaults.bool(forKey: Self.keepKeyDefaultsKey)
         self.preferences = preferences
     }
 
@@ -974,7 +1139,33 @@ struct BCDTouchEditorHost: View {
 
     func setEnabled(_ on: Bool) {
         defaults.set(on, forKey: Self.defaultsKey)
-        if on { start() } else { stop(.off) }
+        if on { start() } else { sessionKey = nil; stop(.off) }
+    }
+
+    func setKeepKey(_ keep: Bool) {
+        guard keep != preferences.keepKeyAcrossRestarts else { return }
+        defaults.set(keep, forKey: Self.keepKeyDefaultsKey)
+        preferences.keepKeyAcrossRestarts = keep
+        if keep {
+            let current = sessionKey ?? BCDLiveLogServer.savedPersistentKey() ?? BCDLiveLogServer.newKey()
+            sessionKey = current
+            _ = BCDLiveLogServer.savePersistentKey(current)
+        } else {
+            BCDLiveLogServer.deletePersistentKey()
+            if let server { sessionKey = server.key }
+        }
+    }
+
+    func resetKey() {
+        let replacement = BCDLiveLogServer.newKey()
+        sessionKey = replacement
+        if preferences.keepKeyAcrossRestarts {
+            _ = BCDLiveLogServer.savePersistentKey(replacement)
+        }
+        if state.isOn {
+            stop(.starting)
+            start()
+        }
     }
 
     func setPort(_ port: UInt16) {
@@ -1026,8 +1217,22 @@ struct BCDTouchEditorHost: View {
         }
         state = .starting
         do {
+            let activeKey: String
+            if preferences.keepKeyAcrossRestarts {
+                if let saved = BCDLiveLogServer.savedPersistentKey() {
+                    activeKey = saved
+                } else {
+                    let fresh = sessionKey ?? BCDLiveLogServer.newKey()
+                    _ = BCDLiveLogServer.savePersistentKey(fresh)
+                    activeKey = fresh
+                }
+            } else {
+                activeKey = BCDLiveLogServer.newKey()
+            }
+            sessionKey = activeKey
             server = try BCDLiveLogServer(logURL: LogStore.shared.logFileURL, network: network, interface: interface,
-                                         port: NWEndpoint.Port(rawValue: preferences.port)!, replayBytes: preferences.historyBytes) {
+                                         port: NWEndpoint.Port(rawValue: preferences.port)!, replayBytes: preferences.historyBytes,
+                                         key: activeKey) {
                 [weak self, weak monitor] result in
                 guard let self, let monitor else { return }
                 DispatchQueue.main.async {
@@ -1085,6 +1290,8 @@ struct BCDLiveSwitch {
     func setLiveLogAccess(_ on: Bool) { liveLogs.setEnabled(on) }
     func setLiveLogPort(_ port: UInt16) { liveLogs.setPort(port) }
     func setLiveLogHistoryMB(_ count: Int) { liveLogs.setHistoryMB(count) }
+    func setLiveLogKeepKey(_ keep: Bool) { liveLogs.setKeepKey(keep) }
+    func resetLiveLogKey() { liveLogs.resetKey() }
 
     func refresh() {
         LogUpload.forgetAutomatic()

@@ -322,7 +322,16 @@ struct BCDHomeView: View {
         if desktopAsUtility, let desktop = store.games.first(where: \.isWindowsDesktop) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("Windows desktop", systemImage: "desktopcomputer").font(BCDStyle.heading(17))
+                    if !desktop.coverArt.isEmpty {
+                        HStack(spacing: 8) {
+                            BCDEditionCover(game: desktop)
+                                .frame(width: 24, height: 34)
+                                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            Text(desktop.title).font(BCDStyle.heading(17)).lineLimit(1)
+                        }
+                    } else {
+                        Label(desktop.title, systemImage: "desktopcomputer").font(BCDStyle.heading(17)).lineLimit(1)
+                    }
                     Spacer()
                     Text(store.windowsError != nil ? "Could not close" : store.windowsClosing ? "Closing…" : store.windowsStarting ? "Starting…" : store.windowsRunning ? "Running" : "Stopped")
                         .font(BCDStyle.body(13)).foregroundStyle(BCDStyle.textSoft)
@@ -381,7 +390,7 @@ struct BCDHomeView: View {
                 .id("home.windows.restart")
             Spacer()
             Button { opened = desktop } label: { Image(systemName: "slider.horizontal.3") }
-                .accessibilityLabel("Windows desktop options")
+                .accessibilityLabel("\(desktop.title) options")
                 .disabled(store.windowsRunning)
                 .bcdFocusable("home.windows.options", enabled: !store.windowsRunning) { opened = desktop }
                 .id("home.windows.options")

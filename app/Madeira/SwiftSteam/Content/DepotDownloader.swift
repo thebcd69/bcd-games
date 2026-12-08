@@ -270,7 +270,7 @@ final class DepotDownloader {
         // The percentage outlives the app (a pause, then a close from the app
         // switcher): the next start lists the game as paused at this point.
         Self.saveSnapshot(state, journalDir: journalDir)
-        var lastSnapshot = Date()
+        let lastSnapshot = Date()
         defer { Self.saveSnapshot(state, journalDir: journalDir) }
 
         let remaining = prepared.remainingUncompressed
@@ -311,53 +311,24 @@ final class DepotDownloader {
         }
         let started = Date()
         let resumedBytes = state.doneBytes
-        var lastReport = Date.distantPast
         // madeira-bcd (Porthole port, item 6): with bcd.cfg drive-gentle-writes = 1 a slow external drive gets fewer writers
         // (BCDDriveSpeed.swift); nil, the usual number, in every other case and always without the key.
         let gentleChunks = await Self.gentleChunks?(installURL)
-        for (index, plan) in plans.enumerated() {
-            let journal = try JournalWriter(url: prepared.journals[index])
-            defer { journal.close() }
-            let work = work[index]
-            let paths = prepared.paths[index]
-            // A PC answers many requests on one connection at once (for the depots it serves; the others keep the usual number).
-            let maximum = peer?.serves(plan.depotID) == true ? 16 : maxConcurrentChunks, attempts = attemptsPerChunk
-            try await withThrowingTaskGroup(of: (UInt64, UInt64, Bool).self) { group in
-                var next = 0
-                func enqueue() {
-                    guard next < work.count else { return }
-                    let item = work[next]; next += 1
-                    let chunk = plan.manifest.files[item.file].chunks[item.chunk]
-                    let path = paths[item.file]
-                    group.addTask {
-                        try await Self.fetchChunk(chunk, plan: plan, peer: peer, path: path, attempts: attempts, seed: item.file &+ item.chunk)
-                        return (item.key, UInt64(chunk.compressedSize), false)
-                    }
-                }
-                for _ in 0..<min(gentleChunks ?? maximum, work.count) { enqueue() }
-                for try await (key, bytes, reused) in group {
-                    journal.append(key)
-                    state.doneBytes += bytes
-                    if reused { state.reusedBytes += bytes }
-                    let now = Date()
-                    if now.timeIntervalSince(lastReport) >= 0.25 {
-                        lastReport = now
-                        let elapsed = now.timeIntervalSince(started)
-                        if elapsed > 1 { state.bytesPerSecond = Double(state.doneBytes &- resumedBytes) / elapsed }
-                        if let peer {
-                            state.pcBytes = peer.bytes
-                            state.pcDropped = !peer.usable
-                        }
-                        report(state)
-                    }
-                    if now.timeIntervalSince(lastSnapshot) >= 2 {
-                        lastSnapshot = now
-                        Self.saveSnapshot(state, journalDir: journalDir)
-                    }
-                    enqueue()
-                }
-            }
-        }
+        let journalURLs = prepared.journals
+        let workSets = work
+        let pathSets = prepared.paths
+        let maxChunks = maxConcurrentChunks
+        let retryAttempts = attemptsPerChunk
+        let initialSnapshotTime = lastSnapshot
+        let initialState = state
+        let finalState = try await Self.downloadPlansChunks(
+            plans: plans, journals: journalURLs, workSets: workSets, pathSets: pathSets,
+            peer: peer, gentleChunks: gentleChunks, maxConcurrentChunks: maxChunks, attemptsPerChunk: retryAttempts,
+            journalDir: journalDir, started: started, resumedBytes: resumedBytes, initialSnapshot: initialSnapshotTime,
+            initialState: initialState,
+            onProgress: { @MainActor snapshot in report(snapshot) }
+        )
+        state = finalState
 
         if state.reusedBytes > 0 {
             SteamLog.event("[steam-depot] checked app=\(app.appID) reused-bytes=\(state.reusedBytes) fetched-bytes=\(state.doneBytes &- resumedBytes)")
@@ -436,12 +407,12 @@ final class DepotDownloader {
         return ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).contains { $0.hasSuffix(".journal") }
     }
 
-    private static let snapshotName = "progress.json"
+    private nonisolated static let snapshotName = "progress.json"
     private struct Snapshot: Codable { var totalBytes: UInt64; var doneBytes: UInt64 }
 
     /// Writes the byte counts next to the journals. Never creates the folder:
     /// a finished install has removed it, and nothing is written then.
-    static func saveSnapshot(_ progress: SteamDownloadProgress, journalDir: URL) {
+    nonisolated static func saveSnapshot(_ progress: SteamDownloadProgress, journalDir: URL) {
         guard progress.totalBytes > 0,
               let data = try? JSONEncoder().encode(Snapshot(totalBytes: progress.totalBytes, doneBytes: progress.doneBytes))
         else { return }
@@ -726,6 +697,71 @@ final class DepotDownloader {
     }
 
     // MARK: - Chunks
+
+    private nonisolated static func downloadPlansChunks(
+        plans: [DepotPlan],
+        journals: [URL],
+        workSets: [[WorkItem]],
+        pathSets: [[String]],
+        peer: SteamPeerChunkSource?,
+        gentleChunks: Int?,
+        maxConcurrentChunks: Int,
+        attemptsPerChunk: Int,
+        journalDir: URL,
+        started: Date,
+        resumedBytes: UInt64,
+        initialSnapshot: Date,
+        initialState: SteamDownloadProgress,
+        onProgress: @escaping @Sendable (SteamDownloadProgress) async -> Void
+    ) async throws -> SteamDownloadProgress {
+        var state = initialState
+        var lastReport = Date.distantPast
+        var lastSnapshot = initialSnapshot
+        for (index, plan) in plans.enumerated() {
+            let journal = try JournalWriter(url: journals[index])
+            defer { journal.close() }
+            let work = workSets[index]
+            let paths = pathSets[index]
+            // A PC answers many requests on one connection at once (for the depots it serves; the others keep the usual number).
+            let maximum = peer?.serves(plan.depotID) == true ? 16 : maxConcurrentChunks, attempts = attemptsPerChunk
+            try await withThrowingTaskGroup(of: (UInt64, UInt64, Bool).self) { group in
+                var next = 0
+                func enqueue() {
+                    guard next < work.count else { return }
+                    let item = work[next]; next += 1
+                    let chunk = plan.manifest.files[item.file].chunks[item.chunk]
+                    let path = paths[item.file]
+                    group.addTask {
+                        try await fetchChunk(chunk, plan: plan, peer: peer, path: path, attempts: attempts, seed: item.file &+ item.chunk)
+                        return (item.key, UInt64(chunk.compressedSize), false)
+                    }
+                }
+                for _ in 0..<min(gentleChunks ?? maximum, work.count) { enqueue() }
+                for try await (key, bytes, reused) in group {
+                    journal.append(key)
+                    state.doneBytes += bytes
+                    if reused { state.reusedBytes += bytes }
+                    enqueue()
+                    let now = Date()
+                    if now.timeIntervalSince(lastReport) >= 0.25 {
+                        lastReport = now
+                        let elapsed = now.timeIntervalSince(started)
+                        if elapsed > 1 { state.bytesPerSecond = Double(state.doneBytes &- resumedBytes) / elapsed }
+                        if let peer {
+                            state.pcBytes = peer.bytes
+                            state.pcDropped = !peer.usable
+                        }
+                        await onProgress(state)
+                    }
+                    if now.timeIntervalSince(lastSnapshot) >= 2 {
+                        lastSnapshot = now
+                        saveSnapshot(state, journalDir: journalDir)
+                    }
+                }
+            }
+        }
+        return state
+    }
 
     private nonisolated static func fetchChunk(_ chunk: DepotManifest.ChunkEntry, plan: DepotPlan, peer: SteamPeerChunkSource? = nil,
                                                path: String, attempts: Int, seed: Int) async throws {

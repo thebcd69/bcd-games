@@ -26,6 +26,10 @@
 #include "BCDCab.h"
 // BCD: the frame-time ring the present path writes (tools/patch-winemetal-frame-ring.py), read by the HUD and the session summary.
 #include "BCDFrameRing.h"
+// BCD: Windows Shell Link (.lnk) helpers for Start menu & desktop shortcuts.
+#include "BCDStartMenu.h"
+// BCD: Single-pass native Metal Post-FX + .cube 3D LUT shader engine.
+#import "BCDPostFXEngine.h"
 
 // Wine file-based logging (server_ios.c)
 void wine_log_set_file(const char *path);

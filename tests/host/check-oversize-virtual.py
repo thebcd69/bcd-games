@@ -128,6 +128,7 @@ typedef void *HANDLE;
 #define MEM_RELEASE 0x8000
 #define MEM_TOP_DOWN 0x100000
 #define PAGE_NOACCESS 1
+#define PAGE_READONLY 2
 #define PAGE_READWRITE 4
 #define IMAGE_NT_OPTIONAL_HDR64_MAGIC 0x20b
 #define IMAGE_SCN_CNT_INITIALIZED_DATA 0x40
@@ -351,7 +352,8 @@ static void cyberpunk_spread(const char *mode)
     if (!strcmp(mode, "release-failed")) fail_free_at = 0x7400000000ULL;
     if (!strcmp(mode, "foreign-anchor")) ios_vres.peb = NULL;
     if (!strcmp(mode, "foreign-first")) find_view(earlier, 0)->ios_owner = NULL;
-    status = ios_oversize_reserve(&later, &s3, MEM_RESERVE, PAGE_NOACCESS);
+    ULONG spread_prot = !strcmp(mode, "readonly") ? PAGE_READONLY : PAGE_NOACCESS;
+    status = ios_oversize_reserve(&later, &s3, MEM_RESERVE, spread_prot);
     printf("%s st=%x first=%lx anchor=%lx later=%lx nominal=%lx old=%d replacement=%d\n", mode, status,
            (unsigned long)earlier, (unsigned long)anchor, (unsigned long)later, (unsigned long)s3,
            !!find_view((void *)0x7400000000ULL, 0), !!find_view((void *)0x7500000000ULL, 0));
@@ -477,6 +479,11 @@ with tempfile.TemporaryDirectory() as tmp:
             check('Cyberpunk 073NQQ topology ' + mode,
                   r.returncode == 0 and 'st=0 first=703c000000 anchor=7b00000000' in r.stdout and expected in r.stdout,
                   r.stdout + r.stderr[-1500:])
+        r = run(['spread', 'readonly'], cyberpunk + 'oversize-reserve-spread = 1\n')
+        check('Cyberpunk PAGE_READONLY spread',
+              r.returncode == 0 and 'st=0 first=703c000000 anchor=7b00000000' in r.stdout
+              and 'later=7500000000 nominal=800000000 old=0 replacement=1' in r.stdout,
+              r.stdout + r.stderr[-1500:])
         for cfg, want in ((None, 'virt=0 scan=0'), (old, 'virt=0 scan=0'), ('oversize-reserve-virtual = 1\n', 'virt=0 scan=0'), (new, 'virt=1 scan=0'),
                           ('oversize-scan = 1\n', 'virt=0 scan=68719476736'), ('oversize-scan = 1\noversize-scan-mb = 70656\n', 'virt=0 scan=74088185856'),
                           ('oversize-scan-mb = 70656\n', 'virt=0 scan=0')):

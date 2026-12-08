@@ -15,6 +15,10 @@ import Foundation
             .init(id: UUID(), product: portal, context: otherPhone, verdict: .issues, timing: nil),
             .init(id: UUID(), product: hollow, context: phone, verdict: .works, timing: timing(target: 7200)),
             .init(id: UUID(), product: hollow, context: otherPhone, verdict: .works, timing: nil),
+        ], documentedGames: [
+            .init(title: "Crysis Remastered", product: .init(gameID: "steam.1715130", store: "steam")),
+            .init(title: "Horizon Forbidden West", product: .init(gameID: "steam.2420110", store: "steam")),
+            .init(title: "Hollow Knight", note: "Sample README report."),
         ])
         BCDCompatibilityStore.shared.services = .init(
             loadCatalog: { catalog }, refresh: { catalog }, canMeasure: { $0.state.isInstalled },

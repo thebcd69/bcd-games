@@ -192,6 +192,17 @@ check("Info.plist is as it was: three orientations, no UIRequiresFullScreen, no 
       and manifest.get("UIApplicationSupportsMultipleScenes") is False
       and list(manifest.get("UISceneConfigurations", {})) == ["UIWindowSceneSessionRoleExternalDisplayNonInteractive"])
 pbx = (R / "app/Madeira.xcodeproj/project.pbxproj").read_text()
+tv_out = (APP / "BCDTVOutput.swift").read_text()
+madeira_app = (APP / "MadeiraApp.swift").read_text()
+preview_app = (R / "app/BCDPreview/BCDPreviewApp.swift").read_text()
+check("iOS 27 TV mode registers UISceneAccessory.externalNonInteractive without generated scene manifest",
+      "INFOPLIST_KEY_UIApplicationSceneManifest_Generation" not in pbx
+      and "@available(iOS 27.0, *)" in tv_out
+      and "UISceneAccessory" in tv_out
+      and ".externalNonInteractive(sceneConfiguration:" in tv_out
+      and "config.delegateClass = BCDTVSceneDelegate.self" in tv_out
+      and "BCDTVAccessoryBridge()" in madeira_app
+      and "BCDTVAccessoryBridge()" in preview_app)
 check("the Xcode project builds the four files", all(f"{n} in Sources" in pbx and pbx.count(n) >= 4
                                                     for n in ("BCDFoldable.swift", "BCDFoldableLive.swift", "BCDFoldableSettings.swift", "BCDFoldableUI.swift")))
 check("the device families are as they were", pbx.count('TARGETED_DEVICE_FAMILY = "1,2";') >= 1)

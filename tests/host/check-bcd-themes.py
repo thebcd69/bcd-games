@@ -141,6 +141,34 @@ do { try store.importProfile(temp); fatalError("invalid import accepted") } catc
 require(store.current == old, "failed import leaves current palette intact")
 defaults.set(Data("corrupted".utf8),forKey:"bcd.appearance.v1")
 require(BCDThemeStore(defaults:defaults,presets:presets).current == .original, "corrupt preferences recover")
+
+// First launch follows systemDark without persisting an override until the player chooses explicitly.
+let sysSuite = "bcd-theme-sys-" + UUID().uuidString
+let sysDefaults = UserDefaults(suiteName: sysSuite)!
+defer { sysDefaults.removePersistentDomain(forName: sysSuite) }
+let sysDesign = BCDInterfaceDesign(defaults: sysDefaults, systemDark: true)
+let sysStore = BCDThemeStore(defaults: sysDefaults, presets: presets, design: sysDesign)
+require(sysStore.displayed == .editionDark && sysStore.isDark && sysStore.railColor.hex == "#23252A",
+        "first launch in system dark uses Arcade Dark with graphite rail")
+require(sysDefaults.object(forKey: "bcd.interface.arcade.dark") == nil,
+        "system dark inference does not persist an explicit user choice")
+var sysUpdates = 0
+withObservationTracking { _ = sysStore.displayed } onChange: { sysUpdates += 1 }
+sysDesign.systemDark = false
+require(sysUpdates == 1 && sysStore.displayed == .edition && !sysStore.isDark && sysStore.railColor.hex == "#234AE3",
+        "toggling system appearance live switches unset Arcade to Paper")
+sysDesign.systemDark = true
+require(sysStore.displayed == .editionDark && sysStore.isDark,
+        "toggling system appearance back returns to Dark")
+sysStore.setArcadeDark(false)
+require(sysDefaults.object(forKey: "bcd.interface.arcade.dark") as? Bool == false && sysStore.displayed == .edition,
+        "explicit Light persists and locks in")
+sysDesign.systemDark = true
+require(sysStore.displayed == .edition && !BCDInterfaceDesign(defaults: sysDefaults, systemDark: true).dark,
+        "explicit Light stays locked even when system enters Dark")
+sysDesign.edition = false
+require(sysStore.displayed == .original && sysStore.isDark, "Classic ignores system appearance")
+
 print("PASS: presets, 125 generated palettes, observation, persistence, import isolation and invalid input")
 '''
 with tempfile.TemporaryDirectory(prefix="bcd-themes-") as directory:

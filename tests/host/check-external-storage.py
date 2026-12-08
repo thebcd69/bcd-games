@@ -415,6 +415,40 @@ check(library.rebaseExternal(moves, to: "Game") == 0 && library.entries[0].relat
       && library.entries[4].relativePath == "External/Game/Game/Game/inner.exe", "a second run (an interrupted start) moves nothing twice")
 library.readOnly = true
 check(library.rebaseExternal(library.legacyExternalEntries(), to: "Again") == nil, "a library that cannot be written reports it (the moves are tried again)")
+
+// BCD: GameMover.copyVerifyDelete (relative paths across symlinked roots like /var vs /private/var).
+let moveRealBase = tmp.appendingPathComponent("real-src")
+let moveAliasBase = tmp.appendingPathComponent("s")
+try fm.createDirectory(at: moveRealBase.appendingPathComponent("MyGame/sub"), withIntermediateDirectories: true)
+try fm.createSymbolicLink(at: moveAliasBase, withDestinationURL: moveRealBase)
+let srcViaAlias = moveAliasBase.appendingPathComponent("MyGame")
+let srcSingleFile = moveAliasBase.appendingPathComponent("manifest.acf")
+let nestedData = Data("hello world".utf8)
+let manifestData = Data("acf-bytes".utf8)
+try nestedData.write(to: moveRealBase.appendingPathComponent("MyGame/sub/game.exe"))
+try manifestData.write(to: moveRealBase.appendingPathComponent("manifest.acf"))
+let moveDestBase = tmp.appendingPathComponent("dest-drive")
+let destGame = moveDestBase.appendingPathComponent("MyGame")
+let destManifest = moveDestBase.appendingPathComponent("manifest.acf")
+try GameMoverFixture.copyVerifyDelete([(from: srcViaAlias, to: destGame), (from: srcSingleFile, to: destManifest)]) { _ in }
+let gotNested = try Data(contentsOf: destGame.appendingPathComponent("sub/game.exe"))
+let gotManifest = try Data(contentsOf: destManifest)
+check(gotNested == nestedData && gotManifest == manifestData,
+      "GameMover copies nested folders and manifest files across symlinked root aliases")
+check(!fm.fileExists(atPath: moveRealBase.appendingPathComponent("MyGame").path)
+      && !fm.fileExists(atPath: moveRealBase.appendingPathComponent("manifest.acf").path),
+      "GameMover removes originals after verified copy")
+
+let badSymSrc = tmp.appendingPathComponent("bad-sym-src")
+try fm.createDirectory(at: badSymSrc, withIntermediateDirectories: true)
+try Data("ok".utf8).write(to: badSymSrc.appendingPathComponent("ok.bin"))
+try fm.createSymbolicLink(at: badSymSrc.appendingPathComponent("link"), withDestinationURL: other)
+let badSymDest = tmp.appendingPathComponent("bad-sym-dest")
+rejects("GameMover refuses folders containing symlinks without deleting source") {
+    try GameMoverFixture.copyVerifyDelete([(from: badSymSrc, to: badSymDest)]) { _ in }
+}
+check(!fm.fileExists(atPath: badSymDest.path) && fm.fileExists(atPath: badSymSrc.appendingPathComponent("ok.bin").path),
+      "failed GameMover move cleans destination and preserves source")
 exit(failures == 0 ? 0 : 1)
 '''
 
@@ -422,13 +456,19 @@ folder = slice_(drives, "struct ExternalFolder:", "final class ExternalDrives:")
 validate = slice_(drives, "    private static func validate(", "\n    private func save(").replace("private static func", "static func", 1)
 legacy = slice_(drives, "    struct LegacyPlan: Equatable {", "\n    @MainActor private func migrateLegacyFolder() {")
 name = slice_(drives, "    static func folderName(_ url: URL) -> String {", "\n    private func uniqueName(")
+mover_copy = slice_(drives, "    /// Copies one file in 8 MB pieces", "\n}\n\nextension URL {")
+mover_copy = mover_copy.replace("nonisolated private static func", "static func")
 rebase = slice_(library, "    func legacyExternalEntries() -> [String: String] {", "\n    @discardableResult\n    private func persist(")
-check("the harness found the production pieces", all(len(x) > 50 for x in [folder, validate, legacy, name, rebase]))
+check("the harness found the production pieces", all(len(x) > 50 for x in [folder, validate, legacy, name, mover_copy, rebase]))
 fixtures = (
     "import Foundation\n" + folder
     + "\nenum RegistrationFixture {\n" + validate + "\n}\n"
     + "enum LegacyFixture {\n" + legacy + "\n}\n"
     + "enum ExternalFolderName {\n" + name + "\n}\n"
+    + "private extension URL { var fileSystemType: String? { nil }; var freeSpace: Int64? { nil } }\n"
+    + "private enum LogStore { enum shared { static func log(_ s: String) {} } }\n"
+    + "enum GameMoverFixture {\n    struct Failure: LocalizedError { let errorDescription: String? }\n"
+    + mover_copy + "\n}\n"
     + "struct LibraryEntry { var id = UUID(); var relativePath: String; var workingDirectory: String? = nil; var desktop: Bool? = nil\n"
     + "    var windowsPath: String { \"C:\\\\\" + relativePath.replacingOccurrences(of: \"/\", with: \"\\\\\") } }\n"
     + "enum BCDGameRekey { static var carried: [(String, String)] = []; static func carry(from old: String, to new: String) { carried.append((old, new)) } }\n"

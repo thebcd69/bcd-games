@@ -280,6 +280,16 @@ do {
     key.begin(); key.lift(); key.rebind(.key(0x41))
     require(log == ["key 32 1", "key 32 0"] && !key.down, "rebound while held, it lets go of its old key \(log)")
     log = []
+    let cancelKey = BCDTouchPress(action: .key(0x20), diameter: 64, send: { log.append(record($0)) })
+    cancelKey.latches = true
+    cancelKey.begin(); cancelKey.cancel()
+    require(log == ["key 32 1", "key 32 0"] && !cancelKey.down, "a cancelled initial touch never latches \(log)")
+    log = []
+    cancelKey.begin(); cancelKey.lift()
+    require(log == ["key 32 1"] && cancelKey.down, "subsequent normal tap still latches \(log)")
+    cancelKey.begin(); cancelKey.cancel()
+    require(log == ["key 32 1", "key 32 0"] && !cancelKey.down, "a cancelled second tap leaves the button released once \(log)")
+    log = []
     let mouse = BCDTouchPress(action: .mouseLeft, diameter: 64, send: { log.append(record($0)) })
     mouse.latches = true
     mouse.begin(); mouse.lift(); mouse.begin(); mouse.lift()

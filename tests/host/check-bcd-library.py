@@ -185,8 +185,17 @@ for what, needle in [
     ("a program the library holds is not added twice", "$0.relativePath.lowercased() == entry.relativePath.lowercased()"),
     ("the answer is the game's id in the store", "return BCDLiveID.local(entry.id)"),
     ("Add every game in drive_c is the library's import", "BCDLibraryImport.run { added in done.resume(returning: added) }"),
+    ("crash handlers and reporters cannot be inspected or added as games",
+     "try Self.guardNotCrashHelper(path)" in add_live and add_live.count("try Self.guardNotCrashHelper(path)") >= 2
+     and "ExternalGameScan.skipAnywhere" in add_live),
 ]:
-    check(f"Add a game: {what}", needle in add_live, needle)
+    if isinstance(needle, bool):
+        check(f"Add a game: {what}", needle)
+    else:
+        check(f"Add a game: {what}", needle in add_live, needle)
+game_library = (APP / "GameLibrary.swift").read_text()
+check("GameLibrary.scan skips crash handlers via ExternalGameScan.skipAnywhere",
+      "ExternalGameScan.skipAnywhere.contains(where: { lowerName.contains($0) })" in game_library)
 check("Add a game: its own focus layer, A and B (back a folder, then out)",
       "focus.openLayer(Self.layer)" in add and ".onDisappear { focus.closeLayer(Self.layer) }" in add
       and 'BCDHint(button: .a, title: "Select")' in add

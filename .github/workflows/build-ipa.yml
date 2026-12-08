@@ -2312,6 +2312,11 @@ jobs:
           python3 tests/host/check-iokit-string.py
           python3 tools/patch-wine-iokit-string.py wine/dlls/ntdll/unix/system.c
 
+      - name: Return STATUS_NOT_IMPLEMENTED from iOS battery status probe
+        run: |
+          python3 tests/host/check-wine-battery-ios.py
+          python3 tools/patch-wine-battery-ios.py wine/dlls/ntdll/unix/system.c
+
       # Self-modifying-code fault storms (RockstarService, builds 435-437):
       # the ARM64EC SMC path decides plain and backpatched stores without
       # FEX's backpatch lock, and the PE ntdll's uncapped "[rtcs] pre" line is
@@ -3930,6 +3935,12 @@ jobs:
       - name: Patch winemetal to count the frames frame generation made apart
         run: python3 tools/patch-winemetal-frames-made.py
 
+      # madeira-bcd: opt-in native single-pass Metal Post-FX + .cube 3D LUT (off by default, zero GPU cost when off).
+      - name: Check native Metal Post-FX
+        run: python3 tests/host/check-postfx.py
+      - name: Patch winemetal for opt-in Metal Post-FX
+        run: python3 tools/patch-winemetal-postfx.py
+
       # madeira-bcd: env.MADEIRA_X64_MACHINE = 1 (off by default): a 32-bit program that asks which machine is native
       # (IsWow64Process2, PROCESSOR_ARCHITEW6432) hears AMD64 instead of ARM64 (BeamNG.drive's launcher starts its
       # native ARM64 build, which cannot load, otherwise). Applied to kernelbase/process.c and ntdll/env.c ONLY for
@@ -3999,6 +4010,12 @@ jobs:
           python3 tests/host/check-dinput-cdecl-callbacks.py
           python3 tools/patch-wine-dinput-cdecl-callbacks.py wine
 
+      # OpenSmash (Image 3, build 1002): expose api-ms-win-core-memory-l1-1-7 -> kernelbase.dll and match <= schema revision in ApiSetQueryApiSetPresenceEx.
+      - name: Expose api-ms-win-core-memory-l1-1-7 through apisetschema (i386 farm only)
+        run: |
+          python3 tests/host/check-apiset-memory-1-1-7.py
+          python3 tools/patch-wine-apiset-memory-1-1-7.py wine
+
       # WoW64's 32-bit Windows farm (app/Madeira/i386-windows), which upstream
       # builds from the pinned wine and DXMT (build/wine-i386) and does not
       # commit. Cached per wine/DXMT revision and per the tools/patch-wine-*.py
@@ -4041,7 +4058,7 @@ jobs:
         run: |
           git -C wine checkout -- dlls/ntdll/env.c dlls/kernelbase/process.c dlls/ntdll/exception.c dlls/kernelbase/debug.c dlls/msvcrt/main.c
           git -C wine checkout -- dlls/ntdll/heap.c
-          git -C wine checkout -- dlls/ntdll/loader.c
+          git -C wine checkout -- dlls/ntdll/loader.c dlls/apisetschema/apisetschema.spec
           git -C wine checkout -- dlls/dinput   # round 669: tools/patch-wine-dinput-cdecl-callbacks.py
           git -C wine checkout -- dlls/kernelbase/file.c   # build 666: the overlapped poll (i386 farm here; arm64ec only in kernelbase-optin.dll)
           git -C wine checkout -- dlls/winegstreamer/wm_reader.c   # 2026-11-25: tools/patch-wine-wmreader-compressed-streams.py (i386 farm here; the extra-DLL step builds the 64-bit winegstreamer.dll from this tree)

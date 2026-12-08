@@ -91,6 +91,10 @@ SCRUB = [
     (re.compile(r"""(?i)(-epicuserid=)(?![*<])[0-9A-Za-z]{8,64}"""), r"\1<id>"),
     (re.compile(r"""(?i)(-epicusername=)(?![*<])(?:\\?"[^"]*?\\?"|[^\s"'\\]+)"""), r"\1<name>"),
     (re.compile(r"""(?i)((?:exchangeCode|userCode)=|[?&]code=)(?![*<])[^&\s"'\\]+"""), r"\1<code>"),
+    # 2026-12-07, RageMC (Triptych, bcd-games PR #78, GPL-3.0-or-later): GitHub tokens, Bearer headers, and common key-value secrets.
+    (re.compile(r"\b(?:gh[opusr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})"), "<token>"),
+    (re.compile(r"""\b(Bearer\s+)(?![<*])[^\s"']+"""), r"\1<token>"),
+    (re.compile(r"""(?i)((?:access_token|refresh_token|api[_-]?key|password|passwd|cookie)\s*[=:]\s*)(?![*<]|Bearer\b)[^\s"'&;,]+"""), r"\1<token>"),
 ]
 
 

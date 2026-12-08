@@ -859,7 +859,7 @@ RULES = [
                 s("[mach_exc] UNHANDLED #200")],
         # Round 624 (agent E1, Unreal Gold EQ6DMS/X3HYP5): FEX's ordinary self-modifying-code handling of a 32-bit game prints the same
         # signals, and the line does nothing in a 32-bit process; "[dep-off] promoting guest" only appears there (5 archive logs).
-        "none": [s("[x64-image]", "mapped without a pool copy"), s("[dep-off] promoting guest")],
+        "none": [s("[x64-image]", "mapped without a pool copy"), s("[dep-off] promoting guest"), s("[wow-window]")],
         "reason": "The game rewrites its own code and the emulator's write permission never reached the "
                   "program's memory, so one store faulted until BCD ended the game; the line lets the "
                   "program's image take writes the way the emulator's trap expects.",
@@ -1352,6 +1352,19 @@ RULES = [
                      "quaver-2026-10-20 (DKEQ3C): rule dotnet-wx-off"],
     },
     {
+        "id": "dotnet-wx-off-net10-clipped",
+        "lines": ["env.DOTNET_EnableWriteXorExecute = 0"],
+        "whenPlayed": True,
+        "priority": 10,
+        # .NET 10+ (e.g. RimWorld F3435E) clips the 240-char OutputDebugStringA assert before jitinterfaceamd64.cpp and spawns
+        # createdump.exe (spinning into outcome=ran). Keep dotnet-wx-off verbatim for check-dotnet-wx.py and suggest the fix here.
+        "all": [s("CLR: Assert failure", "m_pRegionToGenTableImmediate"), s("createdump.exe")],
+        "none": [s("[madeira-env] game DOTNET_EnableWriteXorExecute=0"), s("jitinterfaceamd64.cpp")],
+        "reason": "The game's .NET runtime keeps its code in two views of one memory section and spun its crash dumper; "
+                  "the line makes the runtime use plain executable memory.",
+        "evidence": ["rimworld-dotnet10-wx-assert-2026-12-04 (Send Log F3435E, build 1000)"],
+    },
+    {
         "id": "dotnet-gc-region-range",
         "lines": ["env.DOTNET_GCRegionRange = 400000000"],
         "priority": 10,
@@ -1652,7 +1665,7 @@ RULES = [
         "outcomes": ["crashed", "hung", "exited-early"],
         # Round 722 (NGRYNG, match 920RVF): the sampled call address in the 721 DLL resolves to CreatePipelineLibrary.
         "all": [s("[madeira-d3d12] unimplemented: ID3D12Device10::CreatePipelineLibrary", since_launch=True),
-                s("[spin]", "d3d12.dll+0x5518c", since_launch=True),
+                s("[spin]", "d3d12.dll+", since_launch=True),
                 s("[session] length=", "play=0s frames=0", "game=Cyberpunk 2077", since_launch=True)],
         "none": [s("[madeira-d3d12] d3d12-pipeline-library = 1", since_launch=True),
                  s("[game-cfg]", "d3d12-pipeline-library=1", since_launch=True)],
@@ -1801,6 +1814,19 @@ RULES = [
                   "one; this attempt gives Wine an English locale for this game.",
         "evidence": ["prototype-2-no-memory-raise-2026-11-03 (Send Log E0FWD8, build 626)", "rift-apart (857, proved)",
                      "UNPROVEN: the first session with the line decides"],
+    },
+    {
+        "id": "locale-en-us-ansi-nomem-cp1251",
+        "lines": ["env.LC_ALL = en_US.UTF-8"],
+        "priority": 12,
+        "noRetry": True,
+        # Sibling of locale-en-us-ansi-nomem for Cyrillic (Windows-1251) locales (e.g. Prototype 3A51QD/MFN412).
+        "all": [s("[nls-getptr] type=11 id=1251"), s("[exc-disp] dispatch", "code=c0000017")],
+        "any": UNHANDLED,
+        "none": [s("[madeira-env] game LC_ALL="), s("[nls-getptr] type=11 id=1254")],
+        "reason": "The game asked for the phone's own (non-English) code page and then stopped itself with an out-of-memory error that was not "
+                  "one; this attempt gives Wine an English locale for this game.",
+        "evidence": ["prototype-nomem-cp1251-2026-12-03 (Send Log 3A51QD, build 724)"],
     },
     {
         "id": "x86-raise-nomem-diag",
@@ -2810,7 +2836,8 @@ RULES = [
         "all": [s("[bcd] library launch", "avx=0")],
         # Round 626 (agent G2 S5; J1RKPB, Like a Dragon: Infinite Wealth, build 623): its startup.exe says "The CPU in use does not support
         # AVX instruction sets" and exits -1; Yakuza 6's check says "(AVX)". Both are the game's own words in a window name.
-        "any": [s("[win-name] #", "(AVX)"), s("[win-name] #", "does not support AVX instruction sets")],
+        "any": [s("[win-name] #", "(AVX)"), s("[win-name] #", "does not support AVX instruction sets"),
+                s("[win-name] #", "processor with AVX2")],
         "reason": "The game's own start-up check said it needs AVX (\"Please check the system requirements. (AVX)\"). The line reports "
                   "AVX and AVX2 to the game; the emulator then emulates them, which is slower.",
         "evidence": ["yakuza-6-cpu-check-avx-2026-10-29 (Send Log QQ0BEX, build 622: qcpuchk.dll's check, then ExitProcess(0))", "like-a-dragon-8-cpu-check-avx-2026-10-30 (Send Log J1RKPB, build 623)"],
@@ -5037,6 +5064,7 @@ RULES = [
         # by the previous start of the same game) and the Dock waits for it (up to 3 minutes, BCDStartingScreen.swift). An unchanged retry or another start only
         # leaves one more session to count. dock-launch-account-playing-elsewhere says the same for a start that ended; this one is for the start scored hung.
         "all": [s("[dock-report] launch-session-wait="), s("[dock-report] launch-client-error=35")],
+        "none": [s("[dock-report] launch-game-running=1")],
         "reason": "Steam still counts this account as playing somewhere else, usually the start before this one. Wait up to 3 minutes for Steam to end "
                   "that session; closing the game and starting again does not help.",
         "evidence": ["fallout-new-vegas-steam-session-wait-2026-11-05 (Send Log 24Q4QQ, build 630, iPhone18,2)", "round 630 A1 S10 (Baldur's Gate 3, four starts in 15 minutes)"],
@@ -5455,7 +5483,7 @@ RULES = [
         # before the debugger's request, and first-fit fell to the guest window three times with the same size ("BAD POOL: no valid placement after
         # retries": the game is not started). From build 652 a retry after a guest-window placement asks for 16 MB less each time ([pool-retry]).
         "all": [s("BAD POOL placement", "(guest 64G window)", count=3), s("ml1040: executable window [0x140000000,+128MB) held since image load")],
-        "none": [s("RX pool at")],
+        "none": [s("RX pool at"), s("cannot place a usable pool")],
         "reason": "BCD's code memory was sized to the one free gap that was left, and a few pages of it were taken just before the request, so "
                   "the request did not fit and BCD stopped. From this build the retry asks for a little less. Quit BCD (swipe it away in the app "
                   "switcher), open it and start the game again.",
@@ -9281,17 +9309,16 @@ RULES = [
     {
         "id": "library-card-starts-crash-handler",
         "lines": [],
-        "fixedIn": 660,
+        "noFix": True,
         "priority": 4,
         "session": "library",
         # Round 660 (M011; Timberborn from an external drive, Send Log 5BM9HV, build 653): Settings > Storage > Find games made the card's
         # program UnityCrashHandler64.exe (ExternalGameScan's prefix test let a name that starts with "unity" through), and every start
-        # ran the crash handler, which exits 0 after 0.8 s. From build 660 the scan skips crash handlers and reporters wherever the word
-        # is in the name (ExternalDrives.swift skipAnywhere, tests/host/check-external-game-scan.py). A card made before keeps its
-        # program: remove it and find the games again (or pick the game's own .exe in its settings).
+        # ran the crash handler, which exits 0 after 0.8 s. Cards created on older builds (or manually in Add a game before 1002) keep
+        # pointing to the crash handler, so updating BCD alone does not rewrite the existing card: noFix directs the user to replace it.
         "all": [s("[bcd] library launch", "CrashHandler")],
-        "reason": "This card starts the game's crash handler, not the game, so nothing happens. From build 660 Find games skips crash "
-                  "handlers; remove this card and find the games again, or pick the game's own program in the card's settings.",
+        "reason": "This card starts the game's crash handler, not the game, so nothing happens. Delete this card and add the game's own "
+                  ".exe via Add a game (or remove the card and re-scan the drive).",
         "evidence": ["timberborn-external-crash-handler-card-2026-11-11 (Send Log 5BM9HV, build 653)", "tests/host/check-external-game-scan.py"],
     },
     {
@@ -9593,7 +9620,8 @@ RULES = [
         "outcomes": ["crashed", "exited-early", "hung"],
         # Round 660 (M110; X-Plane 12 Installer, Send Log 4BD4YM, build 653): the program's own box "X-Plane failed to initialize Vulkan and can't
         # run"; the stand-in vulkan-1.dll was loaded (the key off). As godot-vulkan-display-driver: the experimental Vulkan line, once.
-        "all": [s("[win-name] #", "failed to initialize Vulkan")],
+        "all": [s("[win-name] #", "initialize Vulkan")],
+        "any": [s("[win-name] #", "failed to initialize Vulkan"), s("[win-name] #", "Unable to initialize Vulkan.")],
         # Round 669: a session with vulkan = moltenvk-patched (the second MoltenVK) logs its own word; it already had Vulkan on, so this line (and
         # godot-vulkan-display-driver and vulkan-32bit-no-loader-box below) is not proposed for it (tests/host/check-moltenvk-patched.py holds the three).
         "none": [s("vulkan=moltenvk: Vulkan is on for this session"), s("vulkan=moltenvk-patched: Vulkan is on for this session"),
@@ -9866,7 +9894,7 @@ RULES = [
         # fernbus-simulator has both lines.
         "all": [s("[store-noalias]", "prot=1 max=3"), s("[wr-strip-declined]", "SEC_IMAGE")],
         "any": [s("[store-noalias]", "insn=0xb8e"), s("[store-noalias]", "insn=0xf8e"), s("[store-noalias]", "insn=0x88e"), s("[store-noalias]", "insn=0xc8e")],
-        "none": [s("[x64-image]", "mapped without a pool copy"), s("[dep-off] promoting guest")],
+        "none": [s("[x64-image]", "mapped without a pool copy"), s("[dep-off] promoting guest"), s("[wow-window]")],
         "reason": "The game writes into its own program image with an atomic instruction, and BCD's copy of the image could not take the "
                   "write. The line runs the program from its loaded image, without a copy.",
         "evidence": ["fernbus-image-atomic-store-2026-11-13 (Send Log T340YY, build 653)"],
@@ -12593,7 +12621,7 @@ RULES = [
         # waited for its 64th compile, never came. From build 660 the stop ends the process at the first host address it is asked for
         # while the loader shuts the process down (tools/patch-fex-ios-exit-runaway.py v2, tests/host/check-fex-exit-runaway.py).
         "all": [s("[jit-pool] tail FREE"), s("[iOS-bogusrip]", "band=host-heap"), s("[spin] ml677 THREAD", "SPINNING")],
-        "none": [s("[fexlock] UNPUB-COMPILE rip=0x7c")],
+        "none": [s("[fexlock] UNPUB-COMPILE rip=0x7c"), s("[steer]", "-> above ceiling 0x7c")],
         "reason": "A program of the game ended, and BCD then kept running its closed code in a loop, which filled the log and memory. "
                   "From build 660 BCD ends such a program at once. Update BCD.",
         "evidence": ["fm27-crashpad-exit-runaway-2026-11-11 (Send Log 06G98C, build 653)", "tests/host/check-fex-exit-runaway.py"],
@@ -12908,6 +12936,7 @@ RULES = [
         # ("[dep-off] DEP disabled for this process", "NoExec instruction in entry block", "[noexec-who] ... now: a view ... (VirtualAlloc)"). From build 652
         # a freed page is forgotten and a stale record is promoted again (tools/patch-fex-ios-dep-promote-stale.py, tests/host/check-fex-dep-promote-stale.py).
         "all": [s("[dep-off] DEP disabled for this process"), s("[iOS-noexec] status=NOEXEC"), s("[noexec-who]", "now: a view", "(VirtualAlloc)")],
+        "none": [s("+0..+15: ?? ??")],
         "reason": "A 32-bit program ran code from memory it had freed and allocated again, and the emulator refused it. From build 652 BCD handles "
                   "that case. Update BCD.",
         "evidence": ["nfs-underground-dep-off-stale-promotion-2026-11-10 (Send Log C86TQF, build 634)", "tests/host/check-fex-dep-promote-stale.py"],
@@ -13861,6 +13890,7 @@ RULES = [
         "all": [s("[perf-hint] r624 emulated stores keep faulting at 20000 a second")],
         "any": [s("[jit-pool] image", "(coreclr.dll)"), s("[x64-image]", "coreclr.dll", "mapped without a pool copy"),
                 s("[jit-pool] image", "(mono-2.0-bdwgc.dll)"), s("[jit-pool] image", "(mono.dll)"), s("[jit-pool] image", "(jvm.dll)")],
+        "none": [s("MonoHacks=1")],
         "reason": "The game played, but its .NET, Mono or Java runtime writes its code into memory that BCD handles one write at a time, tens of "
                   "thousands of times a second, which takes time from the game. The line makes that memory ordinary memory for this game "
                   "(build 652); it is new for these games, so auto-tune keeps it only if the game plays again without the slow writes.",
@@ -15456,6 +15486,98 @@ RULES = [
                   "669; not yet tried on a device).",
         "evidence": ["x-plane-12-vulkan-profile-2026-11-17 (the owner's own test, build 668, iPhone18,2)",
                      "x-plane-12-dxgi-luid-2026-11-16 (the same lines in build 667)", "tests/host/check-kk-opaque-fd.py"],
+    },
+    {
+        "id": "anon-store-self-modifying-stub",
+        "lines": [],
+        "fixedIn": 1002,
+        "priority": 31,
+        "outcomes": ["crashed"],
+        "all": [s("Atomfall_dx12.exe"),
+                s("[smc-gen] ml636", "**TAIL NEVER WRITTEN**"),
+                s("[guest-bytes] ml631", "RX and RW **DIFFER**"),
+                s("NtRaiseException Unhandled exception code c0000005")],
+        "none": [s("[anon-store]"),
+                 s("[madeira-env] game MADEIRA_ANON_STORE_FLUSH=1"),
+                 s("[madeira-env] ml1062 MADEIRA_ANON_STORE_FLUSH=1")],
+        "reason": "The game decrypted code over memory it had already run, and BCD completed the write without telling the emulator; "
+                  "build 1002 adds env.MADEIRA_ANON_STORE_FLUSH = 1 and the Atomfall preset.",
+        "evidence": ["atomfall-anon-smc-2026-12-02 (Send Log NCBQB0, build 721, bcd-games#87)", "tests/host/check-anon-store-flush.py"],
+    },
+    {
+        "id": "d3d12-view-format-incompatible",
+        "lines": [],
+        "fixedIn": 1002,
+        "priority": 12,
+        "all": [s("[madeira-d3d12] UAV reinterprets"),
+                s("not compatible with texture view pixelFormat")],
+        "none": [s("[madeira-d3d12] view-format-incompatible")],
+        "reason": "Direct3D 12 tried to create a texture view with a Metal format incompatible with the backing texture. Build 1002 skips "
+                  "incompatible format-group reinterpretations cleanly.",
+        "evidence": ["kcd2-d3d12-view-format-2026-12-04 (Send Logs 57V22R, YMMYN8, build 1000)",
+                     "tests/host/check-d3d12-view-format-compat.py"],
+    },
+    {
+        "id": "wine-battery-state-ios-crash",
+        "lines": [],
+        "fixedIn": 1002,
+        "priority": 4,
+        "outcomes": ["crashed", "exited-early"],
+        "all": [s("System.Windows.SystemParameters.get_PowerLineStatus"),
+                s("System.ComponentModel.Win32Exception")],
+        "reason": "A WPF/Mono program queried battery power status through Wine's macOS IOKit path, which crashed on iOS. Build 1002 returns "
+                  "STATUS_NOT_IMPLEMENTED safely.",
+        "evidence": ["spiderman-launcher-battery-crash-2026-12-07 (Send Log DQH5TE, build 712)",
+                     "tests/host/check-wine-battery-ios.py"],
+    },
+    {
+        "id": "re4-gamebar-optin",
+        "lines": ["env.MADEIRA_OPTIN_DLLS = windows.gaming.ui.gamebar"],
+        "noRetry": True,
+        "priority": 10,
+        "outcomes": ["crashed", "exited-early"],
+        "all": [s("RoGetActivationFactory", "Windows.Gaming.UI.GameBar"),
+                s("windows.gaming.ui.gamebar.dll", "status=c0000135")],
+        "none": [s("MADEIRA_OPTIN_DLLS: windows.gaming.ui.gamebar.dll")],
+        "reason": "Resident Evil 4 requested WinRT Windows.Gaming.UI.GameBar, which was missing; this line links BCD's optional GameBar stub DLL.",
+        "evidence": ["re4-gamebar-optin-2026-12-05 (Send Logs CDFP3H, GEK9FY, 317YBV, build 1000)"],
+    },
+    {
+        "id": "sonic-adventure-2-modloader-loading-diag",
+        "lines": ["env.MADEIRA_FILE_TRACE = 1", "env.MADEIRA_FILE_TRACE_LIMIT = 30000", "env.MADEIRA_X86_FAULT_DUMP = 1"],
+        "noRetry": True,
+        "priority": 18,
+        "outcomes": ["crashed", "exited-early"],
+        "all": [s("Load module Data_DLL.dll"), s("[wow-null32]"), s("sonic2app.exe+0x266656")],
+        "none": [s("[file-trace] madeira-bcd on:"), s("[x86-fault]")],
+        "reason": "Sonic Adventure 2 with Mod Loader hit a null-pointer read during loading after normal file telemetry capped. These "
+                  "diagnostic lines capture mod/asset file loads and the faulting function on the next run.",
+        "evidence": ["sa2-modloader-loading-crash-2026-12-04 (Send Logs NFVJTK, 9DF9QC, build 1000, bcd-games#90)"],
+    },
+    {
+        "id": "dotnet-desktop-runtime-missing",
+        "lines": [],
+        "noFix": True,
+        "priority": 6,
+        "outcomes": ["crashed", "exited-early"],
+        "all": [s("You must install .NET Desktop Runtime to run this application.", "Architecture: x64"),
+                s("NtTerminateProcess", "exit_code=0x80008083")],
+        "none": [s("Load module HedgeModManager.exe")],
+        "reason": "This application needs Microsoft's x64 .NET Desktop Runtime (.NET 6/8/10), not Wine Mono (which only runs .NET Framework). "
+                  "Install the matching x64 Windows Desktop Runtime into the Wine prefix.",
+        "evidence": ["dotnet-desktop-runtime-missing-2026-12-07 (based on 7QAAM4, build 721)"],
+    },
+    {
+        "id": "opensmash-fixed-64gb-alias-ios",
+        "lines": [],
+        "noFix": True,
+        "priority": 5,
+        "outcomes": ["crashed", "exited-early"],
+        "all": [s("cannot reserve the alias area at 0x6000000000"),
+                s("[map-block] #1 fixed view 0x6000000000 +0x1000000000 refused")],
+        "reason": "OpenSmash requested a fixed 64 GB memory alias at 0x6000000000, which iOS virtual memory mappings cannot satisfy (stale "
+                  "LastError 126 came from an earlier optional DLL check). No setting can grant that fixed 64 GB range on iOS.",
+        "evidence": ["opensmash-fixed-64gb-alias-2026-12-05 (Send Log K646A4, build 1000)"],
     },
 ] + SWAP_RULES
 

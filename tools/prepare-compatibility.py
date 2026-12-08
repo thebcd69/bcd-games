@@ -4,9 +4,10 @@
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 """Build a signed compatibility list from explicitly selected private Feedback files.
 
-Each input is a Feedback JSON envelope (text field), or the exact compatibility
-message text. --previous adds the reports from an existing signed list. Output
-goes to a new directory for the normal release workflow. This tool never publishes.
+Each report is a Feedback JSON envelope (text field) or a compatibility message.
+--previous carries the reports and documented games from an existing signed list.
+--documented-games replaces the public README entries with the supplied JSON array.
+Output goes to a new directory for the normal release workflow.
 """
 
 import argparse
@@ -72,6 +73,7 @@ def main():
     parser.add_argument("--revision", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True, help="New directory for compatibility.json and its signature")
     parser.add_argument("--previous", type=Path, help="Carry forward an already signed compatibility.json")
+    parser.add_argument("--documented-games", type=Path, help="JSON array of reviewed public README entries")
     parser.add_argument("report", type=Path, nargs="*")
     args = parser.parse_args()
 
@@ -80,6 +82,7 @@ def main():
     spec.loader.exec_module(signing)
     trusted = signing.app_public_key()
     previous = []
+    documented = None
     if args.previous:
         data = bounded(args.previous, MAX_BYTES)
         sig = signing.signature_from_file(bounded(args.previous.with_suffix(".json.sig"), 256))
@@ -89,15 +92,22 @@ def main():
         if prior["revision"] >= args.revision:
             parser.error("Use a revision newer than the previous list.")
         previous = prior["reports"]
+        documented = prior.get("documentedGames")
     try:
+        if args.documented_games:
+            documented = json.loads(bounded(args.documented_games, MAX_BYTES))
+            if not isinstance(documented, list):
+                raise ValueError("The documented games file must contain a JSON array.")
         selected = [selected_report(path) for path in args.report]
         by_id = {report["id"]: report for report in previous}
         for report in selected:
             if report["id"] in by_id and report != by_id[report["id"]]:
                 raise ValueError("Two different reports have the same ID.")
             by_id[report["id"]] = report
-        data = canonical_catalog({"schema": "bcd.compatibility.v1", "revision": args.revision,
-                                  "reports": list(by_id.values())})
+        catalog = {"schema": "bcd.compatibility.v1", "revision": args.revision, "reports": list(by_id.values())}
+        if documented is not None:
+            catalog["documentedGames"] = documented
+        data = canonical_catalog(catalog)
     except (KeyError, TypeError, ValueError) as error:
         parser.error(str(error))
 

@@ -57,6 +57,23 @@ import Foundation
         require(rows.count == 1 && rows[0].unlock == .unknown, "no state")
         require(BCDAchievementWire.imageURL("https://evil.example/image") == nil, "URL host")
         require(BCDAchievementWire.imageURL("https://cdn.cloudflare.steamstatic.com@evil.example/image") == nil, "URL credentials")
+        require(BCDAchievementWire.imageURL("d3c06f9e7f9c0ab24fc9bf793932ad245c5ec4e5.jpg", appID: 35140)?.absoluteString
+                == "https://shared.fastly.steamstatic.com/community_assets/images/apps/35140/d3c06f9e7f9c0ab24fc9bf793932ad245c5ec4e5.jpg", "bare achievement filename")
+        require(BCDAchievementWire.imageURL("deadbeef", appID: 35140)?.absoluteString
+                == "https://shared.fastly.steamstatic.com/community_assets/images/apps/35140/deadbeef.jpg", "extensionless filename gets .jpg")
+        require(BCDAchievementWire.imageURL("http://cdn.cloudflare.steamstatic.com/image.jpg")?.absoluteString
+                == "https://cdn.cloudflare.steamstatic.com/image.jpg", "http Steam CDN upgraded to https")
+        require(BCDAchievementWire.imageURL("../evil.jpg", appID: 35140) == nil, "traversal filename rejected")
+        require(BCDAchievementWire.imageURL("a/b.jpg", appID: 35140) == nil, "slash in bare filename rejected")
+        let bareSchema = try BCDAchievementWire.schema({
+            var e = ProtobufEncoder()
+            e.writeString(fieldNumber: 2, value: "Bare")
+            e.writeString(fieldNumber: 4, value: "color_icon.jpg")
+            e.writeUInt32(fieldNumber: 8, value: 7)
+            var s = ProtobufEncoder(); s.writeSubmessage(fieldNumber: 1, value: e.data); return s.data
+        }())
+        let bareRows = try BCDAchievementWire.rows(schema: bareSchema, user: nil, appID: 35140)
+        require(bareRows.first?.icon?.absoluteString == "https://shared.fastly.steamstatic.com/community_assets/images/apps/35140/color_icon.jpg", "bare icon falls back from empty grayIcon")
         do { _ = try BCDAchievementWire.schema(Data([10, 5, 1])); fatalError("truncation accepted") } catch {}
         var dupe = user; dupe.items.append(user.items[0])
         do { _ = try BCDAchievementWire.rows(schema: schema, user: dupe); fatalError("duplicate accepted") } catch {}

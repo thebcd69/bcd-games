@@ -325,7 +325,7 @@ check('auto-tune has paradox-launcher-installer-msi: the five msi DLLs, only for
 check('its fixture proves it', '"paradox-launcher-installer-msi"' in (root / 'tests/fixtures/autotune/paradox-launcher-wiutil-qzb4qb-2026-11-08.expect').read_text())
 check('RecommendationsPolicy lets a downloaded list name the new libraries and combase',
       '["msvcp_win", "bluetoothapis", "gameinput", "ntdsapi", "mfplay", "avicap32", "coremessaging", "combase"].contains($0)' in policy
-      and 'or msvcp_win, bluetoothapis, gameinput, ntdsapi, mfplay, avicap32, coremessaging, combase, or dxcompiler, mscms, or sapi")' in policy)
+      and 'or msvcp_win, bluetoothapis, gameinput, ntdsapi, mfplay, avicap32, coremessaging, combase, or dxcompiler, mscms, or sapi, or windows.gaming.ui.gamebar")' in policy)
 check('SAPI builds as an optional 64-bit DLL and may be named by a recommendation',
       'sapi' in names and '$0 == "sapi"' in policy)
 check('SAPI links in the registered Speech/Common path and skips the flat farm',

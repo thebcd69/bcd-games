@@ -175,6 +175,7 @@ night_gl += ["legacy-of-kain-soul-reaver-1-2-remastered", "unrailed-2-back-on-tr
 night_gl += ["quaver"]   # round 668 (K1 S9): v3, no OpenGL context without a backend (5AZNE6, VVV7PX); zink drew 1,790 frames (44QPTA)
 night_gl += ["fields-of-mistria", "old-school-runescape", "underkeep"]   # round 707: new rows, OpenGL games that stop without a context
 night_gl += ["turing-complete"]   # build 726: the FEX and Zink preset has its own rule-level build floor
+night_gl += ["morrowind", "car-parking-2", "wolfenstein-the-new-order", "vintage-story"]   # round 1002: OpenGL titles using Zink from build 632
 tc = next(r for r in lst["rules"] if r["id"] == "turing-complete")
 check("Turing Complete uses Zink from build 726 only", tc.get("minBuild") == 726 and "gl-backend = zink" in tc["config"])
 check("no other list rule turns OpenGL on, and none turns it on without minBuild 632 (KOF XIV's experiment: 652)",

@@ -98,6 +98,8 @@ struct BCDPreviewApp: App {
     var body: some Scene {
         WindowGroup {
             BCDPreviewSettingsSection.over(root, focus: focus)
+                .modifier(BCDSystemColorSchemeWatcher())
+                .background(BCDTVAccessoryBridge())
                 .environment(\.bcdEdgeBackAvailable, { true })
                 .modifier(BCDPreviewExtraKeysScreens(store: store))   // -BCDTab keybar[-held|-fn] (BCDPreviewExtraKeys.swift)
                 .onAppear {

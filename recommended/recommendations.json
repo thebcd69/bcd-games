@@ -3516,10 +3516,10 @@
     {
       "id": "fallout-new-vegas",
       "title": "Fallout: New Vegas",
-      "version": 4,
+      "version": 5,
       "match": {
-        "steamAppIDs": [22380],
-        "steamFolders": ["fallout new vegas"],
+        "steamAppIDs": [22380, 22490],
+        "steamFolders": ["fallout new vegas", "fallout new vegas enplczru"],
         "programs": [{"name": "falloutnv.exe", "steam": true}, {"name": "falloutnvlauncher.exe", "steam": true}]
       },
       "config": [
@@ -3558,7 +3558,8 @@
         "seen on a BCD device). The list matches the Steam copy; for any other copy the auto-tune rule fallout-nv-older-nvidia-card gives the",
         "same line after this crash, and the prefs sync finds the file by the program's name (FalloutNV.exe, FalloutNVLauncher.exe).",
         "Version 4 (round 626, agent A1 S7): env.MADEIRA_DOCK_INSTALL_SKIP = directx (build 626): the first start's DirectX setup fails here as in five other games (CY5HAV); BCD ships what it installs. Not tried on a device yet.",
-        "Ported on 2026-10-28 from the tested list of ft7t8drgwf-wq (willfaust/Madeira adec653, with willfaust/dxmt f25e556): the older NVIDIA card, gpu-card = nvidia-7900gs."
+        "Ported on 2026-10-28 from the tested list of ft7t8drgwf-wq (willfaust/Madeira adec653, with willfaust/dxmt f25e556): the older NVIDIA card, gpu-card = nvidia-7900gs.",
+        "Version 5 (round 1002, Send Log MDFGVP): also matches the regional PCR Steam release (AppID 22490, folder 'fallout new vegas enplczru')."
       ]
     },
     {
@@ -4035,7 +4036,7 @@
     {
       "id": "stardew-valley",
       "title": "Stardew Valley",
-      "version": 3,
+      "version": 4,
       "match": {
         "steamAppIDs": [413150],
         "steamFolders": ["stardew valley"],
@@ -4047,7 +4048,8 @@
         "env.MADEIRA_EC_HOOK_TRACE = 0",
         {"line": "env.MADEIRA_ANON_CAS_FLUSH = 1", "minBuild": 598},
         {"line": "gl-backend = zink", "minBuild": 632},
-        {"line": "env.WINEDLLOVERRIDES = galaxy64=", "minBuild": 715}
+        {"line": "env.WINEDLLOVERRIDES = galaxy64=", "minBuild": 715},
+        {"line": "env.MADEIRA_ALIAS_HONOR_PROT = 1", "minBuild": 632}
       ],
       "notes": [
         "Stardew Valley (Steam 413150, .NET 6 on CoreCLR: hostfxr, coreclr, clrjit; BCD Dock), build 592, iPad16,3 (Send Log 7FZXF2, 2026-10-23;",
@@ -4062,7 +4064,8 @@
         "Version 2 (build 632): the 1.6 DesktopGL build ends with the same MonoGame report (NoSuitableGraphicsDeviceException over a NullReferenceException at MonoGame.OpenGL.GL.GetString, Send Logs P417BE, QRHK94, WQM4P4, build 623) because opengl32 was the GL-absent stub; gl-backend = zink turns on BCD's OpenGL for it. Not tried on a device yet.",
         "Version 3 (round 714, agent G2 S11; Send Log 28ZPFC, build 712, and MDTVRT, E6HVJG, M4V559, Z1VARA): every Stardew log in which Galaxy64.dll loaded",
         "presents one frame and then the main thread sits in the GOG Galaxy SDK for minutes; the one log that played (BDPYYK, build 665) had Galaxy64.dll fail",
-        "to load. The line switches that DLL off for this game (GOG's online features need a Galaxy client, which is not here). Not tried on a device."
+        "to load. The line switches that DLL off for this game (GOG's online features need a Galaxy client, which is not here). Not tried on a device.",
+        "Version 4 (round 1002, Send Logs JYS6Q7/8MF6YA vs Y8HTQ1): CoreCLR write protection strips need MADEIRA_ALIAS_HONOR_PROT = 1 alongside MADEIRA_ANON_CAS_FLUSH = 1 to avoid the 5.1M/s coreclr spin."
       ]
     },
     {
@@ -11633,7 +11636,7 @@
     {
       "id": "resident-evil-4-2023",
       "title": "Resident Evil 4",
-      "version": 1,
+      "version": 2,
       "match": {
         "steamAppIDs": [2050650],
         "steamFolders": ["resident evil 4  biohazard re4"],
@@ -11645,14 +11648,16 @@
         "# BCD's recommended settings for Resident Evil 4.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "env.MADEIRA_KMT_ADAPTER = 1", "minBuild": 598}
+        {"line": "env.MADEIRA_KMT_ADAPTER = 1", "minBuild": 598},
+        {"line": "env.MADEIRA_OPTIN_DLLS = windows.gaming.ui.gamebar", "minBuild": 1002}
       ],
       "notes": [
         "Resident Evil 4 (2023, Steam 2050650, re4.exe, Direct3D 11), round 707 (agent M4 S10; Send Logs HH8RG9, build 630, iPhone18,2, and 25BYYE, build 686,",
         "iPhone19,7): the game asks Windows for its GPU by device name (D3DKMTOpenAdapterFromDeviceName), BCD answers 0xc000000d (the registry GPU is only",
         "opened with env.MADEIRA_KMT_ADAPTER = 1), and 8 s later the game calls through a NULL interface with eax = 0x8007007e (module not found); Capcom's",
         "CrashReport.exe starts. The line (build 598; GTA V Enhanced and X-Plane 12 carry it) lets the call succeed. No session of this game has played on BCD,",
-        "so nothing that works can change. Not tried on a device; the next wall is unknown."
+        "so nothing that works can change. Not tried on a device; the next wall is unknown.",
+        "Version 2 (round 1002; Send Logs CDFP3H, GEK9FY, 317YBV, build 1000): RoGetActivationFactory(Windows.Gaming.UI.GameBar) failed loading windows.gaming.ui.gamebar.dll (c0000135) before crashing; build 1002 adds the optional GameBar stub DLL."
       ]
     },
     {
@@ -12045,24 +12050,27 @@
     {
       "id": "garrys-mod",
       "title": "Garry's Mod",
-      "version": 1,
+      "version": 2,
       "match": {
         "steamFolders": ["garrysmod"],
         "programs": [
-          {"name": "gmod.exe"}
+          {"name": "gmod.exe"},
+          {"name": "gmod_win64.exe"}
         ]
       },
       "config": [
         "# BCD's recommended settings for Garry's Mod.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "env.DXMT_D9_VB_RANGE = 1", "minBuild": 710}
+        {"line": "env.DXMT_D9_VB_RANGE = 1", "minBuild": 710},
+        {"line": "env.MADEIRA_D3D9_X64 = dxmt", "minBuild": 598}
       ],
       "notes": [
         "Garry's Mod (build 710, Resident Evil 4's Direct3D 9 change; Send Log VNP5CT, build 686: 162.6 MB a frame of whole vertex buffer copies): every draw",
         "after a lock of a dynamic vertex buffer copied the whole buffer to the GPU. From build 710, env.DXMT_D9_VB_RANGE = 1 copies only the vertex bytes a",
         "draw that is not indexed reads (tools/patch-dxmt-d9-vb-range.py; the log says '[vb-range] madeira-bcd on'); indexed draws keep the whole copy, so the",
-        "gain depends on how the game draws. The owner's decision (2026-11-22): every game whose logs show this copy gets the line. Not tried on a device yet."
+        "gain depends on how the game draws. The owner's decision (2026-11-22): every game whose logs show this copy gets the line. Not tried on a device yet.",
+        "Version 2 (round 1002; Send Log KQ28GK, build 1000): 64-bit Garry's Mod (gmod_win64.exe) kept Wine's d3d9.dll because libegl.dll is in its folder (L69); setting MADEIRA_D3D9_X64 = dxmt gives it DXMT's 64-bit Direct3D 9."
       ]
     },
     {
@@ -12363,6 +12371,212 @@
         "Neon Abyss (Unity, DXMT; Send Logs 3VA435 and ZRTM40, build 712, iPad16,1; feedback 'the graphic is broken'; round 714, agent G2 S7): a clean",
         "40-minute run, but Unity prints that its post-processing passes have no vertex shader at the first scene. The lines put the game's own log, with",
         "Unity's graphics start-up block, into the next Send Log. Diagnostic."
+      ]
+    },
+    {
+      "id": "atomfall",
+      "title": "Atomfall",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [801800],
+        "steamFolders": ["atomfall"],
+        "programs": [
+          {"name": "atomfall_dx12.exe"},
+          {"name": "atomfall.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for Atomfall.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.SteamTenfoot = 1", "minBuild": 1002},
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 1002},
+        {"line": "env.MADEIRA_KUSER_KEEP_REGS = 1", "minBuild": 1002},
+        {"line": "env.MADEIRA_ANON_STORE_FLUSH = 1", "minBuild": 1002}
+      ],
+      "notes": [
+        "Atomfall (Steam 801800; Send Log NCBQB0, build 721, iPad19,1; bcd-games#87): launcher/Atomfall.exe skips IE WebBrowser controls and launches",
+        "bin/Atomfall_dx12.exe when SteamTenfoot = 1. MADEIRA_X64_IMAGE_NOCOPY = 1 keeps the 320 MB fixed-base exe out of the JIT pool, MADEIRA_KUSER_KEEP_REGS = 1",
+        "preserves KUSER-like pointer registers, and MADEIRA_ANON_STORE_FLUSH = 1 (build 1002) hands anonymous RWX self-decrypting stub writes to FEX (L13933-13965)."
+      ]
+    },
+    {
+      "id": "rimworld",
+      "title": "RimWorld",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [294100],
+        "steamFolders": ["rimworld"],
+        "programs": [
+          {"name": "rimworld.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for RimWorld.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.DOTNET_EnableWriteXorExecute = 0", "minBuild": 576}
+      ],
+      "notes": [
+        "RimWorld (Steam 294100; Send Log F3435E, build 1000, iPhone18,2): self-contained .NET 10 WaylithCLR hits W^X dual-mapping assert on m_pRegionToGenTableImmediate",
+        "(L10207) and spawns createdump.exe; DOTNET_EnableWriteXorExecute = 0 avoids double-mapped code pages."
+      ]
+    },
+    {
+      "id": "pentiment",
+      "title": "Pentiment",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [1205520],
+        "steamFolders": ["pentiment"],
+        "programs": [
+          {"name": "pentiment.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for Pentiment.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_OPTIN_DLLS = sapi", "minBuild": 724}
+      ],
+      "notes": [
+        "Pentiment (Steam 1205520; Send Logs HF13WQ, PZWY6A, build 1000, iPad17,3): SpeechSynthWrapper.dll fails loading Speech\\Common\\sapi.dll (c0000135) before",
+        "System.Speech.Synthesis crashes; linking BCD's optional sapi stub provides the speech API (L16419)."
+      ]
+    },
+    {
+      "id": "astlibra-revision",
+      "title": "ASTLIBRA Revision",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [1718570],
+        "steamFolders": ["astlibra"],
+        "programs": [
+          {"name": "astlibra.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for ASTLIBRA Revision.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_NLS_EXTRA = 1", "minBuild": 598}
+      ],
+      "notes": [
+        "ASTLIBRA Revision (Steam 1718570; Send Log 2FX9H1, build 1000, iPhone19,4): ASTLIBRA.exe repeatedly probes missing C:\\windows\\system32\\c_932.nls (25,564 hits,",
+        "L32800-32822); MADEIRA_NLS_EXTRA = 1 links the extra Shift-JIS code page table."
+      ]
+    },
+    {
+      "id": "morrowind",
+      "title": "The Elder Scrolls III: Morrowind",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [22320],
+        "steamFolders": ["morrowind"],
+        "programs": [
+          {"name": "morrowind.exe"},
+          {"name": "morrowind launcher.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for The Elder Scrolls III: Morrowind.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "gl-backend = zink", "minBuild": 632}
+      ],
+      "notes": [
+        "Morrowind (Steam 22320; Send Log 1HM1EK, build 1000, iPhone18,2): d3d8/wined3d failed getting a GL context without OpenGL enabled; gl-backend = zink provides",
+        "desktop OpenGL (L15779)."
+      ]
+    },
+    {
+      "id": "smite-2",
+      "title": "SMITE 2",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [2437170],
+        "steamFolders": ["smite 2"],
+        "programs": [
+          {"name": "hemingway.exe"},
+          {"name": "hemingway-win64-shipping.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for SMITE 2.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "d3d12-device9 = 1", "minBuild": 658}
+      ],
+      "notes": [
+        "SMITE 2 (Steam 2437170; Send Log 936N4M, build 1000): Hemingway-Win64-Shipping.exe rendered 46 s / 2,485 frames at 57.2 FPS (L42988) with d3d12-device9 = 1",
+        "and Windows Version set to Windows 11 in the game's settings."
+      ]
+    },
+    {
+      "id": "car-parking-2",
+      "title": "Car Parking Multiplayer 2",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [4252340],
+        "steamFolders": ["cpm2"],
+        "programs": [
+          {"name": "car parking 2.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for Car Parking Multiplayer 2.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "gl-backend = zink", "minBuild": 632}
+      ],
+      "notes": [
+        "Car Parking Multiplayer 2 (Steam 4252340; Send Log MBSTZ3, build 724): OpenGL/64 UnityPlayer.dll loaded the GL-absent opengl32 stub (L9058) and drew a",
+        "blank frame; gl-backend = zink provides desktop OpenGL."
+      ]
+    },
+    {
+      "id": "wolfenstein-the-new-order",
+      "title": "Wolfenstein: The New Order",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [201810],
+        "steamFolders": ["wolfenstein the new order"],
+        "programs": [
+          {"name": "wolfneworder_x64.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for Wolfenstein: The New Order.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "gl-backend = zink", "minBuild": 632}
+      ],
+      "notes": [
+        "Wolfenstein: The New Order (Steam 201810 / Epic; Feedback F1266P & Send Log 841W7G, build 1000, iPad13,8): ran 247 s / 13,664 frames at 55.3 FPS with",
+        "gl-backend = zink. Turn off ITTV / Virtual Texturing compression in the game's video settings if a solid blue screen appears (L4427)."
+      ]
+    },
+    {
+      "id": "vintage-story",
+      "title": "Vintage Story",
+      "version": 1,
+      "match": {
+        "programs": [
+          {"name": "vintagestory.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for Vintage Story.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "gl-backend = zink", "minBuild": 632},
+        {"line": "env.DOTNET_EnableWriteXorExecute = 0", "minBuild": 576},
+        {"line": "env.DOTNET_GCRegionRange = 400000000", "minBuild": 579}
+      ],
+      "notes": [
+        "Vintage Story (.NET 8 for <1.22, .NET 10 for 1.22+; Send Logs 7DMY0K, MAMC6V, build 721, iPad16,4): Wine Mono only runs .NET Framework, so install",
+        "Microsoft's x64 .NET Desktop Runtime (.NET 8/10) into the prefix (set DOTNET_ROOT=C:\\Program Files\\dotnet if not in registry). gl-backend = zink provides",
+        "OpenGL for OpenTK/GLFW (L10117), DOTNET_EnableWriteXorExecute = 0 avoids W^X dual-mapping assertions, and DOTNET_GCRegionRange = 400000000 bounds GC VA reserve."
       ]
     },
     {

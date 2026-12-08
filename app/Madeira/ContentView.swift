@@ -2118,6 +2118,7 @@ struct ContentView: View {
             } else {
                 unsetenv("DXMT_METALFX_SPATIAL_SWAPCHAIN")
             }
+            if let pfxLog = BCDPostFXLive.launch() { logStore.log(pfxLog) }
             // A library entry's "Report an NVIDIA GPU" (LibraryEntry.applyEnvironment):
             // DXGI's device id is the GeForce RTX 3060 win32u registers as the
             // display adapter (sysparams_ios.c), so every API names one GPU.

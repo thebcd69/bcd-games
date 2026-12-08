@@ -88,6 +88,8 @@ struct BCDAddGame: View {
     let close: () -> Void
     /// The game was added: its id in the store, once the store lists it.
     let added: (String) -> Void
+    /// Optional shortcut-picker mode (from Windows Desktop Options): picks any `.exe`/`.bat`/`.cmd` and creates a `.lnk` instead of a Library entry.
+    private let onPickProgram: ((_ windowsPath: String, _ name: String) throws -> Void)?
     private let backend: BCDAddGameBackend?
 
     /// The folder shown ("" is drive_c), what is in it, and why it could not be read.
@@ -103,9 +105,11 @@ struct BCDAddGame: View {
     @State private var waiting: String?
 
     init(folder: String = "", pick: String? = nil, backend: BCDAddGameBackend? = nil,
-         close: @escaping () -> Void, added: @escaping (String) -> Void) {
+         onPickProgram: ((_ windowsPath: String, _ name: String) throws -> Void)? = nil,
+         close: @escaping () -> Void, added: @escaping (String) -> Void = { _ in }) {
         self.close = close
         self.added = added
+        self.onPickProgram = onPickProgram
         let backend = backend ?? BCDAddGameSource.backend
         self.backend = backend
         _folder = State(initialValue: folder)
@@ -176,7 +180,8 @@ struct BCDAddGame: View {
                 .accessibilityLabel("Back")
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(picked == nil ? "Add a game" : "Add this game").font(BCDStyle.heading(22)).lineLimit(1)
+                Text(picked == nil ? (onPickProgram == nil ? "Add a game" : "Add shortcut")
+                     : (onPickProgram == nil ? "Add this game" : "Add shortcut")).font(BCDStyle.heading(22)).lineLimit(1)
                 Text(picked == nil ? BCDDrivePath.trail(folder) : "Check its name, then add it")
                     .font(BCDStyle.body(13)).foregroundStyle(BCDStyle.textSoft).lineLimit(1).truncationMode(.head)
             }
@@ -198,12 +203,18 @@ struct BCDAddGame: View {
 
     @ViewBuilder private var listing: some View {
         if folder.isEmpty {
-            Text("Copy a game's folder into BCD › wine › drive_c with the Files app, then choose its program here: the .exe, .bat or .cmd that starts the game.")
-                .font(BCDStyle.body(14)).foregroundStyle(BCDStyle.textSoft)
-                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4).padding(.bottom, 4)
-            row(id: "add.every", symbol: "square.stack.3d.down.right", title: busy ? "Adding…" : "Add every game in drive_c",
-                detail: everyGame ?? "Finds the games in drive_c and adds those your library lacks, each with its main program.",
-                enabled: !busy, run: addEveryGame)
+            if onPickProgram != nil {
+                Text("Choose an .exe, .bat or .cmd in drive_c to place as a shortcut on the Windows Desktop.")
+                    .font(BCDStyle.body(14)).foregroundStyle(BCDStyle.textSoft)
+                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4).padding(.bottom, 4)
+            } else {
+                Text("Copy a game's folder into BCD › wine › drive_c with the Files app, then choose its program here: the .exe, .bat or .cmd that starts the game.")
+                    .font(BCDStyle.body(14)).foregroundStyle(BCDStyle.textSoft)
+                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4).padding(.bottom, 4)
+                row(id: "add.every", symbol: "square.stack.3d.down.right", title: busy ? "Adding…" : "Add every game in drive_c",
+                    detail: everyGame ?? "Finds the games in drive_c and adds those your library lacks, each with its main program.",
+                    enabled: !busy, run: addEveryGame)
+            }
             BCDEyebrow(text: "drive_c").padding(.top, 10).padding(.leading, 4)
         }
         if let problem {
@@ -279,13 +290,17 @@ struct BCDAddGame: View {
                     .font(BCDStyle.body(14)).foregroundStyle(BCDGameColors.amber)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Its page opens next: there, Find on Steam or a cover picture gives it its art, and Options holds its settings.")
+            Text(onPickProgram == nil
+                 ? "Its page opens next: there, Find on Steam or a cover picture gives it its art, and Options holds its settings."
+                 : "Creates a Windows shortcut on the Desktop so you can launch this program from Explorer.")
                 .font(BCDStyle.body(13)).foregroundStyle(BCDStyle.textSoft).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
                 Button("Back", action: back)
                     .buttonStyle(BCDOutlineButtonStyle())
                     .bcdFocusable("add.cancel", cornerRadius: 25, action: back)
-                Button(action: add) { Label(waiting == nil ? "Add to library" : "Adding…", systemImage: "plus") }
+                Button(action: add) {
+                    Label(onPickProgram == nil ? (waiting == nil ? "Add to library" : "Adding…") : "Add to Desktop", systemImage: "plus")
+                }
                     .buttonStyle(BCDPrimaryButtonStyle())
                     .disabled(waiting != nil)
                     .bcdFocusable("add.confirm", cornerRadius: 27, action: add)
@@ -350,10 +365,21 @@ struct BCDAddGame: View {
     }
 
     private func add() {
-        guard let picked, let backend, waiting == nil else { return }
+        guard let picked, waiting == nil else { return }
         let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let chosen = title.isEmpty ? picked.info.title : title
+        if let onPickProgram {
+            do {
+                try onPickProgram(picked.info.windowsPath, chosen)
+                close()
+            } catch {
+                problem = error.localizedDescription
+            }
+            return
+        }
+        guard let backend else { return }
         do {
-            let id = try backend.add(picked.path, title: title.isEmpty ? picked.info.title : title)
+            let id = try backend.add(picked.path, title: chosen)
             waiting = id
             if store.games.contains(where: { $0.id == id }) { finish(id) }
         } catch {

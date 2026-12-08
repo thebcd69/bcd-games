@@ -26,8 +26,16 @@ import Observation
     var edition: Bool {
         didSet { defaults.set(edition, forKey: Self.key) }
     }
+    private var explicitDark: Bool? {
+        didSet {
+            if let explicitDark { defaults.set(explicitDark, forKey: Self.darkKey) }
+            else { defaults.removeObject(forKey: Self.darkKey) }
+        }
+    }
+    var systemDark: Bool
     var dark: Bool {
-        didSet { defaults.set(dark, forKey: Self.darkKey) }
+        get { explicitDark ?? systemDark }
+        set { explicitDark = newValue }
     }
     var railPosition: RailPosition {
         didSet { defaults.set(railPosition.rawValue, forKey: Self.positionKey) }
@@ -45,14 +53,24 @@ import Observation
         defaults.set(rgb?.hex, forKey: dark ? Self.darkRailKey : Self.lightRailKey)
     }
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, systemDark: Bool? = nil) {
         self.defaults = defaults
         edition = defaults.object(forKey: Self.key) == nil || defaults.bool(forKey: Self.key)
-        dark = defaults.bool(forKey: Self.darkKey)
+        explicitDark = defaults.object(forKey: Self.darkKey) != nil ? defaults.bool(forKey: Self.darkKey) : nil
+        self.systemDark = systemDark ?? Self.initialSystemDark(defaults: defaults)
         railPosition = defaults.string(forKey: Self.positionKey).flatMap(RailPosition.init(rawValue:)) ?? .right
         libraryLayout = defaults.string(forKey: Self.libraryKey).flatMap(LibraryLayout.init(rawValue:)) ?? .list
         lightRail = defaults.string(forKey: Self.lightRailKey).flatMap(BCDThemeRGB.init(hex:))
         darkRail = defaults.string(forKey: Self.darkRailKey).flatMap(BCDThemeRGB.init(hex:))
+    }
+
+    private static func initialSystemDark(defaults: UserDefaults) -> Bool {
+#if canImport(UIKit)
+        if defaults === UserDefaults.standard {
+            return UITraitCollection.current.userInterfaceStyle == .dark
+        }
+#endif
+        return false
     }
 }
 
@@ -228,6 +246,16 @@ struct BCDThemeTint: ViewModifier {
     func body(content: Content) -> some View {
         let store = BCDThemeStore.shared
         content.tint(store.current.id == BCDThemeProfile.original.id ? nil : store.color("accentSoft"))
+    }
+}
+
+/// Keeps Arcade Dark/Light synchronized with iOS system appearance until the player explicitly selects a scheme in Settings.
+struct BCDSystemColorSchemeWatcher: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    func body(content: Content) -> some View {
+        content.onChange(of: colorScheme, initial: true) { _, scheme in
+            BCDInterfaceDesign.shared.systemDark = (scheme == .dark)
+        }
     }
 }
 #endif

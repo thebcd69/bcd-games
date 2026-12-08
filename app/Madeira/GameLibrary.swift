@@ -134,8 +134,10 @@ enum GameLibrary {
                     // The first directory below drive_c (or below Program Files) names the title.
                     walk(entry, depth: depth + 1, title: title ?? titleFor(entry))
                 } else if entry.pathExtension.lowercased() == "exe" {
-                    if noiseNames.contains(entry.lastPathComponent.lowercased()) { continue }
-                    if isGOGInstallerName(entry.lastPathComponent.lowercased()) { continue }
+                    let lowerName = entry.lastPathComponent.lowercased()
+                    if noiseNames.contains(lowerName) { continue }
+                    if isGOGInstallerName(lowerName) { continue }
+                    if ExternalGameScan.skipAnywhere.contains(where: { lowerName.contains($0) }) { continue }
                     guard let windows = windowsPath(for: entry, root: root) else { continue }
                     found.append(GuestExecutable(
                         windowsPath: windows,

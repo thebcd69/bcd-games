@@ -170,6 +170,7 @@ struct BCDStoreCatalogView: View {
         let install = game.state == .notInstalled
         let reports = compatibility.communityReports(game)
         let verdict = BCDCompatibilityCatalog.verdictText(Set(reports.map(\.verdict)))
+        let documented = compatibility.documentedGame(game)
         let local = compatibility.localReport(game)
         return VStack(alignment: .leading, spacing: 8) {
             Button {
@@ -181,13 +182,18 @@ struct BCDStoreCatalogView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(game.title).font(BCDStyle.heading(16)).foregroundStyle(BCDEdition.ink)
                         BCDArcadeGameStatus(game: game)
-                        if let local {
-                            Text("Your result · " + local.verdict.title)
-                                .font(.footnote).foregroundStyle(BCDStyle.textSoft)
-                        } else {
-                            Text(verdict.map { "Community · " + $0 } ?? "No reviewed tests")
-                                .font(.footnote).foregroundStyle(BCDStyle.textSoft)
+                        Group {
+                            if let local {
+                                Text("Your result · " + local.verdict.title)
+                            } else if let verdict {
+                                Text("Community · " + verdict)
+                            } else if documented != nil {
+                                BCDDocumentedResultText()
+                            } else {
+                                Text("No reviewed tests")
+                            }
                         }
+                        .font(.footnote).foregroundStyle(BCDStyle.textSoft)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)

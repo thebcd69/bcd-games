@@ -1,0 +1,142 @@
+From: BCD <190844990+thebcd69@users.noreply.github.com>
+Subject: [PATCH] wsi/metal: opt-in native Metal Post-FX in KosmicKrisp present
+ (MADEIRA_POSTFX)
+
+---
+ src/vulkan/wsi/wsi_common_metal_vti.m | 80 +++++++++++++++++++++++++--
+ 1 file changed, 74 insertions(+), 6 deletions(-)
+
+diff --git a/src/vulkan/wsi/wsi_common_metal_vti.m b/src/vulkan/wsi/wsi_common_metal_vti.m
+index 98ac317..f106b4f 100644
+--- a/src/vulkan/wsi/wsi_common_metal_vti.m
++++ b/src/vulkan/wsi/wsi_common_metal_vti.m
+@@ -966,6 +966,57 @@ static void kk_vti_made(unsigned n) {
+    if (n && push) push(n);
+ }
+ 
++/* madeira-bcd: opt-in native Metal Post-FX (MADEIRA_POSTFX=1). Looked up once in the app's process via dlsym
++ * (same contract as bcd_frame_made_push_n); inert unless MADEIRA_POSTFX=1. */
++static _Atomic int g_kk_postfx_want = -1;
++static id<MTLTexture> g_kk_postfx_tmp;   /* worker-only scratch texture when LSFG or VTI converts before Post-FX */
++
++static bool kk_postfx_wanted(void) {
++   int w = atomic_load_explicit(&g_kk_postfx_want, memory_order_relaxed);
++   if (w < 0) {
++      const char *e = getenv("MADEIRA_POSTFX");
++      w = (e && e[0] == '1' && !e[1]) ? 1 : 0;
++      atomic_store_explicit(&g_kk_postfx_want, w, memory_order_relaxed);
++   }
++   return w != 0;
++}
++
++static int kk_postfx_active(void) {
++   static int (*fn)(void);
++   static dispatch_once_t once;
++   if (!kk_postfx_wanted()) return 0;
++   dispatch_once(&once, ^{ fn = (int (*)(void))dlsym(RTLD_DEFAULT, "bcd_postfx_is_active"); });
++   return fn ? fn() : 0;
++}
++
++static int kk_postfx_encode(id<MTLCommandBuffer> cb, id<MTLTexture> src, id<MTLTexture> dst) {
++   static int (*fn)(void *, void *, void *, int);
++   static dispatch_once_t once;
++   if (!kk_postfx_active()) return 0;
++   dispatch_once(&once, ^{ fn = (int (*)(void *, void *, void *, int))dlsym(RTLD_DEFAULT, "bcd_postfx_encode"); });
++   return fn ? fn((void *)cb, (void *)src, (void *)dst, 0) : 0;
++}
++
++static id<MTLTexture> kk_postfx_tmp(id<MTLDevice> dev, id<MTLTexture> like) {
++   if (!dev || !like || !like.width || !like.height) return nil;
++   if (g_kk_postfx_tmp
++       && g_kk_postfx_tmp.device == dev
++       && g_kk_postfx_tmp.width == like.width
++       && g_kk_postfx_tmp.height == like.height
++       && g_kk_postfx_tmp.pixelFormat == like.pixelFormat)
++      return g_kk_postfx_tmp;
++   [g_kk_postfx_tmp release];
++   g_kk_postfx_tmp = nil;
++   MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:like.pixelFormat
++                                                                                width:like.width
++                                                                               height:like.height
++                                                                            mipmapped:NO];
++   d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
++   d.storageMode = MTLStorageModePrivate;
++   g_kk_postfx_tmp = [dev newTextureWithDescriptor:d];
++   return g_kk_postfx_tmp;
++}
++
+ /* ---- the hand-over: frames reach the worker once their picture is on the GPU, in the order of their presents ----
+  * A frame with a copy into a source buffer is ready when that copy completed (its completion handler); one without
+  * (no session yet, or the menu's switch is off) is ready at once, as its present waits for the device's queue on the
+@@ -1068,7 +1119,13 @@ static void kk_vti_job(id<MTLCommandQueue> queue, KKVTIStandIn *st, id<MTLShared
+             g = [queue commandBuffer];
+             if (!g) break;
+             if (lsfg) {
+-               wsi_metal_lsfg_show(g, lsfg_out[i], d.texture);
++               id<MTLTexture> pfx_t = kk_postfx_active() ? kk_postfx_tmp(queue.device, d.texture) : nil;
++               if (pfx_t) {
++                  wsi_metal_lsfg_show(g, lsfg_out[i], pfx_t);
++                  if (!kk_postfx_encode(g, pfx_t, d.texture)) kk_vti_copy(g, pfx_t, d.texture);
++               } else {
++                  wsi_metal_lsfg_show(g, lsfg_out[i], d.texture);
++               }
+                if (kk_vti_selftest()) {
+                   [g commit];
+                   [g waitUntilCompleted];
+@@ -1076,7 +1133,13 @@ static void kk_vti_job(id<MTLCommandQueue> queue, KKVTIStandIn *st, id<MTLShared
+                   g = [queue commandBuffer];
+                }
+             } else {
+-               kk_vti_encode_out(g, s, i, d.texture);
++               id<MTLTexture> pfx_t = kk_postfx_active() ? kk_postfx_tmp(queue.device, d.texture) : nil;
++               if (pfx_t) {
++                  kk_vti_encode_out(g, s, i, pfx_t);
++                  if (!kk_postfx_encode(g, pfx_t, d.texture)) kk_vti_copy(g, pfx_t, d.texture);
++               } else {
++                  kk_vti_encode_out(g, s, i, d.texture);
++               }
+                if (kk_vti_selftest()) {   /* read back before it is presented */
+                   [g commit];
+                   [g waitUntilCompleted];
+@@ -1098,7 +1161,7 @@ static void kk_vti_job(id<MTLCommandQueue> queue, KKVTIStandIn *st, id<MTLShared
+          g = d ? [queue commandBuffer] : nil;
+          if (g) {
+             if (wait_value) [g encodeWaitForEvent:event value:wait_value];   /* reads of the stand-in after the game's copy into it */
+-            kk_vti_copy(g, st->_texture, d.texture);
++            if (!kk_postfx_encode(g, st->_texture, d.texture)) kk_vti_copy(g, st->_texture, d.texture);
+             if (handler) {
+                [d addPresentedHandler:^(id<MTLDrawable> shown_drawable) { (void)shown_drawable; handler(info, present_id); }];
+                handler = NULL;
+@@ -1128,7 +1191,7 @@ static void kk_vti_job(id<MTLCommandQueue> queue, KKVTIStandIn *st, id<MTLShared
+          atomic_fetch_add_explicit(&g_kk_vti.frames, 1, memory_order_relaxed);
+          atomic_fetch_add_explicit(&g_kk_vti.generated, (unsigned long long)shown, memory_order_relaxed);
+          kk_vti_made((unsigned)shown);   /* VideoToolbox's pictures or Lossless Scaling's frames, for the HUD's "+N" */
+-         if (!lsfg) kk_vti_report(mach_absolute_time(), shown);   /* Lossless Scaling's passes report on their own */
++         if (!lsfg && kk_vti_want()) kk_vti_report(mach_absolute_time(), shown);   /* Lossless Scaling's passes report on their own */
+          [reads release];
+       }
+       [st release];
+@@ -1161,7 +1224,7 @@ static int kk_vti_gpu(id<MTLDevice> dev, id<MTLCommandQueue> *queue, id<MTLComma
+ bool
+ wsi_metal_vti_wanted(void)
+ {
+-   return kk_vti_want() != 0 || wsi_metal_lsfg_wanted();
++   return kk_vti_want() != 0 || wsi_metal_lsfg_wanted() || kk_postfx_wanted();
+ }
+ 
+ void
+@@ -1311,5 +1374,10 @@ void madeira_kk_vti_session_ended(void) {
+       atomic_store_explicit(&g_kk_vti.live, -1, memory_order_relaxed);
+    }
+    atomic_store_explicit(&g_kk_vti.want, -1, memory_order_relaxed);   /* the next session reads its own MADEIRA_VT_INTERP */
+-   dispatch_async(kk_vti_worker(), ^{ wsi_metal_lsfg_session_ended(); });   /* after the frames still with the worker */
++   atomic_store_explicit(&g_kk_postfx_want, -1, memory_order_relaxed);
++   dispatch_async(kk_vti_worker(), ^{
++      wsi_metal_lsfg_session_ended();   /* after the frames still with the worker */
++      [g_kk_postfx_tmp release];
++      g_kk_postfx_tmp = nil;
++   });
+ }
+-- 
+2.54.0 (Apple Git-157)
+

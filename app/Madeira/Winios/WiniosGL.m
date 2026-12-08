@@ -384,18 +384,22 @@ static BOOL present_slot(MadeiraGLPresenter *p, GLSlot *s, void *hwnd) {
     id<CAMetalDrawable> drawable = [layer nextDrawable];
     if (!drawable) return NO;
 
-    MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
-    rp.colorAttachments[0].texture = drawable.texture;
-    rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
-    rp.colorAttachments[0].storeAction = MTLStoreActionStore;
-
     id<MTLCommandBuffer> cb = [p->queue commandBuffer];
-    id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rp];
-    [enc setRenderPipelineState:p->pipeline];
-    [enc setFragmentTexture:s->mtl_tex atIndex:0];
-    [enc setFragmentSamplerState:p->sampler atIndex:0];
-    [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
-    [enc endEncoding];
+    extern int bcd_postfx_is_active(void);
+    extern int bcd_postfx_encode(void *cb_ptr, void *src_ptr, void *dst_ptr, int flip_y);
+    if (!(bcd_postfx_is_active() && bcd_postfx_encode((__bridge void *)cb, (__bridge void *)s->mtl_tex, (__bridge void *)drawable.texture, 1))) {
+        MTLRenderPassDescriptor *rp = [MTLRenderPassDescriptor renderPassDescriptor];
+        rp.colorAttachments[0].texture = drawable.texture;
+        rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+        rp.colorAttachments[0].storeAction = MTLStoreActionStore;
+
+        id<MTLRenderCommandEncoder> enc = [cb renderCommandEncoderWithDescriptor:rp];
+        [enc setRenderPipelineState:p->pipeline];
+        [enc setFragmentTexture:s->mtl_tex atIndex:0];
+        [enc setFragmentSamplerState:p->sampler atIndex:0];
+        [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+        [enc endEncoding];
+    }
     // The session's FPS limit (madeira_set_vsync_locked, DXMT's vsync mode), applied
     // the way DXMT applies it: the drawable is held for the frame time, and the
     // layer's drawable pool then holds the game to the cap.

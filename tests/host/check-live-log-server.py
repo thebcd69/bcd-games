@@ -46,6 +46,7 @@ struct LogStore {
         let access = BCDLiveLogAccess(defaults: defaults)
         access.restore()
         precondition(!access.state.isOn, "Live log access must default to off")
+        precondition(!access.preferences.keepKeyAcrossRestarts, "Persistent live log key must default to off")
         precondition(access.preferences.port == 8766)
         precondition(access.preferences.historyMB == 1 && access.preferences.historyBytes == 1_000_000)
         access.setPort(9876)
@@ -53,6 +54,11 @@ struct LogStore {
         access.setPort(0)
         access.setHistoryMB(6)
         precondition(access.preferences.port == 9876 && access.preferences.historyMB == 5)
+        access.setKeepKey(true)
+        precondition(access.preferences.keepKeyAcrossRestarts)
+        access.resetKey()
+        access.setKeepKey(false)
+        precondition(!access.preferences.keepKeyAcrossRestarts)
         access.setEnabled(true)
         precondition(access.state.isOn)
     }
@@ -196,6 +202,8 @@ class LiveLogServerTest(unittest.TestCase):
                     self.assert_rejected(endpoint, 403, target="/api/log?k=" + key + "&extra=value")
                     self.assert_rejected(endpoint, 403, target="/api/log?extra=value")
                     self.assert_rejected(endpoint, 404, target="/another-file?k=" + key)
+                    self.assert_rejected(endpoint, 404, target="/api/logged?k=" + key)
+                    self.assert_rejected(endpoint, 404, target="/api/logs")
                     self.assert_rejected(endpoint, 403, host="bad.example")
                     self.assert_rejected(endpoint, 403, host="unrelated.local")
 

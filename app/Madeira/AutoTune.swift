@@ -84,20 +84,66 @@ enum AutoTune {
     static var markerURL: URL? { GameProfile.directory?.appendingPathComponent("autotune-session.json") }
     static var overrideURL: URL? { MadeiraConfig.documents?.appendingPathComponent("autotune-rules.json") }
 
+    private struct CachedState {
+        var exists: Bool
+        var sec: Int
+        var nsec: Int
+        var size: off_t
+        var state: AutoTuneState
+    }
+    private static let stateLock = NSLock()
+    private static var stateCache: [String: CachedState] = [:]
+
+    private static func fileStamp(_ path: String) -> (exists: Bool, sec: Int, nsec: Int, size: off_t) {
+        var st = stat()
+        guard stat(path, &st) == 0 else { return (false, 0, 0, 0) }
+        return (true, Int(st.st_mtimespec.tv_sec), Int(st.st_mtimespec.tv_nsec), st.st_size)
+    }
+
     static func state(_ windowsPath: String) -> AutoTuneState {
-        guard let u = stateURL(windowsPath), let d = try? Data(contentsOf: u),
-              let s = try? JSONDecoder().decode(AutoTuneState.self, from: d) else { return AutoTuneState() }
-        return s
+        guard let u = stateURL(windowsPath) else { return AutoTuneState() }
+        let path = u.path
+        let stamp = fileStamp(path)
+        stateLock.lock()
+        if let cached = stateCache[path],
+           cached.exists == stamp.exists, cached.sec == stamp.sec, cached.nsec == stamp.nsec, cached.size == stamp.size {
+            stateLock.unlock()
+            return cached.state
+        }
+        stateLock.unlock()
+        let loaded: AutoTuneState
+        if stamp.exists, let d = try? Data(contentsOf: u),
+           let s = try? JSONDecoder().decode(AutoTuneState.self, from: d) {
+            loaded = s
+        } else {
+            loaded = AutoTuneState()
+        }
+        let after = fileStamp(path)
+        stateLock.lock()
+        stateCache[path] = CachedState(exists: after.exists, sec: after.sec, nsec: after.nsec, size: after.size, state: loaded)
+        stateLock.unlock()
+        return loaded
     }
     static func save(_ state: AutoTuneState, _ windowsPath: String) {
         guard let u = stateURL(windowsPath) else { return }
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
-        if let d = try? enc.encode(state) { try? d.write(to: u, options: .atomic) }
+        if let d = try? enc.encode(state) {
+            try? d.write(to: u, options: .atomic)
+            let stamp = fileStamp(u.path)
+            stateLock.lock()
+            stateCache[u.path] = CachedState(exists: stamp.exists, sec: stamp.sec, nsec: stamp.nsec, size: stamp.size, state: state)
+            stateLock.unlock()
+        }
     }
     /// "Undo all": the lines and the history go.
     static func reset(_ windowsPath: String) {
-        if let u = stateURL(windowsPath) { try? FileManager.default.removeItem(at: u) }
+        if let u = stateURL(windowsPath) {
+            try? FileManager.default.removeItem(at: u)
+            stateLock.lock()
+            stateCache[u.path] = CachedState(exists: false, sec: 0, nsec: 0, size: 0, state: AutoTuneState())
+            stateLock.unlock()
+        }
     }
 
     /// Round 670 (owner 2026-11-18, I1): Try it next start (the result, or the game's page): the suggestion is the next start's candidate. "Ask before trying a

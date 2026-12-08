@@ -33,7 +33,17 @@ struct BCDGame {}   // Only the file backend runs in this test.
         let zip = temp.appendingPathComponent("archives/good.zip")
         let scratch = temp.appendingPathComponent("imports")
         let draft = try BCDModImport.read(zip, scratch: scratch)
-        try check("real ZIP decompressed and checked", draft.isFolder && draft.files.count == 1 && draft.files[0].bytes == Data("hello".utf8))
+        try check("real ZIP decompressed and checked", draft.isFolder && draft.allFilePaths == ["data/example.txt"] && draft.totalBytes == 5)
+        let largeZip = temp.appendingPathComponent("archives/over-32mib.zip")
+        let largeDraft = try BCDModImport.read(largeZip, scratch: scratch)
+        try check("over-32 MiB texture ZIP streams cleanly", largeDraft.isFolder && largeDraft.allFilePaths == ["textures/hd_4k.bin"] && largeDraft.totalBytes == UInt64(40 << 20))
+        try packages.install(largeDraft, parent: "Data", name: "LargeTex")
+        let installedTex = base.appendingPathComponent("LargeTex/textures/hd_4k.bin")
+        try check("40 MiB mod installed via disk staging", (try FileManager.default.attributesOfItem(atPath: installedTex.path)[.size] as? UInt64) == UInt64(40 << 20))
+        if let largeID = try packages.list().first(where: { $0.name == "LargeTex" })?.id {
+            try packages.remove(largeID)
+        }
+        try check("40 MiB mod removed cleanly", !fm.fileExists(atPath: base.appendingPathComponent("LargeTex").path))
         for fixture in ["unsafe-path", "special-file", "duplicate", "bad-crc", "over-limit", "fomod"] {
             try rejects("rejects \(fixture)") {
                 _ = try BCDModImport.read(temp.appendingPathComponent("archives/\(fixture).zip"), scratch: scratch)

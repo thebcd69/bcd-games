@@ -63,6 +63,8 @@ import Foundation
         }.value
     }
 
+    func discard(_ draft: BCDModDraft) { BCDModImport.cleanup(draft) }
+
     func install(_ game: BCDGame, draft: BCDModDraft, parent: String, name: String) throws {
         try idleFiles(game).install(draft, parent: parent, name: name)
     }

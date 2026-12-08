@@ -64,7 +64,9 @@ check("it touches the Metal WSI, its two build files and KosmicKrisp's queue onl
       sorted(files) == ["src/kosmickrisp/vulkan/kk_queue.c", "src/vulkan/meson.build", "src/vulkan/wsi/meson.build",
                         "src/vulkan/wsi/wsi_common_metal.c", "src/vulkan/wsi/wsi_common_metal_lsfg.h", "src/vulkan/wsi/wsi_common_metal_lsfg.m",
                         "src/vulkan/wsi/wsi_common_metal_vti.h", "src/vulkan/wsi/wsi_common_metal_vti.m"], files)
-check("the last patch of the series", sorted(p.name for p in series.glob("*.patch"))[-1] == patch_path.name)
+names = sorted(p.name for p in series.glob("*.patch"))
+check("the last patch of the series (only 0037 Post-FX may follow)",
+      names[-1] == patch_path.name or names[-2:] == [patch_path.name, "0037-wsi-metal-postfx.patch"], names[-2:])
 
 
 def new_file(name):
@@ -312,7 +314,7 @@ int main(void) {
 
 # 5. wiring
 kk = (R / "tests/host/check-kosmickrisp.py").read_text()
-check("the series check knows 0036", "0036-wsi-metal-apple-frame-interpolation-MADEIRA_VT_INTERP.patch" in kk and "range(1, 37)" in kk)
+check("the series check knows 0036", "0036-wsi-metal-apple-frame-interpolation-MADEIRA_VT_INTERP.patch" in kk and ("range(1, 37)" in kk or "range(1, 38)" in kk))
 readme = (series / "README.md").read_text()
 check("the series' README says what 0036 is, stand-ins included", "0036-wsi-metal-apple-frame-interpolation-MADEIRA_VT_INTERP.patch" in readme
       and "stand-in" in readme)

@@ -161,7 +161,11 @@ struct BCDModPackages {
             var recorded = false
             defer { if !recorded { try? FileManager.default.removeItem(at: folder) } }
             let payload = folder.appendingPathComponent(Self.payload, isDirectory: draft.isFolder)
-            if draft.isFolder {
+            if let stagedRoot = draft.stagedRoot {
+                let stagedPayload = stagedRoot.appendingPathComponent(Self.payload, isDirectory: draft.isFolder)
+                try FileManager.default.moveItem(at: stagedPayload, to: payload)
+                try? FileManager.default.removeItem(at: stagedRoot)
+            } else if draft.isFolder {
                 try FileManager.default.createDirectory(at: payload, withIntermediateDirectories: false)
                 for path in draft.directories {
                     _ = try Self.components(path)

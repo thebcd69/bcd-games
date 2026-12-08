@@ -1294,9 +1294,9 @@ final class SteamOwnedLibrary: ObservableObject {
             body: BCDAchievementWire.userRequest(steamID: account, appID: appID), timeout: 20)
         guard Self.enabled, signedIn, !inSession, session.steamID == account, achievementRevision == revision else { throw SteamError.disconnected }
         try Task.checkCancellation()
-        guard userReply.eresult == 1 else { return try BCDAchievementWire.rows(schema: schema, user: nil) }
+        guard userReply.eresult == 1 else { return try BCDAchievementWire.rows(schema: schema, user: nil, appID: appID) }
         let user = try BCDAchievementWire.user(userReply.body)
-        return try BCDAchievementWire.rows(schema: schema, user: user)
+        return try BCDAchievementWire.rows(schema: schema, user: user, appID: appID)
     }
 
     // MARK: Steam Workshop (BCDSteamWorkshop/)

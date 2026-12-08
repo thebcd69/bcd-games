@@ -2,6 +2,7 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
+import CryptoKit
 import SwiftUI
 import UIKit
 import ImageIO
@@ -58,9 +59,24 @@ private enum BCDAchievementImage {
               c.user == nil, c.password == nil, c.port == nil, let h = c.host?.lowercased() else { return false }
         return ["cdn.cloudflare.steamstatic.com", "shared.cloudflare.steamstatic.com", "shared.akamai.steamstatic.com",
                 "cdn.akamai.steamstatic.com", "cdn.fastly.steamstatic.com", "shared.fastly.steamstatic.com",
-                "steamcdn-a.akamaihd.net", "steamcommunity-a.akamaihd.net"].contains(h)
+                "steamcdn-a.akamaihd.net", "steamcommunity-a.akamaihd.net", "media.steampowered.com"].contains(h)
     }
-    static func load(_ url: URL) async -> UIImage? {
+    private static var cacheDirectory: URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("BCD/AchievementIcons", isDirectory: true)
+    }
+    private static func cacheFile(for url: URL) -> URL? {
+        guard let dir = cacheDirectory else { return nil }
+        let digest = SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
+        return dir.appendingPathComponent(digest + ".png")
+    }
+    private static func fallbackURL(for url: URL) -> URL? {
+        guard url.host?.lowercased() == "shared.fastly.steamstatic.com",
+              url.path.hasPrefix("/community_assets/images/apps/") else { return nil }
+        let tail = url.path.dropFirst("/community_assets/images/apps/".count)
+        return URL(string: "https://cdn.fastly.steamstatic.com/steamcommunity/public/images/apps/\(tail)")
+    }
+    private static func fetch(_ url: URL) async -> UIImage? {
         guard allowed(url) else { return nil }
         let config = URLSessionConfiguration.ephemeral
         config.httpShouldSetCookies = false
@@ -91,6 +107,26 @@ private enum BCDAchievementImage {
                   ] as CFDictionary) else { return nil }
             return UIImage(cgImage: image)
         } catch { return nil }
+    }
+    static func load(_ url: URL) async -> UIImage? {
+        if let file = cacheFile(for: url),
+           let data = try? Data(contentsOf: file),
+           let cached = UIImage(data: data) {
+            return cached
+        }
+        let fetched: UIImage?
+        if let primary = await fetch(url) {
+            fetched = primary
+        } else if let fallback = fallbackURL(for: url) {
+            fetched = await fetch(fallback)
+        } else {
+            fetched = nil
+        }
+        if let fetched, let file = cacheFile(for: url), let png = fetched.pngData() {
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? png.write(to: file, options: .atomic)
+        }
+        return fetched
     }
 }
 private struct BCDAchievementIcon: View {

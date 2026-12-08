@@ -34,6 +34,23 @@ import Foundation
         let catalog = BCDCompatibilityCatalog(schema: BCDCompatibilityCatalog.format, revision: 1, reports: [test])
         let signedShape = try BCDCompatibilityCatalog.parse(JSONEncoder().encode(catalog))
         require(signedShape == catalog, "separate compatibility catalogue")
+        require(signedShape.documentedGames == nil, "existing signed lists still decode")
+        let listing = BCDDocumentedCompatibility(title: "No, I'm not a Human", aliases: ["No I’m not a Human"],
+                                                note: "iPad Air M2")
+        let documented = BCDCompatibilityCatalog(schema: catalog.schema, revision: 2, reports: [test],
+                                                documentedGames: [listing])
+        let documentedBytes = try JSONEncoder().encode(documented)
+        let migrated = try BCDCompatibilityCatalog.parse(documentedBytes)
+        require(migrated.reports == [test] && migrated.documentedGames == [listing],
+                "README entries round trip alongside device reports")
+        require(listing.titleKeys == ["noimnotahuman"], "registered game names ignore punctuation and case")
+        require(!listing.titleKeys.contains(BCDDocumentedCompatibility.titleKey("No I’m not a Human 2")),
+                "a different edition is not a partial title match")
+        let duplicateGame = BCDCompatibilityCatalog(schema: catalog.schema, revision: 2, reports: [],
+            documentedGames: [listing, .init(title: "No I'm Not A Human")])
+        let duplicateGameBytes = try JSONEncoder().encode(duplicateGame)
+        require((try? BCDCompatibilityCatalog.parse(duplicateGameBytes)) == nil, "ambiguous README matches rejected")
+        require(!BCDDocumentedCompatibility(title: "\nA game").isValid, "malformed README text rejected")
         let duplicate = BCDCompatibilityCatalog(schema: catalog.schema, revision: 2, reports: [test, test])
         let duplicateBytes = try JSONEncoder().encode(duplicate)
         require((try? BCDCompatibilityCatalog.parse(duplicateBytes)) == nil, "duplicate report IDs rejected")

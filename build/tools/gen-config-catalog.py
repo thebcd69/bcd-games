@@ -3850,6 +3850,12 @@ OVERLAY = {
                         "CoreCLR): one such CAS, then the main thread calls one routine 11 million times a second and never presents. "
                         "Slower (two exceptions per CAS). Logged as [anon-cas] build591. Read once per session.",
                 "sources": ["build/ntdll-unix/signal_arm64_ios.c"]},
+    "env.MADEIRA_ANON_STORE_FLUSH": {"category": "Exceptions & threads", "title": "Self-modifying stores on anonymous code pages go through the emulator",
+                "kind": "bool", "default": "0",
+                "note": "Default off: a store written into an anonymous executable alias is emulated directly without invalidating FEX's "
+                        "translation of the page. 1: guest write faults in anonymous RWX aliases go to FEX first before retrying and "
+                        "emulating, so self-decrypting stubs (Atomfall) re-translate cleanly. Logged as [anon-store]. Read once per session.",
+                "sources": ["build/ntdll-unix/signal_arm64_ios.c"]},
     # Build 632 (agent ajan62, the upstream v0.2.0 port): engine keys. Three are off by default (a lever for a game that fails today), two are
     # diagnostics that stay on and can be turned off.
     "env.MADEIRA_SWP_LSE2": {"category": "Exceptions & threads", "title": "Complete a misaligned atomic swap in executable memory",
@@ -3925,6 +3931,36 @@ OVERLAY = {
                          ("amd-rx580", "AMD Radeon RX 580"), ("intel", "Intel UHD Graphics 630"), ("intel-arc", "Intel Arc A770"),
                          ("nvidia-7900gs", "NVIDIA GeForce 7900 GS (older Direct3D 9 games)"),
                          ("apple", "Apple GPU (this phone's own)")]},
+    "env.MADEIRA_POSTFX": {"title": "Native Metal Post-FX (allow live tuning)", "kind": "bool", "default": "0", "category": "Graphics",
+             "note": "Off by default (0): zero GPU cost. 1 arms the single-pass Metal post-processing presenter at session start across D3D9/10/11/12, OpenGL (Zink/GLES), and Vulkan (MoltenVK, MoltenVK-patched, KosmicKrisp) even when preset is Off, allowing live tuning from the in-game menu.",
+             "sources": ["app/Madeira/BCDPostFXLive.swift", "app/Madeira/BCDPostFXEngine.m", "app/Madeira/IOSDisplayShim.m", "tools/patch-winemetal-postfx.py", "app/Madeira/Winios/WiniosGL.m"]},
+    "postfx-preset": {"title": "Post-FX preset", "kind": "choice", "category": "Graphics",
+             "note": "Native single-pass Metal visual effects preset (FXAA, CAS sharpen, vibrance, bloom, CRT, vignette).",
+             "choices": [("", "Off"), ("crisp", "Crisp"), ("vivid", "Vivid"), ("cinema", "Cinema"), ("crt", "CRT Retro"), ("noir", "Noir"), ("custom", "Custom")],
+             "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-lut": {"title": "Post-FX 3D LUT (.cube)", "kind": "text", "category": "Graphics",
+             "note": "Filename of an imported Adobe .cube 3D LUT under Application Support/BCD/LUTs.",
+             "sources": ["app/Madeira/BCDPostFX.swift", "app/Madeira/BCDPostFXLive.swift"]},
+    "postfx-sharpen": {"title": "Post-FX sharpness (CAS, 0..100)", "kind": "int", "default": "0", "category": "Graphics",
+             "note": "Contrast Adaptive Sharpening strength (0 to 100).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-vibrance": {"title": "Post-FX vibrance (-100..100)", "kind": "int", "default": "0", "category": "Graphics",
+             "note": "Perceptual color saturation (-100 monochrome to +100 vivid).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-contrast": {"title": "Post-FX contrast (-50..50)", "kind": "int", "default": "0", "category": "Graphics",
+             "note": "Contrast adjustment (-50 to +50).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-brightness": {"title": "Post-FX brightness (-50..50)", "kind": "int", "default": "0", "category": "Graphics",
+             "note": "Brightness offset (-50 to +50).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-gamma": {"title": "Post-FX gamma (50..250)", "kind": "int", "default": "100", "category": "Graphics",
+             "note": "Gamma curve scaled by 100 (100 = 1.0 neutral).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-vignette": {"title": "Post-FX vignette (0..100)", "kind": "int", "default": "0", "category": "Graphics",
+             "note": "Smooth radial edge darkening (0 to 100).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-bloom": {"title": "Post-FX bloom (0..100)", "kind": "int", "default": "0", "category": "Graphics",
+             "note": "Highlight glow strength (0 to 100).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-crt": {"title": "Post-FX CRT scanlines (0..100)", "kind": "int", "default": "0", "category": "Graphics",
+             "note": "CRT scanlines, subpixel mask, and subtle curvature (0 to 100).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-fxaa": {"title": "Post-FX FXAA anti-aliasing", "kind": "bool", "default": "0", "category": "Graphics",
+             "note": "Lightweight post-process FXAA edge smoothing (0 or 1).", "sources": ["app/Madeira/BCDPostFX.swift"]},
+    "postfx-lut-strength": {"title": "Post-FX LUT strength (0..100)", "kind": "int", "default": "100", "category": "Graphics",
+             "note": "Blend factor for the selected .cube 3D LUT (0 to 100).", "sources": ["app/Madeira/BCDPostFX.swift"]},
 }
 
 

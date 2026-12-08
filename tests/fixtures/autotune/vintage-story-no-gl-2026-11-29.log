@@ -1,0 +1,419 @@
+[03:05:41.592] [INFO] Checking entitlements...
+[03:05:41.593] [INFO] [build] v0.1.721 (721)
+[03:05:41.593] [INFO] [device] model=iPad16,4 idiom=pad os=iPadOS Version 26.1 (Build 23B85) ram=7461MB available=8158MB cores=9
+[03:05:41.593] [INFO] [device] address-map=[0x104e68000,0xfc0000000) 63GB increased-memory=1 extended-va=1
+[03:05:41.600] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=365d left=364d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=1 appid-match=1 wildcard=0 lc=0
+[03:05:41.611] [INFO] [device] settings: low-power=0 thermal=nominal screen=1668x2420@1.7195876288659795x max-fps=120 utc-offset=+05:30 free-disk=99GB stikdebug-url=1
+[03:05:41.614] [INFO] [device] gpu="Apple M4 GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[03:05:42.886] [INFO] [bcd-ui] play local
+[03:05:42.888] [INFO] Requesting JIT with Built-in StikJIT...
+[03:05:43.712] [INFO] [autotune] Vintagestory: this session adds env.DOTNET_EnableWriteXorExecute = 0 (trying dotnet-wx-off-failfast)
+[03:05:43.714] [INFO] [bcd] library launch Vintagestory.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[03:05:46.048] [INFO] Running full Wine sequence...
+[03:05:46.048] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x104e68000,0xfc0000000) 63GB available=8148MB low-power=0 thermal=nominal
+[03:05:46.077] [INFO] [game-cfg] env.DOTNET_EnableWriteXorExecute=0 env.DOTNET_ROOT=C:\Program Files\dotnet env.DOTNET_ROOT(x86)=C:\Program Files\dotnet env.MADEIRA_EC_HOOK_TRACE=0
+[03:05:46.077] [INFO] [launch-step] d3d9-x64 begin
+[03:05:46.079] [INFO] [launch-step] game-setup begin
+[03:05:46.084] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[03:05:46.084] [INFO] Allocating 896MB JIT pool via debugger...
+[03:05:46.084] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[03:05:46.085] [INFO] [jit-debugger] attached=1 at the pool request
+[03:05:46.085] [INFO] [jit-age] attach age=2s source=enable-jit method=builtin thermal=0
+[03:05:46.085] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[03:05:46.087] [INFO] [jit-pool] request A: size=896MB attempt=0 attach-age=2s source=enable-jit method=builtin
+[03:05:47.160] [INFO] [jit-pool] request A answered after 1073 ms
+[03:05:47.160] [INFO] RX pool at 0x300000000
+[03:05:47.175] [INFO] [rw-alias] high hint out of reach; above the RX pool (hint 0x338000000) kr=0 RW=0x338000000
+[03:05:47.178] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 939524096 bytes (partial)
+[03:05:47.178] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 939524096 bytes (partial)
+[03:05:47.189] [OK] JIT pool ready (debugger still attached).
+[03:05:47.195] [INFO] BRK suspension lasted 1.10s
+[03:05:47.197] [INFO] Detaching debugger...
+[03:05:47.201] [OK] Debugger detached.
+[03:05:47.203] [OK] [early-detach] rev=ml524 took 6 ms
+[03:05:47.213] [INFO] Starting wineserver...
+[03:05:47.238] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  1.157s rev=ml526
+[03:05:47.241] [wineserver] send_client_fd: fd=37 handle=0x3a2 msg_fd_unix=34 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[madeira-env] game DOTNET_EnableWriteXorExecute=0
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Program Files (x86)\Vintagestory\Vintagestory.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 365 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 365 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\Program Files (x86)\Vintagestory\Vintagestory.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Program Files (x86)/Vintagestory) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Program Files (x86)\Vintagestory\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=0,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0xfc0000000 (63.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x1000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x1000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> refused (kr=1)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x129c00000..0xb30000000 (41060 MB) -- guest views must stay OUT of this
+[valloc] ml959 # base=0x11f3d0000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0xfbfe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0xfbffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0xfbffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0xfbfff0000 master=35 reply=40/41 wait=42/43 rev=ml586
+[03:05:47.594] [fdtrace] pipes tid=0000 peb=0xfbfff0000 master=35 reply=40/41 wait=42/43 rev=ml586
+[Wine init_process] reply_pipe=41, sending init_first_thread...
+[03:05:47.594] [Wine init_process] reply_pipe=41, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7239 MB + phys_footprint=952 MB = 8192 MB (hw.memsize says 7461 MB)
+ml993: REJECTED 8192 MB -- larger than hw.memsize (7461 MB), so it is a sentinel, not a limit
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files (x86)/Vintagestory/Vintagestory.exe') = 0x0
+ml985: preferred base 0x140000000+0x43000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x44000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x48000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x11fab0000+0x43000 (?) → pool 0x300005000 used=0x4d000/0x38000000 tramp+0x0
+[copy-verify] ?: OK, 7 .text pages executable (copy @0x300005000)
+ml957: ? backing 0x11fab0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[fex-arena] ml793 PUBLISHED [0xb70000000,0xd70000000) size=0x200000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0xfbfcd0000+0x130000 (ntdll.dll) → pool 0x30004c000 used=0x184000/0x38000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x30004c000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 283)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 283)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 283)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[x64-data-imp] ml1245 importer pe=0x11fab0000 IAT window 0x11faca000+0x448: 125 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11fab0000 IAT window 0x11faca000+0x448: 125 slot(s), 0 data import(s) bound
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x11f3d0320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0xfbfff0000
+[nls-getptr] type=11 id=437 peb=0xfbfff0000
+[jit-pool] image 0xfbf6a0000+0x421000 (libarm64ecfex.dll) → pool 0x300187000 used=0x5b3000/0x38000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x300187000)
+[jit-pool] image 0xfbf570000+0x130000 (ucrtbase.dll) → pool 0x3005b0000 used=0x6e4000/0x38000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x3005b0000)
+[jit-pool] image 0xfbf4b0000+0xc0000 (kernel32.dll) → pool 0x3006e4000 used=0x7ac000/0x38000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x3006e4000)
+[jit-pool] image 0xfbf1c0000+0x2f0000 (kernelbase.dll) → pool 0x3007ac000 used=0xaac000/0x38000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x3007ac000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000030055FB88 log=000000030055EB50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[window] 0x129c00000..0xb30000000 regions=100001 occupied=7843 MB of 41060 MB free=33216 MB maxhole=31974 MB@0x361974000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 4 MB in 3 views of the 8192 MB arena (0 MB of them in 0 unity-va views), highest end +8 MB, largest free gap 8184 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=967 MB (peak 967) internal=964 MB compressed=0 MB external=78 MB reusable=7 MB (cycle=1)
+[nls-getptr] type=11 id=20127 peb=0xfbfff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module Vintagestory.exe (vintagestory.exe-e1d79f8e5ac4f780): 11FAB0000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): FBFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0xfbfff0000
+[nls-getptr] type=11 id=437 peb=0xfbfff0000
+D 24 Load module SHELL32.dll (shell32.dll-a220962968ad1278): FBE7E0000
+D 24 Load module shlwapi.dll (shlwapi.dll-ce1cdcc1d59e3a45): FBE730000
+D 24 Load module shcore.dll (shcore.dll-3f5429270fe01a6d): FBE6B0000
+D 24 Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): FBE600000
+[x64-data-imp] ml1245 importer pe=0x11fab0000 IAT window 0x11faca000+0x448: 125 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11fab0000 IAT window 0x11faca000+0x448: 125 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11fab0000 IAT window 0x11faca000+0x448: 125 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11fab0000 IAT window 0x11faca000+0x448: 125 slot(s), 0 data import(s) bound
+[nls-getptr] type=11 id=10000 peb=0xfbfff0000
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+[nls-missing] code page 10000 has no table (status c0000034); env.MADEIRA_NLS_EXTRA = 1 supplies the extra tables
+E 24 [iOS-xrem] via=section tracker=0x300555fd8 0x1157d0000-0x1157d1000
+E 24 [iOS-xrem] via=section tracker=0x300555fd8 0x1157d0000-0x1157d1000
+E 24 [iOS-xrem] via=section tracker=0x300555fd8 0x1157d0000-0x1157d1000
+E 24 [iOS-xrem] via=section tracker=0x300555fd8 0x1157d0000-0x1157d1000
+E 24 [iOS-xrem] via=section tracker=0x300555fd8 0x1157d0000-0x1157d1000
+E 24 [iOS-xrem] via=section tracker=0x300555fd8 0x1157d0000-0x1157d8000
+[data-align] coreclr.dll shifted +0x2000 so .data lands on a 16KB page
+[jit-pool] image 0xfbda60000+0x47a000 (coreclr.dll) → pool 0x301d66000 used=0x21e6000/0x38000000 tramp+0x0
+[copy-verify] coreclr.dll: OK, 222 .text pages executable (copy @0x301d66000)
+ml957: coreclr.dll backing 0xfbda60000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+E 24 [iOS-xins] tracker=0x300555fd8 coreclr.dll sec=0xfbda61000-0xfbddd51d5
+E 24 [iOS-xins] tracker=0x300555fd8 coreclr.dll sec=0xfbddd6000-0xfbddd6056
+D 24 Load module coreclr.dll (coreclr.dll-3f0b42cf3576da09): FBDA60000
+0024:err:module:alloc_tls_slot [tls-life] ml704 slot=4 module=L"coreclr.dll" base=0000000FBDA60000 callbacks=0000000FBDDD7D08 rawsize=669 zerofill=0
+[copy-verify] combase.dll: OK, 11 .text pages executable (copy @0x302308000)
+[copy-verify] rpcrt4.dll: OK, 19 .text pages executable (copy @0x3023bc000)
+[copy-verify] coml2.dll: OK, 1 .text pages executable (copy @0x3024b0000)
+[copy-verify] oleaut32.dll: OK, 24 .text pages executable (copy @0x302544000)
+E 24 [iOS-xins] tracker=0x300555fd8 coreclr.dll sec=0xfbda61000-0xfbddd51d5
+E 24 [iOS-xins] tracker=0x300555fd8 coreclr.dll sec=0xfbddd6000-0xfbddd6056
+E 24 [img-map] ml710 #19 intervals-only coreclr.dll base=0xfbda60000
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0xf5de60000 size=0x10000 type=0x1000 protect=0x40
+[alias-prot] ml638 #1 0xf5de60000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5de60000,0xf5de70000)
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x0 size=0x10000 type=0x2000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #4 req_addr=0x1283e0000 size=0x10000 type=0x1000 protect=0x40
+[alias-prot] ml638 #2 0x1283e0000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x1283e0000,0x1283f0000)
+[jumbo#1] +0ms tid=16b2db000 wtid=0024 peb=0xfbfff0000 nrip=0xfbdb92aad grip=0x0 size=0x3a4bd6000 (14923 MB) hint=0x0 -> 0x370000000 st=0x0 | granted=14923 MB ok=1 fail=0
+[va-scan] FAILED window=0x7400000000..0x1000000000 size=0x8763000 align=0x10000 bottom-up tries=0 skips=0 below-floor=0 above-ceiling=0 | seen=0x7400000000..0x1000000000 views=0 maxgap=0x0 tailgap=0x0 stop=window<size@entry(bottom-up) | firstfail=0x0 errno=0(-)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[steer] #1 size=0x8763000 reserved_total=0MB armed=va-pressure -> FAILED, falling back 0x0
+[jit-pool] image 0xb30700000+0xf48000 (?) → pool 0x30269a000 used=0x35e6000/0x38000000 tramp+0x0
+ml957: ? backing 0xb30700000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[alias-prot] ml638 #3 0xf5df20000+0x4000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5df20000,0xf5df24000)
+[stp-emul] ml629 #1 insn=0xac814570 mode=post off=+32 Rt=q16 Rt2=q17 Rn=x11 addr=0xf5df20c00 rw=0x33b5e4c00 base 0xf5df20c00 -> 0xf5df20c20 (writeback)
+[stp-emul] ml629 #2 insn=0xac814570 mode=post off=+32 Rt=q16 Rt2=q17 Rn=x11 addr=0xf5df20c20 rw=0x33b5e4c20 base 0xf5df20c20 -> 0xf5df20c40 (writeback)
+[stp-emul] ml629 #3 insn=0xac814570 mode=post off=+32 Rt=q16 Rt2=q17 Rn=x11 addr=0xf5df20c40 rw=0x33b5e4c40 base 0xf5df20c40 -> 0xf5df20c60 (writeback)
+[stp-emul] ml629 #4 insn=0xac814570 mode=post off=+32 Rt=q16 Rt2=q17 Rn=x11 addr=0xf5df20c60 rw=0x33b5e4c60 base 0xf5df20c60 -> 0xf5df20c80 (writeback)
+[stp-emul] ml629 #5 insn=0xac814570 mode=post off=+32 Rt=q16 Rt2=q17 Rn=x11 addr=0xf5df20c80 rw=0x33b5e4c80 base 0xf5df20c80 -> 0xf5df20ca0 (writeback)
+[stp-emul] ml629 #6 insn=0xac814570 mode=post off=+32 Rt=q16 Rt2=q17 Rn=x11 addr=0xf5df20ca0 rw=0x33b5e4ca0 base 0xf5df20ca0 -> 0xf5df20cc0 (writeback)
+[stp-emul] ml629 #7 insn=0xac814570 mode=post off=+32 Rt=q16 Rt2=q17 Rn=x11 addr=0xf5df20cc0 rw=0x33b5e4cc0 base 0xf5df20cc0 -> 0xf5df20ce0 (writeback)
+[stp-emul] ml629 #8 insn=0xac814570 mode=post off=+32 Rt=q16 Rt2=q17 Rn=x11 addr=0xf5df20ce0 rw=0x33b5e4ce0 base 0xf5df20ce0 -> 0xf5df20d00 (writeback)
+[alias-prot] ml638 #4 0xf5df30000+0x4000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5df30000,0xf5df34000)
+[alias-own] ml640 #1 0xf5df30000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035e8000 rw=0x33b5e8000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-prot] ml638 #5 0xf5df80000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5df80000,0xf5df84000)
+[alias-own] ml640 #2 0xf5df80000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035ec000 rw=0x33b5ec000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #3 0xf5df20000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035e4000 rw=0x33b5e4000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #4 0xf5de60000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x302678000 rw=0x33a678000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #5 0xf5df30000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035e8000 rw=0x33b5e8000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #6 0xf5df80000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035ec000 rw=0x33b5ec000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-prot] ml638 #6 0xf5df81000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5df80000,0xf5df84000)
+[jit-pool] image 0x1297e0000+0x1c000 (?) → pool 0x3035f4000 used=0x3610000/0x38000000 tramp+0x0
+ml957: ? backing 0x1297e0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x9, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[jit-pool] image 0xfbd490000+0xe000 (?) → pool 0x303610000 used=0x3620000/0x38000000 tramp+0x0
+ml957: ? backing 0xfbd490000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x1, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[jit-pool] image 0xfbcdf0000+0x2f0000 (?) → pool 0x3039e0000 used=0x3cd0000/0x38000000 tramp+0x0
+ml957: ? backing 0xfbcdf0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+E 38 [thr-term] rev=ml435 deinit #1 tid=0x38
+[jit-pool] image 0xb31a50000+0x19000 (?) → pool 0x303cd2000 used=0x3cf2000/0x38000000 tramp+0x0
+ml957: ? backing 0xb31a50000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[xp-names] m439980 "wine-x18-exc"
+[xp] 03:05:48.189 +0.53 dt=273 cpu=350 (thr 248) P=349 E=0 run=357 pgw=0.0 GHz P=3.89 E=2.81 Minst=5038 IPC=3.71 mJ=1552 pin=319 rdKB=25264 fpMB=1130
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x1, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[alias-own] ml640 #27 0xf5df80000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035ec000 rw=0x33b5ec000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #28 0xf5df80000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035ec000 rw=0x33b5ec000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #29 0xf5df80000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035ec000 rw=0x33b5ec000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x9, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x9, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x9, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[alias-own] ml640 #30 0xf5df80000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035ec000 rw=0x33b5ec000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #31 0xf5df80000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035ec000 rw=0x33b5ec000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #32 0xf5df80000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x3035ec000 rw=0x33b5ec000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[copy-verify] ?: OK, 16 .text pages executable (copy @0x304049000)
+[exec-alloc] NtAllocateVirtualMemory #16 req_addr=0xf5e1c0000 size=0x4000 type=0x1000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #17 req_addr=0xf5df85000 size=0x1000 type=0x1000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #18 req_addr=0xf5df86000 size=0x1000 type=0x1000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #19 req_addr=0xf5df87000 size=0x1000 type=0x1000 protect=0x40
+[xp] 03:05:48.455 +0.80 dt=266 cpu=257 (thr 257) P=256 E=1 run=273 pgw=0.0 GHz P=3.73 E=2.81 Minst=2829 IPC=2.95 mJ=967 pin=0 rdKB=3604 fpMB=1140
+[exec-alloc] NtAllocateVirtualMemory #20 req_addr=0xf5e1c8000 size=0x4000 type=0x1000 protect=0x40
+[alias-prot] ml638 #19 0xf5df89000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5df88000,0xf5df8c000)
+[alias-prot] ml638 #20 0xf5e240000+0x4000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5e240000,0xf5e244000)
+[alias-prot] ml638 #21 0xf5e250000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5e250000,0xf5e254000)
+[alias-prot] ml638 #22 0xf5df8a000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5df88000,0xf5df8c000)
+[alias-prot] ml638 #23 0xf5df8b000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5df88000,0xf5df8c000)
+[alias-prot] ml638 #24 0xf5df8c000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0xf5df8c000,0xf5df90000)
+[xp] 03:05:48.782 +1.12 dt=324 cpu=325 (thr 322) P=324 E=1 run=365 pgw=0.0 GHz P=3.39 E=2.81 Minst=4016 IPC=3.65 mJ=1228 pin=37 rdKB=884 fpMB=1143
+[xp] 03:05:49.061 +1.40 dt=281 cpu=233 (thr 236) P=233 E=0 run=263 pgw=0.0 GHz P=3.35 E=2.81 Minst=2943 IPC=3.77 mJ=884 pin=0 rdKB=252 fpMB=1144
+[xp] 03:05:49.377 +1.72 dt=316 cpu=161 (thr 161) P=160 E=1 run=174 pgw=0.0 GHz P=3.32 E=2.81 Minst=1627 IPC=3.05 mJ=517 pin=2 rdKB=504 fpMB=1149
+[xp] 03:05:49.686 +2.03 dt=309 cpu=28 (thr 28) P=23 E=5 run=69 pgw=0.0 GHz P=2.08 E=2.80 Minst=167 IPC=2.68 mJ=31 pin=0 rdKB=0 fpMB=1149
+[footprint] rev=ml358 phys=1153 MB (peak 1153) internal=1150 MB compressed=0 MB external=102 MB reusable=7 MB (cycle=2)
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"icu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"icuuc.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[image-reload] unmapped image 0xfbc9d0000+0x130000: 1 pool copy marked
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"C:\\Program Files (x86)\\Vintagestory\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #4 L"C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\10.0.15\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #5 L"C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\10.0.15\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #6 L"C:\\Program Files (x86)\\Vintagestory\\Lib\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #7 L"glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #8 L"C:\\Program Files (x86)\\Vintagestory\\glfw3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #9 L"C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\10.0.15\\glfw3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[image-reload] unmapped image 0xfbc310000+0xb0000: 1 pool copy marked
+[nls-getptr] type=11 id=10000 peb=0xfbfff0000
+[nls-getptr] type=11 id=10000 peb=0xfbfff0000
+[nls-getptr] type=11 id=10000 peb=0xfbfff0000
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=0000003c vis={0,0,132,38} surface=0x108501c90 rev=ml505 style=06c00000 visible=0 parent=0x10020
+[win-name] #1 hwnd=0x10028 class='GLFW3 Helper' text="" rev=ml853
+[win-pos] #2 hwnd=0x1002c after=0x0 flags=0000003c vis={0,0,1,1} surface=0x108501c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #2 hwnd=0x1002c class='IME' text="" rev=ml853
+[win-pos] #3 hwnd=0x1002c after=0x0 flags=00000018 vis={0,0,1,1} surface=0x108501c90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #3 hwnd=0x1002c class='IME' text="Default IME" rev=ml853
+[win-pos] #4 hwnd=0x10028 after=0x0 flags=00000018 vis={0,0,132,38} surface=0x108501c90 rev=ml505 style=06c00000 visible=0 parent=0x10020
+[win-name] #4 hwnd=0x10028 class='GLFW3 Helper' text="GLFW message window" rev=ml853
+[vmode] synthesized CURRENT = 1160x800 @60Hz
+004c:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=004c status=00000001 caller=000000030070A474
+E 4C [thr-term] rev=ml435 deinit #2 tid=0x4c
+[vmode] synthesized CURRENT = 1160x800 @60Hz
+0024:err:module:load_dll [dll-missing] rev=ml336 #52 L"C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\10.0.15\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #53 L"C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\10.0.15\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #54 L"C:\\Program Files (x86)\\Vintagestory\\Lib\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #55 L"glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #56 L"C:\\Program Files (x86)\\Vintagestory\\glfw3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #57 L"C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\10.0.15\\glfw3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #58 L"C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\10.0.15\\glfw3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[vmode] synthesized CURRENT = 1160x800 @60Hz
+0024:err:module:load_dll [dll-missing] rev=ml336 #59 L"C:\\Program Files (x86)\\Vintagestory\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #60 L"C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\10.0.15\\glfw3.3.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[vmode] synthesized CURRENT = 1160x800 @60Hz
+[copy-verify] ?: OK, 57 .text pages executable (copy @0x30534f000)
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x336ffc000 size=0x1000000 -> free-list rev=ml438
+[fault-cost] ml685 emulated-store faults=195251 total=600 ms avg=3074 ns dropped=0 (one handler thread serves all threads)
+[footprint] rev=ml358 phys=1312 MB (peak 1312) internal=1309 MB compressed=0 MB external=108 MB reusable=7 MB (cycle=3)
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): FBBFE0000
+[win-pos] #5 hwnd=0x20030 after=0x0 flags=8000003c vis={0,0,1160,800} surface=0x108501c90 rev=ml505 style=86000000 visible=0 parent=0x10020
+[win-name] #5 hwnd=0x20030 class='GLFW30' text="" rev=ml853
+[win-pos] #6 hwnd=0x20030 after=0x0 flags=80000018 vis={0,0,1160,800} surface=0x108501c90 rev=ml505 style=86000000 visible=0 parent=0x10020
+[win-name] #6 hwnd=0x20030 class='GLFW30' text="Vintage Story" rev=ml853
+[unixlib] opengl32 (GL-absent stub table) (module 0xfbb920000) -> 64-bit table (0x108ad2568)
+[guest-log] file <container>/Documents/wine/drive_c/users/mobile/AppData/Roaming/VintagestoryData/Logs/client-main.log
+[guest-log] #1 tid=0024 30.11.2026 03:05:52 [Error] GLFW Exception: ErrorCode:PlatformError WGL: Failed to set pixel format for dummy context: File not found.
+[win-pos] #7 hwnd=0x30030 after=0x0 flags=8000003c vis={0,0,1160,800} surface=0x108501c90 rev=ml505 style=86000000 visible=0 parent=0x10020
+[win-name] #7 hwnd=0x30030 class='GLFW30' text="" rev=ml853
+[win-pos] #8 hwnd=0x30030 after=0x0 flags=80000018 vis={0,0,1160,800} surface=0x108501c90 rev=ml505 style=86000000 visible=0 parent=0x10020
+[win-name] #8 hwnd=0x30030 class='GLFW30' text="Vintage Story" rev=ml853
+[guest-log] #2 tid=0024 30.11.2026 03:05:52 [Error] GLFW Exception: ErrorCode:ApiUnavailable WGL: The driver does not appear to support OpenGL
+30.11.2026 03:05:52 [Client Error] GLFW Exception: ErrorCode:ApiUnavailable WGL: The driver does not appear to support OpenGL
+D 24 Load module 0Harmony.dll (0harmony.dll-5f1d248ff627e6d5): FBB8D0000
+E 24 [iOS-xrem] via=protect tracker=0x300555fd8 0xfbb8d2000-0xfbb919000
+[jit-pool] image 0xfbb870000+0x5e000 (?) → pool 0x306904000 used=0x6964000/0x38000000 tramp+0x0
+ml957: ? backing 0xfbb870000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+D 24 Load module Mono.Cecil.dll (mono.cecil.dll-b30d68d6e50b3b93): FBB870000
+E 24 [iOS-xrem] via=protect tracker=0x300555fd8 0xfbb872000-0xfbb8ca000
+[jit-pool] image 0xfbb810000+0x5a000 (?) → pool 0x306964000 used=0x69c0000/0x38000000 tramp+0x0
+ml957: ? backing 0xfbb810000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+D 24 Load module MonoMod.Utils.dll (monomod.utils.dll-f413abd82cc75f27): FBB810000
+E 24 [iOS-xrem] via=protect tracker=0x300555fd8 0xfbb812000-0xfbb865000
+[jit-pool] image 0xfbb7f0000+0x12000 (?) → pool 0x3069ec000 used=0x6a00000/0x38000000 tramp+0x0
+ml957: ? backing 0xfbb7f0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+D 24 Load module mscorlib.dll (mscorlib.dll-0747bf2e6adcc54c): FBB7F0000
+E 24 [iOS-xrem] via=protect tracker=0x300555fd8 0xfbb7f2000-0xfbb7fe000
+[jit-pool] image 0xfbb780000+0x70000 (?) → pool 0x306a00000 used=0x6a70000/0x38000000 tramp+0x0
+ml957: ? backing 0xfbb780000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+D 24 Load module MonoMod.Core.dll (monomod.core.dll-51fade9414f0cc00): FBB780000
+E 24 [iOS-xrem] via=protect tracker=0x300555fd8 0xfbb782000-0xfbb7eb000
+[jit-pool] image 0xfbb770000+0xe000 (?) → pool 0x306a74000 used=0x6a84000/0x38000000 tramp+0x0
+ml957: ? backing 0xfbb770000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+D 24 Load module MonoMod.Backports.dll (monomod.backports.dll-b7d24eeed8f0bdea): FBB770000
+E 24 [iOS-xrem] via=protect tracker=0x300555fd8 0xfbb772000-0xfbb779000
+[footprint] rev=ml358 phys=1344 MB (peak 1344) internal=1340 MB compressed=0 MB external=109 MB reusable=7 MB (cycle=4)
+[fault-cost] ml685 emulated-store faults=394070 total=1219 ms avg=3094 ns dropped=0 (one handler thread serves all threads)
+[guest-log] file <container>/Documents/wine/drive_c/users/mythic/AppData/Local/Temp/VSLastCrash.log
+[guest-log] #3 tid=0024 2026-11-30 03:05:54: Critical error occurred
+[guest-log] #4 tid=0024 System.Exception: ** Unable to start OpenGL graphics. Try: (1) restart the computer (2) update the graphics driver (3) more advice at wiki.vintagestory.at/Troubleshooting_Guide#OpenGL_crash **
+[guest-log] #5 tid=0024  ---> System.InvalidOperationException: GLFW API unavailable: WGL: The driver does not appear to support OpenGL
+[guest-log] #6 tid=0024    at OpenTK.Windowing.Desktop.NativeWindow..ctor(NativeWindowSettings settings)
+[guest-log] #7 tid=0024    at OpenTK.Windowing.Desktop.GameWindow..ctor(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings)
+[guest-log] #8 tid=0024    at Vintagestory.Client.NoObf.GameWindowNative..ctor(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings) in VintagestoryLib\Client\ClientPlatform\GameWindowNative.cs:line 16
+[guest-log] #9 tid=0024    at Vintagestory.Client.ClientProgram.AttemptToOpenWindow(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings, Int32 openGlMajor, Int32 openGlMinor, Int32 tries) in VintagestoryLib\Client\ClientProgram.cs:line 379
+[guest-log] #10 tid=0024    --- End of inner exception stack trace ---
+[guest-log] #11 tid=0024    at Vintagestory.Client.ClientProgram.<>c__DisplayClass10_0.<.ctor>b__1() in VintagestoryLib\Client\ClientProgram.cs:line 131
+[guest-log] #12 tid=0024 System.InvalidOperationException: GLFW API unavailable: WGL: The driver does not appear to support OpenGL
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Vintagestory\\VSCrashReporter.exe" cmdline=L"\"C:\\Program Files (x86)\\Vintagestory\\VSCrashReporter.exe\" C:\\users\\mobile\\AppData\\Roaming\\VintagestoryData\\Logs"
+[phase] spawn:L"C:\\Program Files (x86)\\Vintagestory\\VSCrashReporter.exe" t+  8.485s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files (x86)\\Vintagestory\\VSCrashReporter.exe\" C:\\users\\mobile\\AppData\\Roaming\\VintagestoryData\\Logs" (fd=293, unixdir=294, dup_unixdir=298) cwd=L"C:\\Program Files (x86)\\Vintagestory\\"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files (x86)/Vintagestory/VSCrashReporter.exe') = 0x0
+[jit-pool] image 0xb33830000+0x2e000 (?) → pool 0x306ad1000 used=0x6b05000/0x38000000 tramp+0x0
+ml957: ? backing 0xb33830000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[guest-log] file <container>/Documents/wine/drive_c/users/mobile/AppData/Roaming/VintagestoryData/Logs/client-crash.log
+[nls-getptr] type=11 id=1252 peb=0x1127f4000
+[nls-getptr] type=11 id=437 peb=0x1127f4000
+ ---> System.InvalidOperationException: GLFW API unavailable: WGL: The driver does not appear to support OpenGL
+System.InvalidOperationException: GLFW API unavailable: WGL: The driver does not appear to support OpenGL
+[jit-pool] image 0xfbb340000+0x421000 (libarm64ecfex.dll) → pool 0x306c3f000 used=0x706b000/0x38000000 tramp+0x4000
+ ---> System.InvalidOperationException: GLFW API unavailable: WGL: The driver does not appear to support OpenGL
+System.InvalidOperationException: GLFW API unavailable: WGL: The driver does not appear to support OpenGL
+[jit-pool] image 0xfbb210000+0x130000 (ucrtbase.dll) → pool 0x307068000 used=0x719c000/0x38000000 tramp+0x4000
+[jit-pool] image 0xfbb150000+0xc0000 (kernel32.dll) → pool 0x30719c000 used=0x7264000/0x38000000 tramp+0x8000
+[jit-pool] image 0xfbae60000+0x2f0000 (kernelbase.dll) → pool 0x307264000 used=0x7564000/0x38000000 tramp+0x10000
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=8585
+[term-stack] rip=3006411d4 stack=[fbf160000..fbf1a0000]
+[term-stack] g0-7: 300693000 0 3002a2fe8 0 12a4ffe28 12a4ffe50 0 12af32ab0
+[term-stack] g8-15: ffffffffffffffff 46 43000 12a4fff50 11fb0f700 3006411bc 11fb0f700 300691000
+[unwind] term ml661 begin rip=3006411d4 rsp=12a4ffe28 window=[12a4ffe28..12acffe28) max=32
+[unwind] term ml661 #00 pc=3006411d4 rsp=12a4ffe28  ucrtbase.dll+0x911d4
+[unwind] term ml662 #00 nv: rbx=0 rbp=12a4ffe50 rsi=0 rdi=12af32ab0 r12=11fb0f700 r13=3006411bc r14=11fb0f700 r15=300691000
+[unwind] term ml662   rbp=12a4ffe50: 00000000 00000000 10e46f00 03000000 e4b26303 03000000 e4b26303 03000000
+[unwind] term ml662   rdi=12af32ab0: b02df32a 01000000 d42df32a 01000000 fa2df32a 01000000 c82ef32a 01000000
+[unwind] term ml661 #01 pc=300690000 rsp=12a4ffe30  ucrtbase.dll+0xe0000
+[unwind] term ml662   rdi=12af32ab0: b02df32a 01000000 d42df32a 01000000 fa2df32a 01000000 c82ef32a 01000000
+[unwind] term ml661 stop: ret pc 0 repeats or is null
+[unwind] term ml661 end
+[term-stack] ml660 sp+140: CALL 11fac3b6f  (exe)+0x13b6f
+[term-stack] ml660 sp+150: CALL 11fac3b89  (exe)+0x13b89
+[term-stack] used greg=0x12a4ffe28, scanned 512 qwords, 2 code-like
+[srv-kill] kill_thread tid=0030 pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=0034 pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=003c pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=0040 pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=0044 pid=0020 violent=1 rev=ml586
+[srv-kill] kill_thread tid=0048 pid=0020 violent=1 rev=ml586
+[jit-pool] tail FREE deferred rx=0x337ffc000 size=0x4000 — a thread's PC is inside it (occupied=1): retired until it leaves rev=ml557
+[jit-pool] tail FREE rx=0x337ffc000 size=0x4000 -> free-list rev=ml438
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x0) syscalls=0 unix_calls=8609
+[unwind] term ml661 begin rip=3000ca16c rsp=12a4ffa38 window=[12a4ffa38..12acffa38) max=32
+0054:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000307017B88 log=0000000307016B50) -- band selection has not run yet
+[nls-getptr] type=11 id=20127 peb=0x1127f4000
+[unwind] term ml661 #00 pc=3000ca16c rsp=12a4ffa38  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+0b0:   ? fbf1c0000  kernelbase.dll+0x0
+[term-stack] ml660 sp+0b8:   ? fbf1c0000  kernelbase.dll+0x0
+[term-stack] ml660 sp+0c8:   ? fbf2410c0  kernelbase.dll+0x810c0
+[term-stack] ml660 sp+0d0:   ? fbf2410d0  kernelbase.dll+0x810d0
+[term-stack] ml660 sp+0d8:   ? fbf2410e0  kernelbase.dll+0x810e0
+[term-stack] ml660 sp+0e0:   ? fbf2410f0  kernelbase.dll+0x810f0
+[term-stack] ml660 sp+0e8:   ? fbf242630  kernelbase.dll+0x82630
+[term-stack] ml660 sp+1a0:   ? fbdefe100  hostpolicy.dll+0x1e100
+[term-stack] used greg=0xfbdf98fc0, scanned 512 qwords, 8 code-like
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0)
+[WineProc] Wine exited with code 0 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[03:05:55.048] [INFO] [session] length=9s play=0s frames=0 stalls=0/0s peak=1361MB limit=8191MB thermal=nominal lpm=0 res=1160x800 cap=60 game=Vintagestory
+[frontend] returned to library
+[xp-names] m439610 uses 63% of a core; its stack, innermost first: libobjc.A.dylib`objc_msgSend+0x0 <- libswiftCore.dylib`$ss28__ContiguousArrayStorageBaseCMa+0x18 <- libswiftCore.dylib`<redacted>+0x10 <- libswiftCore.dylib`<redacted>+0x78 <- libswiftCore.dylib`<redacted>+0x258 <- libswiftCore.dylib`<redacted>+0x70 <- libswiftCore.dylib`$sSS9UTF16ViewV16_nativeGetOffset3forSiSS5IndexV_tF+0xb8 <- libswiftCore.dylib`<redacted>+0x190 <- libswiftCore.dylib`$sSysE15_toUTF16OffsetsySnySiGSnySS5IndexVGF+0xc4 <- Foundation`$sSy10FoundationE20replacingOccurrences2of4with7options5rangeSSqd___qd_0_So22NSStringCompareOptionsVSnySS5IndexVGSgtSyRd__SyRd_0_r0_lF+0x1fc <- Madeira`$s7Madeira10LogPatternV12canonicalizeySS9signature_AA0B5StoreC0B5EntryV5LevelO5leveltSSFZ+0x660 <- Madeira`$s7Madeira8LogStoreC13handleRawLine33_DDC0AF9E32385A10E2FC59E17C034489LLyySSF+0x2dc <- Madeira`$s7Madeira8LogStoreCACyc33_DDC0AF9E32385A10E2FC59E17C034489LlfcySScfU0_+0xb0 <- Madeira`$s7Madeira7LogTailC10flushLines33_021D1B84151237F59396648796
+[xp-names] m440999 uses 58% of a core; its stack, innermost first: libswiftCore.dylib`<redacted>+0x14 <- libswiftCore.dylib`$sSsySJSS5IndexVcig+0xd4 <- libswiftCore.dylib`$sSsySJSS5IndexVcig+0xd4 <- Foundation`<redacted>+0x1f0 <- Foundation`<redacted>+0x88 <- Foundation`$sSy10FoundationE8containsySbqd__SyRd__lF+0x254 <- Madeira`$s7Madeira8LogStoreC14shouldDropLine33_DDC0AF9E32385A10E2FC59E17C034489LLySbSSF+0x114 <- Madeira`$s7Madeira8LogStoreC13handleRawLine33_DDC0AF9E32385A10E2FC59E17C034489LLyySSF+0x2c4 <- Madeira`$s7Madeira8LogStoreCACyc33_DDC0AF9E32385A10E2FC59E17C034489LlfcySScfU0_+0xb0 <- Madeira`$s7Madeira7LogTailC10flushLines33_021D1B84151237F59396648796200A17LLyyF+0x394 <- Madeira`$s7Madeira7LogTailC13readAvailable33_021D1B84151237F59396648796200A17LLyyF+0x27c <- Madeira`$s7Madeira7LogTailC12openAndWatch33_021D1B84151237F59396648796200A17LLyyFyycfU0_+0x90 <- Madeira`$sIeg_IeyB_TR+0x30 <- libdispatch.dylib`<redacted>+0x10
+[footprint] rev=ml358 phys=1365 MB (peak 1365) internal=1363 MB compressed=0 MB external=114 MB reusable=7 MB (cycle=5)
+[03:05:56.828] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=1370 MB (peak 1370) internal=1368 MB compressed=0 MB external=114 MB reusable=7 MB (cycle=6)
+[03:05:59.336] [INFO] [bcd-ui] play local
+[03:05:59.337] [INFO] [autotune] Vintagestory: the earlier session's verdict is still being written; this start waits for it (at most 30 s)
+[xp-names] m441042 uses 85% of a core; its stack, innermost first: libswiftCore.dylib`$sSs5index_8offsetBySS5IndexVAD_SitF+0x210 <- Foundation`<redacted>+0x308 <- Foundation`<redacted>+0x308 <- Foundation`<redacted>+0x88 <- Foundation`$sSy10FoundationE8containsySbqd__SyRd__lF+0x254 <- Madeira`$s7Madeira10LogPatternV10inferLevel33_D188F53EB753F48D32D2404DC945A621LL4fromAA0B5StoreC0B5EntryV0E0OSS_tFZ+0xa8 <- Madeira`$s7Madeira10LogPatternV12canonicalizeySS9signature_AA0B5StoreC0B5EntryV5LevelO5leveltSSFZ+0x268 <- Madeira`$s7Madeira8LogStoreC13handleRawLine33_DDC0AF9E32385A10E2FC59E17C034489LLyySSF+0x2dc <- Madeira`$s7Madeira8LogStoreCACyc33_DDC0AF9E32385A10E2FC59E17C034489LlfcySScfU0_+0xb0 <- Madeira`$s7Madeira7LogTailC10flushLines33_021D1B84151237F59396648796200A17LLyyF+0x394 <- Madeira`$s7Madeira7LogTailC13readAvailable33_021D1B84151237F59396648796200A17LLyyF+0x27c <- Madeira`$s7Madeira7LogTailC12openAndWatch33_021D1B84151237F59396648796200A17LLyyFyycfU0_+0x90 <- Madeira`$sIeg_IeyB_TR+0x30 <- libdispatch.dyl
+[xp-names] m441040 uses 78% of a core; its stack, innermost first: libswiftCore.dylib`<redacted>+0x54 <- libswiftCore.dylib`<redacted>+0x28 <- libswiftCore.dylib`$sSS10lowercasedSSyF+0x4f0 <- Madeira`$s7Madeira10LogPatternV10inferLevel33_D188F53EB753F48D32D2404DC945A621LL4fromAA0B5StoreC0B5EntryV0E0OSS_tFZ+0x38 <- Madeira`$s7Madeira10LogPatternV12canonicalizeySS9signature_AA0B5StoreC0B5EntryV5LevelO5leveltSSFZ+0x268 <- Madeira`$s7Madeira8LogStoreC13handleRawLine33_DDC0AF9E32385A10E2FC59E17C034489LLyySSF+0x2dc <- Madeira`$s7Madeira8LogStoreCACyc33_DDC0AF9E32385A10E2FC59E17C034489LlfcySScfU0_+0xb0 <- Madeira`$s7Madeira7LogTailC10flushLines33_021D1B84151237F59396648796200A17LLyyF+0x394 <- Madeira`$s7Madeira7LogTailC13readAvailable33_021D1B84151237F59396648796200A17LLyyF+0x27c <- Madeira`$s7Madeira7LogTailC12openAndWatch33_021D1B84151237F59396648796200A17LLyyFyycfU0_+0x90 <- Madeira`$sIeg_IeyB_TR+0x30 <- libdispatch.dylib`<redacted>+0x10 <- libdispatch.dylib`<redacted>+0x254 <- libdispatch.dylib`<redacted>+0x18c
+[footprint] rev=ml358 phys=1373 MB (peak 1373) internal=1371 MB compressed=0 MB external=114 MB reusable=7 MB (cycle=9)
+[footprint] rev=ml358 phys=1374 MB (peak 1374) internal=1373 MB compressed=0 MB external=114 MB reusable=7 MB (cycle=10)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=24% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16af961c0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=100% RUN pc=libswiftCore.dylib`<redacted>+0x888 lr=libswiftCore.dylib`<redacted>+0x28 sp=0x16b0194f0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=2% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b8dc9e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0xfbffb0000 cpu=0% wait pc=libsystem_kernel.dylib`__select+0x8 lr=Madeira`NtDelayExecution+0x174 sp=0xb305ffb00 NATIVE (unresolved: hostPC outside block) sp-cand=[ coreclr.dll+0x128bc0 ]
+[footprint] rev=ml358 phys=1381 MB (peak 1381) internal=1378 MB compressed=0 MB external=117 MB reusable=7 MB (cycle=11)
+[thread-sample] ml876 b3 "" teb=0x0 cpu=100% RUN pc=Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xd4c lr=Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xd1c sp=0x16b019cc0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 modmap peb=0xfbfff0000 modules=103 first=Vintagestory.exe@0x11fab0000
+[thread-sample] ml876 b3 "" teb=0xfbffa0000 cpu=98% RUN pc=0x30019afc4 lr=0x30019a23c sp=0xfbd51fc40 NATIVE (unresolved: hostPC outside block) sp-cand=[ kernelbase.dll+0x84780 ]
+[thread-sample] ml876 b3 "" teb=0xfbff60000 cpu=98% RUN pc=0x30019afd8 lr=0x30019a23c sp=0xfbca7fc40 NATIVE (unresolved: hostPC outside block) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=78% RUN pc=0x18fbc58d0 lr=libswiftCore.dylib`<redacted>+0x38 sp=0x16ba059d0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[03:06:09.268] [INFO] [bcd-ui] play local
+[03:06:09.269] [INFO] [autotune] Vintagestory: this Play is dropped; the one before it waits for the earlier session's verdict
+[footprint] rev=ml358 phys=1380 MB (peak 1381) internal=1378 MB compressed=0 MB external=117 MB reusable=7 MB (cycle=12)
+[footprint] rev=ml358 phys=1384 MB (peak 1384) internal=1381 MB compressed=0 MB external=117 MB reusable=7 MB (cycle=13)
+[rip-profile] ml981 gen=1 threads=3 samples=600 buckets=2 span=0x20d8780 [0xfbd16c000..0xfbf244780] top: 0xfbd16c000=66% 0xfbf244780=33%
+[rip-profile] ml1111 RUNNING samples=393 (65% of all) guest top: 0xfbd16c000=100%
+[rip-profile] ml1111 RUNNING in native callees=393 (100% of running) host pc top: 0x30019afc0=36% 0x3001a43c0=5% 0x337ffc300=5% 0x3001a4340=4% 0x337ffc340=3% 0x3000a2340=3% 0x30019ab40=3% 0x3000b6800=2% 0x3001a4300=2% 0x30019af80=2%
+[cpu-split] ml1123 gen=1 running samples=393: x64 JIT 12%, ARM64EC images 86%, native 1%
+[cpu-split] ml1123 image top (PE address/256): 0xfbf6b3f00=153 0xfbf6bd300=52 0xfbfd26300=19 0xfbf6b3b00=15 0xfbfd3a800=11 0xfbf6a3300=10 0xfbf6b4400=10 0xfbf7bc100=9 0xfbf6b4300=9 0xfbf6b3200=8 0xfbf7bc700=8 0xfbf6b4900=7 0xfbf7bcd00=6 0xfbf6b3100=5
+[cpu-split] ml1123 native top: ?`?+0=3 libsystem_kernel.dylib`mach_port_mod_refs+0x60=1
+[03:06:12.747] [INFO] [bcd-ui] play local
+[03:06:12.748] [INFO] [autotune] Vintagestory: this Play is dropped; the one before it waits for the earlier session's verdict
+[xp] 03:06:12.759 +25.10 dt=286 cpu=1138 (thr 1138) P=617 E=521 run=1150 pgw=0.0 GHz P=3.81 E=2.81 Minst=9181 IPC=2.41 mJ=2740 pin=0 rdKB=0 fpMB=1384
+[xp] 03:06:13.056 +25.40 dt=298 cpu=1124 (thr 1125) P=527 E=598 run=1202 pgw=0.0 GHz P=3.78 E=2.80 Minst=8487 IPC=2.32 mJ=2305 pin=0 rdKB=0 fpMB=1382
+[xp] 03:06:13.341 +25.68 dt=284 cpu=1013 (thr 1013) P=388 E=625 run=1145 pgw=0.0 GHz P=3.74 E=2.78 Minst=6938 IPC=2.18 mJ=1624 pin=0 rdKB=0 fpMB=1383
+[xp] 03:06:13.611 +25.95 dt=270 cpu=1044 (thr 1043) P=534 E=510 run=1057 pgw=0.0 GHz P=3.69 E=2.79 Minst=7915 IPC=2.34 mJ=2174 pin=0 rdKB=0 fpMB=1384
+[xp] 03:06:13.936 +26.28 dt=325 cpu=1245 (thr 1245) P=657 E=588 run=1267 pgw=0.0 GHz P=3.78 E=2.78 Minst=9301 IPC=2.26 mJ=2738 pin=0 rdKB=0 fpMB=1384
+[footprint] rev=ml358 phys=1384 MB (peak 1384) internal=1382 MB compressed=0 MB external=117 MB reusable=7 MB (cycle=14)
+[xp] 03:06:14.260 +26.60 dt=324 cpu=1254 (thr 1254) P=647 E=607 run=1295 pgw=0.0 GHz P=3.77 E=2.78 Minst=9358 IPC=2.27 mJ=2726 pin=0 rdKB=0 fpMB=1384

@@ -54,7 +54,8 @@ wf = (R / ".github/workflows/build-ipa.yml").read_text()
 chain = kit.chain()
 check("the workflow runs the script after the Lossless Scaling pacing patch, and this check",
       SCRIPT in chain and chain.index(SCRIPT) > chain.index("tools/patch-winemetal-lsfg-pacing.py") and "run: python3 tests/host/check-vt-interp.py" in wf)
-check("the kit knows the script as the last of its family (the checks of the scripts before it undo its hunks in a patched tree)", kit.FAMILY[-1] == SCRIPT)
+check("the kit knows the script in its family (only patch-winemetal-postfx.py may follow)",
+      kit.FAMILY[-1] == SCRIPT or kit.FAMILY[-2:] == [SCRIPT, "tools/patch-winemetal-postfx.py"])
 if SCRIPT not in chain:
     print("FAILED: vt-interp")
     sys.exit(1)

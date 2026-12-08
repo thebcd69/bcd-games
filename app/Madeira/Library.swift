@@ -2013,8 +2013,11 @@ final class LibraryModel: ObservableObject {
     func saveCurrentProfile() {
         let controls = TouchControlsModel.shared
         if let id = current, var entry = entries.first(where: { $0.id == id }) {
-            entry.controls = controls.controls
-            if ControlPresetsModel.enabled { entry.controlLayout = controls.layoutID }
+            let controlsChanged = entry.controls != nil || controls.controls != savedControls || controls.layoutID != savedLayout
+            if controlsChanged {
+                entry.controls = controls.controls
+                if ControlPresetsModel.enabled { entry.controlLayout = controls.layoutID }
+            }
             entry.touchControls = controls.visible
             entry.fpsMode = fpsMode; entry.performance = performance
             entry.overlayFields = overlayFields

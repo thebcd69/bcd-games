@@ -112,6 +112,7 @@ typedef int BOOL;
 #define MEM_COMMIT 0x1000
 #define MEM_TOP_DOWN 0x100000
 #define PAGE_NOACCESS 1
+#define PAGE_READONLY 2
 #define IMAGE_NT_OPTIONAL_HDR64_MAGIC 0x20b
 #define IMAGE_SCN_MEM_EXECUTE 0x20000000
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))

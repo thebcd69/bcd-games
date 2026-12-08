@@ -99,7 +99,7 @@ ENGINE_BOUND |= {"BCDMenuMore.swift", "BCDSessionFeelLive.swift", "BCDMagnifierL
 # Live frame generation (Porthole port, item 2): the status words and the menu's rows are plain values (BCDFrameGen.swift); the engine calls stay out.
 ENGINE_BOUND |= {"BCDFrameGenLive.swift"}
 # Live upscaling (Porthole port, item 4): the route, the "to the screen" factor and the menu's rows are plain values (BCDPresentFX.swift).
-ENGINE_BOUND |= {"BCDPresentFXLive.swift"}
+ENGINE_BOUND |= {"BCDPresentFXLive.swift", "BCDPostFXLive.swift"}
 # Lossless Scaling frame generation (Porthole port, item 1): the licence rules, the shader reader and the menu's rows are plain values
 # (BCDLossless.swift); Steam, the Keychain and the files stay out.
 ENGINE_BOUND |= {"BCDLosslessLive.swift"}
@@ -137,6 +137,7 @@ ENGINE_BOUND |= {"BCDSteamDesktopLive.swift"}
 # list's own types into the model (RecommendedCatalogAdapter.swift) is not a BCD*.swift file, so this build never takes it in.
 ENGINE_BOUND |= {"BCDRecommendedCatalogLive.swift"}
 ENGINE_BOUND |= {"BCDCompatibilityLive.swift"}
+ENGINE_BOUND |= {"BCDDesktopShortcuts.swift"}
 SCREENS += ["ingame-menu", "starting", "overlay"]
 
 

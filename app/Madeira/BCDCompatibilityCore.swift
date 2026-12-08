@@ -174,14 +174,45 @@ enum BCDCompatibilityError: LocalizedError {
     }
 }
 
+/// A game already reported running in the public README, without a device result.
+struct BCDDocumentedCompatibility: Codable, Equatable {
+    let title: String
+    var aliases: [String]? = nil
+    var product: BCDCompatibilityProduct? = nil
+    var note: String? = nil
+
+    static func titleKey(_ title: String) -> String {
+        let folded = title.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+                                   locale: Locale(identifier: "en_US_POSIX"))
+        return String(folded.unicodeScalars.filter(CharacterSet.alphanumerics.contains))
+    }
+
+    var titleKeys: Set<String> { Set(([title] + (aliases ?? [])).map(Self.titleKey)) }
+
+    var isValid: Bool {
+        let names = [title] + (aliases ?? [])
+        return names.count <= 9 && names.allSatisfy {
+            Self.validText($0, limit: 180) && !Self.titleKey($0).isEmpty
+        } && (product?.isValid ?? true) && (note.map { Self.validText($0, limit: 240) } ?? true)
+    }
+
+    private static func validText(_ text: String, limit: Int) -> Bool {
+        (1...limit).contains(text.utf8.count)
+            && text == text.trimmingCharacters(in: .whitespacesAndNewlines)
+            && text.rangeOfCharacter(from: .controlCharacters) == nil
+    }
+}
+
 /// The moderated list is separate from saved tests and from the list that applies game settings.
 struct BCDCompatibilityCatalog: Codable, Equatable {
     static let maxBytes = 512 * 1024
     static let maxReports = 1000
+    static let maxDocumentedGames = 1000
     static let format = "bcd.compatibility.v1"
     let schema: String
     let revision: Int
     let reports: [BCDCompatibilityReport]
+    var documentedGames: [BCDDocumentedCompatibility]? = nil
 
     static func parse(_ data: Data) throws -> Self {
         guard data.count <= maxBytes else { throw BCDCompatibilityError.invalidCatalog }
@@ -190,6 +221,14 @@ struct BCDCompatibilityCatalog: Codable, Equatable {
               value.reports.count <= maxReports, value.reports.allSatisfy(\.isValid),
               Set(value.reports.map(\.id)).count == value.reports.count else {
             throw BCDCompatibilityError.invalidCatalog
+        }
+        if let games = value.documentedGames {
+            let products = games.compactMap(\.product)
+            let names = games.flatMap { $0.titleKeys }
+            guard games.count <= maxDocumentedGames && games.allSatisfy(\.isValid),
+                  Set(products).count == products.count, Set(names).count == names.count else {
+                throw BCDCompatibilityError.invalidCatalog
+            }
         }
         return value
     }

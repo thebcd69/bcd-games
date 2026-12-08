@@ -40,7 +40,7 @@ def check(what, cond, detail=""):
 
 a = src.index("static int ios_alias_honor_prot_on(void)")
 helpers = src[a:src.index("#endif", a)]
-dec_start = src.index("int aliased = ios_alias_honor_prot_on()")
+dec_start = src.index("int aliased = (ios_alias_honor_prot_on() || ios_anon_store_flush_on())")
 decision = src[dec_start:src.index("++wr_seen;", dec_start)]
 check("the decision requires tracked Wine protection and respects an intentional alias",
       "int stripped = (is_write && want > 0 && (want & PROT_WRITE) && !aliased &&\n                                    host_prot >= 0 && !(host_prot & VM_PROT_WRITE));" in decision)
@@ -68,6 +68,7 @@ size_t ios_jit_pool_size_global = 0x10000000ull;
 static uintptr_t low_lo = 0x1000000, low_hi = 0x1400000;
 int ios_jit_low_contains( uintptr_t a ) { return a >= low_lo && a < low_hi; }
 uintptr_t ios_jit_anon_alias_lookup( uintptr_t a ) { return (a >= 0x7100000000ull && a < 0x7100100000ull) ? 0x7000000000ull + (a - 0x7100000000ull) : 0; }
+static int ios_anon_store_flush_on( void ) { return 0; }
 ''' + helpers + r'''
 static int old_stripped( int is_write, int want, int host_prot )
 {

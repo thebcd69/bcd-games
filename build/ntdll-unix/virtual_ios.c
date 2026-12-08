@@ -7203,17 +7203,35 @@ void *ios_jit_reverse_translate_addr(const void *addr)
  * Walk the real section table instead. */
 static int ios_img_off_is_exec( const void *img, size_t img_size, size_t off )
 {
-    const IMAGE_DOS_HEADER *dos = img;
-    const IMAGE_NT_HEADERS *nt;
-    const IMAGE_SECTION_HEADER *sec;
-    unsigned i;
+    IMAGE_DOS_HEADER dos;
+    IMAGE_NT_HEADERS nt;
+    IMAGE_SECTION_HEADER sec[64];
+    mach_vm_size_t got = 0;
+    unsigned i, nsec;
 
-    if (!img || dos->e_magic != IMAGE_DOS_SIGNATURE) return 0;
-    if ((size_t)dos->e_lfanew + sizeof *nt > img_size) return 0;
-    nt = (const IMAGE_NT_HEADERS *)((const char *)img + dos->e_lfanew);
-    if (nt->Signature != IMAGE_NT_SIGNATURE) return 0;
-    sec = IMAGE_FIRST_SECTION( nt );
-    for (i = 0; i < nt->FileHeader.NumberOfSections; i++)
+    /* madeira-bcd (MiSide M495JQ): `img` comes from an unmapped/released non-SEC_IMAGE view when
+     * ios_jit_mappings[] still held it; read PE headers via mach_vm_read_overwrite instead of
+     * dereferencing raw memory. */
+    if (!img || img_size < sizeof(dos)) return 0;
+    if (mach_vm_read_overwrite( mach_task_self(), (mach_vm_address_t)(uintptr_t)img, sizeof(dos),
+                                (mach_vm_address_t)(uintptr_t)&dos, &got ) != KERN_SUCCESS || got != sizeof(dos))
+        return 0;
+    if (dos.e_magic != IMAGE_DOS_SIGNATURE) return 0;
+    if ((size_t)dos.e_lfanew + sizeof(nt) > img_size) return 0;
+    if (mach_vm_read_overwrite( mach_task_self(), (mach_vm_address_t)((uintptr_t)img + dos.e_lfanew), sizeof(nt),
+                                (mach_vm_address_t)(uintptr_t)&nt, &got ) != KERN_SUCCESS || got != sizeof(nt))
+        return 0;
+    if (nt.Signature != IMAGE_NT_SIGNATURE) return 0;
+    nsec = nt.FileHeader.NumberOfSections;
+    if (nsec > 64) nsec = 64;
+    if (!nsec) return 0;
+    if (mach_vm_read_overwrite( mach_task_self(),
+                                (mach_vm_address_t)((uintptr_t)img + dos.e_lfanew + offsetof(IMAGE_NT_HEADERS, OptionalHeader) + nt.FileHeader.SizeOfOptionalHeader),
+                                nsec * sizeof(IMAGE_SECTION_HEADER),
+                                (mach_vm_address_t)(uintptr_t)sec, &got ) != KERN_SUCCESS)
+        return 0;
+    nsec = (unsigned)(got / sizeof(IMAGE_SECTION_HEADER));
+    for (i = 0; i < nsec; i++)
     {
         size_t lo = sec[i].VirtualAddress;
         size_t vs = sec[i].Misc.VirtualSize ? sec[i].Misc.VirtualSize : sec[i].SizeOfRawData;
@@ -37926,7 +37944,7 @@ static void *ios_oversize_spread( void *base, SIZE_T real, ULONG type, ULONG pro
             SIZE_T nominal = ios_oversize[i].size;
             if (!earlier || ios_oversize[i].peb != peb || nominal != ((SIZE_T)16 << 30) ||
                 earlier >= ceiling || nominal > ceiling - earlier) continue;
-            if (earlier + nominal > after && start < earlier + nominal && earlier < start + real)
+            if (earlier + nominal > after && start < earlier + nominal && earlier < start + ((SIZE_T)32 << 30))
             {
                 after = earlier + nominal;
                 earlier_base = earlier;
@@ -37988,7 +38006,7 @@ static NTSTATUS ios_oversize_reserve( void **ret, SIZE_T *size_ptr, ULONG type, 
 
         if (allocate_virtual_memory( &base, &sz, type, protect, 0, 0, IOS_OVERSIZE_ALIGN, 0 )) continue;
         peb = ios_jit_current_peb();
-        if (peb && want == ((SIZE_T)32 << 30) && protect == PAGE_NOACCESS &&
+        if (peb && want == ((SIZE_T)32 << 30) && (protect == PAGE_NOACCESS || protect == PAGE_READONLY) &&
             madeira_cfg_bool( "oversize-reserve-spread", 0 ))   /* try outside an earlier oversized range after a live anchor */
             base = ios_oversize_spread( base, sz, type, protect, peb );
         pthread_mutex_lock( &ios_oversize_lock );

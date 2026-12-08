@@ -25,15 +25,25 @@ struct BCDModDraft: Sendable {
     let isFolder: Bool
     let files: [(path: String, bytes: Data)]
     var directories: [String] = []
+    var filePaths: [String] = []
+    var totalBytes: UInt64 = 0
+    var stagedRoot: URL? = nil
+
+    var allFilePaths: [String] { filePaths.isEmpty ? files.map(\.path) : filePaths }
 }
 
 @MainActor protocol BCDModsBackend: AnyObject {
     func supportsLocalMods(_ game: BCDGame) -> Bool
     func list(_ game: BCDGame) throws -> [BCDModListing]
     func prepare(_ source: URL) async throws -> BCDModDraft
+    func discard(_ draft: BCDModDraft)
     func install(_ game: BCDGame, draft: BCDModDraft, parent: String, name: String) throws
     func setEnabled(_ game: BCDGame, id: UUID, enabled: Bool) throws
     func remove(_ game: BCDGame, id: UUID) throws
+}
+
+extension BCDModsBackend {
+    func discard(_ draft: BCDModDraft) {}
 }
 
 @MainActor enum BCDModsSource {

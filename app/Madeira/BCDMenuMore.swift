@@ -44,6 +44,7 @@ import os
             }
         case .display:
             insert(pictureSection, after: "scale")
+            insert(postFXSection, after: "mm.picture")
             insert(upscaleSection, after: nil)
             insert(frameGenSection, after: nil)
             insert(losslessSection, after: nil)
@@ -172,6 +173,14 @@ import os
         case .landscapeCameraLeft: return "Camera left"
         case .landscapeCameraRight: return "Camera right"
         }
+    }
+
+    private static var postFXSection: BCDMenuSection? {
+        guard let entry = model.activeEntry, entry.desktop != true else { return nil }
+        let profile = GameProfile(windowsPath: entry.windowsPath)
+        return BCDPostFX.menuSection(config: BCDPostFXLive.config(for: profile),
+                                     luts: BCDPostFXLive.listLUTs(),
+                                     live: BCDPostFXLive.live)
     }
 
     /// madeira-bcd: MetalFX upscaling, switched while the game runs: only in a session whose presenter enlarges the picture
@@ -529,6 +538,14 @@ import os
         case "mm.fgen.guard":   // madeira-bcd: live frame generation's two switches (rows only a session with env.MADEIRA_PRESENT_FX shows)
             if let entry = model.activeEntry { BCDFrameGenLive.setGuard(on, profile: GameProfile(windowsPath: entry.windowsPath)) }
         case "mm.fgen.measure": BCDFrameGenLive.setMeasuring(on)
+        case "mm.postfx.fxaa":
+            if let entry = model.activeEntry {
+                let profile = GameProfile(windowsPath: entry.windowsPath)
+                profile.set(BCDPostFX.fxaaKey, on ? "1" : "0")
+                if profile.get(BCDPostFX.presetKey) == nil { profile.set(BCDPostFX.presetKey, BCDPostFXPreset.custom.rawValue) }
+                let cfg = BCDPostFXLive.config(for: profile)
+                if BCDPostFXLive.live { BCDPostFXLive.apply(cfg) }
+            }
         case "mm.lsfg.light", "mm.lsfg.force", "mm.lsfg.measure":   // madeira-bcd: Lossless Scaling's switches (rows only a session with it shows)
             var next = BCDLosslessLive.shared.control
             if row == "mm.lsfg.light" { next.performance = on } else if row == "mm.lsfg.force" { next.force = on } else { next.measure = on }
@@ -602,6 +619,47 @@ import os
             if BCDPresentFXLive.live, let entry = model.activeEntry {
                 GameProfile(windowsPath: entry.windowsPath).set(BCDUpscale.key, value.isEmpty ? nil : value)
                 BCDPresentFXLive.chosen(value)
+            }
+        case "mm.postfx.preset":
+            if let entry = model.activeEntry {
+                let profile = GameProfile(windowsPath: entry.windowsPath)
+                let p = BCDPostFXPreset(setting: value)
+                for k in [BCDPostFX.sharpenKey, BCDPostFX.vibranceKey, BCDPostFX.contrastKey,
+                          BCDPostFX.brightnessKey, BCDPostFX.gammaKey, BCDPostFX.vignetteKey,
+                          BCDPostFX.bloomKey, BCDPostFX.crtKey, BCDPostFX.fxaaKey] {
+                    profile.set(k, nil)
+                }
+                if p == .off {
+                    profile.set(BCDPostFX.presetKey, "off")
+                    profile.set(BCDPostFX.lutKey, nil)
+                } else {
+                    profile.set(BCDPostFX.presetKey, p.rawValue)
+                }
+                let cfg = BCDPostFXLive.config(for: profile)
+                if BCDPostFXLive.live { BCDPostFXLive.apply(cfg) }
+                LogStore.shared.log("[postfx] menu preset -> \(p.title)")
+            }
+        case "mm.postfx.sharpen", "mm.postfx.vibrance", "mm.postfx.contrast", "mm.postfx.bloom",
+             "mm.postfx.vignette", "mm.postfx.crt", "mm.postfx.lut":
+            if let entry = model.activeEntry {
+                let profile = GameProfile(windowsPath: entry.windowsPath)
+                let keyMap = [
+                    "mm.postfx.sharpen": BCDPostFX.sharpenKey,
+                    "mm.postfx.vibrance": BCDPostFX.vibranceKey,
+                    "mm.postfx.contrast": BCDPostFX.contrastKey,
+                    "mm.postfx.bloom": BCDPostFX.bloomKey,
+                    "mm.postfx.vignette": BCDPostFX.vignetteKey,
+                    "mm.postfx.crt": BCDPostFX.crtKey,
+                    "mm.postfx.lut": BCDPostFX.lutKey,
+                ]
+                if let key = keyMap[row] {
+                    profile.set(key, value.isEmpty && row == "mm.postfx.lut" ? nil : value)
+                    if profile.get(BCDPostFX.presetKey) == nil || profile.get(BCDPostFX.presetKey) == "off" {
+                        profile.set(BCDPostFX.presetKey, BCDPostFXPreset.custom.rawValue)
+                    }
+                    let cfg = BCDPostFXLive.config(for: profile)
+                    if BCDPostFXLive.live { BCDPostFXLive.apply(cfg) }
+                }
             }
         case "mm.heat": setHeat(!value.isEmpty)
         case "mm.hide": feel.update { $0.hideAfter = Int(value).flatMap { $0 == 0 ? nil : $0 } }
@@ -699,6 +757,7 @@ import os
         BCDLosslessLive.shared.sessionEnded()
         BCDVTInterpLive.sessionEnded()
         BCDPresentFXLive.sessionEnded()
+        BCDPostFXLive.sessionEnded()
         BCDSchedHintsLive.end()
         BCDPadAutoLive.end()
         if heatSetHere { unsetenv("MADEIRA_THERMAL_CAP"); heatSetHere = false }

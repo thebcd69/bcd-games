@@ -45,13 +45,29 @@ struct BCDCompatibilityCapture: Equatable {
     static let shared = BCDCompatibilityStore()
     private let file: URL?
     @Published private var local: Local
-    @Published private(set) var catalog: BCDCompatibilityCatalog?
+    @Published private(set) var catalog: BCDCompatibilityCatalog? {
+        didSet {
+            documentedProducts.removeAll(keepingCapacity: true)
+            documentedTitles.removeAll(keepingCapacity: true)
+            for entry in catalog?.documentedGames ?? [] {
+                if let product = entry.product {
+                    documentedProducts[product] = entry
+                } else {
+                    for title in entry.titleKeys { documentedTitles[title] = entry }
+                }
+            }
+            reportsByProduct = Dictionary(grouping: catalog?.reports ?? [], by: \.product)
+        }
+    }
     @Published private(set) var refreshing = false
     @Published private(set) var sending: Set<String> = []
     @Published private(set) var capture: BCDCompatibilityCapture?
     var services = Services()
     private var loadedCatalog = false
     private let localReadable: Bool
+    private var documentedProducts: [BCDCompatibilityProduct: BCDDocumentedCompatibility] = [:]
+    private var documentedTitles: [String: BCDDocumentedCompatibility] = [:]
+    private var reportsByProduct: [BCDCompatibilityProduct: [BCDCompatibilityReport]] = [:]
 
     init(file: URL? = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
         .appendingPathComponent("Compatibility/RecordedTests.json")) {
@@ -118,7 +134,13 @@ struct BCDCompatibilityCapture: Equatable {
 
     func communityReports(_ game: BCDGame) -> [BCDCompatibilityReport] {
         guard let product = product(game) else { return [] }
-        return catalog?.reports.filter { $0.product == product } ?? []
+        return reportsByProduct[product] ?? []
+    }
+
+    func documentedGame(_ game: BCDGame) -> BCDDocumentedCompatibility? {
+        guard !game.isWindowsDesktop else { return nil }
+        if let product = product(game), let entry = documentedProducts[product] { return entry }
+        return documentedTitles[BCDDocumentedCompatibility.titleKey(game.title)]
     }
 
     func save(_ verdict: BCDCompatibilityVerdict, game: BCDGame, includeMeasurement: Bool) throws {

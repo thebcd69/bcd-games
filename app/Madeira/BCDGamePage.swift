@@ -55,6 +55,8 @@ enum BCDGameScreen: Equatable {
     case coverPicture
     /// A picture from Files as the Wine desktop's wallpaper (round 604).
     case wallpaperPicture
+    /// Pick an .exe/.bat/.cmd in drive_c to place as a shortcut on the Windows Desktop.
+    case desktopProgramPicker
     /// The game's Steam Workshop page (BCDWorkshopView.swift), full screen over the page.
     case workshop
 }
@@ -296,6 +298,15 @@ struct BCDGameError: LocalizedError {
     var errorDescription: String? { message }
 }
 
+/// Permanent folder deletion metadata for a manually copied local game inside drive_c.
+struct BCDGameDeleteFolder: Equatable {
+    var relativePath: String
+    var windowsPath: String
+    var bytes: Int64? = nil
+    var otherEntries: [String] = []
+    var locked: String? = nil
+}
+
 /// How a game leaves this device, if it can from here.
 enum BCDGameRemoval: Equatable {
     case none
@@ -435,11 +446,14 @@ struct BCDGameDetails: Equatable {
     var canReset = false
     var tuning: BCDGameTuning? = nil
     var shortcut = false
+    /// nil when unavailable (e.g. Windows Desktop itself or unstarted store dock game), else whether a BCD shortcut exists on Desktop.
+    var desktopShortcut: Bool? = nil
     var saves = false
     var report = false
     /// Said before a log is sent: on an install without the increased memory limit, what fixes it (MemoryRights.swift).
     var sendLogAdvice: String? = nil
     var removal: BCDGameRemoval = .none
+    var deleteFolder: BCDGameDeleteFolder? = nil
     /// A download runs for a game that is installed: an update, which Stop only stops.
     var updating = false
     /// The game's page in its store, for a game from a store.
@@ -527,11 +541,22 @@ struct BCDGameDetails: Equatable {
     func setCover(from file: URL, for game: BCDGame) async throws
     /// A picture from Files becomes the Wine desktop's wallpaper, cut to the game's desktop size (round 604).
     func setWallpaper(from file: URL, for game: BCDGame) async throws
+    /// Toggles a shortcut on the Windows Desktop for this game; returns true if added, false if removed.
+    func toggleDesktopShortcut(_ game: BCDGame) throws -> Bool
+    /// Creates a Windows Desktop shortcut for an arbitrary program inside drive_c.
+    func addDesktopShortcut(windowsPath: String, name: String) throws
+    /// Permanently deletes a manually copied local game's folder inside drive_c and removes its library entries.
+    func deleteGameFolder(for game: BCDGame, progress: @escaping @MainActor (String) -> Void) async throws -> Int64
 }
 
 extension BCDGameDetailBackend {
     func approveTuning(_ game: BCDGame) {}
     func setWallpaper(from file: URL, for game: BCDGame) async throws { throw BCDGameError("A wallpaper cannot be set here.") }
+    func toggleDesktopShortcut(_ game: BCDGame) throws -> Bool { false }
+    func addDesktopShortcut(windowsPath: String, name: String) throws {}
+    func deleteGameFolder(for game: BCDGame, progress: @escaping @MainActor (String) -> Void) async throws -> Int64 {
+        throw BCDGameError("Deleting folders isn't supported here.")
+    }
     func logComment(for log: BCDGameLog) async -> String? { await logComment() }
 }
 
@@ -556,6 +581,7 @@ enum BCDGameAction: Hashable {
     case signIn(BCDStoreFront)
     case uninstall
     case removeFromLibrary
+    case deleteGameFiles
     /// A setting's new value, or "run" for a section's action.
     case set(String, String)
     case resetToRecommended
@@ -575,6 +601,7 @@ enum BCDGameAction: Hashable {
     case useStoreMatch(BCDStoreMatch)
     case setCover(URL)
     case setWallpaper(URL)
+    case toggleDesktopShortcut
     /// Install after the question about the game's owned DLC (BCDGameDLC.swift), with exactly the DLC chosen (none: the game alone).
     case installChoosingDLC(BCDInstallPlace, chosen: [UInt32])
     /// The question's "Choose DLC…": opens the chooser for the game's owned DLC.
@@ -615,6 +642,16 @@ extension BCDGameAction {
             return BCDGameQuestion(title: "Remove \(game.title) from your library?",
                                    message: "It leaves the library at once. Its files and saves stay on this device, and you can add it again from Files.",
                                    confirm: "Remove", destructive: true)
+        case .deleteGameFiles:
+            guard let del = details.deleteFolder else { return nil }
+            let sizeText = del.bytes.map { BCDFormat.bytes($0) } ?? "Measured on deletion"
+            let othersText = del.otherEntries.isEmpty
+                ? ""
+                : "\n\nAlso removes from your library: \(del.otherEntries.joined(separator: ", "))."
+            return BCDGameQuestion(title: "Delete \(game.title) permanently?",
+                                   message: "Folder: \(del.windowsPath)\n(\(del.relativePath))\nSize: \(sizeText)\n\n"
+                                       + "This permanently deletes the folder and cannot be undone (it bypasses Files Trash).\(othersText)",
+                                   confirm: "Delete permanently", destructive: true, defaultCancel: true)
         case .cancelDownload:
             return BCDGameQuestion(title: "Stop downloading \(game.title)?",
                                    message: game.state.isInstalled || details.updating
@@ -1172,6 +1209,11 @@ struct BCDGamePending: Equatable {
         reload()
     }
 
+    func addDesktopShortcut(windowsPath: String, name: String) throws {
+        try backend?.addDesktopShortcut(windowsPath: windowsPath, name: name)
+        reload()
+    }
+
     func reload() {
         guard let game else { return }
         let next = backend?.details(for: game, settings: settingsShown) ?? BCDGameDetails()
@@ -1315,6 +1357,23 @@ struct BCDGamePending: Equatable {
         case .signIn(let front): actions?.signIn(front)
         // A game added from Files leaves the library through the same action (its files stay).
         case .uninstall, .removeFromLibrary: actions?.uninstall(game)
+        case .deleteGameFiles:
+            guard let backend, !busy.contains("deleteGameFiles") else { return }
+            busy.insert("deleteGameFiles")
+            Task { [weak self] in
+                do {
+                    let freed = try await backend.deleteGameFolder(for: game) { step in
+                        self?.messages["deleteGameFiles"] = step
+                    }
+                    self?.busy.remove("deleteGameFiles")
+                    self?.messages["deleteGameFiles"] = "Freed \(BCDFormat.bytes(freed))."
+                    self?.close()
+                } catch {
+                    self?.busy.remove("deleteGameFiles")
+                    self?.messages["deleteGameFiles"] = error.localizedDescription
+                    self?.reload()
+                }
+            }
         case .set(let id, let value):
             configDraft = nil
             backend?.set(id, to: value, for: game)
@@ -1371,6 +1430,14 @@ struct BCDGamePending: Equatable {
             work("setup.desktop-wallpaper") { backend in
                 try await backend.setWallpaper(from: file, for: game)
                 return "Your picture is the wallpaper from the next start."
+            }
+        case .toggleDesktopShortcut:
+            guard let backend else { return }
+            do {
+                let added = try backend.toggleDesktopShortcut(game)
+                messages["desktopShortcut"] = added ? "Added to Windows Desktop." : "Removed from Windows Desktop."
+            } catch {
+                messages["desktopShortcut"] = error.localizedDescription
             }
         }
         reload()
@@ -2582,6 +2649,7 @@ private struct BCDGameOptionsList: View {
     /// Files is open: for a saves backup to restore, or for a cover picture.
     @State private var importing = false
     @State private var importKind = ImportKind.saves
+    @State private var pickingDesktopProgram = false
 
     enum ImportKind { case saves, cover, wallpaper }
 
@@ -2613,6 +2681,11 @@ private struct BCDGameOptionsList: View {
             case .cover: model.request(.setCover(file))
             case .wallpaper: model.request(.setWallpaper(file))
             }
+        }
+        .fullScreenCover(isPresented: $pickingDesktopProgram) {
+            BCDAddGame(onPickProgram: { windowsPath, title in
+                try model.addDesktopShortcut(windowsPath: windowsPath, name: title)
+            }, close: { pickingDesktopProgram = false })
         }
     }
 
@@ -2857,6 +2930,15 @@ private struct BCDGameOptionsList: View {
                                    detail: message("shortcut") ?? "Copies a link that starts this game, for the Shortcuts app.",
                                    run: { commands?.copyLink() }))
         }
+        if let onDesktop = d.desktopShortcut {
+            rows.append(BCDGameRow(id: "desktopShortcut",
+                                   title: onDesktop ? "Remove from Windows Desktop" : "Add to Windows Desktop",
+                                   symbol: onDesktop ? "rectangle.badge.minus" : "rectangle.badge.plus",
+                                   detail: message("desktopShortcut") ?? (onDesktop
+                                       ? "Deletes this game's shortcut from the Windows Desktop. The game itself stays."
+                                       : "Places a shortcut on the Windows Desktop to start this program inside Explorer."),
+                                   run: request(.toggleDesktopShortcut)))
+        }
         if d.saves {
             rows.append(BCDGameRow(id: "backup", title: "Back up saves", symbol: "externaldrive.badge.icloud",
                                    detail: message("saves") ?? "Every game's saves in one zip, to keep in Files.",
@@ -2884,6 +2966,13 @@ private struct BCDGameOptionsList: View {
                                    detail: "Its files stay on this device.", tone: .destructive, run: request(.removeFromLibrary)))
         case .none:
             break
+        }
+        if let del = d.deleteFolder {
+            rows.append(BCDGameRow(id: "deleteGameFiles", title: "Delete game & files", symbol: "trash",
+                                   value: del.bytes.map { "Frees \(BCDFormat.bytes($0))" },
+                                   detail: message("deleteGameFiles") ?? del.locked ?? "Permanently deletes \(del.windowsPath) from this device.",
+                                   tone: .destructive, enabled: del.locked == nil && !busy("deleteGameFiles"),
+                                   run: request(.deleteGameFiles)))
         }
         if !rows.isEmpty { list.append(BCDGameSection(title: "This game", rows: rows)) }
         return list
@@ -2916,13 +3005,14 @@ private struct BCDGameOptionsList: View {
         switch setting.kind {
         case .opens(let screen):
             row.value = setting.summary.isEmpty ? nil : setting.summary
-            row.chevron = screen != .coverPicture && screen != .wallpaperPicture
+            row.chevron = screen != .coverPicture && screen != .wallpaperPicture && screen != .desktopProgramPicker
             row.enabled = !model.busy.contains(id)
             switch screen {
             case .section(let group): row.run = { show(.group(group), nil) }
             case .storeSearch: row.run = { show(.storeSearch, nil) }
             case .coverPicture: row.run = { importFile(.cover) }
             case .wallpaperPicture: row.run = { importFile(.wallpaper) }
+            case .desktopProgramPicker: row.run = { pickingDesktopProgram = true }
             case .workshop: row.run = { openWorkshop() }
             }
         case .choice:

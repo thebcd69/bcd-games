@@ -5,6 +5,13 @@
 import SwiftUI
 import Charts
 
+struct BCDDocumentedResultText: View {
+    var body: some View {
+        let runs = Text("Runs").foregroundColor(BCDStyle.mint)
+        Text("\(runs) · README reports")
+    }
+}
+
 extension View {
     func bcdCompatibility(_ game: Binding<BCDGame?>) -> some View {
         modifier(BCDCompatibilityPresenter(game: game))
@@ -184,8 +191,23 @@ struct BCDCompatibilityView: View {
                    enabled: !results.refreshing && results.services.refresh != nil) {
                 Task { do { try await results.refreshCatalog(); notice = nil } catch { notice = error.localizedDescription } }
             }
+            if let documented = results.documentedGame(game) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Label {
+                        BCDDocumentedResultText()
+                    } icon: {
+                        Image(systemName: "checkmark.circle").foregroundStyle(BCDStyle.mint)
+                    }
+                    .font(.headline)
+                    if let note = documented.note {
+                        Text(note).font(.callout).foregroundStyle(BCDStyle.textSoft)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
             if rows.isEmpty {
-                Text("No reviewed tests for this game yet.").font(.callout).foregroundStyle(BCDStyle.textSoft)
+                Text("No reviewed device tests for this game yet.").font(.callout).foregroundStyle(BCDStyle.textSoft)
             } else {
                 action(sameModelOnly ? "Show every device" : "Show my device model", id: "model-filter",
                        symbol: "line.3.horizontal.decrease.circle") { sameModelOnly.toggle() }

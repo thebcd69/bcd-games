@@ -107,6 +107,66 @@ assert _turing['config'] == ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.FEX_SMCCHECKS
                              'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'gl-backend = zink']
 assert [r['id'] for r in recs['rules'] if 'MADEIRA_FEX_EXEC_RECHECK' in json.dumps(r['config'])] == ['turing-complete']
 presets.pop('turing-complete')
+NEW1002 = {
+    'atomfall': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.SteamTenfoot = 1', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1',
+                     'env.MADEIRA_KUSER_KEEP_REGS = 1', 'env.MADEIRA_ANON_STORE_FLUSH = 1'],
+                 [(0, 1000000000), (1002, 1000000000), (1002, 1000000000), (1002, 1000000000), (1002, 1000000000)],
+                 {'steamAppIDs': [801800], 'steamFolders': ['atomfall'], 'programs': [{'name': 'atomfall_dx12.exe'}, {'name': 'atomfall.exe'}]}, [], []),
+    'rimworld': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.DOTNET_EnableWriteXorExecute = 0'],
+                 [(0, 1000000000), (576, 1000000000)],
+                 {'steamAppIDs': [294100], 'steamFolders': ['rimworld'], 'programs': [{'name': 'rimworld.exe'}]}, [], []),
+    'pentiment': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_OPTIN_DLLS = sapi'],
+                  [(0, 1000000000), (724, 1000000000)],
+                  {'steamAppIDs': [1205520], 'steamFolders': ['pentiment'], 'programs': [{'name': 'pentiment.exe'}]}, [], []),
+    'astlibra-revision': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_NLS_EXTRA = 1'],
+                          [(0, 1000000000), (598, 1000000000)],
+                          {'steamAppIDs': [1718570], 'steamFolders': ['astlibra'], 'programs': [{'name': 'astlibra.exe'}]}, [], []),
+    'morrowind': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'gl-backend = zink'],
+                  [(0, 1000000000), (632, 1000000000)],
+                  {'steamAppIDs': [22320], 'steamFolders': ['morrowind'], 'programs': [{'name': 'morrowind.exe'}, {'name': 'morrowind launcher.exe'}]}, [], []),
+    'smite-2': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'd3d12-device9 = 1'],
+                [(0, 1000000000), (658, 1000000000)],
+                {'steamAppIDs': [2437170], 'steamFolders': ['smite 2'], 'programs': [{'name': 'hemingway.exe'}, {'name': 'hemingway-win64-shipping.exe'}]}, [], []),
+    'car-parking-2': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'gl-backend = zink'],
+                      [(0, 1000000000), (632, 1000000000)],
+                      {'steamAppIDs': [4252340], 'steamFolders': ['cpm2'], 'programs': [{'name': 'car parking 2.exe'}]}, [], []),
+    'wolfenstein-the-new-order': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'gl-backend = zink'],
+                                  [(0, 1000000000), (632, 1000000000)],
+                                  {'steamAppIDs': [201810], 'steamFolders': ['wolfenstein the new order'], 'programs': [{'name': 'wolfneworder_x64.exe'}]}, [], []),
+    'vintage-story': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'gl-backend = zink', 'env.DOTNET_EnableWriteXorExecute = 0', 'env.DOTNET_GCRegionRange = 400000000'],
+                      [(0, 1000000000), (632, 1000000000), (576, 1000000000), (579, 1000000000)],
+                      {'programs': [{'name': 'vintagestory.exe'}]}, [], []),
+}
+for _id, (_ver, _lines, _builds, _match, _small, _sbuilds) in NEW1002.items():
+    _p = presets[_id]
+    assert _p['version'] == _ver and _p['lines'][2:] == _lines and _p['line_builds'][2:] == _builds and _p['small'] == _small, (_id, _p)
+    assert _p.get('small_builds', []) == _sbuilds or not _small, (_id, _p)
+    assert _p['match'] == _match and 'minBuild' not in next(r for r in recs['rules'] if r['id'] == _id), (_id, _p['match'])
+    del presets[_id]
+    recs['rules'] = [r for r in recs['rules'] if r['id'] != _id]
+
+ROUND1002 = {
+    'resident-evil-4-2023': (2, [('env.MADEIRA_OPTIN_DLLS = windows.gaming.ui.gamebar', 1002, 1000000000)], None),
+    'stardew-valley': (4, [('env.MADEIRA_ALIAS_HONOR_PROT = 1', 632, 1000000000)], None),
+    'fallout-new-vegas': (5, [], {'steamAppIDs': [22380], 'steamFolders': ['fallout new vegas'],
+                                  'programs': [{'name': 'falloutnv.exe', 'steam': True}, {'name': 'falloutnvlauncher.exe', 'steam': True}]}),
+    'garrys-mod': (2, [('env.MADEIRA_D3D9_X64 = dxmt', 598, 1000000000)], {'steamFolders': ['garrysmod'], 'programs': [{'name': 'gmod.exe'}]}),
+}
+for _id, (_ver, _rm_lines, _old_match) in ROUND1002.items():
+    _p = presets[_id]
+    _r = next(r for r in recs['rules'] if r['id'] == _id)
+    assert _p['version'] == _ver and _r['version'] == _ver, (_id, _p['version'])
+    for _line, _lo, _hi in _rm_lines:
+        _at = [i for i, (l, b) in enumerate(zip(_p['lines'], _p['line_builds'])) if l == _line and b == (_lo, _hi)]
+        assert len(_at) == 1, (_id, _line)
+        del _p['lines'][_at[0]], _p['line_builds'][_at[0]]
+        _ri = [i for i, c in enumerate(_r['config']) if (text(c), *builds(c)) == (_line, _lo, _hi)]
+        assert len(_ri) == 1, (_id, _line)
+        del _r['config'][_ri[0]]
+    if _old_match is not None:
+        _p['match'] = _old_match
+        _r['match'] = _old_match
+    _p['version'] = _r['version'] = _ver - 1
 # ROUND707A-BEGIN (generated from the list before and after round 707: lead-scratch gen707test.py)
 # Round 707 (owner 2026-11-22): the rows the round changed, before any older pin reads them (rounds stack: the newest comes off first):
 # (version now, config now, smallRAMConfig now, match now; the version before, its config, smallRAMConfig and match, and how many
@@ -3139,7 +3199,7 @@ with tempfile.TemporaryDirectory(prefix='madeira-recommended-') as directory:
                                 if line.strip() and not line.strip().startswith('#'))
         rdr2_config_lines += sum(1 for _l, _b in R631['rdr2-steam'] if _b <= 602)   # round 631's lines the harness's build 602 gets
         (temporary / 'main.swift').write_text(main.replace('@RDR2_CONFIG_LINES@', str(rdr2_config_lines))
-                                              .replace('@RULE_COUNT@', str(sum(1 for r in recs['rules'] if r.get('minBuild', 0) <= 602) + len(NIGHT_NEW) + len(NEW668) + len(NEW669) + len(NEW677) + len(NEW707) + 1)))   # + 1: nunholy (round 677 G3 S1), taken out above with the MIP_CLAMP_AUTO = 2 rows   # the rules build 602 knows (round 632: three rules start with build 632; round 668: the new rows pinned above, which have no row minBuild)
+                                              .replace('@RULE_COUNT@', str(sum(1 for r in recs['rules'] if r.get('minBuild', 0) <= 602) + len(NIGHT_NEW) + len(NEW668) + len(NEW669) + len(NEW677) + len(NEW707) + len(NEW1002) + 1)))   # + 1: nunholy (round 677 G3 S1), taken out above with the MIP_CLAMP_AUTO = 2 rows   # the rules build 602 knows (round 632: three rules start with build 632; round 668: the new rows pinned above, which have no row minBuild)
         (temporary / 'drive').mkdir()
         (temporary / 'configs').mkdir()
         (temporary / 'recs').mkdir()

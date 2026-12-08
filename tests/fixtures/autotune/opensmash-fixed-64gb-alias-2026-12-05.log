@@ -1,0 +1,292 @@
+[00:21:25.863] [INFO] Checking entitlements...
+[00:21:25.864] [INFO] [build] v0.1.1000 (1000)
+[00:21:25.864] [INFO] [device] model=iPhone17,4 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=7655MB available=6626MB cores=6
+[00:21:25.864] [INFO] [device] address-map=[0x100680000,0x8000000000) 512GB increased-memory=1 extended-va=1
+[00:21:25.867] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=365d left=90d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=1 appid-match=0 wildcard=0 lc=0
+[00:21:25.880] [INFO] [device] settings: low-power=0 thermal=nominal screen=1290x2796@3.0x max-fps=60 utc-offset=-05:00 free-disk=16GB stikdebug-url=1
+[00:21:25.888] [INFO] [device] gpu="Apple A18 GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[00:21:32.050] [INFO] [bcd-ui] play local
+[00:21:32.054] [INFO] Requesting JIT with StikDebug...
+[00:21:33.314] [INFO] [jit-loopback] after the shortcut: reachable after 0.3 s (vpn-interface=1, connected via utun6 <ip>)
+[00:21:33.318] [INFO] Opening StikDebug to enable JIT...
+[00:21:39.370] [INFO] [bcd] library launch ssbu.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[00:21:39.810] [INFO] Running full Wine sequence...
+[00:21:39.810] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100680000,0x8000000000) 512GB available=6577MB low-power=0 thermal=nominal
+[00:21:39.812] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 env.MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0 env.SSBU_RB=0 env.WINEESYNC=0 env.WINEFSYNC=0
+[00:21:39.812] [INFO] [launch-step] d3d9-x64 begin
+[00:21:39.813] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/Vulkan
+[00:21:39.813] [INFO] [launch-step] game-setup begin
+[00:21:39.817] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[00:21:39.822] [INFO] Allocating 1152MB JIT pool (BRK will suspend process)...
+[00:21:39.823] [INFO] Allocating 1152MB JIT pool via debugger...
+[00:21:39.823] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[00:21:39.824] [INFO] [jit-debugger] attached=1 at the pool request
+[00:21:39.824] [INFO] [jit-age] attach age=0s source=enable-jit method=stikdebug thermal=0
+[00:21:39.825] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[00:21:39.826] [ERR] ml1036: no hole fits a 1152MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[00:21:39.827] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=0s source=enable-jit method=stikdebug
+[00:21:42.548] [INFO] [jit-pool] request A answered after 2721 ms
+[00:21:42.549] [INFO] RX pool at 0x148000000
+[00:21:42.575] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[00:21:42.576] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[00:21:42.587] [OK] JIT pool ready (debugger still attached).
+[00:21:42.588] [INFO] BRK suspension lasted 2.76s
+[00:21:42.590] [INFO] Detaching debugger...
+[00:21:42.594] [OK] Debugger detached.
+[00:21:42.595] [OK] [early-detach] rev=ml524 took 6 ms
+[00:21:43.492] [INFO] [session] length=3s partial=1 play=0s frames=0 stalls=0/0s peak=681MB limit=6655MB thermal=nominal lpm=0 api=D3D11/Vulkan/64 res=1424x656 cap=60 game=OpenSmash
+[00:21:43.576] [INFO] Starting wineserver...
+[00:21:43.616] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  3.807s rev=ml526
+[00:21:43.630] [wineserver] send_client_fd: fd=43 handle=0x3a2 msg_fd_unix=40 proc=0020 tid=0000
+[swap] ml1150 app: helper memory takes more (env.MADEIRA_POOL_MORE)
+[swap] ml1150 pool: regions of 512 MB, guard margin 1024 MB
+[swap] ml1150 pool: 8 x 512 MB registered, extension exited
+[swap] ml1150 pool: memory-pressure source with BCD's own limit events apart
+[game-cfg] <container>/Library/Application Support/GameConfigs/009278325b98ec74.cfg (read)
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Program Files (x86)\Steam\steamapps\common\OpenSmash\build\ssbu.exe (bundle=arm64ec-windows)
+[hwinput] keyboard focus: program (app active)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 368 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 368 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[5] = --online
+[WineProc] chdir(<container>/Documents/wine/drive_c/Program Files (x86)/Steam/steamapps/common/OpenSmash/build) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Program Files (x86)\Steam\steamapps\common\OpenSmash\build\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=0,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[swap] ml1150 pool: 8 regions, taking more (MADEIRA_POOL_MORE): takes stop below 1024 MB available (now 2069 MB) or at critical system pressure; reservations under the file's floor: off, 0 KB; FEX arena: off (MADEIRA_POOL_MARGIN_MB, MADEIRA_POOL_MIN_KB, MADEIRA_POOL_FEX)
+[valloc] ml959 # base=0x7127000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[00:21:44.476] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=41 reply=47/48 wait=49/50 rev=ml586
+[00:21:44.476] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=41 reply=47/48 wait=49/50 rev=ml586
+[Wine init_process] reply_pipe=48, sending init_first_thread...
+[00:21:44.476] [Wine init_process] reply_pipe=48, sending init_first_thread...
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=5969 MB + phys_footprint=686 MB = 6656 MB (hw.memsize says 7655 MB)
+ml992: clamping reported physical memory 7655 MB -> 6656 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files (x86)/Steam/steamapps/common/OpenSmash/build/ssbu.exe') = 0x0
+ml985: map_image_view size=0x410e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x100010000..0x73fffeffff
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x4114000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[window] 0x7048000000..0x7400000000 regions=74 occupied=11777 MB of 15232 MB free=3470 MB maxhole=3469 MB@0x7127004000 rev=ml787 (periodic)
+[jit-pool] image 0x140000000+0x410e000 (ssbu.exe) → pool 0x148006000 used=0x411a000/0x27000000 tramp+0x0
+[copy-verify] ssbu.exe: OK, 146 .text pages executable (copy @0x148006000)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x14c118000 used=0x4250000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x14c118000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 292)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7127000320 insn=0xb9432100
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[window] 0x12b800000..0x7907000000 regions=80039 occupied=466251 MB of 490936 MB free=45276 MB maxhole=20592 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=822 MB (peak 822) internal=813 MB compressed=4 MB external=83 MB reusable=0 MB (cycle=1)
+[jit-pool] image 0x71fe8a0000+0x422000 (libarm64ecfex.dll) → pool 0x14c252000 used=0x467e000/0x27000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14c252000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x14c67c000 used=0x47b0000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x14c67c000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x14c7b0000 used=0x4878000/0x27000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14c7b0000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x14c878000 used=0x4b78000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x14c878000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000014C62BB88 log=000000014C62AB50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 7655 MB -> 6656 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 7655 MB -> 6656 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module ssbu.exe (ssbu.exe-551fb92b314f3558): 140000000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+D 24 Load module WINMM.dll (winmm.dll-115ae751355fb7b9): 71FE240000
+D 24 Load module user32.dll (user32.dll-7d4349728057d260): 71FE020000
+D 24 Load module gdi32.dll (gdi32.dll-c5970f8a59a953f3): 71FDF30000
+D 24 Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): 71FDE80000
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x14030d810+0x7f0: 243 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x14030d810+0x7f0: 243 slot(s), 0 data import(s) bound
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71FD6B0000
+[copy-verify] winemetal.dll: OK, 2 .text pages executable (copy @0x14d86e000)
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x14030d810+0x7f0: 243 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x14030d810+0x7f0: 243 slot(s), 0 data import(s) bound
+[copy-verify] d3d11.dll: OK, 121 .text pages executable (copy @0x14d89f000)
+D 24 Load module d3d11.dll (d3d11.dll-8ad678a9894b5214): 71FD200000
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x14030d810+0x7f0: 243 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x14030d810+0x7f0: 243 slot(s), 0 data import(s) bound
+[copy-verify] d3dcompiler_47.dll: OK, 8 .text pages executable (copy @0x14dd1c000)
+[copy-verify] wined3d.dll: OK, 134 .text pages executable (copy @0x14ddd0000)
+[copy-verify] opengl32.dll: OK, 38 .text pages executable (copy @0x14e144000)
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[unixlib] opengl32 (GL-absent stub table) (module 0x71fcc80000) -> 64-bit table (0x1045f2fb0)
+E 24 [iOS-xrem] via=section tracker=0x14c621fd8 0x71fc660000-0x71fc710000
+[image-reload] unmapped image 0x71fc660000+0xb0000: 1 pool copy marked
+0024:err:module:call_tls_callbacks [tls-life] ml704 RUN callbacks module=0000000140000000 reason=1 count=1 first=000000014020A700
+ml985: map_image_view size=0x3b466000 base=0x6fffc2460000 info_base=0x180000000 map_addr=0x6fffc2460000 flags=0x4 charact=0x2022 limits=0x10000..0x73fffeffff
+[xp] 00:21:45.148 +0.56 dt=257 cpu=157 (thr 156) P=154 E=3 run=165 pgw=99.4 GHz P=3.72 E=2.15 Minst=1209 IPC=2.08 mJ=338 pin=169 rdKB=310420 fpMB=1192
+[xp] 00:21:45.451 +0.88 dt=316 cpu=123 (thr 124) P=120 E=3 run=130 pgw=154.8 GHz P=3.82 E=2.16 Minst=327 IPC=0.70 mJ=165 pin=0 rdKB=331776 fpMB=1516
+[x64-image] L"\\??\\C:\\Program Files (x86)\\Steam\\steamapps\\common\\OpenSmash\\build\\ssbu_game.dll" 0x71c12a0000+0x3b466000: the JIT pool of 624 MB cannot hold the 948 MB copy: running it from the loaded image (NOCOPY fallback; MADEIRA_X64_IMAGE_NOCOPY_AUTO=0 turns it off)
+[x64-image] #1 0x71c12a0000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #2 0x71c12a0000+0x34c98000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #3 0x71fc038000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #4 0x71fc150000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #5 0x71fc5d4000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #6 0x71fc5d8000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #7 0x71fc5d8000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #8 0x71c12a1000+0x34c97000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[jit-pool] image 0x71c0320000+0x80000 (shcore.dll) → pool 0x14f774000 used=0x77f8000/0x27000000 tramp+0x4000
+D 24 Load module shcore.dll (shcore.dll-3f5429270fe01a6d): 71C0320000
+[xp] 00:21:45.753 +1.18 dt=302 cpu=169 (thr 164) P=167 E=2 run=174 pgw=116.9 GHz P=3.87 E=2.10 Minst=882 IPC=1.36 mJ=320 pin=178 rdKB=343556 fpMB=1888
+[jit-pool] image 0x71bf9a0000+0x980000 (shell32.dll) → pool 0x14f7f8000 used=0x817c000/0x27000000 tramp+0x4000
+[copy-verify] shell32.dll: OK, 34 .text pages executable (copy @0x14f7f8000)
+D 24 Load module SHELL32.dll (shell32.dll-a220962968ad1278): 71BF9A0000
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"qwave.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library qwave.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\OpenSmash\\build\\discord_partner_sdk.dll") not found
+[jit-pool] image 0x71bf8c0000+0xe0000 (setupapi.dll) → pool 0x15017c000 used=0x8260000/0x27000000 tramp+0x4000
+D 24 Load module setupapi.dll (setupapi.dll-eb860a5cf96d3e18): 71BF8C0000
+[jit-pool] image 0x71bf840000+0x80000 (cfgmgr32.dll) → pool 0x150260000 used=0x82e4000/0x27000000 tramp+0x4000
+D 24 Load module cfgmgr32.dll (cfgmgr32.dll-9e975325c50ed383): 71BF840000
+[jit-pool] image 0x71bf7c0000+0x80000 (avrt.dll) → pool 0x1502e4000 used=0x8368000/0x27000000 tramp+0x4000
+[x18-tramp] .text 0x1502f4000: 25 patched -- 12 via dest reg, 13 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+D 24 Load module avrt.dll (avrt.dll-cbf6d88ff1151c3b): 71BF7C0000
+[jit-pool] image 0x71bf720000+0xa0000 (propsys.dll) → pool 0x150368000 used=0x840c000/0x27000000 tramp+0x4000
+[x18-tramp] .text 0x150378000: 28 patched -- 21 via dest reg, 7 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+D 24 Load module propsys.dll (propsys.dll-2e9532b8b98aeb4c): 71BF720000
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\OpenSmash\\build\\discord_partner_sdk.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[jumbo#1] +0ms tid=16fe0b000 wtid=0024 peb=0x71ffff0000 nrip=0x71fe444f00 grip=0x0 size=0x200000000 (8192 MB) hint=0x7400000000 -> 0x7400000000 st=0x0 | granted=8192 MB ok=1 fail=0
+[map-block] #1 fixed view 0x6000000000 +0x1000000000 refused (status 0xc0000018, STAGE=fixed-map err=3): kernel regions in the range: 0x6000000000+0x1000000000 0/0 rev=g2-626
+[jumbo] cand plain slot=0x7c00000000 size=0x1000000000 st=0xc0000018
+[jumbo] cand plain slot=0x7400000000 size=0x1000000000 st=0xc0000018
+[jumbo] cand plain slot=0x6c00000000 size=0x1000000000 st=0xc0000018
+[mmap-place] ml1027 NO GAP FITS size=0x1000010000 after 81030 regions (ceiling=0x8000000000 walk_stopped_at=0x8000000000 tail=0 MB gaps_seen=0, largest gap 24576 MB, walk 109 ms) -- the map really is full for this size
+[jumbo] hinted reserve 0x6000000000 size=0x1000000000 failed (0xc0000018) — offset-preserving retry -> 0x0 (0xc0000017)
+[window] 0x7027000000..0x73ffff0000 regions=352 occupied=13356 MB of 15759 MB free=2403 MB maxhole=2402 MB@0x7129500000 rev=ml787 (hinted jumbo retry exhausted)
+[soft-pool] GRANTED soft 0x7800000000 (base returned 0x7800000000, size=0x1000000000) — unbacked, commits materialise on demand
+[jumbo#2] +166ms tid=16fe0b000 wtid=0024 peb=0x71ffff0000 nrip=0x140179e7b grip=0x0 size=0x1000000000 (65536 MB) hint=0x6000000000 -> 0x7800000000 st=0x0 | granted=73728 MB ok=2 fail=0
+*** stopped during start-up: kernel: cannot reserve the alias area at 0x6000000000 (Windows error 126)
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x3) syscalls=0 unix_calls=900
+[term-stack] rip=71fe6f0690 stack=[71fe360000..71fe3a0000]
+[term-stack] g0-7: 0 3 2002 1402db6e0 712781f788 3 712781f910 712781f800
+[term-stack] g8-15: 0 19333282b 712781f760 69 7127857f33 5 1402d8549 1402d8551
+[unwind] term ml661 begin rip=71fe6f0690 rsp=712781f788 window=[712781f788..712801f788) max=32
+[unwind] term ml661 #00 pc=71fe6f0690 rsp=712781f788  kernel32.dll+0x40690
+[unwind] term ml662 #00 nv: rbx=1402db6e0 rbp=3 rsi=712781f910 rdi=712781f800 r12=7127857f33 r13=5 r14=1402d8549 r15=1402d8551
+[unwind] term ml662   rbx=1402db6e0: 00000000 74000000 00000000 02000000 143c2d40 01000000 00000000 00000000
+[unwind] term ml662   rsi=712781f910: 6b65726e 656c3a20 63616e6e 6f742072 65736572 76652074 68652061 6c696173
+[unwind] term ml661 #01 pc=14015c1cd rsp=712781f790  ssbu.exe+0x15c1cd
+[unwind] term ml661 #02 pc=14017a1fe rsp=712781fc30  ssbu.exe+0x17a1fe
+[unwind] term ml661 #03 pc=14015e839 rsp=712781fc80  ssbu.exe+0x15e839
+[unwind] term ml661 #04 pc=14020b0ff rsp=712781ff70  ssbu.exe+0x20b0ff
+[unwind] term ml661 #05 pc=14c7e1b0c rsp=712781ffb0  kernel32.dll+0x31b0c
+[unwind] term ml662   rbp=712781ffd0: 00000000 00000000 68647d4c 01000000 d8ad174c 01000000 00000000 00000000
+[unwind] term ml661 stop: ret pc 0 repeats or is null
+[unwind] term ml661 end
+[term-stack] ml660 sp+010:   ? 1402d3c14  ssbu.exe+0x2d3c14
+[term-stack] ml660 sp+030:   ? 1402dc135  ssbu.exe+0x2dc135
+[term-stack] ml660 sp+050:   ? 1402dc13b  ssbu.exe+0x2dc13b
+[term-stack] ml660 sp+070:   ? 1402d3c3e  ssbu.exe+0x2d3c3e
+[term-stack] ml660 sp+080:   ? 1402dce5a  ssbu.exe+0x2dce5a
+[term-stack] ml660 sp+088:   ? 1402dce6e  ssbu.exe+0x2dce6e
+[span-census] FREE #1 0x7c08810000+0x1000000 tid=0024 live=2 rev=ml435
+[vfree] ml842 # base=0x7c01410000 size=0x0 type=0x8000 tid=0024
+[span-census] FREE #2 0x7c01410000+0x1000000 tid=0024 live=1 rev=ml435
+[vfree] ml842 # base=0x7c05c10000 size=0x0 type=0x8000 tid=0024
+[span-census] FREE #3 0x7c05c10000+0x1000000 tid=0024 live=0 rev=ml435
+[vfree] ml842 # base=0x16effc000 size=0x0 type=0x8000 tid=0024
+[jit-pool] tail FREE rx=0x16effc000 size=0x4000 -> free-list rev=ml438
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x3) syscalls=0 unix_calls=916
+[unwind] term ml661 begin rip=14c19616c rsp=712781f448 window=[712781f448..712801f448) max=32
+[unwind] term ml661 #00 pc=14c19616c rsp=712781f448  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+830: CALL 14015e839  ssbu.exe+0x15e839
+[term-stack] ml660 sp+a50: CALL 14022a894  ssbu.exe+0x22a894
+[term-stack] ml660 sp+a80: CALL 140174f43  ssbu.exe+0x174f43
+[term-stack] ml660 sp+ac0: CALL 14014c7c9  ssbu.exe+0x14c7c9
+[term-stack] ml660 sp+b20: CALL 14020b0ff  ssbu.exe+0x20b0ff
+[term-stack] ml660 sp+b30: CALL 14020b179  ssbu.exe+0x20b179
+[term-stack] used greg=0x712781f448, scanned 512 qwords, 19 code-like
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(3)
+[Wine ntdll/server] process_exit_wrapper(3)
+[WineProc] Wine exited with code 3 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[xp] 00:21:46.071 +1.50 dt=317 cpu=217 (thr 9) P=216 E=1 run=218 pgw=27.4 GHz P=3.65 E=2.32 Minst=2766 IPC=3.50 mJ=662 pin=756 rdKB=12320 fpMB=1904
+[00:21:46.311] [INFO] [session] length=6s play=0s frames=0 stalls=0/0s peak=1905MB limit=6655MB thermal=nominal lpm=0 api=D3D11/Vulkan/64 res=1424x656 cap=60 game=OpenSmash
+[xp] 00:21:46.345 +1.77 dt=274 cpu=60 (thr 58) P=10 E=49 run=57 pgw=10.6 GHz P=1.61 E=1.88 Minst=309 IPC=2.83 mJ=16 pin=92 rdKB=2096 fpMB=1905
+[frontend] returned to library
+[footprint] rev=ml358 phys=1951 MB (peak 1951) internal=1430 MB compressed=483 MB external=123 MB reusable=0 MB (cycle=2)
+[xp-names] m214475 uses 51% of a core; its stack, innermost first: libsystem_kernel.dylib`mach_msg2_trap+0x8 <- libsystem_kernel.dylib`mach_msg2_internal+0x4c <- libsystem_kernel.dylib`mach_msg_overwrite+0x1a8 <- libsystem_kernel.dylib`mach_msg+0x18 <- CoreFoundation`<redacted>+0x88 <- CoreFoundation`<redacted>+0x254 <- CoreFoundation`<redacted>+0x158 <- GraphicsServices`GSEventRunModal+0x78 <- UIKitCore`UIApplicationMain+0x150 <- SwiftUI`<redacted>+0xa8 <- SwiftUI`<redacted>+0x88 <- SwiftUI`$s7SwiftUI3AppPAAE4mainyyFZ+0xac <- Madeira`$s7Madeira0A3AppV5$mainyyFZ+0x28 <- Madeira`main+0xc
+[xp-names] m214592 uses 102% of a core; its stack, innermost first: libswiftCore.dylib`swift_beginAccess+0xf8 <- Madeira`$s7Madeira18AutoTuneLogScannerC12pairsPresent33_9A768130583BE6A4DE6FA8D1DEC25903LLySbSiF+0x18c <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0x10e4 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5ErrorRzRi__r0_lF+0x718 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVF+0x8c <- Madeira`$s7Madeira18AutoTuneLogScannerC4scan_7signalsACSg10Foundation3URLV_SayAA0bC6SignalVGtFZ+0x2cc <- Madeira`$s7Madeira8AutoTuneO7analyse33_9361EE6511332B07C7FB8781177D38CELL_3end3logyAC6MarkerAELLV_AA0bC10SessionEndV10Foundation3URLVtFZ+0x4d0 <- Madeira`$s7Madeira8AutoTuneO12sessionEndedyyAA0bC10SessionEndVFZyyYbcfU_+0x108 <- Madeira`$sIegh_IeyBh_TR+0x30 <- libdispatch.d
+[xp] 00:21:46.692 +2.08 dt=309 cpu=647 (thr 610) P=265 E=382 run=693 pgw=20.4 GHz P=3.67 E=2.38 Minst=6310 IPC=3.35 mJ=995 pin=493 rdKB=6416 fpMB=1951
+[swap] ml1077 stats: 0 MB file-backed now (peak 0), 0 extents, file used 0 of 64 MB, backs 0 releases 0 unbacks 0 refused 0 | coverage classic: disk 0 MB of 64 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[footprint] rev=ml1060 fast phys=1951 MB compressed=483 MB internal=1430 MB
+[00:21:47.072] [INFO] [autotune] OpenSmash: exited-early at stage 2 after 6 s; matched ; status stuck; next nothing; read bcd-log.txt (2387 lines)
+[00:21:48.154] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=1924 MB (peak 1951) internal=1432 MB compressed=483 MB external=124 MB reusable=0 MB (cycle=3)
+[footprint] rev=ml358 phys=1957 MB (peak 1957) internal=1430 MB compressed=486 MB external=124 MB reusable=0 MB (cycle=4)
+[footprint] rev=ml358 phys=1925 MB (peak 1957) internal=1430 MB compressed=486 MB external=124 MB reusable=0 MB (cycle=5)
+[footprint] rev=ml358 phys=1925 MB (peak 1957) internal=1430 MB compressed=486 MB external=124 MB reusable=0 MB (cycle=6)
+[hwinput] keyboard focus: elsewhere (app inactive)
+[hwinput] mouse focus: elsewhere (app inactive)
+[footprint] rev=ml358 phys=1883 MB (peak 1957) internal=391 MB compressed=1483 MB external=124 MB reusable=0 MB (cycle=7)
+[footprint] rev=ml358 phys=1884 MB (peak 1957) internal=385 MB compressed=1489 MB external=83 MB reusable=0 MB (cycle=8)
+[footprint] rev=ml358 phys=1915 MB (peak 1957) internal=386 MB compressed=1489 MB external=94 MB reusable=0 MB (cycle=9)
+[footprint] rev=ml358 phys=1887 MB (peak 1957) internal=391 MB compressed=1488 MB external=106 MB reusable=0 MB (cycle=10)
+[freeze] alive t+112s beats=1 gaps=1 iter=81 gen=1 threads=21 resident=278MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml358 phys=1803 MB (peak 1957) internal=290 MB compressed=1504 MB external=54 MB reusable=1 MB (cycle=11)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=GameController`<redacted>+0x0 lr=Madeira`$s7Madeira13HardwareInputC9inventory33_0BDFB2C5873454BBD218BD93214A091BLLyySSF+0x3ac sp=0x16f77dbb0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16fbdaac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "com.apple.UIKit.inProcessAnimationManag" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_wait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x1c sp=0x16f806c40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16f91cc90 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1700c49e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16fa36b30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16fd7e7b0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "AudioSession - RootQueue" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_timedwait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x58 sp=0x16fe96f20 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=0% RUN pc=libsystem_kernel.dylib`__proc_info+0x8 lr=libsystem_kernel.dylib`proc_pidinfo+0x28 sp=0x16f91cce0 NATIVE (no FEX state) sp-cand=[ ]
+[xp] 00:23:36.258 +111.68 dt=322 cpu=21 (thr 21) P=0 E=21 run=22 pgw=0.0 GHz P=0.00 E=1.69 Minst=41 IPC=1.16 mJ=2 pin=0 rdKB=0 fpMB=1837
+[thread-sample] ml876 b3 "" teb=0x0 cpu=0% RUN pc=libswiftCore.dylib`<redacted>+0x0 lr=libswiftCore.dylib`<redacted>+0xac sp=0x16f8924f0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[xp] 00:23:36.555 +111.98 dt=296 cpu=24 (thr 24) P=0 E=24 run=25 pgw=0.0 GHz P=0.00 E=1.40 Minst=61 IPC=1.81 mJ=2 pin=0 rdKB=0 fpMB=1804
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[xp] 00:23:36.827 +112.25 dt=272 cpu=33 (thr 31) P=0 E=33 run=41 pgw=0.4 GHz P=0.00 E=1.11 Minst=56 IPC=1.55 mJ=2 pin=2 rdKB=112 fpMB=1804
+[xp] 00:23:37.092 +112.52 dt=265 cpu=95 (thr 97) P=37 E=58 run=114 pgw=2.6 GHz P=1.90 E=1.42 Minst=193 IPC=1.27 mJ=26 pin=22 rdKB=628 fpMB=1840
+[xp] 00:23:37.379 +112.80 dt=288 cpu=14 (thr 14) P=6 E=8 run=20 pgw=0.0 GHz P=2.24 E=2.17 Minst=42 IPC=1.33 mJ=7 pin=0 rdKB=0 fpMB=1840
+[footprint] rev=ml358 phys=1902 MB (peak 1957) internal=357 MB compressed=1502 MB external=63 MB reusable=1 MB (cycle=12)
+ mJ=7 pin=0 rdKB=0 fpMB=1840
+[00:23:37.694] [xp] 00:23:37.694 +113.12 dt=314 cpu=219 (thr 217) P=18 E=202 run=286 pgw=2.2 GHz P=1.99 E=2.29 Minst=1360 IPC=2.73 mJ=71 pin=19 rdKB=1088 fpMB=1905

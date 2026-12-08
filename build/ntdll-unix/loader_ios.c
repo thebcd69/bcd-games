@@ -1376,6 +1376,15 @@ static NTSTATUS load_so_dll( void *args )
     struct load_so_dll_params *params = args;
     SECTION_IMAGE_INFORMATION info;
     SIZE_T size;
+#ifdef WINE_IOS
+    /* madeira-bcd (issue #89): when WINEDLLOVERRIDES sets name=n or name= (disabled) and the
+     * app-local file failed to load (e.g. STATUS_INVALID_IMAGE_NOT_MZ on a placeholder), do not
+     * silently fall back to the bundled builtin PE in WINEDLLPATH. */
+    {
+        enum loadorder lo = get_load_order( &params->nt_name );
+        if (lo == LO_DISABLED || lo == LO_NATIVE) return STATUS_DLL_NOT_FOUND;
+    }
+#endif
     return find_builtin_dll( &params->nt_name, NULL, params->module, &size, &info,
                              0, 0, current_machine, 0, FALSE, 0 );
 }
@@ -3041,6 +3050,19 @@ static unsigned int map_apiset_schema( WORD machine, void **view, SIZE_T *view_s
     InitializeObjectAttributes( &attr, &str, 0, 0, NULL );
 
     if (build_dir) asprintf( &name, "%s/dlls/apisetschema%s/apisetschema.dll", build_dir, pe_dir );
+#ifdef WINE_IOS
+    else if (ios_win64_fresh_on() && (strstr( pe_dir, "arm64ec" ) || strstr( pe_dir, "aarch64" )))
+    {
+        char *fresh = NULL;
+        if (asprintf( &fresh, "%s%s/apisetschema-fresh.dll", dll_dir, pe_dir ) >= 0 && fresh && !access( fresh, R_OK ))
+            name = fresh;
+        else
+        {
+            free( fresh );
+            asprintf( &name, "%s%s/apisetschema.dll", dll_dir, pe_dir );
+        }
+    }
+#endif
     else asprintf( &name, "%s%s/apisetschema.dll", dll_dir, pe_dir );
     status = open_unix_file( &handle, name, GENERIC_READ | SYNCHRONIZE, &attr, 0,
                              FILE_SHARE_READ | FILE_SHARE_DELETE, FILE_OPEN,
