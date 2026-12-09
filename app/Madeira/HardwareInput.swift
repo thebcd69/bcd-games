@@ -790,6 +790,15 @@ final class HardwareInput: ObservableObject {
     /// Round 714 (agent G2 S13; ULTRAKILL YR16A5, feedback DJSMY8): iPadOS ends a lock BCD still asks for (Escape): treat it as the
     /// user's release (Ctrl+Alt+P), or the mouse route stays blocked until an app switch. MADEIRA_POINTER_LOCK_END=0: the old behaviour.
     static let lockEndRelease = lockEnabled && flag("MADEIRA_POINTER_LOCK_END", defaultOn: true)
+    /// MADEIRA_POINTER_LOCK_ON_START=1 (a game's own config): the game starts in
+    /// relative mouse-look with automatic pointer lock, as with the Relative
+    /// toggle, without waiting for a hidden-cursor report. For first-person games
+    /// whose view must turn past the screen edges. Read per use: the app sets a
+    /// game's env lines for each launch. Default off.
+    static var lockOnStart: Bool {
+        guard let v = getenv("MADEIRA_POINTER_LOCK_ON_START") else { return false }
+        return String(cString: v) == "1"
+    }
     /// Round 714 (agent A1 S10; feedback 9YXC9N): MADEIRA_RELATIVE_CURSOR=1: with Mouse-look as the finger mode, in a game
     /// started directly, the program's own cursor is drawn where Wine has it while the program shows it (its menus) and
     /// hidden while it hides it (play). A tap still does not click. Default off: Mouse-look draws no cursor, as before.
@@ -1933,7 +1942,7 @@ final class HardwareInput: ObservableObject {
     // MARK: - route, drawn cursor and automatic lock
 
     private var cursorShownForRoute: Bool {
-        if InputSettings.shared.relative { return false }
+        if InputSettings.shared.relative || Self.lockOnStart { return false }
         if Self.desktopMode { return cursorState.reports == 0 || cursorState.shown != 0 }
         return directCursorLive && cursorState.shown != 0
     }
@@ -2082,7 +2091,7 @@ final class HardwareInput: ObservableObject {
         // madeira-bcd: env.MADEIRA_POINTER_FOLLOW = 1 gives the game's hidden
         // cursor the pointer's position instead of a lock.
         let wantsLock = followMode != .always
-        let relOptIn = InputSettings.shared.relative
+        let relOptIn = InputSettings.shared.relative || Self.lockOnStart
         let shown = !relOptIn && cursorState.shown != 0
         let hiddenFor = relOptIn ? AutoLock.hiddenDelay : (cursorState.reports == 0 || cursorHiddenSince == 0 ? 0 : now - cursorHiddenSince)
         let sinceReport = (Self.desktopMode || relOptIn) ? 0 : (lastReportAt == 0 ? .infinity : now - lastReportAt)
