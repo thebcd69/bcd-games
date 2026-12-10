@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": 99,
-  "generated": "2026-12-02",
+  "version": 101,
+  "generated": "2026-12-10",
   "rules": [
     {
       "id": "turing-complete",
@@ -23,7 +23,7 @@
     {
       "id": "rdr2-steam",
       "title": "Red Dead Redemption 2 (Steam)",
-      "version": 16,
+      "version": 17,
       "match": {
         "steamAppIDs": [1174180],
         "steamFolders": ["red dead redemption 2"],
@@ -114,7 +114,9 @@
         {"line": "rp-carry = 1", "minBuild": 665},
         {"line": "rp-discard = 1", "minBuild": 665},
         {"line": "replay-split = 0", "minBuild": 665},
-        {"line": "low-graphics-tip = 1", "minBuild": 622}
+        {"line": "low-graphics-tip = 1", "minBuild": 622},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
       "switches": {"avx": false, "nvidia": false, "wineVCRT": false, "fastSync": true, "semaphoreFastPath": false, "fpsMode": 3, "resolution": "screen@720", "display": "fit"},
       "notes": [
@@ -167,13 +169,14 @@
         "The cap reports at most 8191 MB (a smaller report stays); the game then reserves the 8960 MB this list holds free (4DTB43: 193 s,",
         "11,201 frames).",
         "Build 634 (the owner's test B2, 2026-11-06, iPhone18,2): mempool-mb = 4096 and env.MADEIRA_DONOR_BROWSERS = 0 (helper memory for the game, not Social Club's browser); with swap-mb 8192 the game played 522 s, peak 6033 of 8191 MB, 3.7 GB in helper memory, 1.7 GB on the disk.",
-        "Version 16 (build 665, owner 2026-11-15: \"adamın satırlarını koyalım direkt\"): netheritenee's RDR2 settings from netheritenee's own BCD 0.1.659 fork (report of 2026-11-15; 30 FPS held on an iPhone with 12 GB): the launcher's helpers leave the performance cores 1 s after the game presents instead of 60 (MADEIRA_BG_QOS_DELAY_S), BCD's own samplers light (MADEIRA_PROBES = light, MADEIRA_LEAN_DIAG, MADEIRA_ECO_NATIVE), the emulator's lean call/return, helper memory 16 GB with its pool lines, the swap file for game data only from 8 MB, and the Direct3D 12 fast paths that fork ran. swap-min-mb, swap-images, replay-split and mempool-mb keep their old values up to build 664 (maxBuild); every new line reads from build 665 (the env names join the list policy in 665). Not tried on the owner's device."
+        "Version 16 (build 665, owner 2026-11-15: \"adamın satırlarını koyalım direkt\"): netheritenee's RDR2 settings from netheritenee's own BCD 0.1.659 fork (report of 2026-11-15; 30 FPS held on an iPhone with 12 GB): the launcher's helpers leave the performance cores 1 s after the game presents instead of 60 (MADEIRA_BG_QOS_DELAY_S), BCD's own samplers light (MADEIRA_PROBES = light, MADEIRA_LEAN_DIAG, MADEIRA_ECO_NATIVE), the emulator's lean call/return, helper memory 16 GB with its pool lines, the swap file for game data only from 8 MB, and the Direct3D 12 fast paths that fork ran. swap-min-mb, swap-images, replay-split and mempool-mb keep their old values up to build 664 (maxBuild); every new line reads from build 665 (the env names join the list policy in 665). Not tried on the owner's device.",
+        "Version 17 (build 1009, QE1ZAJ on build 1007, iPhone18,2): Launcher.exe (128 MB), SocialClubHelper.exe (128 MB) and RockstarService.exe (64 MB) held 320 MB of the 883 MB JIT pool so RDR2.exe degraded to 16 MB 398 times (58% FEX cache hit rate, 7.28M compiles), while exited update helpers left 1.1 GB in the emulator arena; env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) + env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) confirmed on device with vram-mb = 2304."
       ]
     },
     {
       "id": "rdr2-other",
       "title": "Red Dead Redemption 2 (not Steam)",
-      "version": 8,
+      "version": 9,
       "match": {
         "programs": [
           {"name": "rdr2.exe", "steam": false},
@@ -266,7 +269,9 @@
         {"line": "rp-carry = 1", "minBuild": 665},
         {"line": "rp-discard = 1", "minBuild": 665},
         {"line": "replay-split = 0", "minBuild": 665},
-        {"line": "low-graphics-tip = 1", "minBuild": 622}
+        {"line": "low-graphics-tip = 1", "minBuild": 622},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
       "switches": {"avx": false, "nvidia": false, "wineVCRT": false, "fastSync": true, "semaphoreFastPath": false, "fpsMode": 3, "resolution": "screen@720", "display": "fit"},
       "notes": [
@@ -297,13 +302,14 @@
         "Build 634 (the owner's test B2, 2026-11-06, iPhone18,2): mempool-mb = 4096 and env.MADEIRA_DONOR_BROWSERS = 0 (helper memory for the game, not Social Club's browser); with swap-mb 8192 the game played 522 s, peak 6033 of 8191 MB, 3.7 GB in helper memory, 1.7 GB on the disk.",
         "Version 7 (build 665, owner 2026-11-15: \"adamın satırlarını koyalım direkt\"): netheritenee's RDR2 settings from netheritenee's own BCD 0.1.659 fork (report of 2026-11-15; 30 FPS held on an iPhone with 12 GB): the launcher's helpers leave the performance cores 1 s after the game presents instead of 60 (MADEIRA_BG_QOS_DELAY_S), BCD's own samplers light (MADEIRA_PROBES = light, MADEIRA_LEAN_DIAG, MADEIRA_ECO_NATIVE), the emulator's lean call/return, helper memory 16 GB with its pool lines, the swap file for game data only from 8 MB, and the Direct3D 12 fast paths that fork ran. swap-min-mb, swap-images, replay-split and mempool-mb keep their old values up to build 664 (maxBuild); every new line reads from build 665 (the env names join the list policy in 665). Not tried on the owner's device.",
         "Version 8 (round 707, agent S1 S2; Send Log YBN1CK, build 686, iPhone19,7): a library entry for Rockstar's Launcher.exe with RDR2.exe beside it got",
-        "the standard list, not this row; the match now has it (only beside rdr2.exe, outside a Steam library). No line changes."
+        "the standard list, not this row; the match now has it (only beside rdr2.exe, outside a Steam library). No line changes.",
+        "Version 9 (build 1009): matches rdr2-steam v17 (QE1ZAJ proof) with env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) so Rockstar Launcher/Social Club helpers stay capped at 16 MB code buffers and exited helpers release FEX arena views."
       ]
     },
     {
       "id": "gta5e-steam",
       "title": "GTA V Enhanced (Steam)",
-      "version": 8,
+      "version": 9,
       "match": {
         "steamAppIDs": [3240220],
         "steamFolders": ["grand theft auto v enhanced"],
@@ -355,9 +361,14 @@
         {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630},
         {"line": "env.MADEIRA_TLS_CLEAR_OWN_PROCESS = 1", "minBuild": 580},
         {"line": "env.MADEIRA_FEX_CALLRET_RESERVE_KB = 64", "minBuild": 631},
-        {"line": "low-graphics-tip = 1", "minBuild": 622}
+        {"line": "low-graphics-tip = 1", "minBuild": 622},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
-      "smallRAMConfig": ["swap-mb = 8192", "swap-mode = 2"],
+      "smallRAMConfig": [
+        "swap-mb = 8192",
+        "swap-mode = 2"
+      ],
       "switches": {"avx": false, "nvidia": true, "wineVCRT": false, "fastSync": true, "semaphoreFastPath": true, "fpsMode": 3, "display": "fit"},
       "notes": [
         "GTA V Enhanced from Steam, through Madeira Dock (build 456: 18 minutes",
@@ -391,13 +402,14 @@
         "only the calling program); the Launcher crashed at the game's exit. The line clears only the calling program's threads.",
         "env.MADEIRA_FEX_CALLRET_RESERVE_KB = 64 (build 631; J5DGX2, BGGECJ, SXEV6S, EX7S2C): every 64-bit thread reserved 8 MB of the",
         "emulator's 12 GB band for a call-return stack nothing reads; with the Launcher, Social Club and the Steam client beside the game",
-        "the band filled and the game's new threads could not start. Each thread now takes 64 KB."
+        "the band filled and the game's new threads could not start. Each thread now takes 64 KB.",
+        "Version 9 (build 1009): env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) after QE1ZAJ device proof and archive check (13/20 GTA V Rockstar sessions hit tail CAP/degraded code buffers; 17/20 retained dead-process FEX arena views)."
       ]
     },
     {
       "id": "gta5e-other",
       "title": "GTA V Enhanced (not Steam)",
-      "version": 8,
+      "version": 9,
       "match": {
         "programs": [
           {"name": "playgtav.exe", "steam": false, "beside": "GTA5_Enhanced.exe"},
@@ -446,9 +458,14 @@
         {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630},
         {"line": "env.MADEIRA_TLS_CLEAR_OWN_PROCESS = 1", "minBuild": 580},
         {"line": "env.MADEIRA_FEX_CALLRET_RESERVE_KB = 64", "minBuild": 631},
-        {"line": "low-graphics-tip = 1", "minBuild": 622}
+        {"line": "low-graphics-tip = 1", "minBuild": 622},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
-      "smallRAMConfig": ["swap-mb = 8192", "swap-mode = 2"],
+      "smallRAMConfig": [
+        "swap-mb = 8192",
+        "swap-mode = 2"
+      ],
       "switches": {"avx": false, "nvidia": true, "wineVCRT": false, "fastSync": true, "fpsMode": 3, "resolution": "1280x720", "display": "fit"},
       "notes": [
         "GTA V Enhanced started from its own PlayGTAV.exe outside a Steam",
@@ -476,13 +493,14 @@
         "only the calling program); the Launcher crashed at the game's exit. The line clears only the calling program's threads.",
         "env.MADEIRA_FEX_CALLRET_RESERVE_KB = 64 (build 631; J5DGX2, BGGECJ, SXEV6S, EX7S2C): every 64-bit thread reserved 8 MB of the",
         "emulator's 12 GB band for a call-return stack nothing reads; with the Launcher, Social Club and the Steam client beside the game",
-        "the band filled and the game's new threads could not start. Each thread now takes 64 KB."
+        "the band filled and the game's new threads could not start. Each thread now takes 64 KB.",
+        "Version 9 (build 1009): matches gta5e-steam v9 with env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) for Rockstar Launcher sessions."
       ]
     },
     {
       "id": "gta5l-steam",
       "title": "GTA V Legacy (Steam)",
-      "version": 6,
+      "version": 7,
       "match": {
         "steamAppIDs": [271590],
         "steamFolders": ["grand theft auto v"],
@@ -526,9 +544,13 @@
         {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630},
         {"line": "env.MADEIRA_TLS_CLEAR_OWN_PROCESS = 1", "minBuild": 580},
         {"line": "env.MADEIRA_FEX_CALLRET_RESERVE_KB = 64", "minBuild": 631},
-        {"line": "low-graphics-tip = 1", "minBuild": 622}
+        {"line": "low-graphics-tip = 1", "minBuild": 622},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
-      "smallRAMConfig": ["swap-mb = 3072"],
+      "smallRAMConfig": [
+        "swap-mb = 3072"
+      ],
       "switches": {"avx": false, "nvidia": true, "wineVCRT": false, "fastSync": true, "semaphoreFastPath": true, "fpsMode": 3, "display": "fit"},
       "notes": [
         "GTA V Legacy from Steam (App ID 271590, DirectX 11 through DXMT), being",
@@ -563,13 +585,14 @@
         "only the calling program); the Launcher crashed at the game's exit. The line clears only the calling program's threads.",
         "env.MADEIRA_FEX_CALLRET_RESERVE_KB = 64 (build 631; J5DGX2, BGGECJ, SXEV6S, EX7S2C): every 64-bit thread reserved 8 MB of the",
         "emulator's 12 GB band for a call-return stack nothing reads; with the Launcher, Social Club and the Steam client beside the game",
-        "the band filled and the game's new threads could not start. Each thread now takes 64 KB."
+        "the band filled and the game's new threads could not start. Each thread now takes 64 KB.",
+        "Version 7 (build 1009): env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) after QE1ZAJ device proof and archive check (13/20 GTA V Rockstar sessions hit tail CAP/degraded code buffers; 17/20 retained dead-process FEX arena views)."
       ]
     },
     {
       "id": "gta5l-other",
       "title": "GTA V Legacy (not Steam)",
-      "version": 5,
+      "version": 6,
       "match": {
         "programs": [
           {"name": "playgtav.exe", "steam": false, "beside": "GTA5.exe", "notBeside": "GTA5_Enhanced.exe"},
@@ -611,9 +634,13 @@
         {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630},
         {"line": "env.MADEIRA_TLS_CLEAR_OWN_PROCESS = 1", "minBuild": 580},
         {"line": "env.MADEIRA_FEX_CALLRET_RESERVE_KB = 64", "minBuild": 631},
-        {"line": "low-graphics-tip = 1", "minBuild": 622}
+        {"line": "low-graphics-tip = 1", "minBuild": 622},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
-      "smallRAMConfig": ["swap-mb = 3072"],
+      "smallRAMConfig": [
+        "swap-mb = 3072"
+      ],
       "switches": {"avx": false, "nvidia": true, "wineVCRT": false, "fastSync": true, "semaphoreFastPath": true, "fpsMode": 3, "display": "fit"},
       "notes": [
         "GTA V Legacy outside a Steam library (owner, 2026-10-24): the Epic Games Store copy starts",
@@ -638,7 +665,8 @@
         "only the calling program); the Launcher crashed at the game's exit. The line clears only the calling program's threads.",
         "env.MADEIRA_FEX_CALLRET_RESERVE_KB = 64 (build 631; J5DGX2, BGGECJ, SXEV6S, EX7S2C): every 64-bit thread reserved 8 MB of the",
         "emulator's 12 GB band for a call-return stack nothing reads; with the Launcher, Social Club and the Steam client beside the game",
-        "the band filled and the game's new threads could not start. Each thread now takes 64 KB."
+        "the band filled and the game's new threads could not start. Each thread now takes 64 KB.",
+        "Version 6 (build 1009): matches gta5l-steam v7 with env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) for Rockstar Launcher sessions."
       ]
     },
     {
@@ -648,9 +676,7 @@
       "match": {
         "steamAppIDs": [2215430],
         "steamFolders": ["ghost of tsushima director's cut", "ghost of tsushima"],
-        "programs": [
-          {"name": "ghostoftsushima.exe"}
-        ]
+        "programs": [{"name": "ghostoftsushima.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Ghost of Tsushima.",
@@ -702,9 +728,7 @@
       "match": {
         "steamAppIDs": [1593500],
         "steamFolders": ["godofwar", "god of war"],
-        "programs": [
-          {"name": "gow.exe"}
-        ]
+        "programs": [{"name": "gow.exe"}]
       },
       "config": [
         "# BCD's recommended settings for God of War.",
@@ -732,9 +756,7 @@
       "match": {
         "steamAppIDs": [1151640],
         "steamFolders": ["horizon zero dawn"],
-        "programs": [
-          {"name": "horizonzerodawn.exe"}
-        ]
+        "programs": [{"name": "horizonzerodawn.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Horizon Zero Dawn.",
@@ -874,9 +896,7 @@
       "match": {
         "steamAppIDs": [2420110],
         "steamFolders": ["horizon forbidden west complete edition"],
-        "programs": [
-          {"name": "horizonforbiddenwest.exe"}
-        ]
+        "programs": [{"name": "horizonforbiddenwest.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Horizon Forbidden West.",
@@ -958,9 +978,7 @@
       "match": {
         "steamAppIDs": [1895880],
         "steamFolders": ["ratchet & clank - rift apart"],
-        "programs": [
-          {"name": "riftapart.exe"}
-        ]
+        "programs": [{"name": "riftapart.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Ratchet & Clank: Rift Apart.",
@@ -1062,9 +1080,7 @@
       "match": {
         "steamAppIDs": [1715130],
         "steamFolders": ["crysis remastered"],
-        "programs": [
-          {"name": "crysisremastered.exe"}
-        ]
+        "programs": [{"name": "crysisremastered.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Crysis Remastered.",
@@ -1090,9 +1106,7 @@
       "match": {
         "steamAppIDs": [2096600],
         "steamFolders": ["crysis 2 remastered"],
-        "programs": [
-          {"name": "crysis2remastered.exe"}
-        ]
+        "programs": [{"name": "crysis2remastered.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Crysis 2 Remastered.",
@@ -1119,9 +1133,7 @@
       "match": {
         "steamAppIDs": [2096610],
         "steamFolders": ["crysis 3 remastered"],
-        "programs": [
-          {"name": "crysis3remastered.exe"}
-        ]
+        "programs": [{"name": "crysis3remastered.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Crysis 3 Remastered.",
@@ -1155,9 +1167,7 @@
       "match": {
         "steamAppIDs": [2537590],
         "steamFolders": ["msfs2024"],
-        "programs": [
-          {"name": "flightsimulator2024.exe"}
-        ]
+        "programs": [{"name": "flightsimulator2024.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Microsoft Flight Simulator 2024.",
@@ -1199,9 +1209,7 @@
       "match": {
         "steamAppIDs": [730],
         "steamFolders": ["counter-strike global offensive"],
-        "programs": [
-          {"name": "cs2.exe"}
-        ]
+        "programs": [{"name": "cs2.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Counter-Strike 2.",
@@ -1230,11 +1238,7 @@
       "id": "warcraft-2-bne",
       "title": "Warcraft II: Battle.net Edition",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "warcraft ii bne.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "warcraft ii bne.exe"}]},
       "config": [
         "# BCD's recommended settings for Warcraft II: Battle.net Edition.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -1259,9 +1263,7 @@
       "match": {
         "steamAppIDs": [432940],
         "steamFolders": ["breakneck"],
-        "programs": [
-          {"name": "breakneck.exe"}
-        ]
+        "programs": [{"name": "breakneck.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Breakneck.",
@@ -1288,9 +1290,7 @@
       "match": {
         "steamAppIDs": [418530],
         "steamFolders": ["spelunky 2"],
-        "programs": [
-          {"name": "spel2.exe"}
-        ]
+        "programs": [{"name": "spel2.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Spelunky 2.",
@@ -1322,9 +1322,7 @@
       "match": {
         "steamAppIDs": [761890],
         "steamFolders": ["albion online"],
-        "programs": [
-          {"name": "albionlauncher.exe"}
-        ]
+        "programs": [{"name": "albionlauncher.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Albion Online.",
@@ -1346,9 +1344,7 @@
       "match": {
         "steamAppIDs": [3405340],
         "steamFolders": ["megabonk"],
-        "programs": [
-          {"name": "megabonk.exe"}
-        ]
+        "programs": [{"name": "megabonk.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Megabonk.",
@@ -1379,9 +1375,7 @@
       "match": {
         "steamAppIDs": [3180070],
         "steamFolders": ["no, i'm not a human"],
-        "programs": [
-          {"name": "noimnotahuman.exe"}
-        ]
+        "programs": [{"name": "noimnotahuman.exe"}]
       },
       "config": [
         "# BCD's recommended settings for No, I'm not a Human.",
@@ -1402,9 +1396,7 @@
       "match": {
         "steamAppIDs": [2929250],
         "steamFolders": ["over the hill"],
-        "programs": [
-          {"name": "over the hill.exe"}
-        ]
+        "programs": [{"name": "over the hill.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Over the Hill.",
@@ -1427,9 +1419,7 @@
       "match": {
         "steamAppIDs": [1931730],
         "steamFolders": ["fort solis"],
-        "programs": [
-          {"name": "fortsolis.exe"}
-        ]
+        "programs": [{"name": "fortsolis.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Fort Solis.",
@@ -1451,9 +1441,7 @@
       "match": {
         "steamAppIDs": [1790600],
         "steamFolders": ["dragon ball sparking! zero"],
-        "programs": [
-          {"name": "sparkingzero-win64-shipping.exe"}
-        ]
+        "programs": [{"name": "sparkingzero-win64-shipping.exe"}]
       },
       "config": [
         "# BCD's recommended settings for DRAGON BALL: Sparking! ZERO.",
@@ -1480,9 +1468,7 @@
       "match": {
         "steamAppIDs": [39140],
         "steamFolders": ["final fantasy vii steam edition"],
-        "programs": [
-          {"name": "ffvii_launcher.exe"}
-        ]
+        "programs": [{"name": "ffvii_launcher.exe"}]
       },
       "config": [
         "# BCD's recommended settings for FINAL FANTASY VII (launcher).",
@@ -1509,9 +1495,7 @@
       "match": {
         "steamAppIDs": [577980],
         "steamFolders": ["messiah"],
-        "programs": [
-          {"name": "messiahglide3x.exe"}
-        ]
+        "programs": [{"name": "messiahglide3x.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Messiah.",
@@ -1532,9 +1516,7 @@
       "match": {
         "steamAppIDs": [813230],
         "steamFolders": ["animal well"],
-        "programs": [
-          {"name": "animal well.exe"}
-        ]
+        "programs": [{"name": "animal well.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Animal Well.",
@@ -1558,9 +1540,7 @@
       "match": {
         "steamAppIDs": [990080],
         "steamFolders": ["hogwarts legacy"],
-        "programs": [
-          {"name": "hogwartslegacy.exe"}
-        ]
+        "programs": [{"name": "hogwartslegacy.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Hogwarts Legacy.",
@@ -1588,9 +1568,7 @@
       "match": {
         "steamAppIDs": [287700],
         "steamFolders": ["mgs_tpp"],
-        "programs": [
-          {"name": "mgsvtpp.exe"}
-        ]
+        "programs": [{"name": "mgsvtpp.exe"}]
       },
       "config": [
         "# BCD's recommended settings for METAL GEAR SOLID V: THE PHANTOM PAIN.",
@@ -1616,13 +1594,11 @@
     {
       "id": "stellar-blade-demo",
       "title": "Stellar Blade Demo",
-      "version": 2,
+      "version": 3,
       "match": {
         "steamAppIDs": [3564860],
         "steamFolders": ["stellarbladedemo"],
-        "programs": [
-          {"name": "sb-win64-shipping.exe"}
-        ]
+        "programs": [{"name": "sb-win64-shipping.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Stellar Blade Demo.",
@@ -1644,7 +1620,13 @@
         "do; the log's \"[x64-image] ... mapped without a pool copy\" line says it ran; Spelunky 2's 558 MiB exe loads that way,",
         "Send Log JBNAZ1). pool-split is not listed: its regions were 432 and 256 MB. What follows the load is unknown; the",
         "demo ran no further in any log. Not tried on a device yet. The full game's exe has the same name; its App ID is",
-        "not in any log, so this rule recognises it by that name only."
+        "not in any log, so this rule recognises it by that name only.",
+        "Round 1006 (PBQPQ6, 0E73MM): smallRAMConfig adds 3 GB swap tier on <10 GB devices."
+      ],
+      "smallRAMConfig": [
+        {"line": "swap-mb = 3072", "minBuild": 708},
+        {"line": "swap-mode = 2", "minBuild": 708},
+        {"line": "swap-min-mb = 1", "minBuild": 708}
       ]
     },
     {
@@ -1654,9 +1636,7 @@
       "match": {
         "steamAppIDs": [4078430],
         "steamFolders": ["star wars galactic racer"],
-        "programs": [
-          {"name": "swgr-win64-shipping.exe"}
-        ]
+        "programs": [{"name": "swgr-win64-shipping.exe"}]
       },
       "config": [
         "# BCD's recommended settings for STAR WARS Galactic Racer.",
@@ -1685,9 +1665,7 @@
       "id": "minecraft-dungeons-2",
       "title": "Minecraft Dungeons II",
       "version": 1,
-      "match": {
-        "steamFolders": ["minecraft dungeons ii"]
-      },
+      "match": {"steamFolders": ["minecraft dungeons ii"]},
       "config": [
         "# BCD's recommended settings for Minecraft Dungeons II.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -1721,9 +1699,7 @@
       "match": {
         "steamAppIDs": [2524850],
         "steamFolders": ["denshattack"],
-        "programs": [
-          {"name": "denshattack_proto.exe"}
-        ]
+        "programs": [{"name": "denshattack_proto.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Denshattack!.",
@@ -1746,9 +1722,7 @@
       "match": {
         "steamAppIDs": [4474710],
         "steamFolders": ["final fantasy resonance demo"],
-        "programs": [
-          {"name": "ffrs.exe"}
-        ]
+        "programs": [{"name": "ffrs.exe"}]
       },
       "config": [
         "# BCD's recommended settings for FINAL FANTASY RESONANCE DEMO.",
@@ -1785,9 +1759,7 @@
       "match": {
         "steamAppIDs": [1371980],
         "steamFolders": ["norestforthewicked"],
-        "programs": [
-          {"name": "norestforthewicked.exe"}
-        ]
+        "programs": [{"name": "norestforthewicked.exe"}]
       },
       "config": [
         "# BCD's recommended settings for No Rest for the Wicked.",
@@ -1840,9 +1812,7 @@
       "match": {
         "steamAppIDs": [980610],
         "steamFolders": ["quaver"],
-        "programs": [
-          {"name": "quaver.exe"}
-        ]
+        "programs": [{"name": "quaver.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Quaver.",
@@ -1873,9 +1843,7 @@
       "match": {
         "steamAppIDs": [239140],
         "steamFolders": ["dying light"],
-        "programs": [
-          {"name": "dyinglightgame.exe"}
-        ]
+        "programs": [{"name": "dyinglightgame.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Dying Light.",
@@ -1904,18 +1872,16 @@
         "Version 3 (round 2026-11-11, agent T2 S-DL2; Send Log QKR2WP): the game process ended itself through the Steam client library's crash handler",
         "(engine_x64_rwdi.dll -> steamclient64.dll -> tier0_s64.dll -> TerminateProcess(1)). The two GUEST_LOG lines (as in the Dead Island row) put Techland's",
         "own crash and log lines into the next report; they only add log lines (+800 at most)."
-        ]
-      },
-      {
+      ]
+    },
+    {
       "id": "beamng-drive",
       "title": "BeamNG.drive",
       "version": 2,
       "match": {
         "steamAppIDs": [284160],
         "steamFolders": ["beamng.drive"],
-        "programs": [
-          {"name": "beamng.drive.exe"}
-        ]
+        "programs": [{"name": "beamng.drive.exe"}]
       },
       "config": [
         "# BCD's recommended settings for BeamNG.drive.",
@@ -1949,18 +1915,16 @@
         "first (DXMT); 'D3D12' and 'Vulkan' are untested here (Vulkan needs vulkan = moltenvk, build 646 and later); 'Launch! Simply enjoy' uses the launcher's",
         "stored choice. The next log after a tap on the D3D11 button should show the launcher's start of Bin64\\BeamNG.drive.x64.exe, libcef.dll mapped without",
         "a pool copy, and DXMT's Direct3D 11 lines or the earlier wall (Chromium's 32 GB reservation, breakpoint, exit 0x80000003)."
-        ]
-      },
-      {
+      ]
+    },
+    {
       "id": "monster-hunter-stories-3-trial",
       "title": "Monster Hunter Stories 3: Twisted Reflection Trial Version",
       "version": 1,
       "match": {
         "steamAppIDs": [3470630],
         "steamFolders": ["monster_hunter_stories_3_twisted_reflection_trial"],
-        "programs": [
-          {"name": "monster_hunter_stories_3_twisted_reflection_trial.exe"}
-        ]
+        "programs": [{"name": "monster_hunter_stories_3_twisted_reflection_trial.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Monster Hunter Stories 3: Twisted Reflection Trial Version.",
@@ -1985,9 +1949,7 @@
       "match": {
         "steamAppIDs": [787480],
         "steamFolders": ["phoenix wright ace attorney trilogy"],
-        "programs": [
-          {"name": "pwaat.exe"}
-        ]
+        "programs": [{"name": "pwaat.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Phoenix Wright: Ace Attorney Trilogy.",
@@ -2010,9 +1972,7 @@
       "match": {
         "steamAppIDs": [1969370],
         "steamFolders": ["lego party"],
-        "programs": [
-          {"name": "lego party.exe"}
-        ]
+        "programs": [{"name": "lego party.exe"}]
       },
       "config": [
         "# BCD's recommended settings for LEGO Party!.",
@@ -2034,9 +1994,7 @@
       "match": {
         "steamAppIDs": [1675830],
         "steamFolders": ["1000xresist"],
-        "programs": [
-          {"name": "1000xresist.exe"}
-        ]
+        "programs": [{"name": "1000xresist.exe"}]
       },
       "config": [
         "# BCD's recommended settings for 1000xRESIST.",
@@ -2063,9 +2021,7 @@
       "match": {
         "steamAppIDs": [270880],
         "steamFolders": ["american truck simulator"],
-        "programs": [
-          {"name": "amtrucks.exe"}
-        ]
+        "programs": [{"name": "amtrucks.exe"}]
       },
       "config": [
         "# BCD's recommended settings for American Truck Simulator.",
@@ -2080,18 +2036,16 @@
         "fullscreen (no line needed), and the line adds a second way for a swapchain that never asks: a swapchain window",
         "that stays that small for three seconds is sized to the virtual screen. The [tiny-win], [win-create] and",
         "[wsi-fullscreen] log lines say which one ran and what the game asked for. Not tried on a device yet."
-        ]
-      },
-      {
+      ]
+    },
+    {
       "id": "marvels-spider-man-miles-morales",
       "title": "Marvel's Spider-Man: Miles Morales",
       "version": 3,
       "match": {
         "steamAppIDs": [1817190],
         "steamFolders": ["marvel's spider-man miles morales"],
-        "programs": [
-          {"name": "milesmorales.exe"}
-        ]
+        "programs": [{"name": "milesmorales.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Marvel's Spider-Man: Miles Morales.",
@@ -2162,9 +2116,7 @@
       "match": {
         "steamAppIDs": [2536520],
         "steamFolders": ["diablo ii resurrected"],
-        "programs": [
-          {"name": "d2r.exe"}
-        ]
+        "programs": [{"name": "d2r.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Diablo II: Resurrected.",
@@ -2258,7 +2210,7 @@
     {
       "id": "gta4-steam",
       "title": "Grand Theft Auto IV: The Complete Edition (Steam)",
-      "version": 10,
+      "version": 11,
       "match": {
         "steamAppIDs": [12210],
         "steamFolders": ["grand theft auto iv"],
@@ -2291,7 +2243,9 @@
         {"line": "env.MADEIRA_OPTIN_DLLS = tbs", "minBuild": 579},
         {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630},
         {"line": "env.MADEIRA_SC_ALIGN1G = 1", "minBuild": 631},
-        {"line": "env.DXMT_D9_VB_RANGE = 1", "minBuild": 710}
+        {"line": "env.DXMT_D9_VB_RANGE = 1", "minBuild": 710},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
       "notes": [
         "Grand Theft Auto IV: The Complete Edition (Steam 12210), build 576, iPad13,6 (Send Log 4GAWSA; no memory",
@@ -2348,19 +2302,18 @@
         "Version 10 (build 710, Resident Evil 4's Direct3D 9 change; Send Log CZ4R49, build 634: 10.5 MB a frame of whole vertex buffer copies): every draw",
         "after a lock of a dynamic vertex buffer copied the whole buffer to the GPU. From build 710, env.DXMT_D9_VB_RANGE = 1 copies only the vertex bytes a",
         "draw that is not indexed reads (tools/patch-dxmt-d9-vb-range.py; the log says '[vb-range] madeira-bcd on'); indexed draws keep the whole copy, so the",
-        "gain depends on how the game draws. The owner's decision (2026-11-22): every game whose logs show this copy gets the line. Not tried on a device yet."
+        "gain depends on how the game draws. The owner's decision (2026-11-22): every game whose logs show this copy gets the line. Not tried on a device yet.",
+        "Version 11 (build 1009): env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) after QE1ZAJ device proof and archive check (9/20 GTA IV sessions hit tail CAP/degraded code buffers; 7/20 retained dead-process FEX arena views)."
       ]
     },
     {
       "id": "gtasa-de-steam",
       "title": "GTA San Andreas - The Definitive Edition (Steam)",
-      "version": 2,
+      "version": 3,
       "match": {
         "steamAppIDs": [1547000],
         "steamFolders": ["gta san andreas - the definitive edition"],
-        "programs": [
-          {"name": "playgtasanandreas.exe", "steam": true}
-        ]
+        "programs": [{"name": "playgtasanandreas.exe", "steam": true}]
       },
       "config": [
         "# BCD's recommended settings for GTA San Andreas - The Definitive Edition (Steam).",
@@ -2370,7 +2323,9 @@
         {"line": "env.MADEIRA_FEX_AVX = 0", "minBuild": 576},
         {"line": "env.MADEIRA_SPAWN_BLOCK = RockstarErrorHandler", "minBuild": 576},
         {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576},
-        {"line": "env.MADEIRA_OPTIN_DLLS = tbs", "minBuild": 579}
+        {"line": "env.MADEIRA_OPTIN_DLLS = tbs", "minBuild": 579},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
       "notes": [
         "GTA San Andreas - The Definitive Edition (Steam 1547000), build 576, iPhone18,1 (11.7 GB, full memory rights, Send",
@@ -2393,17 +2348,15 @@
         "is the stub that waits for the Launcher, as PlayGTAV.exe: when the Launcher restarts itself the stub exits and the Dock",
         "ended GTA V's session; CARRIED OVER, no log of this game shows that yet; the game's own exe name is in no log, so only",
         "the Launcher is named). Not carried over: GTA V's engine lines and the Social Club pool layout, which no log of this",
-        "game asks for. Not tried on a device yet."
+        "game asks for. Not tried on a device yet.",
+        "Version 3 (build 1009): env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) so Rockstar Launcher/Social Club helpers stay capped at 16 MB code buffers and exited helpers release FEX arena views."
       ]
     },
     {
       "id": "unrailed-2-back-on-track",
       "title": "Unrailed! 2: Back on Track",
       "version": 3,
-      "match": {
-        "steamAppIDs": [2211170],
-        "steamFolders": ["unrailed! 2 back on track"]
-      },
+      "match": {"steamAppIDs": [2211170], "steamFolders": ["unrailed! 2 back on track"]},
       "config": [
         "# BCD's recommended settings for Unrailed! 2: Back on Track.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -2539,7 +2492,10 @@
         {"line": "env.MADEIRA_D3D11_SRC = 1", "minBuild": 624},
         {"line": "env.MADEIRA_SRV_GETDESC_RESOLVE = 1", "minBuild": 624}
       ],
-      "smallRAMConfig": [{"line": "env.MADEIRA_MIP_CLAMP_AUTO = 1", "minBuild": 625}, {"line": "dxmt = d3d11.mipClampBC=1", "minBuild": 625}],
+      "smallRAMConfig": [
+        {"line": "env.MADEIRA_MIP_CLAMP_AUTO = 1", "minBuild": 625},
+        {"line": "dxmt = d3d11.mipClampBC=1", "minBuild": 625}
+      ],
       "notes": [
         "DARK SOULS III (Steam 374320), build 579, iPad17,3 (11.4 GB, a 7-day profile with increased memory; Send Log A3V7SV, 2026-10-21; game",
         "settings: the standard line only): DarkSoulsIII.exe runs from a JIT-pool copy of its image and writes into its own code. The first",
@@ -2792,10 +2748,7 @@
       "id": "batman-arkham-asylum-goty",
       "title": "Batman: Arkham Asylum GOTY",
       "version": 1,
-      "match": {
-        "steamAppIDs": [35140],
-        "steamFolders": ["batman arkham asylum goty"]
-      },
+      "match": {"steamAppIDs": [35140], "steamFolders": ["batman arkham asylum goty"]},
       "config": [
         "# BCD's recommended settings for Batman: Arkham Asylum GOTY.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -2863,10 +2816,7 @@
       "id": "metal-gear-solid-peace-walker",
       "title": "METAL GEAR SOLID: Peace Walker - Master Collection Version",
       "version": 2,
-      "match": {
-        "steamAppIDs": [2492660],
-        "steamFolders": ["mgs_pw"]
-      },
+      "match": {"steamAppIDs": [2492660], "steamFolders": ["mgs_pw"]},
       "config": [
         "# BCD's recommended settings for METAL GEAR SOLID: Peace Walker - Master Collection Version.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -2983,7 +2933,7 @@
     {
       "id": "rdr1-steam",
       "title": "Red Dead Redemption (Steam)",
-      "version": 3,
+      "version": 4,
       "match": {
         "steamAppIDs": [2668510],
         "steamFolders": ["red dead redemption"],
@@ -2997,7 +2947,9 @@
         {"line": "env.MADEIRA_SPAWN_BLOCK = RockstarErrorHandler", "minBuild": 576},
         {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576},
         {"line": "env.MADEIRA_OPTIN_DLLS = tbs", "minBuild": 579},
-        {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630}
+        {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
       "notes": [
         "Red Dead Redemption (Steam 2668510), build 579, iPad17,3 (M5, 15.4 GB; Send Log CM53SJ, 2026-10-21): PlayRDR.exe starts Rockstar's",
@@ -3015,7 +2967,8 @@
         "Version 3 (round 631): env.MADEIRA_POOL_LAZY_WINDOWS = 1 (build 630; MCYQ0H, FM66KY, N1P94T, WCDNS2, 6M831K): with",
         "helper memory on, its regions stayed mapped in BCD's address space for the whole session (6 GB at 6144 MB) and Social Club's",
         "browser or the game ran out of room (the Launcher's \"CEF browser crashed\", RDR2's Social Club error); the line maps a region only",
-        "while it is zeroed."
+        "while it is zeroed.",
+        "Version 4 (build 1009): env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) after QE1ZAJ device proof and archive check (4/5 RDR1 Rockstar sessions hit tail CAP/degraded code buffers)."
       ]
     },
     {
@@ -3163,9 +3116,7 @@
       "id": "bioshock-infinite-epic",
       "title": "BioShock Infinite: Complete Edition (Epic)",
       "version": 1,
-      "match": {
-        "programs": [{"name": "shippingpc-xgame.exe", "beside": "EOSSDK-Win32-Shipping.dll"}]
-      },
+      "match": {"programs": [{"name": "shippingpc-xgame.exe", "beside": "EOSSDK-Win32-Shipping.dll"}]},
       "config": [
         "# BCD's recommended settings for BioShock Infinite: Complete Edition (Epic).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -3492,10 +3443,7 @@
       "id": "age-of-empires-ii-hd",
       "title": "Age of Empires II HD (Steam)",
       "version": 1,
-      "match": {
-        "steamAppIDs": [221380],
-        "steamFolders": ["age2hd"]
-      },
+      "match": {"steamAppIDs": [221380], "steamFolders": ["age2hd"]},
       "config": [
         "# BCD's recommended settings for Age of Empires II HD (Steam).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -3520,7 +3468,10 @@
       "match": {
         "steamAppIDs": [22380, 22490],
         "steamFolders": ["fallout new vegas", "fallout new vegas enplczru"],
-        "programs": [{"name": "falloutnv.exe", "steam": true}, {"name": "falloutnvlauncher.exe", "steam": true}]
+        "programs": [
+          {"name": "falloutnv.exe", "steam": true},
+          {"name": "falloutnvlauncher.exe", "steam": true}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Fallout: New Vegas.",
@@ -3592,10 +3543,10 @@
     {
       "id": "final-fantasy-xv-demo",
       "title": "FINAL FANTASY XV WINDOWS EDITION PLAYABLE DEMO",
-      "version": 3,
+      "version": 4,
       "match": {
-        "steamAppIDs": [671210],
-        "steamFolders": ["final fantasy xv playable demo"],
+        "steamAppIDs": [671210, 637650],
+        "steamFolders": ["final fantasy xv playable demo", "final fantasy xv"],
         "programs": [{"name": "ffxv_s.exe"}]
       },
       "config": [
@@ -3613,7 +3564,8 @@
         "env.MADEIRA_OPTIN_DLLS = fwpuclnt (build 591): Wine's own fwpuclnt.dll, linked for this game only. Not tried on a device yet.",
         "Version 2 (round 624): the program match no longer needs a Steam install; nothing in these lines is about Steam, so every copy of",
         "the game gets them.",
-        "Version 3 (round 630, agent T2 S14; Send Log 8BQ1Z4, build 626: 4.2 GB of textures live, killed at 366 s): the scene load adds 3-5 GB of textures in seconds and iOS closes the game at its limit on 8 and 12 GB devices. env.MADEIRA_MIP_CLAMP_AUTO = 1 (build 625, DXMT: the 64-bit and 32-bit d3d11.dll both carry it) drops the top mip of large compressed textures only while the game is within 1.5 GB of its memory limit; a device with room is untouched. Not tried on this game yet."
+        "Version 3 (round 630, agent T2 S14; Send Log 8BQ1Z4, build 626: 4.2 GB of textures live, killed at 366 s): the scene load adds 3-5 GB of textures in seconds and iOS closes the game at its limit on 8 and 12 GB devices. env.MADEIRA_MIP_CLAMP_AUTO = 1 (build 625, DXMT: the 64-bit and 32-bit d3d11.dll both carry it) drops the top mip of large compressed textures only while the game is within 1.5 GB of its memory limit; a device with room is untouched. Not tried on this game yet.",
+        "Round 1006 (V40160): also matches full Steam AppID 637650 / final fantasy xv folder."
       ]
     },
     {
@@ -3705,9 +3657,7 @@
       "id": "sword-and-fairy-3",
       "title": "Sword and Fairy 3 (PAL3.exe)",
       "version": 1,
-      "match": {
-        "programs": [{"name": "pal3.exe"}]
-      },
+      "match": {"programs": [{"name": "pal3.exe"}]},
       "config": [
         "# BCD's recommended settings for Sword and Fairy 3 (PAL3.exe).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -3728,34 +3678,31 @@
     {
       "id": "dead-as-disco",
       "title": "Dead as Disco",
-      "version": 1,
-      "match": {
-        "steamAppIDs": [3404260],
-        "programs": [{"name": "pagoda.exe"}]
-      },
+      "version": 2,
+      "match": {"steamAppIDs": [3404260], "programs": [{"name": "pagoda.exe"}]},
       "config": [
         "# BCD's recommended settings for Dead as Disco.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "env.MADEIRA_OPTIN_DLLS = tbs", "minBuild": 580},
-        {"line": "env.MADEIRA_VCRT_ARM64_KEY = 1", "minBuild": 576}
+        {"line": "env.MADEIRA_OPTIN_DLLS = tbs", "minBuild": 580, "maxBuild": 651},
+        {"line": "env.MADEIRA_OPTIN_DLLS = tbs,mfplay", "minBuild": 652},
+        {"line": "env.MADEIRA_VCRT_ARM64_KEY = 1", "minBuild": 576},
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576}
       ],
       "notes": [
         "Dead as Disco (Steam 3404260), build 580, iPhone, BCD Dock (bcd-games issue #13, 2026-10-23): the Unreal start-up program",
         "Pagoda.exe asks for tbs.dll and then for Microsoft Visual C++ 2015-2022 Redistributable (arm64). With env.MADEIRA_OPTIN_DLLS = tbs",
         "and env.MADEIRA_VCRT_ARM64_KEY = 14.44.35211.0 it starts Pagoda/Binaries/Win64/PagodaSteam-Win64-Shipping.exe (the reporter's",
         "test); with = 1 on build 580 (marker 14.42.34433.0) it refused. From build 592, = 1 writes 14.44.35211.0 or the session",
-        "runtime's newer version. The game then stopped later at a separate FSR DLL / JIT-pool limit (not covered here)."
+        "runtime's newer version. The game then stopped later at a separate FSR DLL / JIT-pool limit (not covered here).",
+        "Round 1006 (KF3H7C): adds mfplay for UE WmfMedia and MADEIRA_X64_IMAGE_NOCOPY = 1 so no-extva JIT pool does not block mmdevapi.dll."
       ]
     },
     {
       "id": "tung",
       "title": "TUNG",
       "version": 1,
-      "match": {
-        "steamFolders": ["tung"],
-        "programs": [{"name": "tung.exe"}]
-      },
+      "match": {"steamFolders": ["tung"], "programs": [{"name": "tung.exe"}]},
       "config": [
         "# BCD's recommended settings for TUNG.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -3807,9 +3754,7 @@
       "id": "nfs-most-wanted",
       "title": "Need for Speed: Most Wanted (speed.exe)",
       "version": 3,
-      "match": {
-        "programs": [{"name": "speed.exe"}]
-      },
+      "match": {"programs": [{"name": "speed.exe"}]},
       "config": [
         "# BCD's recommended settings for Need for Speed: Most Wanted (speed.exe).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -3839,9 +3784,7 @@
       "id": "nfs-underground-2",
       "title": "Need for Speed: Underground 2 (SPEED2.EXE)",
       "version": 3,
-      "match": {
-        "programs": [{"name": "speed2.exe"}]
-      },
+      "match": {"programs": [{"name": "speed2.exe"}]},
       "config": [
         "# BCD's recommended settings for Need for Speed: Underground 2 (SPEED2.EXE).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -3977,7 +3920,7 @@
     {
       "id": "risk-of-rain-2",
       "title": "Risk of Rain 2",
-      "version": 2,
+      "version": 3,
       "match": {
         "steamAppIDs": [632360],
         "steamFolders": ["risk of rain 2"],
@@ -4003,7 +3946,13 @@
         "Version 2 (round 626, agent U2 S6; Send Logs NG91GS, TANG28, HP9MEC, build 623): Mono's next 64 KB code chunk was taken for the",
         "tail of a mapped .NET assembly; the pool copy's relocation pass read the PROT_NONE memory behind it with virtual_mutex held and the",
         "game stood still. env.MADEIRA_MZ_VIEW_CHECK = 1 (build 624) handles such a chunk as ordinary code memory, as for Valheim and R.E.P.O.;",
-        "auto-tune adds it after that failure (mono-chunk-reloc-walk). Not tried on a device with this game yet."
+        "auto-tune adds it after that failure (mono-chunk-reloc-walk). Not tried on a device with this game yet.",
+        "Round 1006 (WK8XBY): smallRAMConfig adds 3 GB swap tier for 8 GB phones hitting 6143 MB Jetsam after intro cutscene."
+      ],
+      "smallRAMConfig": [
+        {"line": "swap-mb = 3072", "minBuild": 708},
+        {"line": "swap-mode = 2", "minBuild": 708},
+        {"line": "swap-min-mb = 1", "minBuild": 708}
       ]
     },
     {
@@ -4109,10 +4058,7 @@
       "id": "chuchel",
       "title": "Chuchel",
       "version": 1,
-      "match": {
-        "steamFolders": ["chuchel"],
-        "programs": [{"name": "chuchel.exe"}]
-      },
+      "match": {"steamFolders": ["chuchel"], "programs": [{"name": "chuchel.exe"}]},
       "config": [
         "# BCD's recommended settings for Chuchel.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -4133,10 +4079,7 @@
       "id": "botanicula",
       "title": "Botanicula",
       "version": 1,
-      "match": {
-        "steamFolders": ["botanicula"],
-        "programs": [{"name": "botanicula.exe"}]
-      },
+      "match": {"steamFolders": ["botanicula"], "programs": [{"name": "botanicula.exe"}]},
       "config": [
         "# BCD's recommended settings for Botanicula.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -4159,7 +4102,10 @@
       "match": {
         "steamAppIDs": [377160],
         "steamFolders": ["fallout 4"],
-        "programs": [{"name": "fallout4launcher.exe", "steam": true}, {"name": "fallout4.exe", "steam": true}]
+        "programs": [
+          {"name": "fallout4launcher.exe", "steam": true},
+          {"name": "fallout4.exe", "steam": true}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Fallout 4.",
@@ -4190,7 +4136,10 @@
       "match": {
         "steamAppIDs": [489830],
         "steamFolders": ["skyrim special edition"],
-        "programs": [{"name": "skyrimselauncher.exe", "steam": true}, {"name": "skyrimse.exe", "steam": true}]
+        "programs": [
+          {"name": "skyrimselauncher.exe", "steam": true},
+          {"name": "skyrimse.exe", "steam": true}
+        ]
       },
       "config": [
         "# BCD's recommended settings for The Elder Scrolls V: Skyrim Special Edition.",
@@ -4207,7 +4156,8 @@
         "64-bit set (\"couldn't load in-process dll ... wmadmod.dll\").",
         "env.MADEIRA_SPAWN_SWAP (build 598) starts SkyrimSE.exe when the launcher is asked for (nothing on disk changes); env.MADEIRA_OPTIN_DLLS = wmadmod gives the",
         "game Wine's WMA decoder (the one Resident Evil 2's videos use). Neither is proven on a device yet. 14 FPS at GPU 100% on the A17 Pro with MetalFX 1.5x:",
-        "lower the game's own resolution and settings."
+        "lower the game's own resolution and settings.",
+        "Round 1006 device proof: S7A2AW (iPad17,4, 126 s @ 55.7 FPS) and 513HAT (iPhone19,4, 57 s @ 53.1 FPS)."
       ]
     },
     {
@@ -4540,50 +4490,21 @@
       "version": 1,
       "minBuild": 602,
       "match": {
-        "steamAppIDs": [
-          3483510
-        ],
-        "steamFolders": [
-          "the adventures of elliot the millennium tales"
-        ],
-        "programs": [
-          {
-            "name": "elliot-win64-shipping.exe"
-          }
-        ]
+        "steamAppIDs": [3483510],
+        "steamFolders": ["the adventures of elliot the millennium tales"],
+        "programs": [{"name": "elliot-win64-shipping.exe"}]
       },
       "config": [
         "# BCD's recommended settings for The Adventures of Elliot: The Millennium Tales.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {
-          "line": "exe-window-mb = 480",
-          "minBuild": 602
-        },
-        {
-          "line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1",
-          "minBuild": 602
-        },
-        {
-          "line": "pool-split = 1",
-          "minBuild": 602
-        },
-        {
-          "line": "pool-low = 1",
-          "minBuild": 602
-        },
-        {
-          "line": "pool-low-margin = 32",
-          "minBuild": 602
-        },
-        {
-          "line": "pool-above-window = 1",
-          "minBuild": 602
-        },
-        {
-          "line": "env.MADEIRA_KUSER_KEEP_REGS = 1",
-          "minBuild": 602
-        }
+        {"line": "exe-window-mb = 480", "minBuild": 602},
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 602},
+        {"line": "pool-split = 1", "minBuild": 602},
+        {"line": "pool-low = 1", "minBuild": 602},
+        {"line": "pool-low-margin = 32", "minBuild": 602},
+        {"line": "pool-above-window = 1", "minBuild": 602},
+        {"line": "env.MADEIRA_KUSER_KEEP_REGS = 1", "minBuild": 602}
       ],
       "notes": [
         "The Adventures of Elliot: The Millennium Tales (Steam 3483510, Unreal Engine, Denuvo): Elliot-Win64-Shipping.exe is 473 MiB with its relocations stripped,",
@@ -4606,9 +4527,7 @@
       "match": {
         "steamAppIDs": [1293830],
         "steamFolders": ["forzahorizon4"],
-        "programs": [
-          {"name": "forzahorizon4.exe"}
-        ]
+        "programs": [{"name": "forzahorizon4.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Forza Horizon 4.",
@@ -4638,9 +4557,7 @@
       "match": {
         "steamAppIDs": [1286680],
         "steamFolders": ["tiny tina's wonderlands"],
-        "programs": [
-          {"name": "wonderlands.exe"}
-        ]
+        "programs": [{"name": "wonderlands.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Tiny Tina's Wonderlands.",
@@ -4665,9 +4582,7 @@
       "match": {
         "steamAppIDs": [220240],
         "steamFolders": ["far cry 3"],
-        "programs": [
-          {"name": "fc3updatersteam.exe", "steam": true}
-        ]
+        "programs": [{"name": "fc3updatersteam.exe", "steam": true}]
       },
       "config": [
         "# BCD's recommended settings for Far Cry 3.",
@@ -4724,9 +4639,7 @@
       "match": {
         "steamAppIDs": [602960],
         "steamFolders": ["barotrauma"],
-        "programs": [
-          {"name": "barotrauma.exe"}
-        ]
+        "programs": [{"name": "barotrauma.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Barotrauma.",
@@ -4747,9 +4660,7 @@
       "match": {
         "steamAppIDs": [2868840],
         "steamFolders": ["slay the spire 2"],
-        "programs": [
-          {"name": "slaythespire2.exe"}
-        ]
+        "programs": [{"name": "slaythespire2.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Slay the Spire 2.",
@@ -4805,9 +4716,7 @@
       "version": 1,
       "match": {
         "steamAppIDs": [952060],
-        "programs": [
-          {"name": "re3.exe", "beside": "re_chunk_000.pak"}
-        ]
+        "programs": [{"name": "re3.exe", "beside": "re_chunk_000.pak"}]
       },
       "config": [
         "# BCD's recommended settings for Resident Evil 3.",
@@ -4830,9 +4739,7 @@
       "match": {
         "steamAppIDs": [2753970],
         "steamFolders": ["marvel cosmic invasion"],
-        "programs": [
-          {"name": "game.exe", "beside": "ParisEngine.dll"}
-        ]
+        "programs": [{"name": "game.exe", "beside": "ParisEngine.dll"}]
       },
       "config": [
         "# BCD's recommended settings for MARVEL Cosmic Invasion.",
@@ -4856,9 +4763,7 @@
       "match": {
         "steamAppIDs": [3265700, 4329470],
         "steamFolders": ["vampire crawlers"],
-        "programs": [
-          {"name": "vampire crawlers.exe"}
-        ]
+        "programs": [{"name": "vampire crawlers.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Vampire Crawlers.",
@@ -4880,9 +4785,7 @@
       "match": {
         "steamAppIDs": [1920430, 2255190],
         "steamFolders": ["fumes"],
-        "programs": [
-          {"name": "fumes.exe"}
-        ]
+        "programs": [{"name": "fumes.exe"}]
       },
       "config": [
         "# BCD's recommended settings for FUMES.",
@@ -4903,9 +4806,7 @@
       "match": {
         "steamAppIDs": [1796470],
         "steamFolders": ["haste"],
-        "programs": [
-          {"name": "haste.exe"}
-        ]
+        "programs": [{"name": "haste.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Haste.",
@@ -4928,9 +4829,7 @@
       "match": {
         "steamAppIDs": [1478500],
         "steamFolders": ["big walk"],
-        "programs": [
-          {"name": "big walk.exe"}
-        ]
+        "programs": [{"name": "big walk.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Big Walk.",
@@ -4949,9 +4848,7 @@
       "id": "ball-x-pit",
       "title": "BALL x PIT",
       "version": 1,
-      "match": {
-        "steamAppIDs": [2062430]
-      },
+      "match": {"steamAppIDs": [2062430]},
       "config": [
         "# BCD's recommended settings for BALL x PIT.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -4971,9 +4868,7 @@
       "match": {
         "steamAppIDs": [5401090],
         "steamFolders": ["just volleyball demo"],
-        "programs": [
-          {"name": "volleyballdemo.exe"}
-        ]
+        "programs": [{"name": "volleyballdemo.exe"}]
       },
       "config": [
         "# BCD's recommended settings for just volleyball Demo.",
@@ -4991,11 +4886,7 @@
       "id": "farming-simulator-22-epic",
       "title": "Farming Simulator 22 (Epic)",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "farmingsimulator2022.exe", "steam": false}
-        ]
-      },
+      "match": {"programs": [{"name": "farmingsimulator2022.exe", "steam": false}]},
       "config": [
         "# BCD's recommended settings for Farming Simulator 22 (Epic).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5013,7 +4904,7 @@
     {
       "id": "max-payne-3",
       "title": "Max Payne 3",
-      "version": 3,
+      "version": 4,
       "match": {
         "steamAppIDs": [204100],
         "steamFolders": ["max payne 3"],
@@ -5034,7 +4925,9 @@
         {"line": "env.MADEIRA_OPTIN_DLLS = tbs", "minBuild": 579},
         {"line": "env.MADEIRA_GUEST_LOG = all", "minBuild": 626},
         {"line": "env.MADEIRA_GUEST_LOG_LIMIT = 800", "minBuild": 626},
-        {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630}
+        {"line": "env.MADEIRA_POOL_LAZY_WINDOWS = 1", "minBuild": 630},
+        {"line": "env.MADEIRA_POOL_CODE_FOREGROUND = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
       ],
       "notes": [
         "Max Payne 3 (Steam 204100, BCD Dock), round 620, iPhone19,4, build 611 (Send Logs FXY57T, YXFHTE; feedback 8WZ6MW / H0TR86;",
@@ -5049,7 +4942,8 @@
         "Not tried on a device; whether Max Payne 3 itself then draws is unknown.",
         "Version 3 (round 2026-11-11, agent R1 S13; Send Log G3K9V4): the one-time Rockstar Launcher install ends with status 1 and the installer's own log",
         "(installer_log.txt) shows only up to 'Load Init Page' + 'Last error: 1400'. The Launcher-log mirror and the helper-memory window line are the",
-        "additions the Grand Theft Auto IV and Red Dead Redemption rows got; the next failing install then carries the whole installer log."
+        "additions the Grand Theft Auto IV and Red Dead Redemption rows got; the next failing install then carries the whole installer log.",
+        "Version 4 (build 1009): env.MADEIRA_POOL_CODE_FOREGROUND = 1 (minBuild 652) and env.MADEIRA_FEX_ARENA_REAP = 1 (minBuild 668) after QE1ZAJ device proof and archive check (4/9 Max Payne 3 Rockstar sessions hit tail CAP/degraded code buffers; 4/9 retained dead-process FEX arena views)."
       ]
     },
     {
@@ -5059,9 +4953,7 @@
       "match": {
         "steamAppIDs": [1080110],
         "steamFolders": ["f1 2020"],
-        "programs": [
-          {"name": "f1_2020_dx12.exe"}
-        ]
+        "programs": [{"name": "f1_2020_dx12.exe"}]
       },
       "config": [
         "# BCD's recommended settings for F1 2020.",
@@ -5092,11 +4984,7 @@
       "id": "need-for-speed-the-run",
       "title": "Need for Speed: The Run",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "need for speed the run.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "need for speed the run.exe"}]},
       "config": [
         "# BCD's recommended settings for Need for Speed: The Run.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5143,7 +5031,11 @@
       "match": {
         "steamAppIDs": [870780],
         "steamFolders": ["control"],
-        "programs": [{"name": "control.exe", "beside": "Control_DX11.exe"}, {"name": "control_dx11.exe"}, {"name": "control_dx12.exe"}]
+        "programs": [
+          {"name": "control.exe", "beside": "Control_DX11.exe"},
+          {"name": "control_dx11.exe"},
+          {"name": "control_dx12.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Control.",
@@ -5171,7 +5063,10 @@
       "match": {
         "steamAppIDs": [224260],
         "steamFolders": ["nmrih"],
-        "programs": [{"name": "nmrih.exe"}, {"name": "nmrih_win64.exe"}]
+        "programs": [
+          {"name": "nmrih.exe"},
+          {"name": "nmrih_win64.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for No More Room in Hell.",
@@ -5227,9 +5122,7 @@
       "id": "from-the-darkness",
       "title": "From the Darkness",
       "version": 1,
-      "match": {
-        "programs": [{"name": "from the darkness.exe"}]
-      },
+      "match": {"programs": [{"name": "from the darkness.exe"}]},
       "config": [
         "# BCD's recommended settings for From the Darkness.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5251,10 +5144,7 @@
       "id": "metal-gear-solid-4-master-collection",
       "title": "METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version",
       "version": 2,
-      "match": {
-        "steamAppIDs": [2492670],
-        "steamFolders": ["metal gear solid 4"]
-      },
+      "match": {"steamAppIDs": [2492670], "steamFolders": ["metal gear solid 4"]},
       "config": [
         "# BCD's recommended settings for METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5262,7 +5152,9 @@
         {"line": "env.MADEIRA_WINTYPES = 1", "minBuild": 575},
         {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576}
       ],
-      "smallRAMConfig": [{"line": "dxmt = d3d11.mipClampBC=1", "minBuild": 577}],
+      "smallRAMConfig": [
+        {"line": "dxmt = d3d11.mipClampBC=1", "minBuild": 577}
+      ],
       "notes": [
         "METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version (Steam 2492670; a Unity IL2CPP launcher, Launcher\\launcher.exe, starts MGS4\\mgs4.exe), build 623,",
         "iPhone15,4 (Send Log 5PFB0H, 2026-10-29): the launcher needs Wine's wintypes.dll (the previous session's \"wintypes-dll-optin\", L32), like the Peace Walker launcher; mgs4.exe is a",
@@ -5303,9 +5195,7 @@
       "id": "arctic-awakening",
       "title": "Arctic Awakening",
       "version": 1,
-      "match": {
-        "programs": [{"name": "arctic awakening.exe"}]
-      },
+      "match": {"programs": [{"name": "arctic awakening.exe"}]},
       "config": [
         "# BCD's recommended settings for Arctic Awakening.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5348,7 +5238,10 @@
       "match": {
         "steamAppIDs": [1681430],
         "steamFolders": ["robocop rogue city"],
-        "programs": [{"name": "robocop-win64-shipping.exe"}, {"name": "robocop.exe"}]
+        "programs": [
+          {"name": "robocop-win64-shipping.exe"},
+          {"name": "robocop.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for RoboCop: Rogue City.",
@@ -5395,7 +5288,10 @@
       "title": "NW.js games (Game.exe)",
       "version": 2,
       "match": {
-        "programs": [{"name": "game.exe", "beside": "nw_elf.dll"}, {"name": "game.exe", "beside": "nw.dll"}]
+        "programs": [
+          {"name": "game.exe", "beside": "nw_elf.dll"},
+          {"name": "game.exe", "beside": "nw.dll"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for NW.js games (Game.exe).",
@@ -5414,10 +5310,7 @@
       "id": "kerbal-space-program",
       "title": "Kerbal Space Program",
       "version": 1,
-      "match": {
-        "steamAppIDs": [220200],
-        "programs": [{"name": "ksp_x64.exe"}, {"name": "ksp.exe"}]
-      },
+      "match": {"steamAppIDs": [220200], "programs": [{"name": "ksp_x64.exe"}, {"name": "ksp.exe"}]},
       "config": [
         "# BCD's recommended settings for Kerbal Space Program.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5456,7 +5349,11 @@
       "match": {
         "steamAppIDs": [22300, 22370],
         "steamFolders": ["fallout 3 goty", "fallout 3"],
-        "programs": [{"name": "fallout3.exe"}, {"name": "falloutlauncher.exe"}, {"name": "fallout3launcher.exe"}]
+        "programs": [
+          {"name": "fallout3.exe"},
+          {"name": "falloutlauncher.exe"},
+          {"name": "fallout3launcher.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Fallout 3.",
@@ -5488,9 +5385,7 @@
       "id": "overlord-ii",
       "title": "Overlord II",
       "version": 1,
-      "match": {
-        "programs": [{"name": "overlord2.exe"}]
-      },
+      "match": {"programs": [{"name": "overlord2.exe"}]},
       "config": [
         "# BCD's recommended settings for Overlord II.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5542,9 +5437,7 @@
       "id": "lucieneslife",
       "title": "lucieneslife",
       "version": 1,
-      "match": {
-        "programs": [{"name": "lucieneslife.exe"}]
-      },
+      "match": {"programs": [{"name": "lucieneslife.exe"}]},
       "config": [
         "# BCD's recommended settings for lucieneslife.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5562,9 +5455,7 @@
       "id": "ubisoft-connect",
       "title": "Ubisoft Connect",
       "version": 2,
-      "match": {
-        "programs": [{"name": "ubisoftconnect.exe"}, {"name": "upc.exe"}]
-      },
+      "match": {"programs": [{"name": "ubisoftconnect.exe"}, {"name": "upc.exe"}]},
       "config": [
         "# BCD's recommended settings for Ubisoft Connect.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5613,11 +5504,7 @@
       "id": "repo",
       "title": "R.E.P.O.",
       "version": 1,
-      "match": {
-        "steamAppIDs": [3241660],
-        "steamFolders": ["repo"],
-        "programs": [{"name": "repo.exe"}]
-      },
+      "match": {"steamAppIDs": [3241660], "steamFolders": ["repo"], "programs": [{"name": "repo.exe"}]},
       "config": [
         "# BCD's recommended settings for R.E.P.O.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5632,9 +5519,7 @@
       "id": "osu",
       "title": "osu!",
       "version": 2,
-      "match": {
-        "programs": [{"name": "osu!.exe"}]
-      },
+      "match": {"programs": [{"name": "osu!.exe"}]},
       "config": [
         "# BCD's recommended settings for osu!.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -5661,7 +5546,11 @@
       "match": {
         "steamAppIDs": [238320],
         "steamFolders": ["outlast"],
-        "programs": [{"name": "outlastlauncher.exe"}, {"name": "olgame.exe"}, {"name": "outlast-drmfree.exe"}]
+        "programs": [
+          {"name": "outlastlauncher.exe"},
+          {"name": "olgame.exe"},
+          {"name": "outlast-drmfree.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Outlast.",
@@ -5686,7 +5575,10 @@
       "match": {
         "steamAppIDs": [526870],
         "steamFolders": ["satisfactory"],
-        "programs": [{"name": "factorygamesteam.exe"}, {"name": "factorygameegs.exe"}]
+        "programs": [
+          {"name": "factorygamesteam.exe"},
+          {"name": "factorygameegs.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Satisfactory.",
@@ -5811,7 +5703,10 @@
       "match": {
         "steamAppIDs": [851890],
         "steamFolders": ["galgun 2"],
-        "programs": [{"name": "galgun2.exe"}, {"name": "galgun2-win64-shipping.exe"}]
+        "programs": [
+          {"name": "galgun2.exe"},
+          {"name": "galgun2-win64-shipping.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Gal*Gun 2.",
@@ -5838,7 +5733,10 @@
       "title": "Hello Neighbor",
       "version": 1,
       "match": {
-        "programs": [{"name": "helloneighbor.exe"}, {"name": "helloneighbor-win64-shipping.exe"}]
+        "programs": [
+          {"name": "helloneighbor.exe"},
+          {"name": "helloneighbor-win64-shipping.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Hello Neighbor.",
@@ -5888,9 +5786,7 @@
       "match": {
         "steamAppIDs": [1693980],
         "steamFolders": ["dead space (2023)"],
-        "programs": [
-          {"name": "dead space.exe"}
-        ]
+        "programs": [{"name": "dead space.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Dead Space (2023).",
@@ -5916,7 +5812,11 @@
       "id": "schedule-i",
       "title": "Schedule I",
       "version": 4,
-      "match": {"steamAppIDs": [3164500], "steamFolders": ["schedule i"], "programs": [{"name": "schedule i.exe"}]},
+      "match": {
+        "steamAppIDs": [3164500],
+        "steamFolders": ["schedule i"],
+        "programs": [{"name": "schedule i.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Schedule I.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6014,7 +5914,11 @@
       "id": "friends-vs-friends",
       "title": "Friends vs Friends",
       "version": 1,
-      "match": {"steamAppIDs": [1785150], "steamFolders": ["friends vs friends"], "programs": [{"name": "friends vs friends.exe"}]},
+      "match": {
+        "steamAppIDs": [1785150],
+        "steamFolders": ["friends vs friends"],
+        "programs": [{"name": "friends vs friends.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Friends vs Friends.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6034,7 +5938,12 @@
       "id": "fallout-4-other",
       "title": "Fallout 4 (not Steam)",
       "version": 1,
-      "match": {"programs": [{"name": "fallout4launcher.exe", "steam": false}, {"name": "fallout4.exe", "steam": false}]},
+      "match": {
+        "programs": [
+          {"name": "fallout4launcher.exe", "steam": false},
+          {"name": "fallout4.exe", "steam": false}
+        ]
+      },
       "config": [
         "# BCD's recommended settings for Fallout 4 (not Steam).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6052,7 +5961,12 @@
       "id": "skyrim-special-edition-other",
       "title": "The Elder Scrolls V: Skyrim Special Edition (not Steam)",
       "version": 1,
-      "match": {"programs": [{"name": "skyrimselauncher.exe", "steam": false}, {"name": "skyrimse.exe", "steam": false}]},
+      "match": {
+        "programs": [
+          {"name": "skyrimselauncher.exe", "steam": false},
+          {"name": "skyrimse.exe", "steam": false}
+        ]
+      },
       "config": [
         "# BCD's recommended settings for The Elder Scrolls V: Skyrim Special Edition (not Steam).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6070,7 +5984,11 @@
       "id": "wrc-9",
       "title": "WRC 9 FIA World Rally Championship",
       "version": 1,
-      "match": {"steamAppIDs": [1267540], "steamFolders": ["wrc 9 fia world rally championship"], "programs": [{"name": "wrc9.exe"}]},
+      "match": {
+        "steamAppIDs": [1267540],
+        "steamFolders": ["wrc 9 fia world rally championship"],
+        "programs": [{"name": "wrc9.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for WRC 9 FIA World Rally Championship.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6091,7 +6009,11 @@
       "id": "doki-doki-literature-club",
       "title": "Doki Doki Literature Club",
       "version": 2,
-      "match": {"steamAppIDs": [698780], "steamFolders": ["doki doki literature club"], "programs": [{"name": "ddlc.exe"}]},
+      "match": {
+        "steamAppIDs": [698780],
+        "steamFolders": ["doki doki literature club"],
+        "programs": [{"name": "ddlc.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Doki Doki Literature Club.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6123,7 +6045,9 @@
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0"
       ],
-      "smallRAMConfig": [{"line": "env.MADEIRA_MIP_CLAMP_AUTO = 1", "minBuild": 625}],
+      "smallRAMConfig": [
+        {"line": "env.MADEIRA_MIP_CLAMP_AUTO = 1", "minBuild": 625}
+      ],
       "notes": [
         "Outlast 2 (Unreal Engine 3, Direct3D 11) loads about 6000 BC textures that a phone without BC support (A13-A16, 4 GB process limit)",
         "expands 4-8 fold; one run survived at 95 % of the limit and another was closed by iOS at 99 % (build 623, iPhone15,3, Send Logs YAYHHE",
@@ -6137,7 +6061,11 @@
       "id": "batman-arkham-knight",
       "title": "Batman: Arkham Knight",
       "version": 1,
-      "match": {"steamAppIDs": [208650], "steamFolders": ["batman arkham knight"], "programs": [{"name": "batmanak.exe"}]},
+      "match": {
+        "steamAppIDs": [208650],
+        "steamFolders": ["batman arkham knight"],
+        "programs": [{"name": "batmanak.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Batman: Arkham Knight.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6156,7 +6084,11 @@
       "id": "dead-rising",
       "title": "Dead Rising",
       "version": 1,
-      "match": {"steamAppIDs": [427190], "steamFolders": ["dead rising"], "programs": [{"name": "deadrising.exe"}]},
+      "match": {
+        "steamAppIDs": [427190],
+        "steamFolders": ["dead rising"],
+        "programs": [{"name": "deadrising.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Dead Rising.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6174,7 +6106,11 @@
       "id": "reanimal",
       "title": "REANIMAL",
       "version": 3,
-      "match": {"steamAppIDs": [2129530, 4019420], "steamFolders": ["reanimal", "reanimal demo"], "programs": [{"name": "reanimal.exe"}]},
+      "match": {
+        "steamAppIDs": [2129530, 4019420],
+        "steamFolders": ["reanimal", "reanimal demo"],
+        "programs": [{"name": "reanimal.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for REANIMAL.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6201,7 +6137,11 @@
       "id": "pragmata",
       "title": "PRAGMATA",
       "version": 2,
-      "match": {"steamAppIDs": [3357650], "steamFolders": ["pragmata"], "programs": [{"name": "pragmata.exe"}]},
+      "match": {
+        "steamAppIDs": [3357650],
+        "steamFolders": ["pragmata"],
+        "programs": [{"name": "pragmata.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for PRAGMATA.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6245,7 +6185,11 @@
       "id": "muv-luv-photonflowers",
       "title": "Muv-Luv photonflowers",
       "version": 2,
-      "match": {"steamAppIDs": [889700], "steamFolders": ["muv-luv photonflowers"], "programs": [{"name": "muv-luv_pf.exe"}]},
+      "match": {
+        "steamAppIDs": [889700],
+        "steamFolders": ["muv-luv photonflowers"],
+        "programs": [{"name": "muv-luv_pf.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Muv-Luv photonflowers.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6264,7 +6208,11 @@
       "id": "nioh-2",
       "title": "Nioh 2 – The Complete Edition",
       "version": 1,
-      "match": {"steamAppIDs": [1325200], "steamFolders": ["nioh2"], "programs": [{"name": "nioh2.exe"}]},
+      "match": {
+        "steamAppIDs": [1325200],
+        "steamFolders": ["nioh2"],
+        "programs": [{"name": "nioh2.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Nioh 2 – The Complete Edition.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6291,7 +6239,11 @@
         "env.MADEIRA_EC_HOOK_TRACE = 0",
         {"line": "low-graphics-tip = 1", "minBuild": 622}
       ],
-      "smallRAMConfig": ["swap-mb = 3072", "swap-mode = 2", "swap-min-mb = 1"],
+      "smallRAMConfig": [
+        "swap-mb = 3072",
+        "swap-mode = 2",
+        "swap-min-mb = 1"
+      ],
       "switches": {"fpsMode": 3},
       "notes": [
         "GHPC (Unity HDRP, 64-bit Direct3D 11), build 623, iPad14,3 8 GB (Send Logs 52C1E3, V56WQM, 6KC0N4): without swap the footprint",
@@ -6304,7 +6256,11 @@
       "id": "murder-miners",
       "title": "Murder Miners",
       "version": 1,
-      "match": {"steamAppIDs": [274900], "steamFolders": ["murderminers"], "programs": [{"name": "murder miners.exe"}]},
+      "match": {
+        "steamAppIDs": [274900],
+        "steamFolders": ["murderminers"],
+        "programs": [{"name": "murder miners.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Murder Miners.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6321,7 +6277,10 @@
       "id": "crosscode",
       "title": "CrossCode",
       "version": 2,
-      "match": {"steamFolders": ["crosscode"], "programs": [{"name": "crosscode.exe", "beside": "nw.dll"}]},
+      "match": {
+        "steamFolders": ["crosscode"],
+        "programs": [{"name": "crosscode.exe", "beside": "nw.dll"}]
+      },
       "config": [
         "# BCD's recommended settings for CrossCode.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6346,10 +6305,15 @@
     {
       "id": "dead-island-definitive",
       "title": "Dead Island Definitive Edition and Dead Island Riptide Definitive Edition",
-      "version": 1,
-      "match": {"steamAppIDs": [383150, 383180], "steamFolders": ["dide", "dirde"],
-                "programs": [{"name": "deadislandgame.exe", "beside": "engine_x64_rwdi.dll"},
-                             {"name": "deadislandriptidegame.exe", "beside": "engine_x64_rwdi.dll"}]},
+      "version": 2,
+      "match": {
+        "steamAppIDs": [383150, 383180],
+        "steamFolders": ["dide", "dirde"],
+        "programs": [
+          {"name": "deadislandgame.exe", "beside": "engine_x64_rwdi.dll"},
+          {"name": "deadislandriptidegame.exe", "beside": "engine_x64_rwdi.dll"}
+        ]
+      },
       "config": [
         "# BCD's recommended settings for Dead Island Definitive Edition and Dead Island Riptide Definitive Edition.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6364,14 +6328,22 @@
         "the phone's ANSI code page 1254, created its window with a zero client size, logged \"created for NULL renderer\" and died in",
         "engine_x64_rwdi.dll, the stop Dying Light (the same Chrome Engine) had before its row: env.LC_ALL = en_US.UTF-8 fixed it there.",
         "Dead Island Definitive Edition (Steam 383150, 9ENNVS, build 614): its renderer DLL needs ddraw (the setupapi,ddraw opt-ins of Dying",
-        "Light's row). Version 1 (round 626, agent G1 S14); the log mirror names the next step. Not tried on a device yet."
+        "Light's row). Version 1 (round 626, agent G1 S14); the log mirror names the next step. Not tried on a device yet.",
+        "Round 1006 (4ZTNWC, J2YMEC, X6Z50G): smallRAMConfig clamps CPU-decoded BC textures on 6 GB bc=0 devices."
+      ],
+      "smallRAMConfig": [
+        {"line": "dxmt = d3d11.mipClampBC=1", "minBuild": 625}
       ]
     },
     {
       "id": "football-manager-27",
       "title": "Football Manager 27",
       "version": 4,
-      "match": {"steamAppIDs": [4530370], "steamFolders": ["football manager 27"], "programs": [{"name": "fm.exe", "steam": true}]},
+      "match": {
+        "steamAppIDs": [4530370],
+        "steamFolders": ["football manager 27"],
+        "programs": [{"name": "fm.exe", "steam": true}]
+      },
       "config": [
         "# BCD's recommended settings for Football Manager 27.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6403,9 +6375,7 @@
       "id": "dead-or-alive-6",
       "title": "Dead or Alive 6",
       "version": 1,
-      "match": {
-        "programs": [{"name": "doa6.exe"}, {"name": "doa6lr.exe"}]
-      },
+      "match": {"programs": [{"name": "doa6.exe"}, {"name": "doa6lr.exe"}]},
       "config": [
         "# BCD's recommended settings for Dead or Alive 6.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6422,9 +6392,7 @@
       "id": "fifa-22",
       "title": "FIFA 22",
       "version": 2,
-      "match": {
-        "steamAppIDs": [1506830]
-      },
+      "match": {"steamAppIDs": [1506830]},
       "config": [
         "# BCD's recommended settings for FIFA 22.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6494,10 +6462,7 @@
       "id": "rotfront",
       "title": "Rotfront",
       "version": 1,
-      "match": {
-        "steamAppIDs": [4502770],
-        "programs": [{"name": "rotfront-win64-shipping.exe"}]
-      },
+      "match": {"steamAppIDs": [4502770], "programs": [{"name": "rotfront-win64-shipping.exe"}]},
       "config": [
         "# BCD's recommended settings for Rotfront.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6517,10 +6482,7 @@
       "id": "bioshock",
       "title": "BioShock",
       "version": 2,
-      "match": {
-        "steamAppIDs": [7670],
-        "programs": [{"name": "bioshock.exe"}]
-      },
+      "match": {"steamAppIDs": [7670], "programs": [{"name": "bioshock.exe"}]},
       "config": [
         "# BCD's recommended settings for BioShock.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6544,9 +6506,7 @@
       "id": "aliens-colonial-marines",
       "title": "Aliens: Colonial Marines",
       "version": 1,
-      "match": {
-        "programs": [{"name": "acm.exe"}]
-      },
+      "match": {"programs": [{"name": "acm.exe"}]},
       "config": [
         "# BCD's recommended settings for Aliens: Colonial Marines.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6645,9 +6605,7 @@
       "id": "nfs-porsche-unleashed",
       "title": "Need for Speed: Porsche Unleashed",
       "version": 1,
-      "match": {
-        "programs": [{"name": "porsche.exe"}]
-      },
+      "match": {"programs": [{"name": "porsche.exe"}]},
       "config": [
         "# BCD's recommended settings for Need for Speed: Porsche Unleashed.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6806,7 +6764,11 @@
       "match": {
         "steamAppIDs": [1086940],
         "steamFolders": ["baldurs gate 3"],
-        "programs": [{"name": "larilauncher.exe"}, {"name": "bg3.exe"}, {"name": "bg3_dx11.exe"}]
+        "programs": [
+          {"name": "larilauncher.exe"},
+          {"name": "bg3.exe"},
+          {"name": "bg3_dx11.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Baldur's Gate 3.",
@@ -6824,9 +6786,7 @@
       "id": "vampire-bloodlines",
       "title": "Vampire: The Masquerade - Bloodlines",
       "version": 2,
-      "match": {
-        "programs": [{"name": "vampire.exe", "beside": "launcher.dll"}]
-      },
+      "match": {"programs": [{"name": "vampire.exe", "beside": "launcher.dll"}]},
       "config": [
         "# BCD's recommended settings for Vampire: The Masquerade - Bloodlines.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6879,9 +6839,7 @@
       "id": "arcade-paradise",
       "title": "Arcade Paradise",
       "version": 1,
-      "match": {
-        "programs": [{"name": "arcadeparadise.exe"}]
-      },
+      "match": {"programs": [{"name": "arcadeparadise.exe"}]},
       "config": [
         "# BCD's recommended settings for Arcade Paradise.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6902,9 +6860,7 @@
       "id": "toem",
       "title": "TOEM",
       "version": 1,
-      "match": {
-        "programs": [{"name": "toem.exe"}]
-      },
+      "match": {"programs": [{"name": "toem.exe"}]},
       "config": [
         "# BCD's recommended settings for TOEM.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -6924,10 +6880,7 @@
       "id": "bendy-and-the-ink-machine",
       "title": "Bendy and the Ink Machine",
       "version": 1,
-      "match": {
-        "steamAppIDs": [622650],
-        "programs": [{"name": "bendy and the ink machine.exe"}]
-      },
+      "match": {"steamAppIDs": [622650], "programs": [{"name": "bendy and the ink machine.exe"}]},
       "config": [
         "# BCD's recommended settings for Bendy and the Ink Machine.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7005,7 +6958,10 @@
       "match": {
         "steamAppIDs": [389730],
         "steamFolders": ["tekken 7"],
-        "programs": [{"name": "tekken 7.exe"}, {"name": "tekkengame-win64-shipping.exe"}]
+        "programs": [
+          {"name": "tekken 7.exe"},
+          {"name": "tekkengame-win64-shipping.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for TEKKEN 7.",
@@ -7087,7 +7043,11 @@
       "id": "deadlock",
       "title": "Deadlock",
       "version": 1,
-      "match": {"steamAppIDs": [1422450], "steamFolders": ["deadlock"], "programs": [{"name": "deadlock.exe", "beside": "engine2.dll"}]},
+      "match": {
+        "steamAppIDs": [1422450],
+        "steamFolders": ["deadlock"],
+        "programs": [{"name": "deadlock.exe", "beside": "engine2.dll"}]
+      },
       "config": [
         "# BCD's recommended settings for Deadlock.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7143,7 +7103,11 @@
       "id": "valheim",
       "title": "Valheim",
       "version": 1,
-      "match": {"steamAppIDs": [892970], "steamFolders": ["valheim"], "programs": [{"name": "valheim.exe"}]},
+      "match": {
+        "steamAppIDs": [892970],
+        "steamFolders": ["valheim"],
+        "programs": [{"name": "valheim.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Valheim.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7163,7 +7127,11 @@
       "id": "overcooked-2",
       "title": "Overcooked! 2",
       "version": 1,
-      "match": {"steamAppIDs": [728880], "steamFolders": ["overcooked! 2"], "programs": [{"name": "overcooked2.exe"}]},
+      "match": {
+        "steamAppIDs": [728880],
+        "steamFolders": ["overcooked! 2"],
+        "programs": [{"name": "overcooked2.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Overcooked! 2.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7182,7 +7150,11 @@
       "id": "oxygen-not-included",
       "title": "Oxygen Not Included",
       "version": 2,
-      "match": {"steamAppIDs": [457140], "steamFolders": ["oxygennotincluded"], "programs": [{"name": "oxygennotincluded.exe"}]},
+      "match": {
+        "steamAppIDs": [457140],
+        "steamFolders": ["oxygennotincluded"],
+        "programs": [{"name": "oxygennotincluded.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Oxygen Not Included.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7209,7 +7181,10 @@
       "match": {
         "steamAppIDs": [1582650],
         "steamFolders": ["caravansandwitch"],
-        "programs": [{"name": "caravansandwitch-win64-shipping.exe"}, {"name": "caravansandwitch.exe"}]
+        "programs": [
+          {"name": "caravansandwitch-win64-shipping.exe"},
+          {"name": "caravansandwitch.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Caravan SandWitch.",
@@ -7232,7 +7207,11 @@
       "id": "dragon-age-origins",
       "title": "Dragon Age: Origins",
       "version": 1,
-      "match": {"steamAppIDs": [47810], "steamFolders": ["dragon age ultimate edition"], "programs": [{"name": "daorigins.exe"}]},
+      "match": {
+        "steamAppIDs": [47810],
+        "steamFolders": ["dragon age ultimate edition"],
+        "programs": [{"name": "daorigins.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Dragon Age: Origins.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7315,7 +7294,11 @@
       "id": "hollow-knight-silksong",
       "title": "Hollow Knight: Silksong",
       "version": 1,
-      "match": {"steamAppIDs": [1030300], "steamFolders": ["hollow knight silksong"], "programs": [{"name": "hollow knight silksong.exe"}]},
+      "match": {
+        "steamAppIDs": [1030300],
+        "steamFolders": ["hollow knight silksong"],
+        "programs": [{"name": "hollow knight silksong.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Hollow Knight: Silksong.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7336,31 +7319,38 @@
     {
       "id": "hollow-knight",
       "title": "Hollow Knight",
-      "version": 1,
-      "match": {"steamAppIDs": [367520], "steamFolders": ["hollow knight"], "programs": [{"name": "hollow_knight.exe"}]},
+      "version": 2,
+      "match": {
+        "steamAppIDs": [367520],
+        "steamFolders": ["hollow knight"],
+        "programs": [{"name": "hollow_knight.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Hollow Knight.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
         {"line": "env.MADEIRA_WG_64BIT = 1", "minBuild": 626},
         {"line": "env.MADEIRA_OPTIN_DLLS = msvproc", "minBuild": 626},
-        {"line": "env.MADEIRA_WG_VPROC = 1", "minBuild": 626}
+        {"line": "env.MADEIRA_WG_VPROC = 1", "minBuild": 626},
+        {"line": "pool-split = 1", "minBuild": 598}
       ],
       "notes": [
         "Hollow Knight (64-bit build), build 611, iPhone19,4 (Send Log H3SBFV): the opening clip failed twice with \"WindowsVideoMedia error",
         "0xc00d36bb\", as in Silksong, and a player reports black screens at its cutscenes. The same three lines as Silksong; on a 32-bit",
         "build MADEIRA_WG_64BIT and msvproc do nothing and MADEIRA_WG_VPROC gives the 32-bit converter. Version 1 (round 626, agent V).",
-        "Not tried on a device yet."
+        "Not tried on a device yet.",
+        "Round 1006 (XG58WX, 49S5BP): adds pool-split = 1 for no-extva pools and smallRAMConfig swap for 4 GB devices."
+      ],
+      "smallRAMConfig": [
+        {"line": "swap-mb = 4096", "minBuild": 708},
+        {"line": "swap-mode = 2", "minBuild": 708}
       ]
     },
     {
       "id": "burnout-paradise",
       "title": "Burnout Paradise: The Ultimate Box",
       "version": 3,
-      "match": {
-        "steamAppIDs": [24740],
-        "programs": [{"name": "burnoutparadise.exe"}]
-      },
+      "match": {"steamAppIDs": [24740], "programs": [{"name": "burnoutparadise.exe"}]},
       "config": [
         "# BCD's recommended settings for Burnout Paradise: The Ultimate Box.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7394,7 +7384,10 @@
       "match": {
         "steamAppIDs": [1721470],
         "steamFolders": ["poppy playtime"],
-        "programs": [{"name": "playtimelauncher.exe"}, {"name": "playtimelauncher-win64-shipping.exe"}]
+        "programs": [
+          {"name": "playtimelauncher.exe"},
+          {"name": "playtimelauncher-win64-shipping.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Poppy Playtime.",
@@ -7419,10 +7412,7 @@
       "id": "dark-souls-ptde",
       "title": "Dark Souls: Prepare to Die Edition",
       "version": 1,
-      "match": {
-        "steamAppIDs": [211420],
-        "steamFolders": ["dark souls prepare to die edition"]
-      },
+      "match": {"steamAppIDs": [211420], "steamFolders": ["dark souls prepare to die edition"]},
       "config": [
         "# BCD's recommended settings for Dark Souls: Prepare to Die Edition.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7444,9 +7434,7 @@
       "match": {
         "steamAppIDs": [55230],
         "steamFolders": ["saints row the third"],
-        "programs": [
-          {"name": "saintsrowthethird_dx11.exe"}
-        ]
+        "programs": [{"name": "saintsrowthethird_dx11.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Saints Row: The Third.",
@@ -7466,19 +7454,18 @@
     {
       "id": "sleeping-dogs-definitive-edition",
       "title": "Sleeping Dogs: Definitive Edition",
-      "version": 2,
+      "version": 3,
       "match": {
         "steamAppIDs": [307690],
         "steamFolders": ["sleepingdogsdefinitiveedition"],
-        "programs": [
-          {"name": "sdhdship.exe"}
-        ]
+        "programs": [{"name": "sdhdship.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Sleeping Dogs: Definitive Edition.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "env.MADEIRA_DOCK_INSTALL_SKIP = directx", "minBuild": 626}
+        {"line": "env.MADEIRA_DOCK_INSTALL_SKIP = directx", "minBuild": 626},
+        {"line": "env.MADEIRA_PAD_EARLY_SLOT = 1", "minBuild": 630}
       ],
       "notes": [
         "Sleeping Dogs: Definitive Edition (Steam 307690): the first start's DirectX setup failed (SXH6T6).",
@@ -7486,7 +7473,12 @@
         "env.MADEIRA_DOCK_INSTALL_SKIP = directx (build 626) records the setup as done and the first Play starts the game. Builds",
         "before 626 skip it from the second start on, after it failed once.",
         "Version 2 (round 707, agent A2 F13): the row matched only by Steam App ID or folder, so a copy outside Steam got the standard list; the match now has",
-        "SDHDShip.exe, the program Steam starts (11 archive logs). No line changes."
+        "SDHDShip.exe, the program Steam starts (11 archive logs). No line changes.",
+        "Round 1006 (RAKD2E, EQ27RV, BFW5BM, KSXADT, YQ9VMX): MADEIRA_PAD_EARLY_SLOT = 1 connects virtual/XInput pad before DInput/XInput startup enumeration; smallRAMConfig keeps 6 GB A16 bc=0 devices under the 4095 MB Jetsam limit."
+      ],
+      "smallRAMConfig": [
+        {"line": "dxmt = d3d11.mipClampBC=1", "minBuild": 625},
+        {"line": "env.MADEIRA_CAGE_RELEASE = 1", "minBuild": 600}
       ]
     },
     {
@@ -7496,9 +7488,7 @@
       "match": {
         "steamAppIDs": [42700],
         "steamFolders": ["call of duty black ops"],
-        "programs": [
-          {"name": "blackops.exe"}
-        ]
+        "programs": [{"name": "blackops.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Call of Duty: Black Ops.",
@@ -7554,9 +7544,7 @@
       "id": "sable",
       "title": "Sable",
       "version": 1,
-      "match": {
-        "programs": [{"name": "sable.exe"}]
-      },
+      "match": {"programs": [{"name": "sable.exe"}]},
       "config": [
         "# BCD's recommended settings for Sable.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7571,9 +7559,7 @@
       "id": "the-darkside-detective-2",
       "title": "The Darkside Detective: A Fumble in the Dark",
       "version": 1,
-      "match": {
-        "programs": [{"name": "thedarksidedetective2.exe"}]
-      },
+      "match": {"programs": [{"name": "thedarksidedetective2.exe"}]},
       "config": [
         "# BCD's recommended settings for The Darkside Detective: A Fumble in the Dark.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7631,10 +7617,7 @@
       "id": "football-manager-26",
       "title": "Football Manager 26",
       "version": 1,
-      "match": {
-        "steamAppIDs": [3551340],
-        "steamFolders": ["football manager 26"]
-      },
+      "match": {"steamAppIDs": [3551340], "steamFolders": ["football manager 26"]},
       "config": [
         "# BCD's recommended settings for Football Manager 26.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -7902,7 +7885,8 @@
         "system does not meet the minimum memory requirement to run the application': BCD tells a game the memory this app may use (ml992: 6144 MB on both",
         "phones), not the device's RAM, and iPads that report 8,191 MB and more (WHVV4H, ZJC49F, ZK8VQ0) do not show it. env.MADEIRA_TOTAL_PHYS_MB = 8192 tells",
         "the game 8 GB; the report is only ever lowered, so a phone with less RAM keeps its own (an 8 GB phone reports 7,672 MB: if the game's gate is 8 GB",
-        "exactly, the box stays there). The game's own use is far below the limit (1,193 MB at the box). Not tried on a device."
+        "exactly, the box stays there). The game's own use is far below the limit (1,193 MB at the box). Not tried on a device.",
+        "Round 1006 device proof: ZNV2WS (iPhone19,7, 178 s @ 59.5 FPS)."
       ]
     },
     {
@@ -8153,9 +8137,7 @@
       "match": {
         "steamAppIDs": [1657630],
         "steamFolders": ["slime rancher 2"],
-        "programs": [
-          {"name": "slimerancher2.exe"}
-        ]
+        "programs": [{"name": "slimerancher2.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Slime Rancher 2.",
@@ -8231,9 +8213,7 @@
       "match": {
         "steamAppIDs": [2225070],
         "steamFolders": ["trackmania"],
-        "programs": [
-          {"name": "trackmania.exe", "steam": true}
-        ]
+        "programs": [{"name": "trackmania.exe", "steam": true}]
       },
       "config": [
         "# BCD's recommended settings for Trackmania.",
@@ -8273,9 +8253,7 @@
       "match": {
         "steamAppIDs": [3008130],
         "steamFolders": ["dying light the beast"],
-        "programs": [
-          {"name": "dyinglightgame_thebeast_x64_rwdi.exe"}
-        ]
+        "programs": [{"name": "dyinglightgame_thebeast_x64_rwdi.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Dying Light: The Beast.",
@@ -8310,9 +8288,7 @@
       "match": {
         "steamAppIDs": [4560660],
         "steamFolders": ["eslabong"],
-        "programs": [
-          {"name": "eslabong.exe"}
-        ]
+        "programs": [{"name": "eslabong.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Eslabong.",
@@ -8335,9 +8311,7 @@
       "match": {
         "steamAppIDs": [5165210],
         "steamFolders": ["find the needle demo"],
-        "programs": [
-          {"name": "findtheneedle.exe"}
-        ]
+        "programs": [{"name": "findtheneedle.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Find The Needle Demo.",
@@ -8362,11 +8336,7 @@
       "id": "fifa-23",
       "title": "FIFA 23",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "fifa23.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "fifa23.exe"}]},
       "config": [
         "# BCD's recommended settings for FIFA 23.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -8388,9 +8358,7 @@
       "match": {
         "steamAppIDs": [12110],
         "steamFolders": ["grand theft auto vice city"],
-        "programs": [
-          {"name": "gta-vc.exe"}
-        ]
+        "programs": [{"name": "gta-vc.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Grand Theft Auto: Vice City.",
@@ -8447,9 +8415,7 @@
       "match": {
         "steamAppIDs": [10090],
         "steamFolders": ["call of duty world at war"],
-        "programs": [
-          {"name": "codwaw.exe"}
-        ]
+        "programs": [{"name": "codwaw.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Call of Duty: World at War.",
@@ -8485,9 +8451,7 @@
       "match": {
         "steamAppIDs": [205100],
         "steamFolders": ["dishonored"],
-        "programs": [
-          {"name": "dishonored.exe"}
-        ]
+        "programs": [{"name": "dishonored.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Dishonored.",
@@ -8507,12 +8471,7 @@
       "id": "buckshot-roulette",
       "title": "Buckshot Roulette",
       "version": 2,
-      "match": {
-        "steamFolders": ["buckshot roulette"],
-        "programs": [
-          {"name": "buckshot roulette.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["buckshot roulette"], "programs": [{"name": "buckshot roulette.exe"}]},
       "config": [
         "# BCD's recommended settings for Buckshot Roulette.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -8537,9 +8496,7 @@
       "match": {
         "steamAppIDs": [4601500],
         "steamFolders": ["arctic drive demo"],
-        "programs": [
-          {"name": "arctic drive.exe"}
-        ]
+        "programs": [{"name": "arctic drive.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Arctic Drive Demo.",
@@ -8557,12 +8514,7 @@
       "id": "brotato",
       "title": "Brotato",
       "version": 1,
-      "match": {
-        "steamFolders": ["brotato"],
-        "programs": [
-          {"name": "brotato.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["brotato"], "programs": [{"name": "brotato.exe"}]},
       "config": [
         "# BCD's recommended settings for Brotato.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -8584,9 +8536,7 @@
       "match": {
         "steamAppIDs": [2320],
         "steamFolders": ["quake 2"],
-        "programs": [
-          {"name": "quake2ex_steam.exe"}
-        ]
+        "programs": [{"name": "quake2ex_steam.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Quake II.",
@@ -8610,11 +8560,7 @@
       "id": "resonance",
       "title": "Resonance",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "resonance.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "resonance.exe"}]},
       "config": [
         "# BCD's recommended settings for Resonance.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -8634,9 +8580,7 @@
       "match": {
         "steamAppIDs": [4261860],
         "steamFolders": ["replaced demo"],
-        "programs": [
-          {"name": "replaced.exe"}
-        ]
+        "programs": [{"name": "replaced.exe"}]
       },
       "config": [
         "# BCD's recommended settings for REPLACED.",
@@ -8665,11 +8609,7 @@
       "id": "need-for-speed-shift",
       "title": "Need for Speed: SHIFT",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "shift.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "shift.exe"}]},
       "config": [
         "# BCD's recommended settings for Need for Speed: SHIFT.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -8692,9 +8632,7 @@
       "match": {
         "steamAppIDs": [99810],
         "steamFolders": ["bulletstorm"],
-        "programs": [
-          {"name": "shippingpc-stormgame.exe"}
-        ]
+        "programs": [{"name": "shippingpc-stormgame.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Bulletstorm.",
@@ -8718,9 +8656,7 @@
       "match": {
         "steamAppIDs": [1148590],
         "steamFolders": ["doom 64"],
-        "programs": [
-          {"name": "doom64_x64.exe"}
-        ]
+        "programs": [{"name": "doom64_x64.exe"}]
       },
       "config": [
         "# BCD's recommended settings for DOOM 64.",
@@ -8742,9 +8678,7 @@
       "match": {
         "steamAppIDs": [292910],
         "steamFolders": ["deponia the complete journey"],
-        "programs": [
-          {"name": "deponia.exe"}
-        ]
+        "programs": [{"name": "deponia.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Deponia: The Complete Journey.",
@@ -8787,11 +8721,7 @@
       "id": "angry-birds",
       "title": "Angry Birds",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "angrybirds.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "angrybirds.exe"}]},
       "config": [
         "# BCD's recommended settings for Angry Birds.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -8812,9 +8742,7 @@
       "match": {
         "steamAppIDs": [590380],
         "steamFolders": ["into the breach"],
-        "programs": [
-          {"name": "breach.exe"}
-        ]
+        "programs": [{"name": "breach.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Into the Breach.",
@@ -8832,10 +8760,7 @@
       "id": "freshwomen-season-1",
       "title": "FreshWomen - Season 1",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1350650],
-        "steamFolders": ["freshwomen"]
-      },
+      "match": {"steamAppIDs": [1350650], "steamFolders": ["freshwomen"]},
       "config": [
         "# BCD's recommended settings for FreshWomen - Season 1.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -8858,9 +8783,7 @@
       "match": {
         "steamAppIDs": [848050],
         "steamFolders": ["gp bikes"],
-        "programs": [
-          {"name": "gpbikes.exe"}
-        ]
+        "programs": [{"name": "gpbikes.exe"}]
       },
       "config": [
         "# BCD's recommended settings for GP Bikes.",
@@ -8882,9 +8805,7 @@
       "match": {
         "steamAppIDs": [906120],
         "steamFolders": ["polybius"],
-        "programs": [
-          {"name": "polybius.exe"}
-        ]
+        "programs": [{"name": "polybius.exe"}]
       },
       "config": [
         "# BCD's recommended settings for POLYBIUS.",
@@ -8906,9 +8827,7 @@
       "match": {
         "steamAppIDs": [881100],
         "steamFolders": ["noita"],
-        "programs": [
-          {"name": "noita.exe"}
-        ]
+        "programs": [{"name": "noita.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Noita.",
@@ -8927,11 +8846,7 @@
       "id": "battlefield-1942",
       "title": "Battlefield 1942",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "bf1942.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "bf1942.exe"}]},
       "config": [
         "# BCD's recommended settings for Battlefield 1942.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -8981,9 +8896,7 @@
       "match": {
         "steamAppIDs": [577940],
         "steamFolders": ["killer instinct"],
-        "programs": [
-          {"name": "killerinstinctx64_r.exe"}
-        ]
+        "programs": [{"name": "killerinstinctx64_r.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Killer Instinct.",
@@ -9004,13 +8917,11 @@
     {
       "id": "the-witcher-2",
       "title": "The Witcher 2",
-      "version": 1,
+      "version": 2,
       "match": {
         "steamAppIDs": [20920],
         "steamFolders": ["the witcher 2"],
-        "programs": [
-          {"name": "witcher2.exe"}
-        ]
+        "programs": [{"name": "witcher2.exe"}]
       },
       "config": [
         "# BCD's recommended settings for The Witcher 2.",
@@ -9018,13 +8929,15 @@
         "env.MADEIRA_EC_HOOK_TRACE = 0",
         {"line": "env.MADEIRA_FILE_TRACE = 1", "minBuild": 597},
         {"line": "env.MADEIRA_FILE_TRACE_LIMIT = 40000", "minBuild": 597},
-        {"line": "env.MADEIRA_REG_TRACE = 1", "minBuild": 624}
+        {"line": "env.MADEIRA_REG_TRACE = 1", "minBuild": 624},
+        {"line": "env.MADEIRA_D3D9 = emulated", "minBuild": 598}
       ],
       "notes": [
         "The Witcher 2 (Steam 20920, BCD Dock), Send Logs QKABR3, Y0MM3M, 1AAY7X and 9SSBFY: the Dock starts Launcher.exe, which ends with status 0 at once and",
         "no picture is drawn; the real program is bin\\witcher2.exe. A diagnostic row: the file trace (the default 4000-line budget is shared by every process",
         "of the session and the Steam client spends it first, hence 40000) and the registry trace list every file the launcher opens and every registry value",
-        "it misses before it quits. A later step may be a spawn swap to bin\\witcher2.exe (not available yet). Log only. Round 2026-11-11, agent A5 S4."
+        "it misses before it quits. A later step may be a spawn swap to bin\\witcher2.exe (not available yet). Log only. Round 2026-11-11, agent A5 S4.",
+        "Round 1006 (YC5508, QET5JR, 1K731K, CWCW40, 57G029, JABVXB, 94FZF1, HF95B7): forces the standard emulated 32-bit D3D9 frontend when native D3D9 is enabled globally."
       ]
     },
     {
@@ -9070,9 +8983,7 @@
       "match": {
         "steamAppIDs": [110600],
         "steamFolders": ["astrotripper", "astro tripper"],
-        "programs": [
-          {"name": "astrotripper.exe"}
-        ]
+        "programs": [{"name": "astrotripper.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Astro Tripper.",
@@ -9097,12 +9008,7 @@
       "id": "baba-is-you",
       "title": "Baba Is You",
       "version": 1,
-      "match": {
-        "steamFolders": ["baba is you"],
-        "programs": [
-          {"name": "baba is you.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["baba is you"], "programs": [{"name": "baba is you.exe"}]},
       "config": [
         "# BCD's recommended settings for Baba Is You.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9114,7 +9020,8 @@
         "not have (Direct3DCreate9 -> d3d9_init FAILED), and the game's own fallback, DXVK 1.10.3, needs Vulkan ('Required Vulkan extension VK_KHR_surface not",
         "supported') and throws; the process ended after 2 s. BCD's automatic Direct3D 9 choice for 64-bit games did not apply because the program names dxgi;",
         "env.MADEIRA_D3D9_X64 = dxmt gives it DXMT's Direct3D 9, as for Darksiders II, MudRunner and Indivisible. Not tried on a device. If the game then asks",
-        "for something else the next experiment is vulkan = moltenvk (build 646). Round 2026-11-11, agent G1 S11."
+        "for something else the next experiment is vulkan = moltenvk (build 646). Round 2026-11-11, agent G1 S11.",
+        "Round 1006 device proof: TA9TTG (iPhone13,2, 132 s @ 58.0 FPS)."
       ]
     },
     {
@@ -9176,9 +9083,7 @@
       "match": {
         "steamAppIDs": [1092790],
         "steamFolders": ["inscryption"],
-        "programs": [
-          {"name": "inscryption.exe"}
-        ]
+        "programs": [{"name": "inscryption.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Inscryption.",
@@ -9200,9 +9105,7 @@
       "match": {
         "steamAppIDs": [2642680],
         "steamFolders": ["half sword demo"],
-        "programs": [
-          {"name": "halfswordue5.exe"}
-        ]
+        "programs": [{"name": "halfswordue5.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Half Sword Demo.",
@@ -9234,9 +9137,7 @@
       "match": {
         "steamAppIDs": [71340],
         "steamFolders": ["sonic generations"],
-        "programs": [
-          {"name": "sonicgenerations.exe"}
-        ]
+        "programs": [{"name": "sonicgenerations.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Sonic Generations.",
@@ -9259,9 +9160,7 @@
       "match": {
         "steamAppIDs": [3937550],
         "steamFolders": ["yakuzakiwami3"],
-        "programs": [
-          {"name": "yakuzakiwami3.exe"}
-        ]
+        "programs": [{"name": "yakuzakiwami3.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Yakuza Kiwami 3 & Dark Ties.",
@@ -9287,9 +9186,7 @@
       "match": {
         "steamAppIDs": [292730],
         "steamFolders": ["call of duty - infinite warfare"],
-        "programs": [
-          {"name": "iw7_ship.exe"}
-        ]
+        "programs": [{"name": "iw7_ship.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Call of Duty: Infinite Warfare.",
@@ -9310,12 +9207,7 @@
       "id": "call-of-duty-modern-warfare-4",
       "title": "Call of Duty: Modern Warfare 4",
       "version": 1,
-      "match": {
-        "steamFolders": ["cod-mw4"],
-        "programs": [
-          {"name": "sp26-cod.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["cod-mw4"], "programs": [{"name": "sp26-cod.exe"}]},
       "config": [
         "# BCD's recommended settings for Call of Duty: Modern Warfare 4.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9335,12 +9227,7 @@
       "id": "bluefield",
       "title": "BlueField",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "bluefield-win64-shipping.exe"},
-          {"name": "bluefield.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "bluefield-win64-shipping.exe"}, {"name": "bluefield.exe"}]},
       "config": [
         "# BCD's recommended settings for BlueField.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9358,12 +9245,7 @@
       "id": "assassins-creed-brotherhood",
       "title": "Assassin's Creed: Brotherhood",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "acbsp.exe"},
-          {"name": "assassinscreedbrotherhood.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "acbsp.exe"}, {"name": "assassinscreedbrotherhood.exe"}]},
       "config": [
         "# BCD's recommended settings for Assassin's Creed: Brotherhood.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9386,9 +9268,7 @@
       "match": {
         "steamAppIDs": [2679460],
         "steamFolders": ["metaphor"],
-        "programs": [
-          {"name": "metaphor.exe"}
-        ]
+        "programs": [{"name": "metaphor.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Metaphor: ReFantazio.",
@@ -9415,9 +9295,7 @@
       "match": {
         "steamAppIDs": [2751000],
         "steamFolders": ["prince of persia the lost crown"],
-        "programs": [
-          {"name": "thelostcrown.exe"}
-        ]
+        "programs": [{"name": "thelostcrown.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Prince of Persia The Lost Crown.",
@@ -9438,11 +9316,7 @@
       "id": "football-manager-other",
       "title": "Football Manager (installed copies outside Steam)",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "fm.exe", "steam": false}
-        ]
-      },
+      "match": {"programs": [{"name": "fm.exe", "steam": false}]},
       "config": [
         "# BCD's recommended settings for Football Manager (installed copies outside Steam).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9460,11 +9334,7 @@
       "id": "mirrors-edge",
       "title": "Mirror's Edge",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "mirrorsedge.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "mirrorsedge.exe"}]},
       "config": [
         "# BCD's recommended settings for Mirror's Edge.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9517,9 +9387,7 @@
       "match": {
         "steamAppIDs": [731490],
         "steamFolders": ["crash bandicoot - n sane trilogy"],
-        "programs": [
-          {"name": "crashbandicootnsanetrilogy.exe"}
-        ]
+        "programs": [{"name": "crashbandicootnsanetrilogy.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Crash Bandicoot N. Sane Trilogy.",
@@ -9546,12 +9414,7 @@
       "id": "dark-deception-chapter-1",
       "title": "Dark Deception: Chapter 1",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "ddeception.exe"},
-          {"name": "ddeception-win64-shipping.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "ddeception.exe"}, {"name": "ddeception-win64-shipping.exe"}]},
       "config": [
         "# BCD's recommended settings for Dark Deception: Chapter 1.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9569,7 +9432,7 @@
     {
       "id": "far-cry-3-folder",
       "title": "Far Cry 3 (a copy that is not a Steam install)",
-      "version": 2,
+      "version": 3,
       "match": {
         "programs": [
           {"name": "farcry3.exe", "beside": "fc3.dll"},
@@ -9585,7 +9448,8 @@
         {"line": "env.MADEIRA_REG_TRACE = 1", "minBuild": 624},
         {"line": "env.MADEIRA_X86_FAULT_DUMP = 1", "minBuild": 630},
         {"line": "env.MADEIRA_OVERLAPPED_SYSTEM_APC = 1", "minBuild": 666},
-        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668}
+        {"line": "env.MADEIRA_FEX_ARENA_REAP = 1", "minBuild": 668},
+        {"line": "env.MADEIRA_AUDIO_LEAD_MS = 0", "minBuild": 652}
       ],
       "notes": [
         "Far Cry 3 as an installed copy outside Steam (C:\\Far Cry 3\\bin\\farcry3.exe; 726EHC build 634 iPad15,7, WHXTH2 build 626 iPhone15,4, the same",
@@ -9595,25 +9459,25 @@
         "record which files and registry values the platform layer asks for next time (log lines and a few percent of start-up time; no behaviour change). The",
         "Steam row far-cry-3 comes first and carries the app's id, so these program names never reach a Steam install. Not tried on a device yet. Round",
         "2026-11-11, agent G4 S9.",
-        "v2 (round 668, T1 S2, G2 S9): the Steam row's findings (UplayService's endless poll keeping the 32-bit windows, the emulator area filled by ended programs) hold for a copy outside Steam that starts through Ubisoft Connect too. Not tried on a device yet."
+        "v2 (round 668, T1 S2, G2 S9): the Steam row's findings (UplayService's endless poll keeping the 32-bit windows, the emulator area filled by ended programs) hold for a copy outside Steam that starts through Ubisoft Connect too. Not tried on a device yet.",
+        "Round 1006 (4D7656): aligns non-Steam Far Cry 3 with Steam far-cry-3 v3 (plain 10 ms FAudio beat avoids audio breakup)."
       ]
     },
     {
       "id": "far-cry-4-folder",
       "title": "Far Cry 4 (a copy that is not a Steam install)",
-      "version": 1,
-      "match": {
-        "programs": [
-          {"name": "farcry4.exe", "beside": "fc64.dll"}
-        ]
-      },
+      "version": 2,
+      "match": {"programs": [{"name": "farcry4.exe", "beside": "fc64.dll"}]},
       "config": [
         "# BCD's recommended settings for Far Cry 4 outside a Steam install.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
         {"line": "env.MADEIRA_FILE_TRACE = 1", "minBuild": 576},
         {"line": "env.MADEIRA_FILE_TRACE_LIMIT = 8000", "minBuild": 576},
-        {"line": "env.MADEIRA_REG_TRACE = 1", "minBuild": 624}
+        {"line": "env.MADEIRA_REG_TRACE = 1", "minBuild": 624},
+        {"line": "env.MADEIRA_X64_HOOK_ZONE = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_SELF_WRITE = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_CAGE_RELEASE = 2", "minBuild": 652}
       ],
       "notes": [
         "Far Cry 4 as an installed copy outside Steam (C:\\Far Cry 4\\Far Cry 4\\bin\\FarCry4.exe, 64-bit, FC64.dll 103 MB with protected sections), one iPhone14,8",
@@ -9621,7 +9485,8 @@
         "procedure entry point ... could not be located in the dynamic link library uplay_r1_loader64.dll' (two different files of that name); the two 630 logs",
         "(a third file of that name) have no box: about 5 s in, FC64.dll+0x3eb7a46 calls ExitProcess(0). The trace lines record which files and registry keys",
         "the platform start looks at before it ends (log lines only). A Steam install matches a Steam row first (the program match here needs fc64.dll beside",
-        "the program). Round 2026-11-11, agent G4 S10."
+        "the program). Round 2026-11-11, agent G4 S10.",
+        "Round 1006 (382WY4, X3PNAA, YAZKB5): frees 0x7200010000 and reserves the ntdll hook zone for uplay_r1_loader64.dll."
       ]
     },
     {
@@ -9631,9 +9496,7 @@
       "match": {
         "steamAppIDs": [571260],
         "steamFolders": ["the king of fighters xiv"],
-        "programs": [
-          {"name": "kofxiv.exe"}
-        ]
+        "programs": [{"name": "kofxiv.exe"}]
       },
       "config": [
         "# BCD's recommended settings for THE KING OF FIGHTERS XIV (Steam).",
@@ -9656,24 +9519,24 @@
     {
       "id": "dmc-devil-may-cry",
       "title": "DmC: Devil May Cry",
-      "version": 1,
+      "version": 2,
       "match": {
         "steamAppIDs": [220440],
         "steamFolders": ["dmc devil may cry"],
-        "programs": [
-          {"name": "dmc-devilmaycry.exe"}
-        ]
+        "programs": [{"name": "dmc-devilmaycry.exe"}]
       },
       "config": [
         "# BCD's recommended settings for DmC: Devil May Cry.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "env.MADEIRA_GUEST_LOG = all", "minBuild": 598}
+        {"line": "env.MADEIRA_GUEST_LOG = all", "minBuild": 598},
+        {"line": "env.MADEIRA_X86_FAULT_DUMP = 1", "minBuild": 598}
       ],
       "notes": [
         "DmC: Devil May Cry (Steam 220440, Unreal Engine 3, 32-bit), Send Log R5G1BP (build 630, iPhone16,1): 28 s played at 27 FPS (MetalFX 2), then 'msvcrt:",
         "_set_abort_behavior' and exit 0x3, i.e. abort(): Unreal Engine 3 ends itself on a fatal error, and the guest-log mirror was empty.",
-        "env.MADEIRA_GUEST_LOG = all mirrors the engine's launch log so the next log names the error. Log only. Round 2026-11-11, agent D S18."
+        "env.MADEIRA_GUEST_LOG = all mirrors the engine's launch log so the next log names the error. Log only. Round 2026-11-11, agent D S18.",
+        "Round 1006 (VG0P7R): diagnostic fault dump alongside MADEIRA_GUEST_LOG = all for late 32-bit null-page fault."
       ]
     },
     {
@@ -9683,9 +9546,7 @@
       "match": {
         "steamAppIDs": [1100600],
         "steamFolders": ["football manager 2020"],
-        "programs": [
-          {"name": "fm.exe", "steam": true}
-        ]
+        "programs": [{"name": "fm.exe", "steam": true}]
       },
       "config": [
         "# BCD's recommended settings for Football Manager 2020.",
@@ -9706,11 +9567,7 @@
       "id": "momo-game",
       "title": "Momo Game",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "momo game.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "momo game.exe"}]},
       "config": [
         "# BCD's recommended settings for Momo Game.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9727,18 +9584,15 @@
     {
       "id": "watch-dogs",
       "title": "Watch Dogs",
-      "version": 1,
-      "match": {
-        "steamAppIDs": [243470],
-        "programs": [
-          {"name": "watch_dogs.exe"}
-        ]
-      },
+      "version": 2,
+      "match": {"steamAppIDs": [243470], "programs": [{"name": "watch_dogs.exe"}]},
       "config": [
         "# BCD's recommended settings for Watch Dogs.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "env.MADEIRA_OPTIN_DLLS = dxdiagn,ddraw", "minBuild": 652}
+        {"line": "env.MADEIRA_OPTIN_DLLS = dxdiagn,ddraw", "minBuild": 652},
+        {"line": "env.MADEIRA_X64_HOOK_ZONE = 1", "minBuild": 652},
+        {"line": "env.MADEIRA_SELF_WRITE = 1", "minBuild": 652}
       ],
       "notes": [
         "Watch Dogs (Steam 243470; watch_dogs.exe with Disrupt_b64.dll), builds 574 and 634, iPhone14,8 and iPhone17,2 (seven logs: T5YTAR, 24JAE9, MS7CF5,",
@@ -9746,7 +9600,8 @@
         "dxdiagn.dll in the 64-bit set (c0000135, \"Can't get the IDxDiagProvider (CoCreateInstance failed)\"), keeps a NULL root container and calls through it:",
         "AV READ of 0 at systemdetection64.dll+0x13797, 15 s in. Build 652 ships Wine's dxdiagn.dll (tolerant of missing DirectShow) and the line gives this",
         "game it, with ddraw which dxdiagn imports. Only the first wall: the game's graphics start (Direct3D 11 through DXMT) was never reached in any log. Not",
-        "tried on a device. Round 2026-11-11, agent A1 S1."
+        "tried on a device. Round 2026-11-11, agent A1 S1.",
+        "Round 1006 (0TWDMA): reserves the 16 MB hook zone above ntdll so Disrupt_b64.dll API hooks succeed instead of exiting 0xdeadc0de."
       ]
     },
     {
@@ -9756,9 +9611,7 @@
       "match": {
         "steamAppIDs": [3751950],
         "steamFolders": ["assassin's creed black flag resynced"],
-        "programs": [
-          {"name": "acblackflag.exe"}
-        ]
+        "programs": [{"name": "acblackflag.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Assassin's Creed Black Flag Resynced.",
@@ -9805,16 +9658,15 @@
       "title": "Firewatch",
       "version": 1,
       "minBuild": 660,
-      "match": {
-        "steamAppIDs": [383870],
-        "programs": [{"name": "firewatch.exe"}]
-      },
+      "match": {"steamAppIDs": [383870], "programs": [{"name": "firewatch.exe"}]},
       "config": [
         "# BCD's recommended settings for Firewatch.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0"
       ],
-      "smallRAMConfig": [{"line": "env.MADEIRA_MIP_CLAMP_AUTO = 1", "minBuild": 625}],
+      "smallRAMConfig": [
+        {"line": "env.MADEIRA_MIP_CLAMP_AUTO = 1", "minBuild": 625}
+      ],
       "notes": [
         "Firewatch (Steam 383870, firewatch.exe, Unity), round 660 (Send Logs P965CV = XVSSRZ, 4EA904, build 653, 6 GB iPhones with a 4,095 MB limit): the",
         "A15 reads no BC, so DXMT expands 128-192 BC textures four to eight times (tex-private 1,302 MB for 313 MB logical) and iOS closed the game at",
@@ -9829,9 +9681,7 @@
       "title": "FINAL FANTASY RESONANCE",
       "version": 2,
       "minBuild": 660,
-      "match": {
-        "steamAppIDs": [3259780]
-      },
+      "match": {"steamAppIDs": [3259780]},
       "config": [
         "# BCD's recommended settings for FINAL FANTASY RESONANCE.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9853,10 +9703,7 @@
       "title": "Bugsnax",
       "version": 1,
       "minBuild": 660,
-      "match": {
-        "steamAppIDs": [674140],
-        "programs": [{"name": "bugsnax.exe"}]
-      },
+      "match": {"steamAppIDs": [674140], "programs": [{"name": "bugsnax.exe"}]},
       "config": [
         "# BCD's recommended settings for Bugsnax.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -9899,7 +9746,7 @@
     {
       "id": "unreal-tournament-goty",
       "title": "Unreal Tournament: Game of the Year Edition",
-      "version": 1,
+      "version": 2,
       "minBuild": 660,
       "match": {
         "steamAppIDs": [13240],
@@ -9910,13 +9757,15 @@
         "# BCD's recommended settings for Unreal Tournament: Game of the Year Edition.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "env.MADEIRA_X86_FAULT_DUMP = 1", "minBuild": 598}
+        {"line": "env.MADEIRA_X86_FAULT_DUMP = 1", "minBuild": 598},
+        {"line": "env.MADEIRA_FEX_MOFFS_RIP = 1", "minBuild": 630}
       ],
       "notes": [
         "Unreal Tournament: Game of the Year Edition (System/UnrealTournament.exe, 32-bit), round 660 (Send Log 3DZGNH, build 653): the game stops",
         "with its own ConstantTimeTick box after Fire.dll loads, and the log has no self-modifying-code event (unlike Unreal Gold's), so the",
         "texture code's rewrite is likely not seen by the emulator (the trap-OFF family). Diagnostic line only: the x86 fault dump names the",
-        "code and the registers at the stop. The emulator experiment (FEX_SMCCHECKS = full) is the owner's decision."
+        "code and the registers at the stop. The emulator experiment (FEX_SMCCHECKS = full) is the owner's decision.",
+        "Round 1006 (6ECTJ3, XMZA1P): Fire.dll self-modifying MOV [moffs32], EAX loops match unreal-gold and require MADEIRA_FEX_MOFFS_RIP = 1."
       ]
     },
     {
@@ -9948,7 +9797,10 @@
       "match": {
         "steamAppIDs": [228380],
         "steamFolders": ["wreckfest"],
-        "programs": [{"name": "wreckfest_x64.exe"}, {"name": "wreckfest.exe"}]
+        "programs": [
+          {"name": "wreckfest_x64.exe"},
+          {"name": "wreckfest.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Wreckfest.",
@@ -9970,9 +9822,7 @@
       "title": "Anodyne",
       "version": 2,
       "minBuild": 660,
-      "match": {
-        "programs": [{"name": "anodyne.exe"}]
-      },
+      "match": {"programs": [{"name": "anodyne.exe"}]},
       "config": [
         "# BCD's recommended settings for Anodyne.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10044,10 +9894,7 @@
       "title": "Metal Gear Solid 2: Sons of Liberty - Master Collection",
       "version": 1,
       "minBuild": 660,
-      "match": {
-        "steamFolders": ["mgs2"],
-        "programs": [{"name": "metal gear solid2.exe"}]
-      },
+      "match": {"steamFolders": ["mgs2"], "programs": [{"name": "metal gear solid2.exe"}]},
       "config": [
         "# BCD's recommended settings for Metal Gear Solid 2: Sons of Liberty - Master Collection.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10070,9 +9917,7 @@
       "title": "DEMON'S TILT",
       "version": 1,
       "minBuild": 660,
-      "match": {
-        "programs": [{"name": "demon's tilt.exe"}]
-      },
+      "match": {"programs": [{"name": "demon's tilt.exe"}]},
       "config": [
         "# BCD's recommended settings for DEMON'S TILT.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10113,10 +9958,7 @@
       "title": "Planet Zoo 2",
       "version": 1,
       "minBuild": 660,
-      "match": {
-        "steamAppIDs": [3219030],
-        "programs": [{"name": "planetzoo2.exe"}]
-      },
+      "match": {"steamAppIDs": [3219030], "programs": [{"name": "planetzoo2.exe"}]},
       "config": [
         "# BCD's recommended settings for Planet Zoo 2.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10138,10 +9980,7 @@
       "title": "Planet Coaster 2",
       "version": 1,
       "minBuild": 660,
-      "match": {
-        "steamAppIDs": [2688950],
-        "programs": [{"name": "planetcoaster2.exe"}]
-      },
+      "match": {"steamAppIDs": [2688950], "programs": [{"name": "planetcoaster2.exe"}]},
       "config": [
         "# BCD's recommended settings for Planet Coaster 2.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10162,10 +10001,7 @@
       "title": "ONIMUSHA: Way of the Sword",
       "version": 1,
       "minBuild": 660,
-      "match": {
-        "steamFolders": ["onimushawots"],
-        "programs": [{"name": "onimushawots.exe"}]
-      },
+      "match": {"steamFolders": ["onimushawots"], "programs": [{"name": "onimushawots.exe"}]},
       "config": [
         "# BCD's recommended settings for ONIMUSHA: Way of the Sword.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10187,7 +10023,10 @@
       "minBuild": 660,
       "match": {
         "steamAppIDs": [4704690],
-        "programs": [{"name": "penguinhotel.exe"}, {"name": "penguinhotel-win64-shipping.exe"}]
+        "programs": [
+          {"name": "penguinhotel.exe"},
+          {"name": "penguinhotel-win64-shipping.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for MECCHA CHAMELEON.",
@@ -10257,11 +10096,7 @@
       "title": "Persona 3 Reload",
       "version": 3,
       "minBuild": 660,
-      "match": {
-        "steamAppIDs": [2161700],
-        "steamFolders": ["p3r"],
-        "programs": [{"name": "p3r.exe"}]
-      },
+      "match": {"steamAppIDs": [2161700], "steamFolders": ["p3r"], "programs": [{"name": "p3r.exe"}]},
       "switches": {"avx": true},
       "config": [
         "# BCD's recommended settings for Persona 3 Reload.",
@@ -10293,9 +10128,7 @@
       "title": "skate. 2 PC port",
       "version": 1,
       "minBuild": 663,
-      "match": {
-        "programs": [{"name": "skate2-pc.exe"}]
-      },
+      "match": {"programs": [{"name": "skate2-pc.exe"}]},
       "config": [
         "# BCD's recommended settings for skate. 2 PC port.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10319,7 +10152,11 @@
       "id": "final-fantasy-xiii",
       "title": "FINAL FANTASY XIII",
       "version": 2,
-      "match": {"steamAppIDs": [292120], "steamFolders": ["final fantasy xiii"], "programs": [{"name": "ffxiiiimg.exe"}]},
+      "match": {
+        "steamAppIDs": [292120],
+        "steamFolders": ["final fantasy xiii"],
+        "programs": [{"name": "ffxiiiimg.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for FINAL FANTASY XIII.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10341,7 +10178,11 @@
       "id": "one-more-lawn",
       "title": "One More Lawn",
       "version": 1,
-      "match": {"steamAppIDs": [5378110], "steamFolders": ["one more lawn"], "programs": [{"name": "onemorelawn.exe"}]},
+      "match": {
+        "steamAppIDs": [5378110],
+        "steamFolders": ["one more lawn"],
+        "programs": [{"name": "onemorelawn.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for One More Lawn.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10358,7 +10199,11 @@
       "id": "enshrouded",
       "title": "Enshrouded",
       "version": 1,
-      "match": {"steamAppIDs": [1203620], "steamFolders": ["enshrouded"], "programs": [{"name": "enshrouded.exe"}]},
+      "match": {
+        "steamAppIDs": [1203620],
+        "steamFolders": ["enshrouded"],
+        "programs": [{"name": "enshrouded.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Enshrouded.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10477,10 +10322,7 @@
       "id": "nora-to-koujo-to-noraneko-heart",
       "title": "ノラと皇女と野良猫ハート",
       "version": 1,
-      "match": {
-        "steamAppIDs": [3027620],
-        "programs": [{"name": "ノラと皇女と野良猫ハート.exe"}]
-      },
+      "match": {"steamAppIDs": [3027620], "programs": [{"name": "ノラと皇女と野良猫ハート.exe"}]},
       "config": [
         "# BCD's recommended settings for ノラと皇女と野良猫ハート.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10541,7 +10383,10 @@
       "match": {
         "steamAppIDs": [16900],
         "steamFolders": ["ground branch"],
-        "programs": [{"name": "groundbranch.exe"}, {"name": "groundbranch-win64-shipping.exe"}]
+        "programs": [
+          {"name": "groundbranch.exe"},
+          {"name": "groundbranch-win64-shipping.exe"}
+        ]
       },
       "config": [
         "# BCD's recommended settings for Ground Branch.",
@@ -10601,7 +10446,11 @@
       "id": "the-plucky-squire",
       "title": "The Plucky Squire",
       "version": 1,
-      "match": {"steamAppIDs": [1627570], "steamFolders": ["the plucky squire"], "programs": [{"name": "storybook-win64-shipping.exe"}]},
+      "match": {
+        "steamAppIDs": [1627570],
+        "steamFolders": ["the plucky squire"],
+        "programs": [{"name": "storybook-win64-shipping.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for The Plucky Squire.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10621,7 +10470,11 @@
       "id": "hitman-world-of-assassination",
       "title": "HITMAN World of Assassination",
       "version": 2,
-      "match": {"steamAppIDs": [1659040], "steamFolders": ["hitman 3", "hitman world of assassination"], "programs": [{"name": "hitman3.exe"}]},
+      "match": {
+        "steamAppIDs": [1659040],
+        "steamFolders": ["hitman 3", "hitman world of assassination"],
+        "programs": [{"name": "hitman3.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for HITMAN World of Assassination.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10646,7 +10499,11 @@
       "id": "alice-madness-returns",
       "title": "Alice: Madness Returns",
       "version": 1,
-      "match": {"steamAppIDs": [19680], "steamFolders": ["alice madness returns"], "programs": [{"name": "alicemadnessreturns.exe"}]},
+      "match": {
+        "steamAppIDs": [19680],
+        "steamFolders": ["alice madness returns"],
+        "programs": [{"name": "alicemadnessreturns.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Alice: Madness Returns.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10666,7 +10523,11 @@
       "id": "dead-rising-2",
       "title": "Dead Rising 2",
       "version": 1,
-      "match": {"steamAppIDs": [45740], "steamFolders": ["dead rising 2"], "programs": [{"name": "deadrising2.exe"}]},
+      "match": {
+        "steamAppIDs": [45740],
+        "steamFolders": ["dead rising 2"],
+        "programs": [{"name": "deadrising2.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Dead Rising 2.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10685,7 +10546,11 @@
       "id": "catmailco",
       "title": "CatMailCo",
       "version": 1,
-      "match": {"steamAppIDs": [4380490], "steamFolders": ["catmailco"], "programs": [{"name": "catmailco.exe"}]},
+      "match": {
+        "steamAppIDs": [4380490],
+        "steamFolders": ["catmailco"],
+        "programs": [{"name": "catmailco.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for CatMailCo.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10702,7 +10567,11 @@
       "id": "legacy-of-kain-soul-reaver-1-2-remastered",
       "title": "Legacy of Kain Soul Reaver 1&2 Remastered",
       "version": 1,
-      "match": {"steamAppIDs": [2521380], "steamFolders": ["soul reaver i-ii"], "programs": [{"name": "srx.exe"}]},
+      "match": {
+        "steamAppIDs": [2521380],
+        "steamFolders": ["soul reaver i-ii"],
+        "programs": [{"name": "srx.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Legacy of Kain Soul Reaver 1&2 Remastered.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10756,7 +10625,11 @@
       "id": "digimon-story-time-stranger",
       "title": "Digimon Story Time Stranger",
       "version": 1,
-      "match": {"steamAppIDs": [1984270], "steamFolders": ["digimon story time stranger"], "programs": [{"name": "digimon story time stranger.exe"}]},
+      "match": {
+        "steamAppIDs": [1984270],
+        "steamFolders": ["digimon story time stranger"],
+        "programs": [{"name": "digimon story time stranger.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Digimon Story Time Stranger.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10778,7 +10651,11 @@
       "id": "dumpster-gang",
       "title": "Dumpster Gang",
       "version": 1,
-      "match": {"steamAppIDs": [4895870], "steamFolders": ["dumpster gang demo", "dumpster gang"], "programs": [{"name": "raccoongame-win64-shipping.exe"}]},
+      "match": {
+        "steamAppIDs": [4895870],
+        "steamFolders": ["dumpster gang demo", "dumpster gang"],
+        "programs": [{"name": "raccoongame-win64-shipping.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Dumpster Gang.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10802,27 +10679,37 @@
     {
       "id": "outrun-2006-coast-2-coast",
       "title": "OutRun 2006: Coast 2 Coast",
-      "version": 1,
-      "match": {"steamAppIDs": [4730], "steamFolders": ["outrun2006 coast 2 coast"], "programs": [{"name": "or2006c2c.exe"}]},
+      "version": 2,
+      "match": {
+        "steamAppIDs": [4730],
+        "steamFolders": ["outrun2006 coast 2 coast"],
+        "programs": [{"name": "or2006c2c.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for OutRun 2006: Coast 2 Coast.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
         {"line": "env.MADEIRA_X86_FAULT_DUMP = 1", "minBuild": 598},
         {"line": "env.MADEIRA_FILE_TRACE = 1", "minBuild": 598},
-        {"line": "env.MADEIRA_FILE_TRACE_LIMIT = 8000", "minBuild": 630}
+        {"line": "env.MADEIRA_FILE_TRACE_LIMIT = 8000", "minBuild": 630},
+        {"line": "env.FEX_MULTIBLOCK = 0", "minBuild": 630}
       ],
       "notes": [
         "OutRun 2006: Coast 2 Coast (32-bit Direct3D 9), round 669 (agent D; Send Log G2WFWK, build 665, iPhone19,4): after 5 s of its intro the game stops",
         "in its own code: a data loader returns an empty base that the code then uses. These lines only add to the log (the files it opened last, the",
-        "fault dump), so the next log names what it was loading. Not diagnosed yet."
+        "fault dump), so the next log names what it was loading. Not diagnosed yet.",
+        "Round 1006 (6JZZ0G): mitigates the 0x7c2e6df0 double-init packer stub crash on menu Enter."
       ]
     },
     {
       "id": "one-piece-pirate-warriors-3",
       "title": "ONE PIECE: PIRATE WARRIORS 3",
       "version": 1,
-      "match": {"steamAppIDs": [331600], "steamFolders": ["oppw3"], "programs": [{"name": "oppw3.exe"}]},
+      "match": {
+        "steamAppIDs": [331600],
+        "steamFolders": ["oppw3"],
+        "programs": [{"name": "oppw3.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for ONE PIECE: PIRATE WARRIORS 3.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10842,7 +10729,11 @@
       "id": "disney-speedstorm",
       "title": "Disney Speedstorm",
       "version": 1,
-      "match": {"steamAppIDs": [1537830], "steamFolders": ["disneyspeedstorm"], "programs": [{"name": "disney_speedstorm_x64_rtl.exe"}]},
+      "match": {
+        "steamAppIDs": [1537830],
+        "steamFolders": ["disneyspeedstorm"],
+        "programs": [{"name": "disney_speedstorm_x64_rtl.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Disney Speedstorm.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10859,7 +10750,15 @@
       "id": "devil-may-cry-hd-collection",
       "title": "Devil May Cry HD Collection",
       "version": 1,
-      "match": {"steamAppIDs": [631510], "steamFolders": ["devil may cry hd collection"], "programs": [{"name": "dmc3.exe"}, {"name": "dmc2.exe"}, {"name": "dmc1.exe"}]},
+      "match": {
+        "steamAppIDs": [631510],
+        "steamFolders": ["devil may cry hd collection"],
+        "programs": [
+          {"name": "dmc3.exe"},
+          {"name": "dmc2.exe"},
+          {"name": "dmc1.exe"}
+        ]
+      },
       "config": [
         "# BCD's recommended settings for Devil May Cry HD Collection.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10922,7 +10821,11 @@
       "id": "car-for-sale-simulator-2023",
       "title": "Car For Sale Simulator 2023",
       "version": 1,
-      "match": {"steamAppIDs": [2248760], "steamFolders": ["car for sale simulator 2023"], "programs": [{"name": "car for sale simulator 2023.exe"}]},
+      "match": {
+        "steamAppIDs": [2248760],
+        "steamFolders": ["car for sale simulator 2023"],
+        "programs": [{"name": "car for sale simulator 2023.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Car For Sale Simulator 2023.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10938,7 +10841,11 @@
       "id": "tears-of-metal",
       "title": "Tears of Metal",
       "version": 1,
-      "match": {"steamAppIDs": [1913120], "steamFolders": ["tears of metal"], "programs": [{"name": "tom.exe"}]},
+      "match": {
+        "steamAppIDs": [1913120],
+        "steamFolders": ["tears of metal"],
+        "programs": [{"name": "tom.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Tears of Metal.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10954,7 +10861,11 @@
       "id": "turbodismount2",
       "title": "Turbo Dismount 2",
       "version": 1,
-      "match": {"steamAppIDs": [2280350], "steamFolders": ["turbodismount2"], "programs": [{"name": "turbodismount2.exe"}]},
+      "match": {
+        "steamAppIDs": [2280350],
+        "steamFolders": ["turbodismount2"],
+        "programs": [{"name": "turbodismount2.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Turbo Dismount 2.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10970,7 +10881,11 @@
       "id": "mega-man-battle-network-legacy-collection-vol-1",
       "title": "Mega Man Battle Network Legacy Collection Vol. 1",
       "version": 1,
-      "match": {"steamAppIDs": [1798010], "steamFolders": ["megaman_battlenetwork_legacycollection_vol1"], "programs": [{"name": "mmbn_lc1.exe"}]},
+      "match": {
+        "steamAppIDs": [1798010],
+        "steamFolders": ["megaman_battlenetwork_legacycollection_vol1"],
+        "programs": [{"name": "mmbn_lc1.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Mega Man Battle Network Legacy Collection Vol. 1.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -10986,7 +10901,11 @@
       "id": "far-cry-primal",
       "title": "Far Cry Primal",
       "version": 1,
-      "match": {"steamAppIDs": [371660], "steamFolders": ["far cry primal"], "programs": [{"name": "fcprimal.exe"}]},
+      "match": {
+        "steamAppIDs": [371660],
+        "steamFolders": ["far cry primal"],
+        "programs": [{"name": "fcprimal.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Far Cry Primal.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11019,7 +10938,11 @@
       "id": "slime-rancher",
       "title": "Slime Rancher",
       "version": 1,
-      "match": {"steamAppIDs": [433340], "steamFolders": ["slime rancher"], "programs": [{"name": "slimerancher.exe"}]},
+      "match": {
+        "steamAppIDs": [433340],
+        "steamFolders": ["slime rancher"],
+        "programs": [{"name": "slimerancher.exe"}]
+      },
       "config": [
         "# BCD's recommended settings for Slime Rancher.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11145,9 +11068,7 @@
       "id": "nunholy",
       "title": "Nunholy",
       "version": 2,
-      "match": {
-        "programs": [{"name": "nunholy.exe"}]
-      },
+      "match": {"programs": [{"name": "nunholy.exe"}]},
       "config": [
         "# BCD's recommended settings for Nunholy.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11170,10 +11091,7 @@
       "id": "battlefield-4",
       "title": "Battlefield 4",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1238860],
-        "steamFolders": ["battlefield 4"]
-      },
+      "match": {"steamAppIDs": [1238860], "steamFolders": ["battlefield 4"]},
       "config": [
         "# BCD's recommended settings for Battlefield 4.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11195,10 +11113,7 @@
       "id": "mass-effect-andromeda",
       "title": "Mass Effect: Andromeda",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1238000],
-        "steamFolders": ["mass effect andromeda"]
-      },
+      "match": {"steamAppIDs": [1238000], "steamFolders": ["mass effect andromeda"]},
       "config": [
         "# BCD's recommended settings for Mass Effect: Andromeda.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11220,10 +11135,7 @@
       "id": "need-for-speed-2015",
       "title": "Need for Speed (2015)",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1262540],
-        "steamFolders": ["need for speed"]
-      },
+      "match": {"steamAppIDs": [1262540], "steamFolders": ["need for speed"]},
       "config": [
         "# BCD's recommended settings for Need for Speed (2015).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11245,9 +11157,7 @@
       "id": "need-for-speed-heat",
       "title": "Need for Speed Heat",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1222680]
-      },
+      "match": {"steamAppIDs": [1222680]},
       "config": [
         "# BCD's recommended settings for Need for Speed Heat.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11269,10 +11179,7 @@
       "id": "star-wars-jedi-fallen-order",
       "title": "STAR WARS Jedi: Fallen Order",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1172380],
-        "steamFolders": ["jedi fallen order"]
-      },
+      "match": {"steamAppIDs": [1172380], "steamFolders": ["jedi fallen order"]},
       "config": [
         "# BCD's recommended settings for STAR WARS Jedi: Fallen Order.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11294,10 +11201,7 @@
       "id": "the-sims-4",
       "title": "The Sims 4",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1222670],
-        "steamFolders": ["the sims 4"]
-      },
+      "match": {"steamAppIDs": [1222670], "steamFolders": ["the sims 4"]},
       "config": [
         "# BCD's recommended settings for The Sims 4.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11319,10 +11223,7 @@
       "id": "mass-effect-legendary-edition",
       "title": "Mass Effect Legendary Edition",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1328670],
-        "steamFolders": ["mass effect legendary edition"]
-      },
+      "match": {"steamAppIDs": [1328670], "steamFolders": ["mass effect legendary edition"]},
       "config": [
         "# BCD's recommended settings for Mass Effect Legendary Edition.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11345,10 +11246,7 @@
       "id": "unravel",
       "title": "Unravel",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1225560],
-        "steamFolders": ["unravel"]
-      },
+      "match": {"steamAppIDs": [1225560], "steamFolders": ["unravel"]},
       "config": [
         "# BCD's recommended settings for Unravel.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11370,10 +11268,7 @@
       "id": "vrchat",
       "title": "VRChat",
       "version": 1,
-      "match": {
-        "steamAppIDs": [438100],
-        "steamFolders": ["vrchat"]
-      },
+      "match": {"steamAppIDs": [438100], "steamFolders": ["vrchat"]},
       "config": [
         "# BCD's recommended settings for VRChat.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11391,12 +11286,7 @@
       "id": "dont-starve",
       "title": "Don't Starve",
       "version": 1,
-      "match": {
-        "steamAppIDs": [219740],
-        "programs": [
-          {"name": "dontstarve_steam.exe"}
-        ]
-      },
+      "match": {"steamAppIDs": [219740], "programs": [{"name": "dontstarve_steam.exe"}]},
       "config": [
         "# BCD's recommended settings for Don't Starve.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11414,11 +11304,7 @@
       "id": "echo-weaver",
       "title": "Echo Weaver",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "echo weaver.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "echo weaver.exe"}]},
       "config": [
         "# BCD's recommended settings for Echo Weaver.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11436,11 +11322,7 @@
       "id": "pes-2021",
       "title": "eFootball PES 2021",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "pes2021.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "pes2021.exe"}]},
       "config": [
         "# BCD's recommended settings for eFootball PES 2021.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11459,12 +11341,7 @@
       "id": "naruto-ultimate-ninja-storm",
       "title": "NARUTO: Ultimate Ninja STORM",
       "version": 1,
-      "match": {
-        "steamAppIDs": [495140],
-        "programs": [
-          {"name": "nsuns1.exe"}
-        ]
-      },
+      "match": {"steamAppIDs": [495140], "programs": [{"name": "nsuns1.exe"}]},
       "config": [
         "# BCD's recommended settings for NARUTO: Ultimate Ninja STORM.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11515,9 +11392,7 @@
       "match": {
         "steamAppIDs": [357190],
         "steamFolders": ["ultimate marvel vs. capcom 3"],
-        "programs": [
-          {"name": "umvc3.exe"}
-        ]
+        "programs": [{"name": "umvc3.exe"}]
       },
       "config": [
         "# BCD's recommended settings for ULTIMATE MARVEL VS. CAPCOM 3.",
@@ -11564,9 +11439,7 @@
       "match": {
         "steamAppIDs": [1222140, 1224230],
         "steamFolders": ["detroit become human", "detroit become human demo"],
-        "programs": [
-          {"name": "detroitbecomehuman.exe"}
-        ]
+        "programs": [{"name": "detroitbecomehuman.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Detroit: Become Human.",
@@ -11588,10 +11461,7 @@
       "id": "metro-exodus-enhanced-edition",
       "title": "Metro Exodus Enhanced Edition",
       "version": 1,
-      "match": {
-        "steamAppIDs": [1449560],
-        "steamFolders": ["metro exodus enhanced edition"]
-      },
+      "match": {"steamAppIDs": [1449560], "steamFolders": ["metro exodus enhanced edition"]},
       "config": [
         "# BCD's recommended settings for Metro Exodus Enhanced Edition.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11616,9 +11486,7 @@
       "match": {
         "steamAppIDs": [1178830],
         "steamFolders": ["brightmemoryinfinite"],
-        "programs": [
-          {"name": "brightmemoryinfinite-win64-shipping.exe"}
-        ]
+        "programs": [{"name": "brightmemoryinfinite-win64-shipping.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Bright Memory: Infinite.",
@@ -11640,9 +11508,7 @@
       "match": {
         "steamAppIDs": [2050650],
         "steamFolders": ["resident evil 4  biohazard re4"],
-        "programs": [
-          {"name": "re4.exe"}
-        ]
+        "programs": [{"name": "re4.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Resident Evil 4.",
@@ -11667,9 +11533,7 @@
       "match": {
         "steamAppIDs": [750920],
         "steamFolders": ["shadow of the tomb raider"],
-        "programs": [
-          {"name": "sottr.exe"}
-        ]
+        "programs": [{"name": "sottr.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Shadow of the Tomb Raider.",
@@ -11693,9 +11557,7 @@
       "match": {
         "steamAppIDs": [424840],
         "steamFolders": ["little nightmares"],
-        "programs": [
-          {"name": "littlenightmares.exe"}
-        ]
+        "programs": [{"name": "littlenightmares.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Little Nightmares.",
@@ -11713,11 +11575,7 @@
       "id": "cryptid-park",
       "title": "Cryptid Park",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "cryptid park.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "cryptid park.exe"}]},
       "config": [
         "# BCD's recommended settings for Cryptid Park.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11738,9 +11596,7 @@
       "match": {
         "steamAppIDs": [1343370],
         "steamFolders": ["old school runescape"],
-        "programs": [
-          {"name": "osclient.exe"}
-        ]
+        "programs": [{"name": "osclient.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Old School RuneScape.",
@@ -11762,9 +11618,7 @@
       "match": {
         "steamAppIDs": [3431300],
         "steamFolders": ["slow roads"],
-        "programs": [
-          {"name": "slowroads.exe"}
-        ]
+        "programs": [{"name": "slowroads.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Slow Roads.",
@@ -11785,11 +11639,7 @@
       "id": "underkeep",
       "title": "Underkeep",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "underkeep.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "underkeep.exe"}]},
       "config": [
         "# BCD's recommended settings for Underkeep.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11809,9 +11659,7 @@
       "match": {
         "steamAppIDs": [5051080],
         "steamFolders": ["we steal from old people the game"],
-        "programs": [
-          {"name": "westealfromoldpeople.exe"}
-        ]
+        "programs": [{"name": "westealfromoldpeople.exe"}]
       },
       "config": [
         "# BCD's recommended settings for We Steal From Old People: The Game.",
@@ -11835,9 +11683,7 @@
       "match": {
         "steamAppIDs": [2142790],
         "steamFolders": ["fields of mistria"],
-        "programs": [
-          {"name": "fieldsofmistria.exe"}
-        ]
+        "programs": [{"name": "fieldsofmistria.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Fields of Mistria.",
@@ -11855,12 +11701,7 @@
       "id": "bloodborne-launcher",
       "title": "Bloodborne (PC port launcher)",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "bloodborne.exe"},
-          {"name": "play bloodborne.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "bloodborne.exe"}, {"name": "play bloodborne.exe"}]},
       "config": [
         "# BCD's recommended settings for Bloodborne (PC port launcher).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11882,9 +11723,7 @@
       "match": {
         "steamAppIDs": [220],
         "steamFolders": ["half-life 2"],
-        "programs": [
-          {"name": "hl2.exe", "steam": false}
-        ]
+        "programs": [{"name": "hl2.exe", "steam": false}]
       },
       "config": [
         "# BCD's recommended settings for Half-Life 2.",
@@ -11912,9 +11751,7 @@
       "match": {
         "steamAppIDs": [254700],
         "steamFolders": ["resident evil 4"],
-        "programs": [
-          {"name": "bio4.exe"}
-        ]
+        "programs": [{"name": "bio4.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Resident Evil 4 (2005).",
@@ -11934,12 +11771,7 @@
       "id": "alan-wake",
       "title": "Alan Wake",
       "version": 1,
-      "match": {
-        "steamFolders": ["alan wake"],
-        "programs": [
-          {"name": "alanwake.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["alan wake"], "programs": [{"name": "alanwake.exe"}]},
       "config": [
         "# BCD's recommended settings for Alan Wake.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11958,11 +11790,7 @@
       "id": "blur",
       "title": "Blur",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "blur.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "blur.exe"}]},
       "config": [
         "# BCD's recommended settings for Blur.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -11980,11 +11808,7 @@
       "id": "ultra-street-fighter-iv",
       "title": "Ultra Street Fighter IV",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "ssfiv.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "ssfiv.exe"}]},
       "config": [
         "# BCD's recommended settings for Ultra Street Fighter IV.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12003,12 +11827,7 @@
       "id": "mount-and-blade-warband",
       "title": "Mount & Blade: Warband",
       "version": 1,
-      "match": {
-        "steamFolders": ["mountblade warband"],
-        "programs": [
-          {"name": "mb_warband.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["mountblade warband"], "programs": [{"name": "mb_warband.exe"}]},
       "config": [
         "# BCD's recommended settings for Mount & Blade: Warband.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12027,12 +11846,7 @@
       "id": "team-fortress-2",
       "title": "Team Fortress 2",
       "version": 1,
-      "match": {
-        "steamFolders": ["team fortress 2"],
-        "programs": [
-          {"name": "tf_win64.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["team fortress 2"], "programs": [{"name": "tf_win64.exe"}]},
       "config": [
         "# BCD's recommended settings for Team Fortress 2.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12050,7 +11864,7 @@
     {
       "id": "garrys-mod",
       "title": "Garry's Mod",
-      "version": 2,
+      "version": 3,
       "match": {
         "steamFolders": ["garrysmod"],
         "programs": [
@@ -12063,26 +11877,23 @@
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
         {"line": "env.DXMT_D9_VB_RANGE = 1", "minBuild": 710},
-        {"line": "env.MADEIRA_D3D9_X64 = dxmt", "minBuild": 598}
+        {"line": "env.MADEIRA_D3D9_X64 = dxmt", "minBuild": 598},
+        {"line": "env.MADEIRA_OPTIN_DLLS = dxva2", "minBuild": 598}
       ],
       "notes": [
         "Garry's Mod (build 710, Resident Evil 4's Direct3D 9 change; Send Log VNP5CT, build 686: 162.6 MB a frame of whole vertex buffer copies): every draw",
         "after a lock of a dynamic vertex buffer copied the whole buffer to the GPU. From build 710, env.DXMT_D9_VB_RANGE = 1 copies only the vertex bytes a",
         "draw that is not indexed reads (tools/patch-dxmt-d9-vb-range.py; the log says '[vb-range] madeira-bcd on'); indexed draws keep the whole copy, so the",
         "gain depends on how the game draws. The owner's decision (2026-11-22): every game whose logs show this copy gets the line. Not tried on a device yet.",
-        "Version 2 (round 1002; Send Log KQ28GK, build 1000): 64-bit Garry's Mod (gmod_win64.exe) kept Wine's d3d9.dll because libegl.dll is in its folder (L69); setting MADEIRA_D3D9_X64 = dxmt gives it DXMT's 64-bit Direct3D 9."
+        "Version 2 (round 1002; Send Log KQ28GK, build 1000): 64-bit Garry's Mod (gmod_win64.exe) kept Wine's d3d9.dll because libegl.dll is in its folder (L69); setting MADEIRA_D3D9_X64 = dxmt gives it DXMT's 64-bit Direct3D 9.",
+        "Round 1006 (AA1MSH, XG6M6V): links dxva2-optin.dll required by 64-bit libcef.dll."
       ]
     },
     {
       "id": "left-4-dead-2",
       "title": "Left 4 Dead 2",
       "version": 1,
-      "match": {
-        "steamFolders": ["left 4 dead 2"],
-        "programs": [
-          {"name": "left4dead2.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["left 4 dead 2"], "programs": [{"name": "left4dead2.exe"}]},
       "config": [
         "# BCD's recommended settings for Left 4 Dead 2.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12100,12 +11911,7 @@
       "id": "half-life-2-deathmatch",
       "title": "Half-Life 2: Deathmatch",
       "version": 1,
-      "match": {
-        "steamFolders": ["half-life 2 deathmatch"],
-        "programs": [
-          {"name": "hl2mp_win64.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["half-life 2 deathmatch"], "programs": [{"name": "hl2mp_win64.exe"}]},
       "config": [
         "# BCD's recommended settings for Half-Life 2: Deathmatch.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12124,12 +11930,7 @@
       "id": "call-of-duty-modern-warfare-3",
       "title": "Call of Duty: Modern Warfare 3 (2011)",
       "version": 1,
-      "match": {
-        "steamFolders": ["call of duty modern warfare 3"],
-        "programs": [
-          {"name": "iw5sp.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["call of duty modern warfare 3"], "programs": [{"name": "iw5sp.exe"}]},
       "config": [
         "# BCD's recommended settings for Call of Duty: Modern Warfare 3 (2011).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12148,12 +11949,7 @@
       "id": "skyrim-2011",
       "title": "The Elder Scrolls V: Skyrim (2011)",
       "version": 1,
-      "match": {
-        "steamFolders": ["skyrim"],
-        "programs": [
-          {"name": "tesv.exe"}
-        ]
-      },
+      "match": {"steamFolders": ["skyrim"], "programs": [{"name": "tesv.exe"}]},
       "config": [
         "# BCD's recommended settings for The Elder Scrolls V: Skyrim (2011).",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12174,9 +11970,7 @@
       "version": 1,
       "match": {
         "steamFolders": ["splinter cell - double agent"],
-        "programs": [
-          {"name": "splintercell4.exe"}
-        ]
+        "programs": [{"name": "splintercell4.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Tom Clancy's Splinter Cell: Double Agent.",
@@ -12199,9 +11993,7 @@
       "match": {
         "steamAppIDs": [1167630],
         "steamFolders": ["teardown"],
-        "programs": [
-          {"name": "teardown.exe"}
-        ]
+        "programs": [{"name": "teardown.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Teardown.",
@@ -12225,9 +12017,7 @@
       "match": {
         "steamAppIDs": [47780],
         "steamFolders": ["dead space 2"],
-        "programs": [
-          {"name": "deadspace2.exe"}
-        ]
+        "programs": [{"name": "deadspace2.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Dead Space 2.",
@@ -12251,9 +12041,7 @@
       "match": {
         "steamAppIDs": [17300],
         "steamFolders": ["crysis"],
-        "programs": [
-          {"name": "crysis.exe", "beside": "CrySystem.dll"}
-        ]
+        "programs": [{"name": "crysis.exe", "beside": "CrySystem.dll"}]
       },
       "config": [
         "# BCD's recommended settings for Crysis.",
@@ -12267,15 +12055,35 @@
       ]
     },
     {
+      "id": "kingdom-come-deliverance-epic",
+      "title": "Kingdom Come: Deliverance (Epic)",
+      "version": 1,
+      "match": {
+        "programs": [{"name": "kingdomcome.exe", "steam": false, "beside": "EOSSDK-Win64-Shipping.dll"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Kingdom Come: Deliverance (Epic).",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.BCD_EPIC_HOST_START = 1", "minBuild": 598}
+      ],
+      "smallRAMConfig": [
+        {"line": "swap-mb = 3072", "minBuild": 600},
+        {"line": "swap-mode = 2", "minBuild": 600},
+        {"line": "swap-min-mb = 1", "minBuild": 600}
+      ],
+      "notes": [
+        "Round 1006 (HHT2QG): Epic Games copy needs BCD_EPIC_HOST_START = 1 for EOS auth exchange code (matches beside EOSSDK-Win64-Shipping.dll so Steam copies stay on kingdom-come-deliverance)."
+      ]
+    },
+    {
       "id": "kingdom-come-deliverance",
       "title": "Kingdom Come: Deliverance",
       "version": 1,
       "match": {
         "steamAppIDs": [379430],
         "steamFolders": ["kingdomcome"],
-        "programs": [
-          {"name": "kingdomcome.exe", "beside": "WHGame.dll"}
-        ]
+        "programs": [{"name": "kingdomcome.exe", "beside": "WHGame.dll"}]
       },
       "config": [
         "# BCD's recommended settings for Kingdom Come: Deliverance.",
@@ -12300,9 +12108,7 @@
       "match": {
         "steamAppIDs": [219990],
         "steamFolders": ["grim dawn"],
-        "programs": [
-          {"name": "grim dawn.exe"}
-        ]
+        "programs": [{"name": "grim dawn.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Grim Dawn.",
@@ -12355,11 +12161,7 @@
       "id": "neon-abyss",
       "title": "Neon Abyss",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "neonabyss.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "neonabyss.exe"}]},
       "config": [
         "# BCD's recommended settings for Neon Abyss.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12407,9 +12209,7 @@
       "match": {
         "steamAppIDs": [294100],
         "steamFolders": ["rimworld"],
-        "programs": [
-          {"name": "rimworld.exe"}
-        ]
+        "programs": [{"name": "rimworld.exe"}]
       },
       "config": [
         "# BCD's recommended settings for RimWorld.",
@@ -12425,23 +12225,22 @@
     {
       "id": "pentiment",
       "title": "Pentiment",
-      "version": 1,
+      "version": 2,
       "match": {
         "steamAppIDs": [1205520],
         "steamFolders": ["pentiment"],
-        "programs": [
-          {"name": "pentiment.exe"}
-        ]
+        "programs": [{"name": "pentiment.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Pentiment.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "env.MADEIRA_OPTIN_DLLS = sapi", "minBuild": 724}
+        {"line": "env.MADEIRA_OPTIN_DLLS = sapi", "minBuild": 725}
       ],
       "notes": [
         "Pentiment (Steam 1205520; Send Logs HF13WQ, PZWY6A, build 1000, iPad17,3): SpeechSynthWrapper.dll fails loading Speech\\Common\\sapi.dll (c0000135) before",
-        "System.Speech.Synthesis crashes; linking BCD's optional sapi stub provides the speech API (L16419)."
+        "System.Speech.Synthesis crashes; linking BCD's optional sapi stub provides the speech API (L16419).",
+        "Version 2 (build 1009): raise sapi opt-in minBuild from 724 to 725 so build 724 accepts the signed online list."
       ]
     },
     {
@@ -12451,9 +12250,7 @@
       "match": {
         "steamAppIDs": [1718570],
         "steamFolders": ["astlibra"],
-        "programs": [
-          {"name": "astlibra.exe"}
-        ]
+        "programs": [{"name": "astlibra.exe"}]
       },
       "config": [
         "# BCD's recommended settings for ASTLIBRA Revision.",
@@ -12492,7 +12289,7 @@
     {
       "id": "smite-2",
       "title": "SMITE 2",
-      "version": 1,
+      "version": 2,
       "match": {
         "steamAppIDs": [2437170],
         "steamFolders": ["smite 2"],
@@ -12505,11 +12302,14 @@
         "# BCD's recommended settings for SMITE 2.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
-        {"line": "d3d12-device9 = 1", "minBuild": 658}
+        {"line": "d3d12-device9 = 1", "minBuild": 658},
+        {"line": "env.MADEIRA_OPTIN_DLLS = sensapi", "minBuild": 591},
+        {"line": "pool-split = 1", "minBuild": 598}
       ],
       "notes": [
         "SMITE 2 (Steam 2437170; Send Log 936N4M, build 1000): Hemingway-Win64-Shipping.exe rendered 46 s / 2,485 frames at 57.2 FPS (L42988) with d3d12-device9 = 1",
-        "and Windows Version set to Windows 11 in the game's settings."
+        "and Windows Version set to Windows 11 in the game's settings.",
+        "Round 1006 (84YJB0): Vivox requires sensapi-optin.dll (prevents 0xc06d007e / R6025 crash); pool-split = 1 relieves no-extva pools."
       ]
     },
     {
@@ -12519,9 +12319,7 @@
       "match": {
         "steamAppIDs": [4252340],
         "steamFolders": ["cpm2"],
-        "programs": [
-          {"name": "car parking 2.exe"}
-        ]
+        "programs": [{"name": "car parking 2.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Car Parking Multiplayer 2.",
@@ -12541,9 +12339,7 @@
       "match": {
         "steamAppIDs": [201810],
         "steamFolders": ["wolfenstein the new order"],
-        "programs": [
-          {"name": "wolfneworder_x64.exe"}
-        ]
+        "programs": [{"name": "wolfneworder_x64.exe"}]
       },
       "config": [
         "# BCD's recommended settings for Wolfenstein: The New Order.",
@@ -12560,11 +12356,7 @@
       "id": "vintage-story",
       "title": "Vintage Story",
       "version": 1,
-      "match": {
-        "programs": [
-          {"name": "vintagestory.exe"}
-        ]
-      },
+      "match": {"programs": [{"name": "vintagestory.exe"}]},
       "config": [
         "# BCD's recommended settings for Vintage Story.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -12577,6 +12369,304 @@
         "Vintage Story (.NET 8 for <1.22, .NET 10 for 1.22+; Send Logs 7DMY0K, MAMC6V, build 721, iPad16,4): Wine Mono only runs .NET Framework, so install",
         "Microsoft's x64 .NET Desktop Runtime (.NET 8/10) into the prefix (set DOTNET_ROOT=C:\\Program Files\\dotnet if not in registry). gl-backend = zink provides",
         "OpenGL for OpenTK/GLFW (L10117), DOTNET_EnableWriteXorExecute = 0 avoids W^X dual-mapping assertions, and DOTNET_GCRegionRange = 400000000 bounds GC VA reserve."
+      ]
+    },
+    {
+      "id": "silent-hill-f",
+      "title": "SILENT HILL f",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [2947440],
+        "steamFolders": ["silent hill f"],
+        "programs": [
+          {"name": "shf.exe"},
+          {"name": "shf-win64-shipping.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for SILENT HILL f.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576},
+        {"line": "d3d12-heap-va-align = 1", "minBuild": 626}
+      ],
+      "notes": [
+        "Round 1006 (8TD36H, WWZFFK, ENWTJ1, PSQ84F, 81A1DV, 1NGHAM, B5J5QK): d3d12-heap-va-align = 1 prevents the 3 s UE5 128 MB transient heap VA misalignment AV READ of 8."
+      ]
+    },
+    {
+      "id": "battlefield-3",
+      "title": "Battlefield 3",
+      "version": 1,
+      "match": {"steamFolders": ["battlefield 3"], "programs": [{"name": "bf3.exe"}]},
+      "config": [
+        "# BCD's recommended settings for Battlefield 3.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_BUFFER_RTV_EMPTY = 1", "minBuild": 620},
+        {"line": "env.MADEIRA_PAUSE_IN_BACKGROUND = 1", "minBuild": 623}
+      ],
+      "notes": [
+        "Round 1006 (VC0YFS): Frostbite 2 CreateRenderTargetView on buffer returns E_INVALIDARG without MADEIRA_BUFFER_RTV_EMPTY = 1 (same as Need for Speed: The Run)."
+      ]
+    },
+    {
+      "id": "beholder",
+      "title": "Beholder",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [475550],
+        "steamFolders": ["beholder"],
+        "programs": [{"name": "beholder.exe"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Beholder.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_WOW_RWX_PLAIN = 1", "minBuild": 563}
+      ],
+      "notes": [
+        "Round 1006 (AMNYEY, J9GAXZ, DEFSXY): 32-bit Unity Mono hits an infinite unaligned-SWPAL SMC fault storm without MADEIRA_WOW_RWX_PLAIN = 1."
+      ]
+    },
+    {
+      "id": "operation-lovecraft-fallen-doll-demo",
+      "title": "Operation Lovecraft: Fallen Doll Demo",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [1811180],
+        "steamFolders": ["operation lovecraft fallen doll demo"],
+        "programs": [
+          {"name": "fallendoll.exe"},
+          {"name": "paralogue-win64-shipping.exe"}
+        ]
+      },
+      "config": [
+        "# BCD's recommended settings for Operation Lovecraft: Fallen Doll Demo.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_OPTIN_DLLS = dxva2", "minBuild": 575},
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576}
+      ],
+      "smallRAMConfig": [
+        {"line": "swap-mb = 4096", "minBuild": 708},
+        {"line": "swap-mode = 2", "minBuild": 708},
+        {"line": "swap-min-mb = 1", "minBuild": 708}
+      ],
+      "notes": [
+        "Round 1006 (0HXWR6, XWB3VN): prevents UnrealCEFSubProcess libcef JIT pool exhaustion and classic-swap Jetsam OOM on 8 GB phones."
+      ]
+    },
+    {
+      "id": "queens-domain-demo",
+      "title": "Queen's Domain Demo",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [4081520],
+        "steamFolders": ["queens domain demo"],
+        "programs": [{"name": "queensdomain-win64-shipping.exe"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Queen's Domain Demo.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_WG_64BIT = 1", "minBuild": 626},
+        {"line": "env.MADEIRA_OPTIN_DLLS = msvproc", "minBuild": 626},
+        {"line": "env.MADEIRA_WG_VPROC = 1", "minBuild": 626}
+      ],
+      "notes": [
+        "Round 1006 (5RENDZ): enables 64-bit Media Foundation video decoding for the ending cutscene."
+      ]
+    },
+    {
+      "id": "sunset-overdrive",
+      "title": "Sunset Overdrive",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [847370],
+        "steamFolders": ["sunset overdrive"],
+        "programs": [{"name": "sunset.exe"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Sunset Overdrive.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576}
+      ],
+      "smallRAMConfig": [
+        {"line": "swap-mb = 3072", "minBuild": 708},
+        {"line": "swap-mode = 2", "minBuild": 708},
+        {"line": "swap-min-mb = 1", "minBuild": 708}
+      ],
+      "notes": [
+        "Round 1006 (A5BD0Z, DWAK6Y, T01FX8): played 259 s at 29.5 FPS on iPhone17,3; smallRAMConfig adds 3 GB swap tier to prevent 6143 MB Jetsam kill."
+      ]
+    },
+    {
+      "id": "warriors-abyss",
+      "title": "WARRIORS: Abyss",
+      "version": 1,
+      "match": {"steamFolders": ["warriors abyss"], "programs": [{"name": "warriorsabyss.exe"}]},
+      "config": [
+        "# BCD's recommended settings for WARRIORS: Abyss.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_D3D9_X64 = dxmt", "minBuild": 595}
+      ],
+      "notes": [
+        "Round 1006 (TTAER1): 64-bit Direct3DCreate9Ex failed on Wine's OpenGL wined3d causing AV WRITE of 0x80; DXMT handles Direct3DCreate9Ex natively."
+      ]
+    },
+    {
+      "id": "guns-of-eschaton-demo",
+      "title": "Guns of Eschaton Demo",
+      "version": 1,
+      "match": {"programs": [{"name": "gunsofeschaton-win64-shipping.exe"}]},
+      "config": [
+        "# BCD's recommended settings for Guns of Eschaton Demo.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576},
+        {"line": "pool-split = 1", "minBuild": 598}
+      ],
+      "notes": [
+        "Round 1006 (57H6RS): 212 MiB UE5 binary exhausted the 592 MiB JIT pool before XInput1_4.dll could load."
+      ]
+    },
+    {
+      "id": "resident-evil-7-teaser",
+      "title": "Resident Evil 7 Teaser: Beginning Hour",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [530620],
+        "steamFolders": ["resident evil 7 biohazard teaser beginning hour"],
+        "programs": [{"name": "re7trial.exe"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Resident Evil 7 Teaser: Beginning Hour.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_WG_64BIT = 1", "minBuild": 580},
+        {"line": "env.MADEIRA_OPTIN_DLLS = mfasfsrcsnk,wmvdecod,wmadmod", "minBuild": 580},
+        {"line": "env.MADEIRA_DXMT_FRESH = 1", "minBuild": 717}
+      ],
+      "smallRAMConfig": [
+        {"line": "dxmt = d3d11.mipClampBC=1", "minBuild": 625},
+        {"line": "env.MADEIRA_MIP_CLAMP_AUTO = 1", "minBuild": 625},
+        {"line": "swap-mode = 2", "minBuild": 708},
+        {"line": "swap-mb = 3072", "minBuild": 708}
+      ],
+      "notes": [
+        "Round 1006 (3PAV8T): mirrors resident-evil-7 plus smallRAMConfig BC clamping and swap for 6 GB bc=0 devices."
+      ]
+    },
+    {
+      "id": "blood-omen-legacy-of-kain",
+      "title": "Blood Omen: Legacy of Kain",
+      "version": 1,
+      "match": {"steamFolders": ["blood omen"], "programs": [{"name": "kain.exe"}]},
+      "config": [
+        "# BCD's recommended settings for Blood Omen: Legacy of Kain.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_WOW_RWX_PLAIN = 1", "minBuild": 563}
+      ],
+      "notes": [
+        "Round 1006 (XGEYZM): eliminates 2.2M emulated-store faults on 32-bit anonymous RWX buffers."
+      ]
+    },
+    {
+      "id": "danganronpa-v3-killing-harmony",
+      "title": "Danganronpa V3: Killing Harmony",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [567640],
+        "steamFolders": ["danganronpa v3"],
+        "programs": [{"name": "dangan3win.exe"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Danganronpa V3: Killing Harmony.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_WG_64BIT = 1", "minBuild": 626},
+        {"line": "env.MADEIRA_OPTIN_DLLS = msvproc", "minBuild": 626},
+        {"line": "env.MADEIRA_WG_VPROC = 1", "minBuild": 626}
+      ],
+      "notes": [
+        "Round 1006 (8K26DF): prevents null IMFSourceReader deref at Dangan3Win.exe+0x57858e during intro video."
+      ]
+    },
+    {
+      "id": "hitman-absolution",
+      "title": "Hitman: Absolution",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [203140],
+        "steamFolders": ["hitman absolution"],
+        "programs": [{"name": "hma.exe"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Hitman: Absolution.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_POOL_CLAMP_SECTIONS = 1", "minBuild": 1006}
+      ],
+      "notes": [
+        "Round 1006 (94D9EF, Q6A84F): clamps 256 MiB CEG .cegm section mprotect so surrounding JIT pool pages keep PROT_EXEC."
+      ]
+    },
+    {
+      "id": "sheepy-a-short-adventure",
+      "title": "Sheepy: A Short Adventure",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [1568400],
+        "steamFolders": ["sheepy a short adventure"],
+        "programs": [{"name": "sheepyashortadventure.exe"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Sheepy: A Short Adventure.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576},
+        {"line": "pool-split = 1", "minBuild": 598}
+      ],
+      "notes": [
+        "Round 1006 (YG03YC): keeps 200 MiB nw.dll out of the JIT pool so NW.js child processes do not exhaust the pool."
+      ]
+    },
+    {
+      "id": "persona-5-strikers",
+      "title": "Persona 5 Strikers",
+      "version": 1,
+      "match": {"steamAppIDs": [1382330], "steamFolders": ["p5s"]},
+      "config": [
+        "# BCD's recommended settings for Persona 5 Strikers.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_D3D9_X64 = dxmt", "minBuild": 595},
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576}
+      ],
+      "notes": [
+        "Round 1006 (NTNVJA): strictly Steam AppID 1382330 / p5s folder scoped (never bare game.exe); DXMT handles 64-bit Direct3DCreate9."
+      ]
+    },
+    {
+      "id": "kunitsu-gami",
+      "title": "Kunitsu-Gami: Path of the Goddess",
+      "version": 1,
+      "match": {"steamFolders": ["kunitsu-gami"], "programs": [{"name": "kunitsugami.exe"}]},
+      "config": [
+        "# BCD's recommended settings for Kunitsu-Gami: Path of the Goddess.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "exe-window-mb = 240", "minBuild": 575},
+        {"line": "env.MADEIRA_X64_IMAGE_NOCOPY = 1", "minBuild": 576},
+        {"line": "env.FEX_MULTIBLOCK = 0", "minBuild": 630},
+        {"line": "env.MADEIRA_SPAWN_BLOCK = CrashReport", "minBuild": 598}
+      ],
+      "notes": [
+        "Round 1006 (0JM8E7): FEX_MULTIBLOCK = 0 avoids stale pre-decryption translation across the in-place XOR packer stub at +0xdd4a4eb."
       ]
     },
     {
