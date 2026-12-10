@@ -31,6 +31,8 @@ struct BCDCompatibilityCapture: Equatable {
     struct Services {
         var loadCatalog: () -> BCDCompatibilityCatalog? = { nil }
         var refresh: (() async throws -> BCDCompatibilityCatalog)?
+        var lastRefreshed: () -> Date? = { nil }
+        var recordRefresh: (Date) -> Void = { _ in }
         var submit: ((String, @escaping (Result<String, Error>) -> Void) -> Void)?
         var canMeasure: (BCDGame) -> Bool = { _ in false }
         var arm: ((BCDGame, Int, @escaping (BCDLocalMeasurement) -> Void, @escaping () -> Void) -> Bool)?
@@ -64,6 +66,7 @@ struct BCDCompatibilityCapture: Equatable {
     @Published private(set) var capture: BCDCompatibilityCapture?
     var services = Services()
     private var loadedCatalog = false
+    private var lastAutoRefreshAttempt: Date?
     private let localReadable: Bool
     private var documentedProducts: [BCDCompatibilityProduct: BCDDocumentedCompatibility] = [:]
     private var documentedTitles: [String: BCDDocumentedCompatibility] = [:]
@@ -122,14 +125,31 @@ struct BCDCompatibilityCapture: Equatable {
         catalog = services.loadCatalog()
     }
 
-    func refreshCatalog() async throws {
+    func refreshCatalog(now: Date = .now) async throws {
         guard !refreshing else { return }
         guard let refresh = services.refresh else { throw BCDCompatibilityError.unavailable }
         refreshing = true
         defer { refreshing = false }
         let next = try await refresh()
-        if let catalog, next.revision < catalog.revision { throw BCDCompatibilityError.olderCatalog }
+        guard BCDCompatibilityCatalog.allowsReplacement(from: catalog, to: next) else {
+            throw BCDCompatibilityError.olderCatalog
+        }
         catalog = next
+        services.recordRefresh(now)
+    }
+
+    /// Silently refreshes the signed community catalog at most once every 24 hours.
+    func refreshCatalogIfStale(now: Date = .now) async {
+        loadCatalogIfNeeded()
+        guard !refreshing, services.refresh != nil else { return }
+        guard BCDCompatibilityRefreshPolicy.shouldRefresh(
+            lastSuccess: services.lastRefreshed(), lastAttempt: lastAutoRefreshAttempt, now: now) else { return }
+        lastAutoRefreshAttempt = now
+        do {
+            try await refreshCatalog(now: now)
+        } catch {
+            // Keep bundled/cached compatibility visible offline; manual Refresh still reports errors.
+        }
     }
 
     func communityReports(_ game: BCDGame) -> [BCDCompatibilityReport] {

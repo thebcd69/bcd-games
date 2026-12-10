@@ -1574,6 +1574,33 @@ struct AutoTuneEngineChecks {
             } else { expect(false, "the suggested trial's state encodes") }
         }
 
+        // build 1006: NATIVE-THREAD DECLINE counts as crash evidence (unhandled), fingerprint change drops unrun
+        // candidateRule from tried, and a stale non-kill fixedIn rule does not block swap recovery on "killed".
+        do {
+            let nat = AutoTuneLogScanner(signals: [])
+            nat.feed(Data("[wine-ios] NATIVE-THREAD DECLINE tid=0x1234 sig=11\n".utf8))
+            nat.finish()
+            expect(nat.facts.unhandled == 1, "NATIVE-THREAD DECLINE increments facts.unhandled before clean exit")
+
+            var fpState = AutoTuneState()
+            fpState.fingerprint = "fp1"
+            fpState.candidateRule = cage
+            fpState.candidate = ["env.MADEIRA_CAGE_RELEASE = 1"]
+            fpState.tried = [cage]
+            fpState.status = "trying"
+            let fpNext = AutoTuneEngine.advance(fpState, report: report("crashed", stage: 2, matched: [cage]),
+                                                rules: rules, userKeys: [], fingerprint: "fp2", log: nil)
+            expect(!fpNext.tried.contains(cage), "fingerprint change pops unrun candidateRule from s.tried")
+
+            let swapKill = "swap-8gb-memory-kill-sure"
+            var staleKillRep = report("killed", stage: 3, matched: [layer, swapKill])
+            staleKillRep.build = 1005
+            let staleKillState = AutoTuneEngine.advance(AutoTuneState(retried: true), report: staleKillRep,
+                                                        rules: rules, userKeys: [], fingerprint: "sk", log: nil)
+            expect(staleKillState.status == "trying" && staleKillState.candidateRule == swapKill,
+                   "stale non-kill fixedIn rule does not suppress swap recovery on killed (\(staleKillState.status) \(staleKillState.candidateRule ?? "-"))")
+        }
+
         // 15. State survives JSON (the app saves it between sessions).
         if let d = try? JSONEncoder().encode(s), let back = try? JSONDecoder().decode(AutoTuneState.self, from: d) {
             expect(back == s, "the state round-trips through JSON")

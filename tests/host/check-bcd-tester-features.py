@@ -27,3 +27,5 @@ with tempfile.TemporaryDirectory(prefix="bcd-tester-features-") as scratch:
         exe = Path(scratch) / name
         subprocess.run([swift, "-O", *sources, "-o", exe], check=True)
         subprocess.run([exe], check=True)
+
+subprocess.run(["python3", str(ROOT / "tools/audit-compatibility-inbox.py"), "--verify-only"], check=True)

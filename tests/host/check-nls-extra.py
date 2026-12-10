@@ -203,7 +203,7 @@ check('auto-tune: one rule, one line, only for a failed direct start that asked 
       rule and rule['lines'] == ['env.MADEIRA_NLS_EXTRA = 1'] and rule['session'] == 'library' and
       set(rule['outcomes']) == {'crashed', 'exited-early'} and rule['priority'] == 60 and
       [sg['has'][0] for sg in rule['any']] == ['[nls-getptr] type=11 id=%d ' % n for n in (932, 936, 949, 950, 874)] and
-      rule['none'] == [{'has': ['[nls-extra]']}])
+      {'has': ['[nls-extra]']} in rule['none'])
 fx = root / 'tests/fixtures/autotune/sword-and-fairy-3-2026-10-22'
 check('its fixture is the tester\'s log (id=936 requested) and proves the rule',
       '[nls-getptr] type=11 id=936 ' in fx.with_suffix('.log').read_text() and '"nls-extra-codepage"' in fx.with_suffix('.expect').read_text())

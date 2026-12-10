@@ -80,6 +80,13 @@ BUILDS = [
          data=define('IOS_SCH302_DATA'), data_vs=define('IOS_SCH302_DATA_VS'), data_raw=0x1a00,
          loop=['ios_sch302_loop_thunk', 'ios_sch302_task_add', 'ios_sch302_task_release',
                'ios_sch302_task_one', 'ios_sch302_task_any'], diagnostics=False, suffix='302'),
+    # 2.4.0.319: 2.4.0.302's code moved (virtual_ios.c), so the same sources with SCH296=1.
+    dict(name='2.4.0.319', prefix='IOS_SCH319_', table='ios_sch319_code', defsym=['--defsym', 'SCH296=1'],
+         helper_new=0x163eb8, run_until_idle=0x1981d0, global_drain=0x1406b0, global_loop=0x1f9a10,
+         text_vs=define('IOS_SCH319_TEXT_VS'), text_raw=define('IOS_SCH319_TEXT_RAW'),
+         data=define('IOS_SCH319_DATA'), data_vs=define('IOS_SCH319_DATA_VS'), data_raw=0x1a00,
+         loop=['ios_sch319_loop_thunk', 'ios_sch319_task_add', 'ios_sch319_task_release',
+               'ios_sch319_task_one', 'ios_sch319_task_any'], diagnostics=False, suffix='319'),
 ]
 
 # The helper's code stays out of the tree: each build's table holds each range's

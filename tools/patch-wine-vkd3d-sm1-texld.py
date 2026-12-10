@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright 2026 thebcd69 (BCD)
+# BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+"""Wine vkd3d-utils: ps_1_1..ps_1_3 E7002 (texld) fallback to ps_2_0 (build 1006).
+
+S.T.A.L.K.E.R.: Clear Sky (11PC6B + black screenshot ZDQM72, S314FX) compiles main_ps_1_1 with
+profile="ps_1_1" even on a ps_3_0 device. Wine's vkd3d-shader HLSL front-end emits VSIR_OP_TEXLD
+(0x11c) for tex2D(), which d3dbc.c rejects on ps_1_1..ps_1_3 with:
+  E7002: Instruction "texld" (0x11c) is not supported for the current target.
+Clear Sky then shows "Pixel Shaders v1.1 or higher required" and exits with 0 frames.
+
+When a ps_1_1 / ps_1_2 / ps_1_3 compile ALREADY FAILED with E7002 on "texld", retry the same
+compile once with profile="ps_2_0". If the retry succeeds, return the ps_2_0 bytecode (which DXMT
+and wined3d compile identically on ps_2_0+/ps_3_0 devices); if the retry also fails, keep the
+original error and messages untouched. Zero impact on any shader that already compiled cleanly.
+
+Idempotent; fails by name when an anchor moved.
+Usage: patch-wine-vkd3d-sm1-texld.py WINE-DIR
+"""
+from pathlib import Path
+import sys
+
+MARKER = "madeira-bcd: hlsl sm1 texld fallback"
+FILE = "libs/vkd3d/libs/vkd3d-utils/vkd3d_utils_main.c"
+ANCHOR = "HRESULT WINAPI D3DCompile2VKD3D(const void *data, SIZE_T data_size, const char *filename,\n"
+BC_OLD = "    struct vkd3d_shader_code byte_code;\n"
+BC_NEW = "    struct vkd3d_shader_code byte_code = {0};\n"
+CALL = "    ret = vkd3d_shader_compile(&compile_info, &byte_code, &messages);\n"
+DUMP_CALL = (
+    "    if (ret < 0) /* madeira-bcd: hlsl fail dump */\n"
+    "        madeira_hlsl_fail_dump(&compile_info, &preprocess_info, profile, entry_point, flags, messages);\n"
+)
+HELPER = (
+    "/* " + MARKER + " (tools/patch-wine-vkd3d-sm1-texld.py, build 1006, S.T.A.L.K.E.R. Clear Sky 11PC6B):\n"
+    " * when a ps_1_1..ps_1_3 HLSL compile already failed with E7002 (\"texld\" not supported on SM 1.x),\n"
+    " * retry once with profile \"ps_2_0\". If that fails too, preserve the original error unchanged. */\n"
+    "static int madeira_hlsl_sm1_texld_fallback(struct vkd3d_shader_compile_info *compile_info,\n"
+    "        struct vkd3d_shader_hlsl_source_info *hlsl_info, const char *profile,\n"
+    "        struct vkd3d_shader_code *byte_code, char **messages, int ret)\n"
+    "{\n"
+    "    static uint32_t reported;\n"
+    "    struct vkd3d_shader_code retry_code = {0};\n"
+    "    char *retry_messages = NULL;\n"
+    "    int retry_ret;\n"
+    "\n"
+    "    if (ret >= 0 || !profile || !messages || !*messages)\n"
+    "        return ret;\n"
+    "    if ((profile[0] != 'p' && profile[0] != 'P') || (profile[1] != 's' && profile[1] != 'S') ||\n"
+    "            profile[2] != '_' || profile[3] != '1' || profile[4] != '_' ||\n"
+    "            (profile[5] != '1' && profile[5] != '2' && profile[5] != '3') || profile[6] != '\\0')\n"
+    "        return ret;\n"
+    "    if (!strstr(*messages, \"E7002\") || !strstr(*messages, \"\\\"texld\\\"\"))\n"
+    "        return ret;\n"
+    "\n"
+    "    hlsl_info->profile = \"ps_2_0\";\n"
+    "    retry_ret = vkd3d_shader_compile(compile_info, &retry_code, &retry_messages);\n"
+    "    hlsl_info->profile = profile;\n"
+    "    if (retry_ret < 0)\n"
+    "    {\n"
+    "        vkd3d_shader_free_messages(retry_messages);\n"
+    "        vkd3d_shader_free_shader_code(&retry_code);\n"
+    "        return ret;\n"
+    "    }\n"
+    "\n"
+    "    vkd3d_shader_free_messages(*messages);\n"
+    "    vkd3d_shader_free_shader_code(byte_code);\n"
+    "    *byte_code = retry_code;\n"
+    "    *messages = retry_messages;\n"
+    "    if (vkd3d_atomic_increment_u32(&reported) <= 4)\n"
+    "        ERR(\"[hlsl-sm1-fallback] madeira-bcd: profile %s failed with E7002 (texld); compiled as ps_2_0\\n\", profile);\n"
+    "    return retry_ret;\n"
+    "}\n"
+    "\n"
+)
+RETRY_BLOCK = (
+    "    if (ret < 0) /* " + MARKER + " */\n"
+    "        ret = madeira_hlsl_sm1_texld_fallback(&compile_info, &hlsl_info, profile, &byte_code, &messages, ret);\n"
+)
+
+
+def patch(src):
+    if MARKER in src:
+        if src.count(HELPER) != 1 or src.count(RETRY_BLOCK) != 1:
+            raise ValueError("partial or changed hlsl sm1 texld fallback patch")
+        return src
+    if src.count(ANCHOR) != 1:
+        raise ValueError("D3DCompile2VKD3D of vkd3d_utils_main.c not found once (vkd3d changed)")
+    if src.count(CALL) != 1 or src.index(CALL) < src.index(ANCHOR):
+        raise ValueError("vkd3d_shader_compile call of D3DCompile2VKD3D not found once after function (vkd3d changed)")
+    anchor_after = (CALL + DUMP_CALL) if (CALL + DUMP_CALL) in src else CALL
+    out = src.replace(ANCHOR, HELPER + ANCHOR, 1).replace(anchor_after, anchor_after + RETRY_BLOCK, 1)
+    if BC_OLD in out:
+        out = out.replace(BC_OLD, BC_NEW, 1)
+    return out
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("Usage: patch-wine-vkd3d-sm1-texld.py WINE-DIR")
+    path = Path(sys.argv[1]) / FILE
+    if not path.is_file():
+        sys.exit(f"patch-wine-vkd3d-sm1-texld: {path} not found")
+    source = path.read_text()
+    try:
+        result = patch(source)
+    except ValueError as err:
+        sys.exit(f"patch-wine-vkd3d-sm1-texld: {err}")
+    if result == source:
+        print("patch-wine-vkd3d-sm1-texld: already in")
+    else:
+        path.write_text(result)
+        print("patch-wine-vkd3d-sm1-texld: patched")
+
+
+if __name__ == "__main__":
+    main()

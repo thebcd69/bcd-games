@@ -629,11 +629,23 @@ struct BCDSessionLiveLayer: View {
 
         let pointer = input.touchMode ? "touch" : (input.relative ? "relative" : "absolute")
         let speed = input.relative ? input.sensRel : input.sensAbs
-        out.append(BCDMenuSection(id: "pointer", title: "Mouse & pointer", rows: [
+        var pointerRows: [BCDMenuRow] = [
             BCDMenuRow(id: "pointer", title: "A finger on the game", detail: BCDLiveMenuWords.pointer(pointer),
                        kind: .choice(BCDLiveMenuWords.pointers, selected: pointer)),
             BCDMenuRow(id: "speed", title: "Touch speed", kind: .slider(speed, 0.1...8, step: 0.1, text: String(format: "%.1f×", speed))),
-        ]))
+        ]
+        if input.relative {
+            pointerRows.append(BCDMenuRow(id: "rel.cursor", title: "Mouse-look cursor",
+                                          detail: "Show the cursor in Mouse-look (Off, Auto, or Always).",
+                                          kind: .choice([BCDChoice(id: "off", title: "Off"),
+                                                         BCDChoice(id: "auto", title: "Auto"),
+                                                         BCDChoice(id: "always", title: "Always")],
+                                                        selected: input.relativeCursor.rawValue)))
+            pointerRows.append(BCDMenuRow(id: "look.noscroll", title: "Disable two-finger scroll",
+                                          detail: "Prevents accidental scroll-wheel input from a second finger while aiming.",
+                                          kind: .toggle(input.disableLookScroll)))
+        }
+        out.append(BCDMenuSection(id: "pointer", title: "Mouse & pointer", rows: pointerRows))
         return out
     }
 
@@ -760,6 +772,7 @@ struct BCDSessionLiveLayer: View {
         if BCDHUDMenu.owns(row) { return applyHUD(BCDHUDMenu.toggle(row, on, BCDHUDState.shared.setup)) }
         switch row {
         case "shot.photos": BCDScreenshotLive.toPhotos = on
+        case "look.noscroll": input.disableLookScroll = on
         case "eco":
             eco = on
             madeira_set_eco(on ? 1 : 0)
@@ -786,6 +799,8 @@ struct BCDSessionLiveLayer: View {
             input.touchMode = value == "touch"
             input.relative = value == "relative"
             fputs("[frontend-pointer] mode=\(value)\n", stderr)
+        case "rel.cursor":
+            input.relativeCursor = InputSettings.RelativeCursorMode(rawValue: value) ?? .off
         case "gpu.sync":
             guard let mode = Int(value) else { return }
             fenceMode = mode
@@ -937,7 +952,11 @@ struct BCDSessionLiveLayer: View {
                 pick("arrows", "Arrow keys", .joystickArrows),
             ]))
         } else {
-            sections.append(BCDMenuSection(id: "mouse", title: "Mouse", rows: [pick("left", "Left click", .mouseLeft), pick("right", "Right click", .mouseRight)]))
+            sections.append(BCDMenuSection(id: "mouse", title: "Mouse", rows: [
+                pick("left", "Left click", .mouseLeft), pick("right", "Right click", .mouseRight),
+                pick("middle", "Middle click", .mouseMiddle), pick("wheel.up", "Scroll up", .wheelUp),
+                pick("wheel.down", "Scroll down", .wheelDown),
+            ]))
             sections.append(BCDMenuSection(id: "letters", title: "Letters", rows: keys((0x41...0x5A).map { (String(UnicodeScalar(UInt8($0))), Int32($0)) })))
             sections.append(BCDMenuSection(id: "numbers", title: "Numbers", rows: keys((0x30...0x39).map { (String(UnicodeScalar(UInt8($0))), Int32($0)) })))
             sections.append(BCDMenuSection(id: "function", title: "Function keys", rows: keys((0...11).map { ("F\($0 + 1)", Int32(0x70 + $0)) })))
@@ -979,6 +998,9 @@ struct BCDSessionLiveLayer: View {
         case "none", "nothing": action = ControlAction.none
         case "left": action = .mouseLeft
         case "right": action = .mouseRight
+        case "middle": action = .mouseMiddle
+        case "wheel.up": action = .wheelUp
+        case "wheel.down": action = .wheelDown
         case "wasd": action = .joystickWASD
         case "arrows": action = .joystickArrows
         case "keyboard": action = .keyboardToggle
@@ -995,6 +1017,9 @@ struct BCDSessionLiveLayer: View {
         case .none: return input == "RS" ? "The mouse" : "Nothing"
         case .mouseLeft: return "Left click"
         case .mouseRight: return "Right click"
+        case .mouseMiddle: return "Middle click"
+        case .wheelUp: return "Scroll up"
+        case .wheelDown: return "Scroll down"
         case .joystickWASD: return "WASD"
         case .joystickArrows: return "Arrow keys"
         case .keyboardToggle: return "Show the keyboard"
@@ -1371,6 +1396,15 @@ struct BCDDeskSessionMenu: View {
                                kind: .choice(BCDLiveMenuWords.pointers, selected: pointer)),
                     BCDMenuRow(id: "sens.abs", title: "Touch speed", kind: .slider(input.sensAbs, 0.1...8, step: 0.1, text: String(format: "%.2f", input.sensAbs))),
                     BCDMenuRow(id: "sens.rel", title: "Mouse-look speed", kind: .slider(input.sensRel, 0.1...8, step: 0.1, text: String(format: "%.2f", input.sensRel))),
+                    BCDMenuRow(id: "rel.cursor", title: "Mouse-look cursor",
+                               detail: "Show the cursor in Mouse-look (Off, Auto, or Always).",
+                               kind: .choice([BCDChoice(id: "off", title: "Off"),
+                                              BCDChoice(id: "auto", title: "Auto"),
+                                              BCDChoice(id: "always", title: "Always")],
+                                             selected: input.relativeCursor.rawValue)),
+                    BCDMenuRow(id: "look.noscroll", title: "Disable two-finger scroll in Mouse-look",
+                               detail: "Prevents accidental scroll-wheel input from a second finger while aiming.",
+                               kind: .toggle(input.disableLookScroll)),
                 ]),
             ]
         case .tools:
@@ -1426,6 +1460,7 @@ struct BCDDeskSessionMenu: View {
     func toggle(_ row: String, _ on: Bool) {
         switch row {
         case "overlay": session.showPerformance = on
+        case "look.noscroll": input.disableLookScroll = on
         case "eco":
             eco = on
             madeira_set_eco(on ? 1 : 0)
@@ -1445,6 +1480,8 @@ struct BCDDeskSessionMenu: View {
             DisplayFit.current = next
         case "pointer":
             input.mode = value == "touch" ? .touch : value == "relative" ? .relative : .absolute
+        case "rel.cursor":
+            input.relativeCursor = InputSettings.RelativeCursorMode(rawValue: value) ?? .off
         case "gpu.sync":
             guard let mode = Int(value) else { return }
             fence = mode

@@ -96,6 +96,8 @@ extension BCDSettingsBackends {
     @Published private(set) var lookSpeed = 2.0
     @Published private(set) var trackpadAcceleration = false
     @Published private(set) var lookAcceleration = false
+    @Published private(set) var relativeCursor = "off"
+    @Published private(set) var disableLookScroll = false
     @Published private(set) var mouseSpeed = 1.0
     @Published private(set) var rightStickMouse = false
     @Published private(set) var controllers = true
@@ -138,6 +140,8 @@ extension BCDSettingsBackends {
     func setLookSpeed(_ value: Double) { lookSpeed = value }
     func setTrackpadAcceleration(_ on: Bool) { trackpadAcceleration = on }
     func setLookAcceleration(_ on: Bool) { lookAcceleration = on }
+    func setRelativeCursor(_ mode: String) { relativeCursor = mode }
+    func setDisableLookScroll(_ on: Bool) { disableLookScroll = on }
     func setMouseSpeed(_ value: Double) { mouseSpeed = value }
     func setRightStickMouse(_ on: Bool) { rightStickMouse = on }
     func setControllers(_ on: Bool) { controllers = on }
@@ -309,6 +313,8 @@ extension BCDSettingsBackends {
 }
 
 @MainActor final class BCDPreviewDeveloper: BCDDeveloperBackend {
+    @Published private(set) var movableDesktopIcons = false
+    func setMovableDesktopIcons(_ on: Bool) { movableDesktopIcons = on }
     func startDesktop() { print("[preview] start the Windows desktop") }
     func logTail() -> String {
         (1...120).map { "[sample] line \($0) of BCD's log" }.joined(separator: "\n")

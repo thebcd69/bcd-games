@@ -619,6 +619,9 @@ import UniformTypeIdentifiers
         case .none: return "none"
         case .mouseLeft: return "mouse.left"
         case .mouseRight: return "mouse.right"
+        case .mouseMiddle: return "mouse.middle"
+        case .wheelUp: return "mouse.wheelUp"
+        case .wheelDown: return "mouse.wheelDown"
         case .joystickWASD: return "stick.wasd"
         case .joystickArrows: return "stick.arrows"
         case .keyboardToggle: return "keyboard"
@@ -632,6 +635,9 @@ import UniformTypeIdentifiers
         case "none": return ControlAction.none
         case "mouse.left": return .mouseLeft
         case "mouse.right": return .mouseRight
+        case "mouse.middle": return .mouseMiddle
+        case "mouse.wheelUp": return .wheelUp
+        case "mouse.wheelDown": return .wheelDown
         case "stick.wasd": return .joystickWASD
         case "stick.arrows": return .joystickArrows
         case "keyboard": return .keyboardToggle

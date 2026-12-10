@@ -41,6 +41,7 @@
 #include <unistd.h>
 #include <time.h>
 #include <AudioToolbox/AudioToolbox.h>
+#include "audio_clock_guard.h"   /* Upstream Madeira #655 (TimmyTurner51): ring/clock arithmetic, host-tested */
 #include "bcd_midi_ios.h"   /* BCD (round 603): the MIDI output, bcd_midi_ios.c / bcd_midi_synth_ios.m */
 
 /* Struct/enum mirrors from wine/dlls/mmdevapi/unixlib.h. Repeating the
@@ -372,6 +373,18 @@ struct ios_stream {
     /* madeira-bcd MADEIRA_AUDIO_RESUME: mach time up to which ios_stream_drain has
      * played this stream's ring by the clock while iOS held the endpoint stopped. */
     uint64_t drain_mach;
+    /* Upstream Madeira #655 (TimmyTurner51): Clock continuity (ml1460/ml1461/ml1462).
+     * One monotonic clock (re-anchored fallback on live reads) and mixer wrap telemetry. */
+    _Atomic uint64_t pos_reported; /* last value handed to the game; monotonic */
+    uint64_t fb_frames;            /* fallback anchor: frames counted at fb_mach */
+    uint64_t fb_mach;              /* fallback anchor: mach_absolute_time() */
+    _Atomic uint32_t pos_backs;    /* times an answer would have gone backwards */
+    _Atomic uint32_t pos_back_max; /* worst backward step, in frames */
+    _Atomic int32_t pos_src;       /* 0 live, 1 fallback, 2 held at pos_reported */
+    _Atomic int32_t pos_last_src;  /* previous answer's source, to count flips */
+    _Atomic uint32_t pos_flips;    /* times the source changed since the stream opened */
+    _Atomic uint32_t st_past_wr;   /* passes that found play_pos PAST write_pos */
+    _Atomic uint32_t st_ring_lap;  /* passes where the writer had lapped the reader */
     /* madeira-bcd (night round 2026-11-11, T2 S-AUD1): when create_stream made this stream, and whether the line for the first audible
      * buffer (ios_audio_log_first_audible) has been printed. Touched by the stream's own client thread only. */
     uint64_t create_mach;
@@ -768,7 +781,12 @@ static void ios_mix_stream(struct ios_stream *s, float *out, UInt32 nframes,
 
     play  = atomic_load_explicit(&s->play_pos, memory_order_relaxed);
     wr    = atomic_load_explicit(&s->write_pos, memory_order_acquire);
-    avail = wr - play;
+    /* Guard impossible ordering (play_pos briefly past write_pos) against uint64 wrap. */
+    avail = ios_frames_ahead(wr, play);
+    if (wr < play)
+        atomic_fetch_add_explicit(&s->st_past_wr, 1, memory_order_relaxed);
+    else if (avail > cap)
+        atomic_fetch_add_explicit(&s->st_ring_lap, 1, memory_order_relaxed);
 
     /* frames of THIS stream that cover nframes of device time */
     if (s->sample_rate == dev_rate) need = nframes;
@@ -1243,7 +1261,7 @@ static void ios_stream_drain(struct ios_stream *s)
     frames = ns * rate / 1000000000ull;
     play = atomic_load_explicit(&s->play_pos, memory_order_acquire);
     wr = atomic_load_explicit(&s->write_pos, memory_order_acquire);
-    avail = wr > play ? wr - play : 0;
+    avail = ios_frames_ahead(wr, play);
     if (frames >= avail) {
         next = play + avail;
         s->drain_mach = now;   /* the rest of the interval was an underrun */
@@ -1602,6 +1620,10 @@ static NTSTATUS ios_create_stream(void *args) {
     s->pending_frames = 0;
     atomic_store(&s->write_pos, 0);
     atomic_store(&s->play_pos, 0);
+    atomic_store(&s->pos_reported, 0);
+    atomic_store(&s->pos_last_src, -1);
+    s->fb_frames = 0;
+    s->fb_mach = mach_absolute_time();
 
     if (p->flow == eRender && s->ring)
         ios_dev_attach(s, p->fmt);   /* failure -> null-mode */
@@ -1692,6 +1714,10 @@ static NTSTATUS ios_reset(void *args) {
     /* Drop queued-but-unplayed audio (only legal while stopped). */
     atomic_store(&s->write_pos, 0);
     atomic_store(&s->play_pos, 0);
+    atomic_store(&s->pos_reported, 0);
+    atomic_store(&s->pos_last_src, -1);
+    s->fb_frames = 0;
+    s->fb_mach = mach_absolute_time();
     s->pending_frames = 0;
     p->result = S_OK;
     return STATUS_SUCCESS;
@@ -1908,17 +1934,46 @@ static NTSTATUS ios_timer_loop(void *args) {
             double wrote = (double)(wr - rep_wr) / rate;
             fprintf(stderr, "[ios_audio] ml1230 pacing stream=%p lead %u ms: client wrote %.2f s of audio in %.2f s "
                     "(%.1f%%) over %u wakes; device short %.1f ms in %u of %u passes (largest pass %u frames); "
-                    "ring %llu..%llu frames; worst late wake %.1f ms; clamped %llu samples\n",
+                    "ring %llu..%llu frames; worst late wake %.1f ms; clamped %llu samples; "
+                    "past-write %u, ring-lap %u passes\n",
                     (void *)s, ios_audio_lead_ms(), wrote, secs, secs > 0 ? 100.0 * wrote / secs : 0.0, wakes,
                     (double)(shrt - rep_short) * 1000.0 / rate, scbs - rep_short_cbs, cbs - rep_cbs,
                     atomic_load_explicit(&s->st_cb_max, memory_order_relaxed),
                     (unsigned long long)pad_min, (unsigned long long)pad_max, late_max_ns / 1e6,
-                    (unsigned long long)(clamped - rep_clamped));
+                    (unsigned long long)(clamped - rep_clamped),
+                    atomic_load_explicit(&s->st_past_wr, memory_order_relaxed),
+                    atomic_load_explicit(&s->st_ring_lap, memory_order_relaxed));
             if (!atomic_load_explicit(&g_io_auto_asked, memory_order_relaxed))   /* madeira-bcd T3 S5: see ios_audio_underrun_window */
                 ios_audio_io_auto_window((void *)s, &underrun_windows, pad_max, atomic_load_explicit(&s->st_cb_max, memory_order_relaxed),
                                          cbs - rep_cbs, scbs - rep_short_cbs, wrote, secs, rate, g_dev.rate ? g_dev.rate : rate, s->channels);
             rep_ns = now; rep_wr = wr; rep_short = shrt; rep_cbs = cbs; rep_short_cbs = scbs;
             rep_clamped = clamped; wakes = 0; pad_min = UINT64_MAX; pad_max = 0; late_max_ns = 0;
+            {
+                uint32_t backs = atomic_load_explicit(&s->pos_backs, memory_order_relaxed);
+                uint32_t bmax  = atomic_load_explicit(&s->pos_back_max, memory_order_relaxed);
+                if (backs)
+                    fprintf(stderr, "[ios_audio] ml1460 clock: absorbed %u backward step(s), worst %.1f ms "
+                            "(%u frames at %u Hz); position now %llu frames, live=%d\n",
+                            backs, (double)bmax * 1000.0 / (double)rate, bmax, rate,
+                            (unsigned long long)atomic_load_explicit(&s->pos_reported, memory_order_relaxed),
+                            (int)atomic_load_explicit(&s->pos_src, memory_order_relaxed) == 0);
+            }
+            {
+                int32_t src_now = atomic_load_explicit(&s->pos_src, memory_order_relaxed);
+                int32_t prev_src = atomic_exchange_explicit(&s->pos_last_src, src_now, memory_order_relaxed);
+                uint32_t flips = 0;
+                int64_t div;
+                if (prev_src >= 0 && prev_src != src_now)
+                    flips = atomic_fetch_add_explicit(&s->pos_flips, 1, memory_order_relaxed) + 1;
+                div = (int64_t)atomic_load_explicit(&s->play_pos, memory_order_relaxed)
+                      - (int64_t)elapsed_frames(s);
+                if (flips || (div < 0 ? -div : div) > (int64_t)(rate / 10))
+                    fprintf(stderr, "[ios_audio] ml1461 clocks: source flips %u (now %s), "
+                            "play_pos minus elapsed_frames %+.1f ms at %u Hz\n",
+                            atomic_load_explicit(&s->pos_flips, memory_order_relaxed),
+                            src_now == 0 ? "live" : src_now == 1 ? "fallback" : "held",
+                            (double)div * 1000.0 / (double)rate, rate);
+            }
         }
 
         deadline = mach_absolute_time() + ns_to_mach(sleep_ns);
@@ -2196,8 +2251,8 @@ static NTSTATUS ios_get_current_padding(void *args) {
     if (!s) { if (p->padding) *p->padding = 0; p->result = AUDCLNT_E_NOT_INITIALIZED; return STATUS_SUCCESS; }
     if (p->padding) {
         if (ios_stream_is_live(s)) {
-            uint64_t pad = atomic_load(&s->write_pos) - atomic_load(&s->play_pos);
-            *p->padding = (UINT32)(pad > s->buffer_frames ? s->buffer_frames : pad);
+            uint64_t wr = atomic_load(&s->write_pos), play = atomic_load(&s->play_pos);
+            *p->padding = (UINT32)ios_padding_frames(wr, play, s->buffer_frames);
         } else {
             *p->padding = 0; /* null-mode: always hungry */
         }
@@ -2231,11 +2286,39 @@ static NTSTATUS ios_get_position(void *args) {
     /* THIS is the function that drives FMOD's clock. Tier-2: frames the
      * RT callback actually consumed — the true hardware clock. Null-mode
      * fallback: wall-clock synthesis as before. */
+    /* One clock, monotonic. Switching between hardware count and synthesis
+     * cannot move the reported position backwards. */
     if (p->pos) {
-        if (ios_stream_is_live(s))
-            *p->pos = atomic_load(&s->play_pos);
-        else
-            *p->pos = elapsed_frames(s);
+        uint64_t cand, prev;
+        int src;
+        if (ios_stream_is_live(s)) {
+            cand = atomic_load_explicit(&s->play_pos, memory_order_acquire);
+            s->fb_mach = mach_absolute_time();
+            s->fb_frames = cand;
+            src = 0;
+        } else {
+            uint64_t now = mach_absolute_time();
+            uint64_t ns = now > s->fb_mach ? mach_to_ns(now - s->fb_mach) : 0;
+            uint64_t rate = s->sample_rate ? s->sample_rate : IOS_AUDIO_SAMPLE_RATE;
+            cand = s->fb_frames + ns * rate / 1000000000ull;
+            src = 1;
+        }
+        prev = atomic_load_explicit(&s->pos_reported, memory_order_relaxed);
+        {
+            uint32_t back = 0;
+            uint64_t held = ios_clock_hold(cand, prev, &back);
+            if (back) {
+                atomic_fetch_add_explicit(&s->pos_backs, 1, memory_order_relaxed);
+                if (back > atomic_load_explicit(&s->pos_back_max, memory_order_relaxed))
+                    atomic_store_explicit(&s->pos_back_max, back, memory_order_relaxed);
+                src = 2;
+            }
+            cand = held;
+        }
+        if (cand != prev)
+            atomic_store_explicit(&s->pos_reported, cand, memory_order_relaxed);
+        atomic_store_explicit(&s->pos_src, src, memory_order_relaxed);
+        *p->pos = cand;
     }
     if (p->qpctime) *p->qpctime = mach_to_ns(mach_absolute_time()) / 100; /* 100ns ticks */
     p->result = S_OK;

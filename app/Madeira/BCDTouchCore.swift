@@ -26,6 +26,10 @@ enum BCDTouchAction: Hashable {
     case key(Int32)
     case mouseLeft
     case mouseRight
+    /// build 1006 (Discord #ideas #2): middle click and scroll wheel buttons.
+    case mouseMiddle
+    case wheelUp
+    case wheelDown
     /// A stick that holds keys: W A S D, or the arrow keys.
     case keyStick(BCDKeyStick)
     /// Shows or hides the iOS keyboard.
@@ -39,8 +43,8 @@ enum BCDTouchAction: Hashable {
     var keyStick: BCDKeyStick? { if case .keyStick(let s) = self { return s }; return nil }
     var isControllerStick: Bool { padName == "LS" || padName == "RS" }
     /// madeira-bcd (build 666, issue #45): it can hold (BCDTouchItem.latch): a key, a mouse button or a controller button;
-    /// never a stick (its thumb is its state), the keyboard button or an unbound control.
-    var latchable: Bool { !isStick && self != .keyboard && self != .none }
+    /// never a stick (its thumb is its state), a scroll wheel tick, the keyboard button or an unbound control.
+    var latchable: Bool { !isStick && self != .keyboard && self != .none && self != .wheelUp && self != .wheelDown }
     /// Drawn as a stick: a ring with a knob that follows the thumb.
     var isStick: Bool { keyStick != nil || isControllerStick }
 
@@ -155,6 +159,31 @@ enum BCDTouchCustomShape: Hashable {
     }
 }
 
+/// build 1006 (Discord #ideas #1): per-stick dynamic thumbstick zone (normalized screen fractions,
+/// optional center offset, optional Roblox-style center follow, optional hide-while-idle).
+struct BCDTouchZone: Hashable {
+    static let widthRange = 0.12...0.85
+    static let heightRange = 0.15...0.95
+    static let offsetRange = -0.35...0.35
+    static let defaultZone = BCDTouchZone(w: 0.34, h: 0.56, ox: 0, oy: 0, follow: false, hideIdle: false)
+
+    var w: Double
+    var h: Double
+    var ox: Double = 0
+    var oy: Double = 0
+    var follow = false
+    var hideIdle = false
+
+    static func clamped(w: Double, h: Double, ox: Double = 0, oy: Double = 0,
+                        follow: Bool = false, hideIdle: Bool = false) -> BCDTouchZone {
+        let cw = w.isFinite ? min(max(w, widthRange.lowerBound), widthRange.upperBound) : defaultZone.w
+        let ch = h.isFinite ? min(max(h, heightRange.lowerBound), heightRange.upperBound) : defaultZone.h
+        let cox = ox.isFinite ? min(max(ox, offsetRange.lowerBound), offsetRange.upperBound) : 0
+        let coy = oy.isFinite ? min(max(oy, offsetRange.lowerBound), offsetRange.upperBound) : 0
+        return BCDTouchZone(w: cw, h: ch, ox: cox, oy: coy, follow: follow, hideIdle: hideIdle)
+    }
+}
+
 /// One control on screen, as the views see it.
 struct BCDTouchItem: Identifiable, Hashable {
     var id: UUID
@@ -176,6 +205,8 @@ struct BCDTouchItem: Identifiable, Hashable {
     /// madeira-bcd (build 666, issue #45): one press holds its key or button and the next lets go (BCD's editor:
     /// Tap to hold); only where its action can hold (BCDTouchAction.latchable).
     var latch = false
+    /// build 1006 (Discord #ideas #1): optional custom dynamic thumbstick zone (sticks only; nil = fixed/default).
+    var zone: BCDTouchZone? = nil
 }
 
 extension BCDTouchItem {
@@ -188,6 +219,8 @@ extension BCDTouchItem {
     var words: String? { action.isStick ? nil : customText }
     /// It holds from one press to the next: set, and its action can.
     var holds: Bool { latch && action.latchable }
+    /// The dynamic thumbstick zone where it counts (sticks only).
+    var ownZone: BCDTouchZone? { action.isStick ? zone : nil }
 }
 
 // MARK: - Size and where touches count
@@ -312,11 +345,14 @@ enum BCDTouchEvent: Hashable {
     case key(Int32, down: Bool)
     /// A mouse button at the pointer, as SendInput's flags (winios_pointer at 0, 0).
     case mouse(UInt32)
+    /// build 1006 (Discord #ideas #2): a vertical scroll wheel tick (+120 up, -120 down).
+    case wheel(Int32)
     /// The iOS keyboard shown or hidden.
     case toggleKeyboard
 
     static let leftDown: UInt32 = 0x0002, leftUp: UInt32 = 0x0004
     static let rightDown: UInt32 = 0x0008, rightUp: UInt32 = 0x0010
+    static let middleDown: UInt32 = 0x0020, middleUp: UInt32 = 0x0040
 }
 
 enum BCDTouchRules {
@@ -328,6 +364,9 @@ enum BCDTouchRules {
         case .key(let vk): return [.key(vk, down: down)]
         case .mouseLeft: return [.mouse(down ? BCDTouchEvent.leftDown : BCDTouchEvent.leftUp)]
         case .mouseRight: return [.mouse(down ? BCDTouchEvent.rightDown : BCDTouchEvent.rightUp)]
+        case .mouseMiddle: return [.mouse(down ? BCDTouchEvent.middleDown : BCDTouchEvent.middleUp)]
+        case .wheelUp: return down ? [.wheel(120)] : []
+        case .wheelDown: return down ? [.wheel(-120)] : []
         case .keyboard: return down ? [.toggleKeyboard] : []
         case .none, .keyStick, .pad: return []
         }
@@ -599,6 +638,9 @@ enum BCDTouchNames {
         case .key(let vk): return keyName(vk)
         case .mouseLeft: return "Left click"
         case .mouseRight: return "Right click"
+        case .mouseMiddle: return "Middle click"
+        case .wheelUp: return "Scroll wheel up"
+        case .wheelDown: return "Scroll wheel down"
         case .keyStick(.wasd): return "WASD stick"
         case .keyStick(.arrows): return "Arrow-key stick"
         case .keyboard: return "Show keyboard"

@@ -424,6 +424,18 @@ jobs:
       - name: Check audio downmix
         run: python3 tests/host/check-audio-downmix.py
 
+      # audio clock guard prevents unsigned wrap and monotonic position rewinds (Madeira #655)
+      - name: Check audio clock guard
+        run: sh tests/host/test-audio-clock-guard.sh
+
+      # child master-socket slots are reused once exited (Madeira #609)
+      - name: Check proc socket reuse
+        run: python3 tests/host/check-proc-socket-reuse.py
+
+      # wineserver send_thread_signal caches the thread Mach send right (Madeira #656)
+      - name: Check wineserver sendport cache
+        run: python3 tests/host/check-wineserver-sendport-cache.py
+
       # the 32-bit audio driver table keeps the 64-bit table's 37 slots and the render-scratch allocator keeps a guest ceiling.
       - name: Check audio wow64
         run: python3 tests/host/check-audio-wow64.py
@@ -459,6 +471,12 @@ jobs:
       # touch-control layouts and built-in presets (Foundation-only Swift blocks compiled on the host)
       - name: Check control presets
         run: python3 tests/host/check-control-presets.py
+
+      # Upstream Madeira #661: shell helper functions must be defined above their first call.
+      - name: Check shell function definitions precede their calls
+        run: |
+          python3 tests/host/check-sh-functions-defined-first.py --self-test
+          python3 tests/host/check-sh-functions-defined-first.py
 
       # SwapDeviceContextState patch and the opt-in source build of DXMT's 64-bit d3d11.dll.
       - name: Check d3d11 src
@@ -958,6 +976,18 @@ jobs:
       # replay-split: every D3D12 command kind has a named [perf] bucket, timers only behind the flag.
       - name: Check replay split
         run: python3 tests/host/check-replay-split.py
+
+      # ml1437 reset latency: submission age and blocked ratio, gated on replay-split.
+      - name: Check reset latency
+        run: python3 tests/host/check-reset-latency.py
+
+      # ml1439 slow command-buffer composition table: writer exclusion and reader validation.
+      - name: Check cbmeta table
+        run: python3 tests/host/check-cbmeta-table.py
+
+      # ml1430 perf window: mad_perf_present resets its window clock and counters before logging completes.
+      - name: Check d3d12 perf window
+        run: python3 tests/host/check-d3d12-perf-window.py
 
       # media packaging gate (tools/check-wine-media-dlls.py): WMVCORE/winegstreamer exports, imports, forwarders, delay imports.
       - name: Check wine media dlls
@@ -2136,6 +2166,8 @@ jobs:
         run: |
           python3 tests/host/check-vkd3d-hlsl-fail-dump.py
           python3 tools/patch-wine-vkd3d-hlsl-fail-dump.py wine
+          python3 tests/host/check-vkd3d-sm1-texld.py
+          python3 tools/patch-wine-vkd3d-sm1-texld.py wine
           python3 tools/patch-wine-vkd3d-half-arithmetic.py wine
 
       # madeira-bcd (round 707, S.T.A.L.K.E.R. Call of Pripyat 13CYSY): env.MADEIRA_HLSL_LOOP_FALLBACK = 1 (or a copy count from 8 to 256; a game's
@@ -2162,7 +2194,10 @@ jobs:
       # madeira-bcd: [rpc-np] names the status of a failed RPC named-pipe read (Steam's CEG service
       # install and RockstarService failed their svcctl bind with 1726, build 574). Logging only.
       - name: Patch wine rpcrt4 named-pipe diagnostics
-        run: python3 tools/patch-wine-rpc-np-diag.py wine
+        run: |
+          python3 tools/patch-wine-rpc-np-diag.py wine
+          python3 tests/host/check-rpc-assoc-rebind.py
+          python3 tools/patch-wine-rpc-assoc-rebind.py wine
 
       # madeira-bcd: [msgbox-origin] / [pf-xmmi64] name the CPU check Burnout Paradise fails ("CPU Error ...
       # does not support the SSE2 Command Set", build 574 log AQY7NM; CPUID and the PF_XMMI64 tables say
@@ -2643,6 +2678,9 @@ jobs:
             MSG=$(grep -m3 -A3 "error:" "$f" | head -c 1200 | python3 -c "import sys; print('%0A'.join(sys.stdin.read().splitlines()))")
             echo "::error::base compile error in $f :: $MSG"
           done
+
+      - name: Patch Wine wineserver send-port cache
+        run: python3 tools/patch-wine-wineserver-sendport-cache.py wine
 
       - name: Build wineserver
         # Keep going so one run reports every broken stage (and caches FEX and
@@ -3430,6 +3468,20 @@ jobs:
       # wrapper write black data, or does the draw turn good data black?). Log only. The i386 d3d9-emulated.dll and d3d9-dxmt.dll.
       - name: Patch DXMT D3D9 lock statistics
         run: python3 tools/patch-dxmt-d9-lock-stats.py
+
+      # Grim Dawn (WBK361) & Witcher 2 (build 1006): keyless draw-batch bounds/null guards + opt-in MADEIRA_D3D9_FORCE_MT=1.
+      - name: Check DXMT D3D9 batch safety
+        run: python3 tests/host/check-dxmt-d9-batch-safety.py
+
+      - name: Patch DXMT D3D9 batch safety
+        run: python3 tools/patch-dxmt-d9-batch-safety.py
+
+      # Devil May Cry 5 (00T7G1, build 1006): return clean parse error on unhandled DXBC opcodes (e.g. 202 FTOD) instead of SIGABRT.
+      - name: Check DXMT airconv unhandled DXBC opcode guard
+        run: python3 tests/host/check-dxmt-airconv-unhandled-op.py
+
+      - name: Patch DXMT airconv unhandled DXBC opcode guard
+        run: python3 tools/patch-dxmt-airconv-unhandled-op.py
 
       # Batman: Arkham City (round 626, agent T S2, 9AGR39/AE9TXK): a tessellation mesh pipeline that did not compile ("Total mesh size
       # (33792) exceeds the maximum mesh size allowed (32768)") left no pipeline bound and its draws made the driver fault; they are now
@@ -5899,6 +5951,14 @@ jobs:
       # lines may not replace; off unless a host sets it; the matcher built on the host.
       - name: Check MADEIRA_ENV_LOCKED
         run: python3 tests/host/check-env-locked.py
+
+      # build 1006 (MGS4 N0AFBG/8C1C18 + MB689V): protect app-armed/non-absolute MADEIRA_SWAP_FILE.
+      - name: Check MADEIRA_SWAP_FILE overwrite guard
+        run: python3 tests/host/check-swap-file-guard.py
+
+      # build 1006 (Discord #ideas #3): opt-in movable Windows desktop icons (explorer-fresh.exe).
+      - name: Check movable desktop icons patch and opt-in wiring
+        run: python3 tests/host/check-desktop-movable-icons.py
 
       # madeira-bcd (upstream port 2026-10-25): the guest's stdin and stdout on pipes and a forced console, all opt-in
       # (env.MADEIRA_STDIN_PIPE, env.MADEIRA_STDOUT_PIPE, env.MADEIRA_FORCE_CONSOLE, or Documents/bcd-stdin.txt, bcd-stdout.txt, bcd-

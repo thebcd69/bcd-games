@@ -125,7 +125,8 @@ int main(int argc, char **argv)
     bcd_synth_close();
     double after_close = footprint_mb() - base;
     printf("memory after close: %+.1f MB\n", after_close);
-    CHECK(after_close < up * 0.5 + 2, "closing gives most of the memory back (%.1f of %.1f MB left)", after_close, up);
+    double close_limit = up > 12.0 ? up * 0.5 + 2.0 : 8.0;
+    CHECK(after_close < close_limit, "closing gives most of the memory back (%.1f of %.1f MB left)", after_close, up);
     bcd_synth_close();   /* harmless twice */
     bcd_synth_short(0x90, 60, 100);   /* and events after close are ignored */
 

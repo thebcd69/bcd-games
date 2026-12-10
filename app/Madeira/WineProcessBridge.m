@@ -2214,6 +2214,7 @@ static void *wine_process_thread(void *arg) {
             /* ml1077: file-backed guest data tier. bcd.cfg swap-mb = cap
              * in MB; the sparse backing file lives in tmp with NO file protection so
              * the mapping survives the screen locking. See virtual_ios.c ml1077. */
+            BOOL swapFileArmedByApp = NO;
             {
                 long capMB = (long)madeira_cfg_int("swap-mb", 0);   /* ml1095: bcd.cfg swap-mb = N */
                 long poolMB = (long)madeira_cfg_int("mempool-mb", 0);   /* bcd.cfg mempool-mb = N */
@@ -2240,6 +2241,7 @@ static void *wine_process_thread(void *arg) {
                     [[NSFileManager defaultManager] removeItemAtPath:swapPath error:nil];
                     if ([[NSFileManager defaultManager] createFileAtPath:swapPath contents:nil attributes:@{NSFileProtectionKey: NSFileProtectionNone}]) {
                         setenv("MADEIRA_SWAP_FILE", swapPath.UTF8String, 1);
+                        swapFileArmedByApp = YES;
                         setenv("MADEIRA_SWAP_MB", [NSString stringWithFormat:@"%ld", capMB].UTF8String, 1);
                         /* madeira-bcd: swap-min-kb (bcd.cfg or the game's config) lowers
                          * the tier's 8 MB eligibility floor. Upstream's virtual_ios.c reads
@@ -2364,6 +2366,13 @@ static void *wine_process_thread(void *arg) {
                                 k.UTF8String, getenv(k.UTF8String), v.UTF8String);
                         continue;
                     }
+                    /* madeira-bcd (build 1006, MGS4 N0AFBG/8C1C18 & feedback MB689V): MADEIRA_SWAP_FILE is a file path
+                     * armed by the app when swap-mb >= 64; config lines like "env.MADEIRA_SWAP_FILE = 1" clobbered it. */
+                    if (strcmp(k.UTF8String, "MADEIRA_SWAP_FILE") == 0 && (swapFileArmedByApp || ![v hasPrefix:@"/"])) {
+                        fprintf(stderr, "[madeira-env] MADEIRA_SWAP_FILE=%s ignored (%s; use swap-mb to enable swap)\n",
+                                v.UTF8String, swapFileArmedByApp ? "app already armed the backing file" : "not an absolute path");
+                        continue;
+                    }
                     if (madeira_env_is_locked(k.UTF8String)) {
                         fprintf(stderr, "[madeira-env] %s is set by the app; "
                                 "the config value is ignored\n", k.UTF8String);
@@ -2408,6 +2417,11 @@ static void *wine_process_thread(void *arg) {
                     NSString *k = [[line substringWithRange:NSMakeRange(4, eq.location - 4)] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
                     NSString *v = [[line substringFromIndex:eq.location + 1] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
                     if (!k.length) continue;
+                    if (strcmp(k.UTF8String, "MADEIRA_SWAP_FILE") == 0 && (swapFileArmedByApp || ![v hasPrefix:@"/"])) {
+                        fprintf(stderr, "[madeira-env] MADEIRA_SWAP_FILE=%s ignored (%s; use swap-mb to enable swap)\n",
+                                v.UTF8String, swapFileArmedByApp ? "app already armed the backing file" : "not an absolute path");
+                        continue;
+                    }
                     if (madeira_env_is_locked(k.UTF8String)) {
                         fprintf(stderr, "[madeira-env] %s is set by the app; "
                                 "the config value is ignored\n", k.UTF8String);
@@ -2834,7 +2848,7 @@ static void *wine_process_thread(void *arg) {
                 static const char *const x86Tools[] = {
                     "attrib.exe", "cacls.exe", "cscript.exe", "expand.exe", "fc.exe", "find.exe", "findstr.exe", "hostname.exe",
                     "icacls.exe", "ipconfig.exe", "ping.exe", "reg.exe", "robocopy.exe", "sdbinst.exe", "setx.exe", "sort.exe",
-                    "subst.exe", "systeminfo.exe", "taskkill.exe", "tasklist.exe", "timeout.exe", "where.exe", "whoami.exe",
+                    "subst.exe", "systeminfo.exe", "taskkill.exe", "tasklist.exe", "timeout.exe", "where.exe",
                     "wmic.exe", "wscript.exe", "xcopy.exe",
                 };
                 const char *toolsWant = getenv("MADEIRA_SYSTEM32_X86_TOOLS");
@@ -3333,6 +3347,35 @@ static void *wine_process_thread(void *arg) {
                             if (![fm createSymbolicLinkAtPath:tmp withDestinationPath:patched error:nil]) continue;
                             if (rename(tmp.fileSystemRepresentation, dst.fileSystemRepresentation) == 0)
                                 dprintf(STDERR_FILENO, "[shell32-navpane] linked native ARM64 guard in %s\n", dir.lastPathComponent.UTF8String);
+                            else [fm removeItemAtPath:tmp error:nil];
+                        }
+                    }
+                }
+            }
+
+            /* madeira-bcd (build 1006, Discord #ideas #3): opt-in movable Windows desktop icons.
+             * Strictly gated on MADEIRA_DESKTOP=1 and MADEIRA_DESKTOP_MOVABLE_ICONS=1 (default off);
+             * links the freshly built explorer-fresh.exe (tools/patch-wine-explorer-desktop-drag.py)
+             * into sysaa64 (+ system32 when no arm64ec explorer.exe exists). Per-session farm relink
+             * restores stock explorer.exe on the next launch when off. */
+            {
+                const char *desk = getenv("MADEIRA_DESKTOP");
+                const char *movable = getenv("MADEIRA_DESKTOP_MOVABLE_ICONS");
+                if (desk && !strcmp(desk, "1") && movable && !strcmp(movable, "1")) {
+                    NSString *aaDir = [bundlePath stringByAppendingPathComponent:@"aarch64-windows"];
+                    NSString *patched = [aaDir stringByAppendingPathComponent:@"explorer-fresh.exe"];
+                    if ([fm fileExistsAtPath:patched]) {
+                        NSString *sysAA64 = [prefix stringByAppendingPathComponent:@"drive_c/windows/sysaa64"];
+                        NSMutableArray<NSString *> *dirs = [NSMutableArray arrayWithObject:sysAA64];
+                        if (!use_arm64ec || ![fm fileExistsAtPath:[[bundlePath stringByAppendingPathComponent:@"arm64ec-windows"]
+                                                                  stringByAppendingPathComponent:@"explorer.exe"]])
+                            [dirs addObject:sys32Dir];
+                        for (NSString *dir in dirs) {
+                            NSString *dst = [dir stringByAppendingPathComponent:@"explorer.exe"];
+                            NSString *tmp = [dst stringByAppendingFormat:@".%@.tmp", NSUUID.UUID.UUIDString];
+                            if (![fm createSymbolicLinkAtPath:tmp withDestinationPath:patched error:nil]) continue;
+                            if (rename(tmp.fileSystemRepresentation, dst.fileSystemRepresentation) == 0)
+                                dprintf(STDERR_FILENO, "[desktop-movable-icons] linked explorer-fresh.exe in %s\n", dir.lastPathComponent.UTF8String);
                             else [fm removeItemAtPath:tmp error:nil];
                         }
                     }

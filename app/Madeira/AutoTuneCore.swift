@@ -54,6 +54,9 @@ struct AutoTuneRule: Codable {
     /// How far the session got (AutoTuneLogFacts.stage).
     var minStage: Int?
     var maxStage: Int?
+    /// Round 1006: the session's build ("build N") was at least this, and the log must carry one. Pairs with maxBuild when an older
+    /// fixedIn rule and a newer open/fixedIn rule share the same signal (e.g. SocialClubHelper.exe or BASS NtProtectVirtualMemory).
+    var minBuild: Int?
     /// Round 668 (merge N056): the session's build (the log's "build N") was at most this; a log without a build passes. For a rule whose
     /// signals mean something else once a later build changed a default (the Mono chunk rules: MADEIRA_MZ_VIEW_CHECK is on from build 652).
     var maxBuild: Int?
@@ -787,6 +790,9 @@ final class AutoTuneLogScanner {
     /// endEncoding" after BCD ended a faulted encode thread) and the abort trap the app took after it.
     private static let mMetalAssertion = Array("failed assertion `".utf8)
     private static let mTaskExcBreakpoint = Array("[task-exc] BREAKPOINT #".utf8)
+    /// madeira-bcd (build 1006, SILENT HILL f 1NGHAM/B5J5QK/WWZFFK, Witcher 2 57G029/JABVXB): a native host thread
+    /// (Metal completion queue or DXMT encode thread) faulted fatally and terminated Madeira before [session] printed.
+    private static let mNativeThreadDecline = Array("NATIVE-THREAD DECLINE".utf8)
     private static let mRuntimeError = Array("Runtime error!".utf8)
     /// madeira-bcd (round 624, Gal*Gun 2 B2B7BR): an Unreal Engine 4 program's own crash window ("The UE4-<project> Game has crashed and
     /// will close"), shown when the program crashed; the session had no exit status and was scored "ran".
@@ -1005,6 +1011,7 @@ final class AutoTuneLogScanner {
         }
         if !facts.metalAssertion, S.find(l, S.mMetalAssertion) != nil { facts.metalAssertion = true }
         else if facts.metalAssertion, facts.unhandled == 0, S.find(l, S.mTaskExcBreakpoint) != nil { facts.unhandled = 1 }
+        if !facts.cleanMainExit, S.find(l, S.mNativeThreadDecline) != nil { facts.unhandled += 1 }
         if S.find(l, S.mRuntimeError) != nil || S.find(l, S.mUE4Crash) != nil { facts.runtimeErrorDialog = true }
         if S.find(l, S.mSteamNotFound) != nil { facts.steamNotFound = true }
         if S.find(l, S.mLauncherError) != nil { facts.launcherErrors += 1 }
@@ -1477,6 +1484,7 @@ enum AutoTuneEngine {
         if let hi = rule.ramMaxMB, (report.ramMB ?? Int.max) > hi { return false }
         if let lo = rule.minStage, report.stage < lo { return false }
         if let hi = rule.maxStage, report.stage > hi { return false }
+        if let lo = rule.minBuild, (report.build ?? 0) < lo { return false }
         if let hi = rule.maxBuild, let built = report.build, built > hi { return false }
         if let hi = rule.imageMaxMB, let image = report.jitImageFailMB, image > hi { return false }
         if let hi = rule.exeMaxMB, let exe = report.fixedExeMB, exe > hi { return false }
@@ -1724,6 +1732,9 @@ extension AutoTuneEngine {
             // The user changed the game's settings: what follows is compared with a new baseline.
             s.fingerprint = fingerprint
             s.best = nil
+            // build 1006 (Beholder DEFSXY/J9GAXZ): a candidate queued before the settings changed never ran
+            // against this baseline, so remove it from s.tried instead of skipping it permanently.
+            if let unrun = s.candidateRule { s.tried.removeAll { $0 == unrun } }
             s.candidate = nil
             s.candidateRule = nil
             s.candidatePlayed = nil
@@ -1800,18 +1811,30 @@ extension AutoTuneEngine {
         }
         // The best match is a crash only a change in Madeira fixes: no line can help, so no
         // attempt (not even the unchanged retry) is spent on it.
-        if let rule = report.matched.lazy.compactMap({ id in rules.first { $0.id == id } }).first,
+        // build 1006 (Stellar Blade Demo PBQPQ6): a stale fixedIn rule (report.build >= fixedIn)
+        // that is not itself a memory-kill rule must not short-circuit a memory kill ("killed")
+        // to "known" when an actionable memory-kill recovery rule (e.g. swap-8gb-memory-kill-sure)
+        // also matched for the actual Jetsam kill.
+        let matchedRules = report.matched.compactMap { id in rules.first { $0.id == id } }
+        if let rule = matchedRules.first,
            rule.fixedIn != nil || rule.noFix == true {
-            s.status = "known"
-            s.known = rule.id
-            s.knownReason = rule.reason
-            s.knownLeadText = rule.lead
-            s.knownFixedIn = rule.fixedIn
-            s.knownNoFix = rule.noFix == true ? true : nil
-            s.knownBuild = report.build
-            s.candidate = nil
-            s.candidateRule = nil
-            return s
+            let staleKillWithRecovery = report.outcome == "killed"
+                && rule.noFix != true
+                && !(rule.outcomes?.contains("killed") ?? false)
+                && rule.fixedIn.flatMap { fixed in report.build.map { $0 >= fixed } } == true
+                && matchedRules.contains { $0.fixedIn == nil && $0.noFix != true && !$0.lines.isEmpty && ($0.outcomes?.contains("killed") ?? false) }
+            if !staleKillWithRecovery {
+                s.status = "known"
+                s.known = rule.id
+                s.knownReason = rule.reason
+                s.knownLeadText = rule.lead
+                s.knownFixedIn = rule.fixedIn
+                s.knownNoFix = rule.noFix == true ? true : nil
+                s.knownBuild = report.build
+                s.candidate = nil
+                s.candidateRule = nil
+                return s
+            }
         }
         if s.decided >= maxAttempts {
             s.status = "gave-up"

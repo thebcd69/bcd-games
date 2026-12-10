@@ -1446,36 +1446,52 @@ enum AutoTuneBuiltInRules {
   "all": [
    {
     "has": [
-     "Load module bass.dll (bass.dll-7370eade09a6ce58)"
-    ],
-    "sinceLaunch": true
-   },
-   {
-    "has": [
      "[mach_exc] sym",
-     "NtProtectVirtualMemory+0x78c"
+     "NtProtectVirtualMemory+"
     ],
     "sinceLaunch": true
    },
    {
     "has": [
      "[store-noalias]",
-     "insn=0xb90002e8",
      "prot=1 max=3"
     ],
     "sinceLaunch": true
    }
   ],
-  "evidence": [
-   "ntprotect-bass-armed-page-host-store-2026-11-29 (Send Log 8QVEA9, build 721; also 7M0G5Q)"
+  "any": [
+   {
+    "has": [
+     "Load module bass.dll ("
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "Load module BASS.dll ("
+    ],
+    "sinceLaunch": true
+   }
   ],
+  "evidence": [
+   "ntprotect-bass-armed-page-host-store-2026-11-29 (Send Log 8QVEA9, build 721; also 7M0G5Q)",
+   "pvz-ntprotect-armed-bass-2026-12-10 (Send Logs FZ475S, HA5NDR, HD3A9Q, builds 1000-1005)",
+   "tests/host/check-ntprotect-early-store.py"
+  ],
+  "fixedIn": 1006,
   "id": "ntprotect-bass-armed-page-host-store",
   "lines": [],
-  "noFix": true,
+  "minBuild": 668,
   "none": [
    {
     "has": [
      "[ntprotect-early] ml668"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[ntprotect-armed] b1006"
     ],
     "sinceLaunch": true
    }
@@ -1485,7 +1501,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 4,
-  "reason": "A later BCD protection call tried to write its result to an already read-only BASS library page. BCD still needs to handle this output write while keeping the library's memory protection."
+  "reason": "A later BCD protection call tried to write its result to an already read-only BASS library page. Fixed from build 1006: update BCD."
  },
  {
   "all": [
@@ -1512,18 +1528,12 @@ enum AutoTuneBuiltInRules {
   "fixedIn": 668,
   "id": "wow-rwx-plain-host-store",
   "lines": [],
+  "maxBuild": 667,
   "none": [
    {
     "has": [
      "[ntprotect-early] ml668"
     ]
-   },
-   {
-    "has": [
-     "[mach_exc] sym",
-     "NtProtectVirtualMemory+0x78c"
-    ],
-    "sinceLaunch": true
    }
   ],
   "outcomes": [
@@ -4596,6 +4606,11 @@ enum AutoTuneBuiltInRules {
      "[gdi-shared] session table",
      "section-backed"
     ]
+   },
+   {
+    "has": [
+     "[Wine child] BOOT FAILED at stage 'guest-window-reserve'"
+    ]
    }
   ],
   "priority": 10,
@@ -5342,6 +5357,11 @@ enum AutoTuneBuiltInRules {
    },
    {
     "has": [
+     "[bcd] library launch PlayGTAV.exe"
+    ]
+   },
+   {
+    "has": [
      "[phase] spawn:",
      "RockstarService.exe"
     ]
@@ -5356,6 +5376,27 @@ enum AutoTuneBuiltInRules {
     "has": [
      "[phase] spawn:",
      "Rockstar Games\\\\Launcher\\\\Launcher.exe"
+    ]
+   },
+   {
+    "has": [
+     "[mach_exc] pc PE: ntdll.dll+"
+    ]
+   },
+   {
+    "has": [
+     "[mach_exc] pc PE: d3d11.dll+"
+    ]
+   },
+   {
+    "has": [
+     "[mach_exc] pc PE: dxgi.dll+"
+    ]
+   },
+   {
+    "has": [
+     "[mach_exc] insn_stream PC-12..PC+8:",
+     "[00785a4d]"
     ]
    },
    {
@@ -9261,6 +9302,26 @@ enum AutoTuneBuiltInRules {
     "has": [
      "[nls-extra]"
     ]
+   },
+   {
+    "has": [
+     "Invalid instruction in entry block:"
+    ]
+   },
+   {
+    "has": [
+     "Unhandled illegal instruction"
+    ]
+   },
+   {
+    "has": [
+     "exit_code=0xc000001d"
+    ]
+   },
+   {
+    "has": [
+     "UnleashedHUD.dll"
+    ]
    }
   ],
   "outcomes": [
@@ -9752,6 +9813,34 @@ enum AutoTuneBuiltInRules {
   "all": [
    {
     "has": [
+     "RpcServerAssoc_FindContextHandle no context handle found"
+    ]
+   },
+   {
+    "has": [
+     "I_RpcReceive we got fault packet with status 0x1c00001a"
+    ]
+   },
+   {
+    "has": [
+     "[dock-report] ceg-job-result=55"
+    ]
+   }
+  ],
+  "evidence": [
+   "mafia2-ceg-context-handle-55-2026-12-08 (Send Log FSGK4J, build 1000)"
+  ],
+  "id": "dock-ceg-service-context-handle-55",
+  "lines": [],
+  "noFix": true,
+  "priority": 4,
+  "reason": "Steam's CEG helper service started, then lost its RPC context handle to Windows' service manager (fault 0x1c00001a) and Steam answered 55. Quit BCD completely and start the game again.",
+  "session": "dock"
+ },
+ {
+  "all": [
+   {
+    "has": [
      "[dock-report] ceg-service-start=0"
     ]
    },
@@ -9764,21 +9853,29 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "evidence": [
-   "ceg-service-pool-overrun-2026-11-23 (Send Log JAWSRV, build 686)"
+   "ceg-service-pool-overrun-2026-11-23 (Send Log JAWSRV, build 686)",
+   "Hitman: Absolution 94D9EF, Q6A84F (build 1000)"
   ],
   "id": "dock-ceg-service-pool-overrun",
-  "lines": [],
-  "noFix": true,
+  "lines": [
+   "env.MADEIRA_POOL_CLAMP_SECTIONS = 1"
+  ],
+  "noRetry": true,
   "none": [
    {
     "has": [
      "[pool-section-reach]",
      "clamped to the copy"
     ]
+   },
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_POOL_CLAMP_SECTIONS="
+    ]
    }
   ],
   "priority": 3,
-  "reason": "Valve's helper service started, but while it built this game's executable BCD's code memory lost its execute permission (a 32-bit part of the copy protection has a section table that reaches 256 MB). Steam then answered 55 after about 100 seconds. Not solved yet.",
+  "reason": "Valve's helper service mapped a 32-bit copy-protected image whose section table reached past its pool copy and cleared execute permissions. The line clamps section protection changes to the module's own copy.",
   "session": "dock"
  },
  {
@@ -11315,6 +11412,55 @@ enum AutoTuneBuiltInRules {
      "NATIVE-THREAD DECLINE",
      "objc_release"
     ]
+   },
+   {
+    "has": [
+     "was FREED by our NSObject_release: class AGX",
+     "Buffer"
+    ]
+   },
+   {
+    "has": [
+     "[madeira-d3d12]"
+    ]
+   }
+  ],
+  "any": [
+   {
+    "has": [
+     "IOGPUMetalCommandBufferStorageReset"
+    ]
+   },
+   {
+    "has": [
+     "IOGPUMetalCommandBufferStorageDealloc"
+    ]
+   }
+  ],
+  "evidence": [
+   "silent-hill-f-d3d12-buffer-early-release-2026-12-09 (Send Logs WWZFFK, 1NGHAM, B5J5QK, build 1005)",
+   "tests/host/check-d3d12-tex-defer.py"
+  ],
+  "fixedIn": 1006,
+  "id": "d3d12-buffer-released-before-gpu",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[madeira-d3d12] tex-defer = 0"
+    ]
+   }
+  ],
+  "priority": 1,
+  "reason": "The game's Direct3D 12 renderer released a Metal buffer while the GPU was still finishing work that used it, and the app ended. From build 1006 BCD defers buffer release until the GPU finishes with it. Update BCD."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "NATIVE-THREAD DECLINE",
+     "objc_release"
+    ]
    }
   ],
   "evidence": [
@@ -12665,6 +12811,68 @@ enum AutoTuneBuiltInRules {
   "all": [
    {
     "has": [
+     "[d3d9-x64] default unchanged"
+    ]
+   },
+   {
+    "has": [
+     "wined3d_adapter_gl_init Failed to get a GL context"
+    ]
+   },
+   {
+    "has": [
+     "[d3d9-probe] rev=ml700 Direct3DCreate9Ex called -> d3d9_init FAILED"
+    ]
+   },
+   {
+    "has": [
+     "NtTerminateProcess",
+     "exit_code=0xc0000005"
+    ]
+   }
+  ],
+  "evidence": [
+   "warriors-abyss-d3d9ex-64bit-2026-12-09 (Send Log TTAER1, build 1005)",
+   "Persona 5 Strikers NTNVJA (build 1005)"
+  ],
+  "id": "d3d9-64bit-dxmt-ex-crash",
+  "lines": [
+   "env.MADEIRA_D3D9_X64 = dxmt"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll"
+    ]
+   },
+   {
+    "has": [
+     "[wow-window]"
+    ]
+   },
+   {
+    "has": [
+     "wow64cpu"
+    ]
+   },
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_D3D9_X64="
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 18,
+  "reason": "This 64-bit game tried Direct3D 9 on Wine's OpenGL backend, which failed without OpenGL, and then crashed. The line gives it BCD's DXMT Direct3D 9 backend through Metal."
+ },
+ {
+  "all": [
+   {
+    "has": [
      "[nls-getptr] type=11 id=932"
     ]
    },
@@ -13445,6 +13653,23 @@ enum AutoTuneBuiltInRules {
    {
     "has": [
      "Unhandled exception 0x40000015"
+    ]
+   },
+   {
+    "has": [
+     "[d3d9-native] arena: exhausted"
+    ]
+   },
+   {
+    "has": [
+     "NATIVE-THREAD DECLINE",
+     "FlushDrawBatch"
+    ]
+   },
+   {
+    "has": [
+     "NtTerminateProcess",
+     "exit_code=0xa0147c0c"
     ]
    }
   ],
@@ -15538,18 +15763,20 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "evidence": [
-   "clear-sky-ps11-texture-instruction-2026-11-29 (Send Log V6914V, build 721)"
+   "clear-sky-ps11-texture-instruction-2026-11-29 (Send Log V6914V, build 721)",
+   "11PC6B, S314FX (build 1005)",
+   "tests/host/check-vkd3d-sm1-texld.py"
   ],
+  "fixedIn": 1006,
   "id": "clear-sky-ps11-texture-instruction",
   "lines": [],
-  "noFix": true,
   "outcomes": [
    "crashed",
    "exited-early",
    "hung"
   ],
   "priority": 5,
-  "reason": "Clear Sky's post-processing shader could not compile for Shader Model 1.1. BCD needs a compatible implementation of its texture instruction for this shader target."
+  "reason": "Clear Sky's Shader Model 1.1 pixel shader failed to compile its texture instruction. Fixed from build 1006: update BCD."
  },
  {
   "all": [
@@ -16988,6 +17215,45 @@ enum AutoTuneBuiltInRules {
   ],
   "priority": 46,
   "reason": "The game plays its videos through Windows' Media Foundation, and the 64-bit video decoders were not there. These lines give the game BCD's decoders."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "err:module:load_dll [dll-missing]",
+     "mfmp4srcsnk.dll",
+     "status=c0000135"
+    ]
+   },
+   {
+    "has": [
+     "stream_handler_BeginCreateObject Unimplemented flags"
+    ]
+   }
+  ],
+  "evidence": [
+   "danganronpa-v3-mp4-source-null-2026-12-09 (Send Log 8K26DF, build 1005)"
+  ],
+  "id": "mf-mp4-source-null-deref-64bit",
+  "lines": [
+   "env.MADEIRA_WG_64BIT = 1",
+   "env.MADEIRA_OPTIN_DLLS = msvproc",
+   "env.MADEIRA_WG_VPROC = 1"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "winegstreamer (wma + wg_parser, libav*; 64-bit opted in)"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 46,
+  "reason": "The game opened a video through Windows' Media Foundation without BCD's 64-bit video decoders enabled and then crashed. These lines enable BCD's 64-bit decoders."
  },
  {
   "all": [
@@ -19479,6 +19745,13 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "maxStage": 3,
   "noFix": true,
+  "none": [
+   {
+    "has": [
+     "[d3d9-census] ---- summary 1:"
+    ]
+   }
+  ],
   "priority": 3,
   "reason": "The game asks whether to start in safe mode. Touch one of its buttons (No starts it normally); closing the box with its X ends the game. If it froze on the loading screen before, send that log."
  },
@@ -19873,11 +20146,20 @@ enum AutoTuneBuiltInRules {
     "has": [
      "[vcrt-arm64] madeira-bcd:"
     ]
-   },
+   }
+  ],
+  "any": [
    {
     "has": [
      "NtTerminateProcess",
      "exit_code=0x2329"
+    ]
+   },
+   {
+    "has": [
+     "[session] length=",
+     "partial=1",
+     "play=0s frames=0"
     ]
    }
   ],
@@ -21932,6 +22214,7 @@ enum AutoTuneBuiltInRules {
   "fixedIn": 633,
   "id": "socialclub-helper-unknown-build",
   "lines": [],
+  "maxBuild": 632,
   "outcomes": [
    "crashed",
    "hung",
@@ -21939,6 +22222,28 @@ enum AutoTuneBuiltInRules {
   ],
   "priority": 1,
   "reason": "Rockstar updated its Social Club (on 2026-11-03 and again on 2026-11-04), and this build of BCD does not know the new SocialClubHelper.exe, so the Rockstar launcher's pages cannot load and the game does not start. Update BCD: from build 633 it knows the 2026-11-04 helper (Social Club 2.4.0.302)."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[sc-rph] madeira-bcd: SocialClubHelper.exe at",
+     "not patched: another build"
+    ]
+   }
+  ],
+  "evaluateWhenRan": true,
+  "evidence": [
+   "socialclub-helper-new-build-0x6b10ce06-2026-12-09 (Send Logs 8GWNF7, EJDQFY, NZ7D33, B6GDC3, KVN2V3, 51KQAR, C0GBPP, KHE102, 5WHX1Q, B55G33, build 1005)",
+   "tests/host/check-sc-helper-binary.py (the real 2.4.0.319 helper)"
+  ],
+  "fixedIn": 1007,
+  "id": "socialclub-helper-unknown-build-319",
+  "lines": [],
+  "maxBuild": 1006,
+  "minBuild": 633,
+  "priority": 1,
+  "reason": "Rockstar updated its Social Club (on 2026-12-03), and this build of BCD does not know the new SocialClubHelper.exe (2.4.0.319), so the Rockstar launcher's pages cannot load and the game does not start. Update BCD: from build 1007 it knows Social Club 2.4.0.319."
  },
  {
   "all": [
@@ -29094,6 +29399,11 @@ enum AutoTuneBuiltInRules {
      "FEX: TSO config",
      "vector=true"
     ]
+   },
+   {
+    "has": [
+     "[jit-pool] EXHAUSTED"
+    ]
    }
   ],
   "outcomes": [
@@ -29201,7 +29511,7 @@ enum AutoTuneBuiltInRules {
   "none": [
    {
     "has": [
-     "MonoHacks=1"
+     "[madeira-env] game MADEIRA_X64_RWX_PLAIN="
     ]
    }
   ],
@@ -30437,8 +30747,23 @@ enum AutoTuneBuiltInRules {
    {
     "has": [
      "[x86-fault] #1 a 32-bit guest faulted",
+     "0x7c2e6df0"
+    ]
+   }
+  ],
+  "any": [
+   {
+    "has": [
+     "[x86-fault] #1 a 32-bit guest faulted",
      "0x7c2e6df0",
      "HitmanBloodMoney.exe+0x5c7770"
+    ]
+   },
+   {
+    "has": [
+     "[x86-fault] #1 a 32-bit guest faulted",
+     "0x7c2e6df0",
+     "OR2006C2C.EXE+0x58f8f4"
     ]
    }
   ],
@@ -30450,7 +30775,6 @@ enum AutoTuneBuiltInRules {
   "lines": [
    "env.FEX_MULTIBLOCK = 0"
   ],
-  "maxStage": 3,
   "noRetry": true,
   "none": [
    {
@@ -30817,6 +31141,13 @@ enum AutoTuneBuiltInRules {
   "all": [
    {
     "has": [
+     "[madeira-env] game FEX_MULTIBLOCK=0"
+    ]
+   }
+  ],
+  "any": [
+   {
+    "has": [
      "[x86-fault] #1 a 32-bit guest faulted",
      "0x7c2e6df0",
      "HitmanBloodMoney.exe+0x5c7770"
@@ -30824,7 +31155,9 @@ enum AutoTuneBuiltInRules {
    },
    {
     "has": [
-     "[madeira-env] game FEX_MULTIBLOCK=0"
+     "[x86-fault] #1 a 32-bit guest faulted",
+     "0x7c2e6df0",
+     "OR2006C2C.EXE+0x58f8f4"
     ]
    }
   ],
@@ -30836,7 +31169,6 @@ enum AutoTuneBuiltInRules {
   "lines": [
    "env.FEX_SMCCHECKS = full"
   ],
-  "maxStage": 3,
   "noRetry": true,
   "none": [
    {
@@ -31283,6 +31615,14 @@ enum AutoTuneBuiltInRules {
   "all": [
    {
     "has": [
+     "[mach_exc] pc PE: sechost.dll+0x18098"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "any": [
+   {
+    "has": [
      "[phase] spawn:",
      "re9.exe"
     ],
@@ -31290,24 +31630,20 @@ enum AutoTuneBuiltInRules {
    },
    {
     "has": [
-     "[dock-report] launch-game-ended=1"
-    ],
-    "sinceLaunch": true
-   },
-   {
-    "has": [
-     "[mach_exc] pc PE: sechost.dll+0x18098"
+     "[dock-report] ceg-result=-4"
     ],
     "sinceLaunch": true
    }
   ],
   "evidence": [
-   "re9-dock-device-notification-unregister-2026-11-30 (Send Logs 1TEH2E, MRC6VV and SJKFH7, build 721)"
+   "re9-dock-device-notification-unregister-2026-11-30 (Send Logs 1TEH2E, MRC6VV and SJKFH7, build 721)",
+   "Mafia II BQZ7HY, CMAKBY (builds 1000-1005)"
   ],
   "id": "dock-device-notification-unregister",
   "lines": [
    "env.MADEIRA_OPTIN_DLLS = sechost"
   ],
+  "minBuild": 668,
   "noRetry": true,
   "none": [
    {
@@ -31318,7 +31654,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 35,
-  "reason": "BCD Dock hit a device-notification cleanup failure after the game ended. The optional Wine library checks that a handle is still registered before removing it.",
+  "reason": "BCD Dock hit a device-notification cleanup failure during shutdown. The optional Wine library checks that a handle is still registered before removing it.",
   "session": "dock"
  },
  {
@@ -32545,10 +32881,9 @@ enum AutoTuneBuiltInRules {
     "sinceLaunch": true
    },
    {
-    "count": 2,
     "has": [
-     "E A8 [fexlock] STUCK write-wait",
-     "tid=00a8 depth=1461"
+     "[fexlock] STUCK write-wait",
+     "write-owned=true"
     ],
     "sinceLaunch": true
    },
@@ -32560,7 +32895,8 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "evidence": [
-   "persona-3-reload-fex-self-wait-2026-12-02 (Send Logs GXE8CJ and Z9GZW9, build 724)"
+   "persona-3-reload-fex-self-wait-2026-12-02 (Send Logs GXE8CJ and Z9GZW9, build 724)",
+   "6NQ0W5, 0KF2P9, 9RQYZ7, HM19QA, WZC3EW, HXKPTQ (builds 1000-1005)"
   ],
   "id": "persona-3-reload-fex-self-wait",
   "lines": [],
@@ -33520,6 +33856,63 @@ enum AutoTuneBuiltInRules {
   "all": [
    {
     "has": [
+     "[smc-gen] ml636",
+     "**TAIL NEVER WRITTEN**"
+    ]
+   },
+   {
+    "has": [
+     "[guest-bytes] ml631",
+     "RX and RW **DIFFER**"
+    ]
+   },
+   {
+    "has": [
+     "NtRaiseException Unhandled exception code c0000005"
+    ]
+   }
+  ],
+  "evidence": [
+   "fm27-anon-smc-optin-2026-12-09 (Send Logs 5PVG00, 43Z3N6, BJV6FT, build 1005)"
+  ],
+  "id": "anon-store-self-modifying-stub-optin",
+  "lines": [
+   "env.MADEIRA_ANON_STORE_FLUSH = 1"
+  ],
+  "minBuild": 1002,
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "Atomfall_dx12.exe"
+    ]
+   },
+   {
+    "has": [
+     "[anon-store]"
+    ]
+   },
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_ANON_STORE_FLUSH=1"
+    ]
+   },
+   {
+    "has": [
+     "[madeira-env] ml1062 MADEIRA_ANON_STORE_FLUSH=1"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed"
+  ],
+  "priority": 31,
+  "reason": "The game rewrote code inside an anonymous executable region and its read/execute views diverged. The line flushes translated blocks after anonymous code writes."
+ },
+ {
+  "all": [
+   {
+    "has": [
      "[madeira-d3d12] UAV reinterprets"
     ]
    },
@@ -33588,8 +33981,31 @@ enum AutoTuneBuiltInRules {
     ]
    }
   ],
+  "any": [
+   {
+    "has": [
+     "[session-log] Steam game re4.exe:"
+    ]
+   },
+   {
+    "has": [
+     "Load module re4.exe"
+    ]
+   },
+   {
+    "has": [
+     "library launch Resident Evil 4:"
+    ]
+   },
+   {
+    "has": [
+     "game=Resident Evil 4"
+    ]
+   }
+  ],
   "evidence": [
-   "re4-gamebar-optin-2026-12-05 (Send Logs CDFP3H, GEK9FY, 317YBV, build 1000)"
+   "re4-gamebar-optin-2026-12-05 (Send Logs CDFP3H, GEK9FY, 317YBV, build 1000)",
+   "Race Max Pro 62TBBZ/9JN17D & RustClient B30FCX (round 1006 false-positive guard)"
   ],
   "id": "re4-gamebar-optin",
   "lines": [
@@ -33600,6 +34016,11 @@ enum AutoTuneBuiltInRules {
    {
     "has": [
      "MADEIRA_OPTIN_DLLS: windows.gaming.ui.gamebar.dll"
+    ]
+   },
+   {
+    "has": [
+     "[gpu-perf]"
     ]
    }
   ],
@@ -33664,16 +34085,26 @@ enum AutoTuneBuiltInRules {
      "You must install .NET Desktop Runtime to run this application.",
      "Architecture: x64"
     ]
-   },
+   }
+  ],
+  "any": [
    {
     "has": [
      "NtTerminateProcess",
      "exit_code=0x80008083"
     ]
+   },
+   {
+    "has": [
+     "[session] length=",
+     "partial=1",
+     "play=0s frames=0"
+    ]
    }
   ],
   "evidence": [
-   "dotnet-desktop-runtime-missing-2026-12-07 (based on 7QAAM4, build 721)"
+   "dotnet-desktop-runtime-missing-2026-12-07 (based on 7QAAM4, build 721)",
+   "Vintage Story YMK67M (build 1005 modal close)"
   ],
   "id": "dotnet-desktop-runtime-missing",
   "lines": [],
@@ -33687,7 +34118,8 @@ enum AutoTuneBuiltInRules {
   ],
   "outcomes": [
    "crashed",
-   "exited-early"
+   "exited-early",
+   "hung"
   ],
   "priority": 6,
   "reason": "This application needs Microsoft's x64 .NET Desktop Runtime (.NET 6/8/10), not Wine Mono (which only runs .NET Framework). Install the matching x64 Windows Desktop Runtime into the Wine prefix."
@@ -33717,6 +34149,789 @@ enum AutoTuneBuiltInRules {
   ],
   "priority": 5,
   "reason": "OpenSmash requested a fixed 64 GB memory alias at 0x6000000000, which iOS virtual memory mappings cannot satisfy (stale LastError 126 came from an earlier optional DLL check). No setting can grant that fixed 64 GB range on iOS."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[guest-log]",
+     "recomp host: event=host-crash"
+    ]
+   },
+   {
+    "has": [
+     "[bus-data-av] ml1048 NON-IMAGE target addr="
+    ]
+   },
+   {
+    "has": [
+     "NO Wine view covers"
+    ]
+   }
+  ],
+  "evidence": [
+   "recomp-runner-d3d12-bad-descriptor-2026-12-10 (Send Log ZRNVX3, build 1005)"
+  ],
+  "id": "recomp-runner-d3d12-bad-descriptor-write",
+  "lines": [],
+  "noFix": true,
+  "outcomes": [
+   "crashed"
+  ],
+  "priority": 5,
+  "reason": "The recompilation runner passed an invalid Direct3D 12 CPU descriptor handle to CopyDescriptorsSimple and faulted writing outside Wine-managed memory. No BCD setting fixes a runner bug."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[dock-report] session-requested-app-entitled=0"
+    ]
+   },
+   {
+    "has": [
+     "[dock-report] probe-result=45"
+    ]
+   }
+  ],
+  "evidence": [
+   "dock-steam-not-entitled-45-2026-12-09 (Send Logs ES2R1V, YYVJC2, build 1005)"
+  ],
+  "id": "dock-steam-not-entitled-45",
+  "lines": [],
+  "noFix": true,
+  "priority": 3,
+  "reason": "Steam could not confirm that the signed-in account owns a license for this game (result 45). Check that you are signed into the Steam account that owns it.",
+  "session": "dock"
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "'EACLauncherWnd'"
+    ]
+   },
+   {
+    "has": [
+     "'EACLauncherChildWnd'",
+     "\"EAC Launcher Error Background Window\""
+    ]
+   },
+   {
+    "has": [
+     "[session] length=",
+     "play=0s frames=0"
+    ]
+   }
+  ],
+  "evidence": [
+   "eac-launcher-error-window-2026-12-07 (Send Log DCDRB6, build 1000)"
+  ],
+  "id": "easy-anti-cheat-launcher-error-window",
+  "lines": [],
+  "noFix": true,
+  "outcomes": [
+   "crashed",
+   "exited-early",
+   "hung"
+  ],
+  "priority": 3,
+  "reason": "The game's Easy Anti-Cheat launcher stopped with an error window before starting the game. BCD cannot bypass anti-cheat components."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "Unhandled exception code c0000096"
+    ]
+   },
+   {
+    "has": [
+     "[rwx-fault]"
+    ]
+   },
+   {
+    "has": [
+     "[noexec-who] alias: the RIP's 16 KB page is in a live anonymous JIT alias"
+    ]
+   }
+  ],
+  "evidence": [
+   "rwx-protector-c0000096-multiblock0-2026-12-09 (Send Log 7GHZ0K, build 1005)"
+  ],
+  "id": "rwx-protector-c0000096-multiblock0",
+  "lines": [
+   "env.FEX_MULTIBLOCK = 0"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game FEX_MULTIBLOCK="
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed"
+  ],
+  "priority": 14,
+  "reason": "The game's self-modifying protection stub raised a privileged-instruction fault inside an anonymous RWX block. The line translates one block at a time to avoid stale multi-block translations."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "exit_code=0xc0000135"
+    ]
+   }
+  ],
+  "any": [
+   {
+    "has": [
+     "err:module:import_dll Library MSVCP140_APP.dll"
+    ]
+   },
+   {
+    "has": [
+     "err:module:import_dll Library VCRUNTIME140_APP.dll"
+    ]
+   },
+   {
+    "has": [
+     "err:module:import_dll Library vccorlib140_app.DLL"
+    ]
+   }
+  ],
+  "evidence": [
+   "uwp-app-runtime-missing-2026-12-08 (Send Logs P44NJ5, 1A4QW5, build 1005)"
+  ],
+  "id": "uwp-app-runtime-missing",
+  "lines": [],
+  "maxStage": 2,
+  "noFix": true,
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 4,
+  "reason": "This program is a Microsoft Store / UWP package that requires Windows AppLocal runtime DLLs (*_APP.dll), which Wine does not support. Use a standard Win32/Steam/GOG build instead."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[nt-fail]",
+     "NtAllocateVirtualMemoryEx",
+     "status=c0000018",
+     "size=0x1000000000",
+     "hint=0x1000000000"
+    ]
+   },
+   {
+    "has": [
+     "STOP: reserving the PS4 address range 0000001000000000-"
+    ]
+   }
+  ],
+  "evidence": [
+   "ps4-fixed-va-range-conflict-2026-12-10 (Send Log 39FZQG, build 1005)"
+  ],
+  "id": "ps4-fixed-va-range-conflict",
+  "lines": [],
+  "noFix": true,
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 5,
+  "reason": "This program requested a fixed 64 GB reservation at 0x1000000000 that iOS virtual address space cannot grant. No setting can satisfy that fixed address range on iOS."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[dxmt-tex-limit] CreateTexture2D refused",
+     "2147484416"
+    ]
+   },
+   {
+    "has": [
+     "[SwapChain] Error occurred during creation."
+    ]
+   }
+  ],
+  "evidence": [
+   "rottr-swapchain-height-overflow-2026-12-09 (Send Logs 1WJMWX, CSHHY7, builds 721-1005)"
+  ],
+  "id": "rottr-swapchain-height-overflow",
+  "lines": [],
+  "noFix": true,
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 6,
+  "reason": "Rise of the Tomb Raider requested a backbuffer height with its high bit set (0x80000300 = 2147484416), which Direct3D 11 rightly refused. Reset to Recommended if customized; the underlying height issue remains open."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "Machine=0x14c"
+    ]
+   },
+   {
+    "has": [
+     "[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset)"
+    ]
+   },
+   {
+    "count": 8,
+    "has": [
+     "[fault-cost] ml685 emulated-store faults="
+    ]
+   }
+  ],
+  "evidence": [
+   "wow32-anon-rwx-store-storm-2026-12-08 (Send Logs XGEYZM, HD390G, builds 724-1000)"
+  ],
+  "id": "wow32-anon-rwx-store-storm",
+  "lines": [
+   "env.MADEIRA_WOW_RWX_PLAIN = 1"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_WOW_RWX_PLAIN="
+    ]
+   },
+   {
+    "has": [
+     "[x86-fault] #1 a 32-bit guest faulted",
+     "0x7c2e6df0"
+    ]
+   },
+   {
+    "has": [
+     "Unhandled exception code"
+    ]
+   },
+   {
+    "has": [
+     "FNA3D"
+    ]
+   },
+   {
+    "has": [
+     "UnityCrashHandler32"
+    ]
+   }
+  ],
+  "outcomes": [
+   "hung",
+   "exited-early"
+  ],
+  "priority": 16,
+  "reason": "This 32-bit game triggered millions of emulated-store faults into RWX memory before drawing. The line makes 32-bit RWX code memory plain read/write for this game."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "err:module:import_dll Library qwave.dll",
+     "not found"
+    ]
+   },
+   {
+    "has": [
+     "discord_partner_sdk"
+    ]
+   },
+   {
+    "has": [
+     "[win-name]",
+     "The UE-",
+     "has crashed and will close"
+    ]
+   }
+  ],
+  "evidence": [
+   "qwave-discord-sdk-ue-2026-12-09 (Send Log 102B0D, build 1005)"
+  ],
+  "id": "qwave-discord-sdk-ue",
+  "lines": [
+   "env.MADEIRA_OPTIN_DLLS = qwave"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "MADEIRA_OPTIN_DLLS: qwave.dll -> qwave-optin.dll"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 10,
+  "reason": "The game's Discord Partner SDK failed to load because qwave.dll was missing. The line links BCD's optional qwave library for this game."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "Load module KunitsuGami.exe"
+    ]
+   },
+   {
+    "has": [
+     "[rwx-fault]"
+    ]
+   },
+   {
+    "has": [
+     "Exception: Code: C0000005",
+     "AV READ of E8E8E8D461630161"
+    ]
+   }
+  ],
+  "evidence": [
+   "kunitsugami-packer-multiblock0-2026-12-09 (Send Log 0JM8E7, build 1005)"
+  ],
+  "id": "kunitsugami-packer-multiblock0",
+  "lines": [
+   "env.FEX_MULTIBLOCK = 0",
+   "env.MADEIRA_SPAWN_BLOCK = CrashReport"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game FEX_MULTIBLOCK=0"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early",
+   "hung"
+  ],
+  "priority": 6,
+  "reason": "Kunitsu-Gami's startup XOR unpacker ran a stale multi-block translation across its own jump. The lines disable multi-block translation and block the crash reporter from stalling teardown."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[win-name] #",
+     "class='Static' text=\"Error at hooking API "
+    ]
+   },
+   {
+    "has": [
+     "exit_code=0xdeadc0de"
+    ]
+   }
+  ],
+  "evidence": [
+   "x64-api-hook-error-zone-2026-12-09 (Send Log 0TWDMA, build 1005)"
+  ],
+  "id": "x64-api-hook-error-zone",
+  "lines": [
+   "env.MADEIRA_X64_HOOK_ZONE = 1",
+   "env.MADEIRA_SELF_WRITE = 1"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_X64_HOOK_ZONE=1"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 3,
+  "reason": "The game's protection could not find free memory near ntdll.dll for its API hooks; the lines reserve a small hook zone above it."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[cage] holdback reserved 0x7200000000+0x1ffff0000"
+    ]
+   },
+   {
+    "has": [
+     "[alloc-fail]",
+     "status=c0000018",
+     "hint=0x72",
+     "STAGE=fixed-map"
+    ]
+   },
+   {
+    "has": [
+     "exit_code=0xc0000142"
+    ]
+   }
+  ],
+  "evidence": [
+   "cage-holdback-fixed-hint-2026-12-08 (Send Logs 382WY4, X3PNAA, YAZKB5, build 1000)"
+  ],
+  "id": "cage-holdback-fixed-hint-c0000018",
+  "lines": [
+   "env.MADEIRA_CAGE_RELEASE = 2"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_CAGE_RELEASE="
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 4,
+  "reason": "A game library requested a fixed address at 0x7200010000 occupied by BCD's Chromium cage holdback. The line skips reserving that holdback for this game."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[device] gpu=",
+     "bc=0"
+    ]
+   },
+   {
+    "has": [
+     "[bc-census] ml653 periodic:",
+     "BC resources"
+    ]
+   },
+   {
+    "has": [
+     "mips=1"
+    ]
+   },
+   {
+    "has": [
+     "[mem-gpu] r652 Metal currentAllocatedSize="
+    ]
+   }
+  ],
+  "evidence": [
+   "bc-half-memory-kill-4gb-2026-12-09 (Send Log F4JZQG, build 1005)"
+  ],
+  "id": "bc-half-memory-kill-4gb-limit",
+  "lines": [
+   "env.MADEIRA_MIP_CLAMP_AUTO = 2"
+  ],
+  "memoryMinPct": 85,
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[bc-half] madeira-bcd level 2"
+    ]
+   },
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_MIP_CLAMP_AUTO=2"
+    ]
+   }
+  ],
+  "outcomes": [
+   "killed"
+  ],
+  "priority": 48,
+  "reason": "This device's GPU software-expands large single-mip BC textures, pushing Metal allocations past the Jetsam limit. The line halves their resolution on load."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[WineProc] MADEIRA_DDRAW=cnc: ddraw.dll -> cnc-ddraw.dll"
+    ]
+   },
+   {
+    "has": [
+     "Could not initialize Direct Draw."
+    ]
+   }
+  ],
+  "evidence": [
+   "ddraw-cnc-global-init-fail-2026-12-08 (Send Log TQP4M7, build 1005)"
+  ],
+  "id": "ddraw-cnc-global-init-fail",
+  "lines": [
+   "env.MADEIRA_DDRAW = wine"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_DDRAW=wine"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early",
+   "hung"
+  ],
+  "priority": 5,
+  "reason": "Global cnc-ddraw failed to initialize DirectDraw for this game. The line switches this game back to Wine's standard ddraw.dll."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "unhandled dxbc instruction 202"
+    ]
+   },
+   {
+    "has": [
+     "dxbc_instructions.cpp"
+    ]
+   }
+  ],
+  "evidence": [
+   "dmc5-dxbc-unhandled-ftod-2026-12-09 (Send Log 00T7G1, build 1005)",
+   "tests/host/check-dxmt-airconv-unhandled-op.py"
+  ],
+  "fixedIn": 1006,
+  "id": "dxmt-unhandled-dxbc-ftod",
+  "lines": [],
+  "outcomes": [
+   "crashed"
+  ],
+  "priority": 4,
+  "reason": "DXMT's shader converter aborted on a float-to-double DXBC opcode (202). Build 1006 returns a clean shader error instead of aborting the process. Update BCD."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[fexlock] STUCK write-wait",
+     "write-owned=true"
+    ]
+   },
+   {
+    "has": [
+     "[madeira-env] game FEX_SMCCHECKS=full"
+    ]
+   }
+  ],
+  "any": [
+   {
+    "has": [
+     "Unhandled JIT SIGBUS Atomic mem op"
+    ]
+   },
+   {
+    "has": [
+     "[smc-atomic] ml657"
+    ]
+   }
+  ],
+  "evidence": [
+   "etrian-odyssey-fex-smc-self-wait-2026-12-09 (Send Log SGF158, build 1005)"
+  ],
+  "id": "fex-smc-self-wait-generic",
+  "lines": [],
+  "noFix": true,
+  "none": [
+   {
+    "has": [
+     "[mono-bp] RW miss"
+    ]
+   },
+   {
+    "has": [
+     "[session-log] Steam game P3R.exe:"
+    ]
+   },
+   {
+    "has": [
+     "WRC7.exe sec="
+    ]
+   }
+  ],
+  "outcomes": [
+   "hung"
+  ],
+  "priority": 7,
+  "reason": "A FEX thread deadlocked waiting on the code-invalidation write lock it already held under full SMC checks. No setting currently resolves this synchronization bug."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "AOT3.exe+0x84829d"
+    ]
+   },
+   {
+    "has": [
+     "KIDSTS[s1:ResourceLoad]"
+    ]
+   }
+  ],
+  "evidence": [
+   "aot3-resourceload-int3-diag-2026-12-08 (Send Log 8X3VGW, build 1000)"
+  ],
+  "id": "aot3-resourceload-int3-diag",
+  "lines": [
+   "env.MADEIRA_FILE_TRACE = 1",
+   "env.MADEIRA_FILE_TRACE_LIMIT = 30000",
+   "env.MADEIRA_REG_TRACE = 1"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[file-trace] madeira-bcd on:"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 45,
+  "reason": "A.O.T. 3's ResourceLoad thread hit a breakpoint trap after startup file logging filled up. These diagnostic lines capture full file and registry activity on the next start."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_X86_FAULT_DUMP=1"
+    ]
+   },
+   {
+    "has": [
+     "class='LaunchUnrealUWindowsClient'",
+     "<?int?Launch.General.Product?>"
+    ]
+   },
+   {
+    "has": [
+     "DP.exe+0x36ef08"
+    ]
+   }
+  ],
+  "evidence": [
+   "dp-ue3-missing-loc-trace-2026-12-07 (Send Logs 19EDZ4, SWBBEX, build 1000)"
+  ],
+  "id": "dp-ue3-missing-loc-trace",
+  "lines": [
+   "env.MADEIRA_FILE_TRACE = 1",
+   "env.MADEIRA_FILE_TRACE_LIMIT = 30000",
+   "env.MADEIRA_GUEST_LOG = all"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[file-trace] madeira-bcd on:"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 50,
+  "reason": "Deadpool's Unreal Engine 3 startup missed localization files and hit a null dereference. These diagnostic lines capture the game's file lookups and engine log on the next start."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_X86_FAULT_DUMP=1"
+    ]
+   },
+   {
+    "has": [
+     "[x86-fault]",
+     "GameClient.dll+0x9cfe3"
+    ]
+   }
+  ],
+  "evidence": [
+   "fear2-gameclient-9cfe3-diag-2026-12-09 (Send Log 0VVR86, build 1005)"
+  ],
+  "id": "fear2-gameclient-9cfe3-diag",
+  "lines": [
+   "env.MADEIRA_D3D9_LAST = 1",
+   "env.MADEIRA_FILE_TRACE = 1",
+   "env.MADEIRA_FILE_TRACE_LIMIT = 12000"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_D3D9_LAST=1"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 45,
+  "reason": "F.E.A.R. 2 faulted in GameClient.dll right after D3D9 device Reset. These diagnostic lines record the last D3D9 calls and file loads on the next start."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "Invalid instruction in entry block:"
+    ]
+   },
+   {
+    "has": [
+     "NtTerminateProcess",
+     "exit_code=0xc000001d"
+    ]
+   }
+  ],
+  "evidence": [
+   "fifa11-ill-entry-block-dump-2026-12-08 (Send Log GPB30R, build 1000)"
+  ],
+  "id": "ill-entry-block-dump",
+  "lines": [
+   "env.MADEIRA_X86_FAULT_DUMP = 1"
+  ],
+  "noRetry": true,
+  "none": [
+   {
+    "has": [
+     "[madeira-env] game MADEIRA_X86_FAULT_DUMP=1"
+    ]
+   },
+   {
+    "has": [
+     "[guest-code] rev=ml333"
+    ]
+   },
+   {
+    "has": [
+     "[x86-fault]"
+    ]
+   }
+  ],
+  "outcomes": [
+   "crashed"
+  ],
+  "priority": 88,
+  "reason": "The game hit an invalid instruction in an entry block without a code dump. This diagnostic line records the bytes at the faulting address on the next start."
  },
  {
   "all": [

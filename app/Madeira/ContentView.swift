@@ -719,6 +719,8 @@ final class MetalBackedView: UIView {
     private var relCarryX: CGFloat = 0
     private var relCarryY: CGFloat = 0
     private var lastPanTime: TimeInterval = 0
+    /// build 1006 (Discord #ideas #2d): tracks the primary aiming finger when 2-finger scroll is disabled in Mouse-look.
+    private weak var panTouch: UITouch?
 
     private let F_MOVE: UInt32 = 0x1, F_LDOWN: UInt32 = 0x2, F_LUP: UInt32 = 0x4
     private let F_RDOWN: UInt32 = 0x8, F_RUP: UInt32 = 0x10
@@ -823,7 +825,8 @@ final class MetalBackedView: UIView {
         let now = Date().timeIntervalSinceReferenceDate
         let active = activeTouches(event)
         touchGeneration += 1
-        if active.count >= 2 {
+        let allowTwoFinger = !(InputSettings.shared.relative && InputSettings.shared.disableLookScroll)
+        if allowTwoFinger && active.count >= 2 {
             twoFingerActive = true
             twoFingerMoved = false
             twoFingerStartTime = now
@@ -832,7 +835,12 @@ final class MetalBackedView: UIView {
             // a drag started by the first finger stays active; harmless
             return
         }
+        if !allowTwoFinger && panTouch != nil {
+            // Keep tracking the existing primary camera finger; ignore extra accidental touches.
+            return
+        }
         guard let t = touches.first else { return }
+        panTouch = t
         let p = t.location(in: self)
         touchStartPoint = p
         lastPanPoint = p
@@ -889,6 +897,9 @@ final class MetalBackedView: UIView {
         if dragActive, let d = dragTouch {
             guard touches.contains(d) else { return }  // only the old tap finger moved
             t = d
+        } else if let primary = panTouch {
+            guard touches.contains(primary) else { return }
+            t = primary
         } else {
             guard let f = touches.first else { return }
             t = f
@@ -936,8 +947,18 @@ final class MetalBackedView: UIView {
             relCarryY -= CGFloat(iy)
             if ix != 0 || iy != 0 {
                 winios_pointer(ix, iy, F_MOVE, 0)
-                // madeira-bcd (round 714, A1 S10): env.MADEIRA_RELATIVE_CURSOR = 1: the drawn cursor follows Wine's, shown only while the program shows its own.
-                if !desktopMode && HardwareInput.relativeCursorEnabled { HardwareInput.shared.stickMoved() }
+                // madeira-bcd (round 714, A1 S10; build 1006 Discord #ideas #2a): opt-in Mouse-look cursor
+                // (env.MADEIRA_RELATIVE_CURSOR = 1 or Settings > Controls > Mouse-look cursor).
+                if HardwareInput.activeRelativeCursorMode != .off {
+                    if desktopMode {
+                        let lim = pointerMax()
+                        Self.cursor.x = min(max(Self.cursor.x + CGFloat(ix), 0), lim.x)
+                        Self.cursor.y = min(max(Self.cursor.y + CGFloat(iy), 0), lim.y)
+                        winios_cursor_move(Int32(Self.cursor.x), Int32(Self.cursor.y))
+                    } else {
+                        HardwareInput.shared.stickMoved()
+                    }
+                }
             }
             return
         }
@@ -963,6 +984,7 @@ final class MetalBackedView: UIView {
             return
         }
         let now = Date().timeIntervalSinceReferenceDate
+        if let primary = panTouch, touches.contains(primary) { panTouch = nil }
         if twoFingerActive {
             if activeTouches(event).isEmpty {
                 if !twoFingerMoved && now - twoFingerStartTime < 0.40
@@ -1011,6 +1033,7 @@ final class MetalBackedView: UIView {
             return
         }
         fputs("[trackpad] CANCELLED (dragActive=\(dragActive))\n", stderr)
+        panTouch = nil
         touchGeneration += 1
         if dragActive { postPointer(F_LUP); dragActive = false }
         dragTouch = nil
@@ -1139,6 +1162,14 @@ final class InputSettings: ObservableObject {
     /// "Move the mouse with the right stick" (HardwareInput.swift, PadStickMouse). Off by
     /// default: a program that reads the controller already gets the stick.
     @Published var padRightStickMouse = false { didSet { save() } }
+    /// build 1006 (Discord #ideas #2a): opt-in Mouse-look cursor mode (off = default, auto = show when
+    /// Windows shows cursor or never set one, always = always show cursor / fallback arrow).
+    enum RelativeCursorMode: String, CaseIterable { case off, auto, always }
+    @Published var relativeCursor: RelativeCursorMode = .off {
+        didSet { save(); HardwareInput.shared.relativeCursorSettingChanged() }
+    }
+    /// build 1006 (Discord #ideas #2d): opt-in toggle to disable accidental 2-finger scroll in Mouse-look (default off).
+    @Published var disableLookScroll = false { didSet { save() } }
 
     /// didSet fires for assignments made in init() because the properties are
     /// already initialised by then; without this the first launch would write
@@ -1165,6 +1196,8 @@ final class InputSettings: ObservableObject {
             sensMouse = j["sensMouse"] as? Double ?? 1.0
             ignoreTouchesWithMouse = j["ignoreTouchesWithMouse"] as? Bool ?? true
             padRightStickMouse = j["padRightStickMouse"] as? Bool ?? false
+            relativeCursor = (j["relativeCursor"] as? String).flatMap(RelativeCursorMode.init(rawValue:)) ?? .off
+            disableLookScroll = j["disableLookScroll"] as? Bool ?? false
         }
         loading = false
         madeira_set_diag_enabled(diagnostics ? 1 : 0)   // push the restored value down
@@ -1176,6 +1209,8 @@ final class InputSettings: ObservableObject {
                                 "accelTrackpad": accelTrackpad, "accelLook": accelLook,
                                 "sensMouse": sensMouse, "ignoreTouchesWithMouse": ignoreTouchesWithMouse,
                                 "padRightStickMouse": padRightStickMouse,
+                                "relativeCursor": relativeCursor.rawValue,
+                                "disableLookScroll": disableLookScroll,
                                 "touchMode": touchMode]
         guard let d = try? JSONSerialization.data(withJSONObject: j) else { return }
         try? d.write(to: Self.url, options: .atomic)
@@ -2879,6 +2914,9 @@ enum ControlAction: Codable, Equatable, Hashable {
     case key(Int32)          // Windows virtual-key code
     case mouseLeft
     case mouseRight
+    case mouseMiddle
+    case wheelUp
+    case wheelDown
     case joystickWASD        // renders as a stick, posts W/A/S/D
     case joystickArrows      // renders as a stick, posts the arrow keys
     case keyboardToggle      // raises the iOS keyboard, as in portrait
@@ -2960,6 +2998,9 @@ enum ControlAction: Codable, Equatable, Hashable {
         case .none:            return "—"
         case .mouseLeft:       return "L"
         case .mouseRight:      return "R"
+        case .mouseMiddle:     return "M"
+        case .wheelUp:         return "↑"
+        case .wheelDown:       return "↓"
         case .keyboardToggle:  return "⌨"
         case .joystickWASD:    return "WASD"
         case .joystickArrows:  return "↕"
@@ -3019,6 +3060,21 @@ struct TouchControl: Codable, Identifiable, Equatable {
     /// editor: Tap to hold). Optional and written only when set, so a layout saved before it existed, and any layout
     /// without it, is the same file as always.
     var latch: Bool?
+    /// build 1006 (Discord #ideas #1): per-stick dynamic thumbstick zone. Optional and written only when set,
+    /// so layouts saved before it existed, and any layout without it, remain identical.
+    var zone: DynamicZone?
+}
+
+extension TouchControl {
+    /// Per-stick dynamic thumbstick zone (normalized to screen size).
+    struct DynamicZone: Codable, Equatable, Hashable {
+        var w: Double
+        var h: Double
+        var ox: Double?
+        var oy: Double?
+        var follow: Bool?
+        var hideIdle: Bool?
+    }
 }
 
 extension TouchControl {
@@ -3183,6 +3239,13 @@ final class TouchControlsModel: ObservableObject {
                 continue
             }
             if hypot(p.x - cx, p.y - cy) <= r { return true }
+            // build 1006 (Discord #ideas #1): custom per-stick dynamic thumbstick zone (sticks only, outside edit mode).
+            if !editing, let z = c.zone, c.action.isPadStick || c.action.stickKeys != nil {
+                let localCenter = CGPoint(x: CGFloat(c.nx) * area.width, y: CGFloat(c.ny) * area.height)
+                let rect = BCDFloatingStick.customZone(center: localCenter, w: CGFloat(z.w), h: CGFloat(z.h),
+                                                       ox: CGFloat(z.ox ?? 0), oy: CGFloat(z.oy ?? 0), screen: area.size)
+                if rect.offsetBy(dx: area.minX, dy: area.minY).contains(p) { return true }
+            }
         }
         // madeira-bcd (Porthole port, item 9): with floating sticks (BCDTouchFeel.floatingSticks, the in-game menu's touch settings; off by
         // default) a controller stick also takes a touch in its zone (BCDFloatingStick.zone); a control there keeps its own (BCDTouchLayer).
@@ -3272,14 +3335,25 @@ enum TouchControlsHost {
             w.windowLevel = .normal + 101
             w.backgroundColor = .clear
             w.isHidden = false        // deliberately never made key
-            let host = UIHostingController(rootView: TouchControlsOverlay())
+            let host = ControlsHostingController(rootView: TouchControlsOverlay())
             host.view.backgroundColor = .clear
             w.rootViewController = host
             window = w
         }
         window?.frame = scene.coordinateSpace.bounds
+        if SystemGestures.deferEdgesOptIn {
+            window?.rootViewController?.setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+        }
         fputs("[controls] ml644 overlay attached frame=\(window?.frame ?? .zero) " +
               "controls=\(TouchControlsModel.shared.controls.count)\n", stderr)
+    }
+}
+
+/// build 1006 (GC6A28): opt-in screen edge gesture deferral on ControlsWindow's hosting controller
+/// when env.MADEIRA_DEFER_EDGES = 1 (default off; leaves system gestures untouched otherwise).
+private final class ControlsHostingController: UIHostingController<TouchControlsOverlay> {
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge {
+        SystemGestures.deferEdgesOptIn && TouchControlsModel.shared.visible ? .all : []
     }
 }
 

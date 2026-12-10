@@ -801,7 +801,16 @@ final class SteamOwnedLibrary: ObservableObject {
         defer { cloudBusy.remove(appID) }
         SteamLog.event("[steam-cloud] app=\(appID) choice=\(useCloud ? "cloud" : "device") files=\(state.conflicts.count)")
         if useCloud {
-            _ = await download(appID, state.conflicts)
+            // build 1006 (QueensDomain 5RENDZ): when the user explicitly chooses Cloud, also pull any cloudOnly
+            // saves previously suppressed by a `deleted:<sha>` mark so all cloud saves come down together.
+            var wanted = state.conflicts
+            let seen = Set(wanted.map(\.key))
+            let extra = state.audit.entries.filter { $0.kind == .cloudOnly && !seen.contains($0.key) }
+            if !extra.isEmpty {
+                SteamLog.event("[steam-cloud] app=\(appID) choice=cloud restoring deleted-marked cloud files=\(extra.count)")
+                wanted.append(contentsOf: extra)
+            }
+            _ = await download(appID, wanted)
         } else {
             // A save missing on this device stays missing; the cloud keeps its copy.
             let gone = state.conflicts.filter { $0.kind == .cloudOnly }

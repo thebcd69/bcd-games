@@ -503,6 +503,7 @@ struct RecommendationsPolicy {
         "MADEIRA_USD_OSVERSION",   // build 630 (SHINOBI and the protected family, agent U S10): the shared page's Windows version block as wineboot writes it; 0 or 1 (checked below)
         "MADEIRA_PAD_EARLY_SLOT",   // build 630 (Dokimon Quest, agent T1 S1): player 1 connected from the session start, read from the game's file; 0 or 1 (checked below)
         "MADEIRA_POOL_LAZY_WINDOWS",   // build 630 (RDR2 Social Club, agent T2 S1): helper memory keeps no windows in BCD's address space; 0 or 1 (checked below)
+        "MADEIRA_POOL_CLAMP_SECTIONS",   // build 646 (Hitman: Absolution CEG .cegm, 94D9EF/Q6A84F): clamp PE section mprotect to module pool copy; 0 or 1 (checked below)
         "MADEIRA_SC_ALIGN1G",   // build 631 (agent R1 S2, GTA IV MCYQ0H/FM66KY): Social Club's 1 GB on a 4 GB boundary from a held slot; 0 or 1 (checked below)
         "MADEIRA_THREAD_FAULT_ISOLATE",   // build 630 (TEKKEN 7, agent G3 S4): a listed DLL's dying thread ends only itself; 1-4 DLL names (checked below)
         "MADEIRA_REPORT_HZ",   // build 626 (Silksong, agent H S2): Windows programs are told the rate the session holds; 0 or 1 (checked below)
@@ -519,6 +520,7 @@ struct RecommendationsPolicy {
         "MADEIRA_DIRCACHE",   // build 632 (Wine fork commit 11f6aa3a9; Source-engine rows): case-insensitive lookups answered from cached directory listings, off unless 1; 0 or 1 (checked below)
         "MADEIRA_APC_DEFER_ISSUER",   // build 660 (Wine fork commit 7f9dbec02f1, upstream Madeira's 243c626d56f behind a switch): the completion of a synchronous request stays with the thread that issued it, off unless 1; 0 or 1 (checked below)
         "MADEIRA_D3D9_DIRECT_MAP",   // build 632 (dxmt 880241a, TF2 42.8 -> 83.7 fps upstream): a 64-bit Direct3D 9 game locks its dynamic buffers in place, off unless 1; 0 or 1 (checked below)
+        "MADEIRA_D3D9_FORCE_MT",     // build 1006 (Grim Dawn WBK361): keep D3DCREATE_MULTITHREADED on native D3D9 device, off unless 1; 0 or 1 (checked below)
         "MADEIRA_D3D9_LUMINANCE_RT",   // build 660 (dxmt e82c8646 of Madeira #575; a mod's L8 targets, CZ4R49): Direct3D 9 L8 / A8L8 / L16 render targets, off unless 1; 0 or 1 (checked below)
         "MADEIRA_FX_WRITER",   // build 660 (Wine fork: Madeira #575's fx_2_0 writer + BCD's compile-state reset): 0 restores the effect writer of the builds before 660, on unless 0; 0 or 1 (checked below)
         "MADEIRA_JAPANESE",   // build 660 (Madeira #567, BCDJapanese.c): the game's Japanese locale (code page 932) and font, off unless 1; 0 or 1 (checked below)
@@ -745,6 +747,11 @@ struct RecommendationsPolicy {
                 guard value == "0" || value == "1" else {
                     throw RecommendationsError.policy("\(path): MADEIRA_D3D9_DIRECT_MAP is 0 or 1")
                 }
+            case "MADEIRA_D3D9_FORCE_MT":
+                // build 1006: keep D3DCREATE_MULTITHREADED on native DXMT D3D9 devices; off unless 1.
+                guard value == "0" || value == "1" else {
+                    throw RecommendationsError.policy("\(path): MADEIRA_D3D9_FORCE_MT is 0 or 1")
+                }
             case "MADEIRA_D3D9_LUMINANCE_RT":
                 // build 660: DXMT's Direct3D 9 accepts L8, A8L8 and L16 render targets (d3d9_format.cpp isColorRTFormat); off unless 1.
                 guard value == "0" || value == "1" else {
@@ -784,6 +791,11 @@ struct RecommendationsPolicy {
                 // build 660: 2 also reports 1 GB pages in CPUID.80000001h:EDX (a build before 660 takes 2 as off: a line with it carries minBuild 660).
                 guard value == "0" || value == "1" || value == "2" else {
                     throw RecommendationsError.policy("\(path): MADEIRA_FEX_CPUID_CLASSIC is 0, 1 or 2")
+                }
+            case "MADEIRA_POOL_CLAMP_SECTIONS":
+                // build 646 (Hitman: Absolution CEG .cegm, virtual_ios.c ios_pool_clamp_sections_on): clamp PE section mprotect to module pool copy; off unless 1.
+                guard value == "0" || value == "1" else {
+                    throw RecommendationsError.policy("\(path): MADEIRA_POOL_CLAMP_SECTIONS is 0 or 1")
                 }
             case "MADEIRA_FEX_MOFFS_RIP":
                 // build 630 (Unreal Gold): MOV moffs gets a guest-RIP entry in the 32-bit emulator (tools/patch-fex-ios-moffs-rip.py); off unless 1.
@@ -982,9 +994,10 @@ struct RecommendationsPolicy {
                     throw RecommendationsError.policy("\(path): MADEIRA_D3D8 may only be d3d9")
                 }
             case "MADEIRA_DDRAW":
-                // cnc-ddraw as a 32-bit game's ddraw.dll (build 602): the one value, cnc; Wine's ddraw.dll stays for everything else.
-                guard value == "cnc" else {
-                    throw RecommendationsError.policy("\(path): MADEIRA_DDRAW may only be cnc")
+                // cnc-ddraw as a 32-bit game's ddraw.dll (build 602): cnc selects cnc-ddraw; wine (build 1006, SimCity 4 TQP4M7)
+                // opts a single game back into Wine's ddraw.dll when the player set cnc globally in bcd.cfg.
+                guard value == "cnc" || value == "wine" else {
+                    throw RecommendationsError.policy("\(path): MADEIRA_DDRAW may only be cnc or wine")
                 }
             case "MADEIRA_WINTYPES", "MADEIRA_X64_MACHINE", "MADEIRA_TINY_WINDOW_FIX", "BCD_EPIC_HOST_START", "MADEIRA_ZERO_MITIGATION_POLICY":
                 // MADEIRA_ZERO_MITIGATION_POLICY (build 600): Wine's GetProcessMitigationPolicy writes zeros into the caller's buffer, as it

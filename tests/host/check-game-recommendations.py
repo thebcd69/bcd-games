@@ -107,6 +107,162 @@ assert _turing['config'] == ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.FEX_SMCCHECKS
                              'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'gl-backend = zink']
 assert [r['id'] for r in recs['rules'] if 'MADEIRA_FEX_EXEC_RECHECK' in json.dumps(r['config'])] == ['turing-complete']
 presets.pop('turing-complete')
+# Build 1009 (QE1ZAJ device proof + Rockstar archive check): all 10 Rockstar Launcher rows get pool-fg (652) + arena-reap (668).
+ROUND1009_ROCKSTAR = {
+    'rdr2-steam': 17,
+    'rdr2-other': 9,
+    'gta5e-steam': 9,
+    'gta5e-other': 9,
+    'gta5l-steam': 7,
+    'gta5l-other': 6,
+    'gta4-steam': 11,
+    'gtasa-de-steam': 3,
+    'rdr1-steam': 4,
+    'max-payne-3': 4,
+}
+_r1009_lines = [
+    ('env.MADEIRA_POOL_CODE_FOREGROUND = 1', 652, 1000000000),
+    ('env.MADEIRA_FEX_ARENA_REAP = 1', 668, 1000000000),
+]
+for _id, _ver in ROUND1009_ROCKSTAR.items():
+    _p = presets[_id]
+    _r = next(r for r in recs['rules'] if r['id'] == _id)
+    assert _p['version'] == _ver and _r['version'] == _ver, (_id, _p['version'])
+    for _line, _lo, _hi in _r1009_lines:
+        _at = [i for i, (l, b) in enumerate(zip(_p['lines'], _p['line_builds'])) if l == _line and b == (_lo, _hi)]
+        assert len(_at) == 1, (_id, _line)
+        del _p['lines'][_at[0]], _p['line_builds'][_at[0]]
+        _ri = [i for i, c in enumerate(_r['config']) if (text(c), *builds(c)) == (_line, _lo, _hi)]
+        assert len(_ri) == 1, (_id, _line)
+        del _r['config'][_ri[0]]
+    _r['notes'].pop()
+    _p['version'] = _r['version'] = _ver - 1
+_pent = presets['pentiment']
+_pentr = next(r for r in recs['rules'] if r['id'] == 'pentiment')
+assert _pent['version'] == 2 and _pentr['version'] == 2 and _pent['line_builds'][-1] == (725, 1000000000), _pent
+_pent['line_builds'][-1] = (724, 1000000000)
+_pentr['config'][-1] = {'line': 'env.MADEIRA_OPTIN_DLLS = sapi', 'minBuild': 724}
+_pentr['notes'].pop()
+_pent['version'] = _pentr['version'] = 1
+NEW1006 = {
+    'kingdom-come-deliverance-epic': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.BCD_EPIC_HOST_START = 1'],
+                                      [(0, 1000000000), (598, 1000000000)],
+                                      {'programs': [{'name': 'kingdomcome.exe', 'steam': False, 'beside': 'EOSSDK-Win64-Shipping.dll'}]},
+                                      ['swap-mb = 3072', 'swap-mode = 2', 'swap-min-mb = 1'],
+                                      [(600, 1000000000), (600, 1000000000), (600, 1000000000)]),
+    'silent-hill-f': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'd3d12-heap-va-align = 1'],
+                      [(0, 1000000000), (576, 1000000000), (626, 1000000000)],
+                      {'steamAppIDs': [2947440], 'steamFolders': ['silent hill f'], 'programs': [{'name': 'shf.exe'}, {'name': 'shf-win64-shipping.exe'}]}, [], []),
+    'battlefield-3': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_BUFFER_RTV_EMPTY = 1', 'env.MADEIRA_PAUSE_IN_BACKGROUND = 1'],
+                      [(0, 1000000000), (620, 1000000000), (623, 1000000000)],
+                      {'steamFolders': ['battlefield 3'], 'programs': [{'name': 'bf3.exe'}]}, [], []),
+    'beholder': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_WOW_RWX_PLAIN = 1'],
+                 [(0, 1000000000), (563, 1000000000)],
+                 {'steamAppIDs': [475550], 'steamFolders': ['beholder'], 'programs': [{'name': 'beholder.exe'}]}, [], []),
+    'operation-lovecraft-fallen-doll-demo': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_OPTIN_DLLS = dxva2', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1'],
+                                             [(0, 1000000000), (575, 1000000000), (576, 1000000000)],
+                                             {'steamAppIDs': [1811180], 'steamFolders': ['operation lovecraft fallen doll demo'],
+                                              'programs': [{'name': 'fallendoll.exe'}, {'name': 'paralogue-win64-shipping.exe'}]},
+                                             ['swap-mb = 4096', 'swap-mode = 2', 'swap-min-mb = 1'],
+                                             [(708, 1000000000), (708, 1000000000), (708, 1000000000)]),
+    'queens-domain-demo': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_WG_64BIT = 1', 'env.MADEIRA_OPTIN_DLLS = msvproc', 'env.MADEIRA_WG_VPROC = 1'],
+                           [(0, 1000000000), (626, 1000000000), (626, 1000000000), (626, 1000000000)],
+                           {'steamAppIDs': [4081520], 'steamFolders': ['queens domain demo'], 'programs': [{'name': 'queensdomain-win64-shipping.exe'}]}, [], []),
+    'sunset-overdrive': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1'],
+                         [(0, 1000000000), (576, 1000000000)],
+                         {'steamAppIDs': [847370], 'steamFolders': ['sunset overdrive'], 'programs': [{'name': 'sunset.exe'}]},
+                         ['swap-mb = 3072', 'swap-mode = 2', 'swap-min-mb = 1'],
+                         [(708, 1000000000), (708, 1000000000), (708, 1000000000)]),
+    'warriors-abyss': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_D3D9_X64 = dxmt'],
+                       [(0, 1000000000), (595, 1000000000)],
+                       {'steamFolders': ['warriors abyss'], 'programs': [{'name': 'warriorsabyss.exe'}]}, [], []),
+    'guns-of-eschaton-demo': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'pool-split = 1'],
+                              [(0, 1000000000), (576, 1000000000), (598, 1000000000)],
+                              {'programs': [{'name': 'gunsofeschaton-win64-shipping.exe'}]}, [], []),
+    'resident-evil-7-teaser': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_WG_64BIT = 1', 'env.MADEIRA_OPTIN_DLLS = mfasfsrcsnk,wmvdecod,wmadmod', 'env.MADEIRA_DXMT_FRESH = 1'],
+                               [(0, 1000000000), (580, 1000000000), (580, 1000000000), (717, 1000000000)],
+                               {'steamAppIDs': [530620], 'steamFolders': ['resident evil 7 biohazard teaser beginning hour'], 'programs': [{'name': 're7trial.exe'}]},
+                               ['dxmt = d3d11.mipClampBC=1', 'env.MADEIRA_MIP_CLAMP_AUTO = 1', 'swap-mode = 2', 'swap-mb = 3072'],
+                               [(625, 1000000000), (625, 1000000000), (708, 1000000000), (708, 1000000000)]),
+    'blood-omen-legacy-of-kain': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_WOW_RWX_PLAIN = 1'],
+                                  [(0, 1000000000), (563, 1000000000)],
+                                  {'steamFolders': ['blood omen'], 'programs': [{'name': 'kain.exe'}]}, [], []),
+    'danganronpa-v3-killing-harmony': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_WG_64BIT = 1', 'env.MADEIRA_OPTIN_DLLS = msvproc', 'env.MADEIRA_WG_VPROC = 1'],
+                                       [(0, 1000000000), (626, 1000000000), (626, 1000000000), (626, 1000000000)],
+                                       {'steamAppIDs': [567640], 'steamFolders': ['danganronpa v3'], 'programs': [{'name': 'dangan3win.exe'}]}, [], []),
+    'hitman-absolution': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_POOL_CLAMP_SECTIONS = 1'],
+                          [(0, 1000000000), (1006, 1000000000)],
+                          {'steamAppIDs': [203140], 'steamFolders': ['hitman absolution'], 'programs': [{'name': 'hma.exe'}]}, [], []),
+    'sheepy-a-short-adventure': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'pool-split = 1'],
+                                 [(0, 1000000000), (576, 1000000000), (598, 1000000000)],
+                                 {'steamAppIDs': [1568400], 'steamFolders': ['sheepy a short adventure'], 'programs': [{'name': 'sheepyashortadventure.exe'}]}, [], []),
+    'persona-5-strikers': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_D3D9_X64 = dxmt', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1'],
+                           [(0, 1000000000), (595, 1000000000), (576, 1000000000)],
+                           {'steamAppIDs': [1382330], 'steamFolders': ['p5s']}, [], []),
+    'kunitsu-gami': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'exe-window-mb = 240', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'env.FEX_MULTIBLOCK = 0', 'env.MADEIRA_SPAWN_BLOCK = CrashReport'],
+                     [(0, 1000000000), (575, 1000000000), (576, 1000000000), (630, 1000000000), (598, 1000000000)],
+                     {'steamFolders': ['kunitsu-gami'], 'programs': [{'name': 'kunitsugami.exe'}]}, [], []),
+}
+for _id, (_ver, _lines, _builds, _match, _small, _sbuilds) in NEW1006.items():
+    _p = presets[_id]
+    assert _p['version'] == _ver and _p['lines'][2:] == _lines and _p['line_builds'][2:] == _builds and _p['small'] == _small, (_id, _p)
+    assert _p.get('small_builds', []) == _sbuilds or not _small, (_id, _p)
+    assert _p['match'] == _match and 'minBuild' not in next(r for r in recs['rules'] if r['id'] == _id), (_id, _p['match'])
+    del presets[_id]
+    recs['rules'] = [r for r in recs['rules'] if r['id'] != _id]
+
+# Round 1006 updates to existing rules: (version now, removed config lines, restore config lines, expected smallRAMConfig, old match, note count added)
+ROUND1006 = {
+    'sleeping-dogs-definitive-edition': (3, [('env.MADEIRA_PAD_EARLY_SLOT = 1', 630, 1000000000)], [],
+                                         [('dxmt = d3d11.mipClampBC=1', 625, 1000000000), ('env.MADEIRA_CAGE_RELEASE = 1', 600, 1000000000)], None, 1),
+    'the-witcher-2': (2, [('env.MADEIRA_D3D9 = emulated', 598, 1000000000)], [], None, None, 1),
+    'unreal-tournament-goty': (2, [('env.MADEIRA_FEX_MOFFS_RIP = 1', 630, 1000000000)], [], None, None, 1),
+    'watch-dogs': (2, [('env.MADEIRA_X64_HOOK_ZONE = 1', 652, 1000000000), ('env.MADEIRA_SELF_WRITE = 1', 652, 1000000000)], [], None, None, 1),
+    'far-cry-4-folder': (2, [('env.MADEIRA_X64_HOOK_ZONE = 1', 652, 1000000000), ('env.MADEIRA_SELF_WRITE = 1', 652, 1000000000), ('env.MADEIRA_CAGE_RELEASE = 2', 652, 1000000000)], [], None, None, 1),
+    'far-cry-3-folder': (3, [('env.MADEIRA_AUDIO_LEAD_MS = 0', 652, 1000000000)], [], None, None, 1),
+    'dead-as-disco': (2, [('env.MADEIRA_OPTIN_DLLS = tbs', 580, 651), ('env.MADEIRA_OPTIN_DLLS = tbs,mfplay', 652, 1000000000), ('env.MADEIRA_X64_IMAGE_NOCOPY = 1', 576, 1000000000)],
+                      [('env.MADEIRA_OPTIN_DLLS = tbs', 580, 1000000000, 3)], None, None, 1),
+    'dead-island-definitive': (2, [], [], [('dxmt = d3d11.mipClampBC=1', 625, 1000000000)], None, 1),
+    'hollow-knight': (2, [('pool-split = 1', 598, 1000000000)], [],
+                      [('swap-mb = 4096', 708, 1000000000), ('swap-mode = 2', 708, 1000000000)], None, 1),
+    'garrys-mod': (3, [('env.MADEIRA_OPTIN_DLLS = dxva2', 598, 1000000000)], [], None, None, 1),
+    'dmc-devil-may-cry': (2, [('env.MADEIRA_X86_FAULT_DUMP = 1', 598, 1000000000)], [], None, None, 1),
+    'smite-2': (2, [('env.MADEIRA_OPTIN_DLLS = sensapi', 591, 1000000000), ('pool-split = 1', 598, 1000000000)], [], None, None, 1),
+    'risk-of-rain-2': (3, [], [], [('swap-mb = 3072', 708, 1000000000), ('swap-mode = 2', 708, 1000000000), ('swap-min-mb = 1', 708, 1000000000)], None, 1),
+    'stellar-blade-demo': (3, [], [], [('swap-mb = 3072', 708, 1000000000), ('swap-mode = 2', 708, 1000000000), ('swap-min-mb = 1', 708, 1000000000)], None, 1),
+    'final-fantasy-xv-demo': (4, [], [], None, {'steamAppIDs': [671210], 'steamFolders': ['final fantasy xv playable demo'], 'programs': [{'name': 'ffxv_s.exe'}]}, 1),
+    'outrun-2006-coast-2-coast': (2, [('env.FEX_MULTIBLOCK = 0', 630, 1000000000)], [], None, None, 1),
+}
+for _id, (_ver, _rm_lines, _add_lines, _exp_small, _old_match, _rm_notes) in ROUND1006.items():
+    _p = presets[_id]
+    _r = next(r for r in recs['rules'] if r['id'] == _id)
+    assert _p['version'] == _ver and _r['version'] == _ver, (_id, _p['version'])
+    for _line, _lo, _hi in _rm_lines:
+        _at = [i for i, (l, b) in enumerate(zip(_p['lines'], _p['line_builds'])) if l == _line and b == (_lo, _hi)]
+        assert len(_at) == 1, (_id, _line)
+        del _p['lines'][_at[0]], _p['line_builds'][_at[0]]
+        _ri = [i for i, c in enumerate(_r['config']) if (text(c), *builds(c)) == (_line, _lo, _hi)]
+        assert len(_ri) == 1, (_id, _line)
+        del _r['config'][_ri[0]]
+    for _line, _lo, _hi, _idx in _add_lines:
+        _p['lines'].insert(_idx, _line)
+        _p['line_builds'].insert(_idx, (_lo, _hi))
+        _r['config'].insert(_idx, {'line': _line, 'minBuild': _lo} if _hi == 1000000000 else {'line': _line, 'minBuild': _lo, 'maxBuild': _hi})
+    if _exp_small is not None:
+        assert list(zip(_p['small'], _p['small_builds'])) == [(l, (lo, hi)) for l, lo, hi in _exp_small], (_id, _p['small'])
+        _p['small'] = []
+        _p['small_builds'] = []
+        _r.pop('smallRAMConfig', None)
+    if _old_match is not None:
+        _p['match'] = _old_match
+        _r['match'] = _old_match
+    if _rm_notes:
+        del _r['notes'][-_rm_notes:]
+    _p['version'] = _r['version'] = _ver - 1
+for _proof_id in ('skyrim-special-edition', 'baba-is-you', 'dark-souls-remastered'):
+    _pr = next(r for r in recs['rules'] if r['id'] == _proof_id)
+    assert _pr['notes'][-1].startswith('Round 1006 device proof:'), (_proof_id, _pr['notes'][-1])
+    _pr['notes'].pop()
 NEW1002 = {
     'atomfall': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.SteamTenfoot = 1', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1',
                      'env.MADEIRA_KUSER_KEEP_REGS = 1', 'env.MADEIRA_ANON_STORE_FLUSH = 1'],
@@ -2673,6 +2829,7 @@ check(zip(R.all, onTwelve).allSatisfy { $0.0.id == "gta5l-steam" || $0.0.id == "
                                         || $0.0.id == "gta5e-steam" || $0.0.id == "gta5e-other"
                                         || $0.0.id == "metal-gear-solid-4-master-collection" || $0.0.id == "ghpc"
                                         || $0.0.id == "kingdom-come-deliverance"   // round 714 (agent M1 S12): the 8 GB swap tier, lines from build 600
+                                        || $0.0.id == "kingdom-come-deliverance-epic" || $0.0.id == "sleeping-dogs-definitive-edition"   // round 1006: smallRAMConfig lines from build 600
                                         || $0.0.fileText == $0.1 },
       "every other list is the same on an 8 GB phone")
 R.deviceRAMBytes = 11_695 << 20
@@ -3199,7 +3356,7 @@ with tempfile.TemporaryDirectory(prefix='madeira-recommended-') as directory:
                                 if line.strip() and not line.strip().startswith('#'))
         rdr2_config_lines += sum(1 for _l, _b in R631['rdr2-steam'] if _b <= 602)   # round 631's lines the harness's build 602 gets
         (temporary / 'main.swift').write_text(main.replace('@RDR2_CONFIG_LINES@', str(rdr2_config_lines))
-                                              .replace('@RULE_COUNT@', str(sum(1 for r in recs['rules'] if r.get('minBuild', 0) <= 602) + len(NIGHT_NEW) + len(NEW668) + len(NEW669) + len(NEW677) + len(NEW707) + len(NEW1002) + 1)))   # + 1: nunholy (round 677 G3 S1), taken out above with the MIP_CLAMP_AUTO = 2 rows   # the rules build 602 knows (round 632: three rules start with build 632; round 668: the new rows pinned above, which have no row minBuild)
+                                              .replace('@RULE_COUNT@', str(sum(1 for r in recs['rules'] if r.get('minBuild', 0) <= 602) + len(NIGHT_NEW) + len(NEW668) + len(NEW669) + len(NEW677) + len(NEW707) + len(NEW1002) + len(NEW1006) + 1)))   # + 1: nunholy (round 677 G3 S1), taken out above with the MIP_CLAMP_AUTO = 2 rows   # the rules build 602 knows (round 632: three rules start with build 632; round 668: the new rows pinned above, which have no row minBuild)
         (temporary / 'drive').mkdir()
         (temporary / 'configs').mkdir()
         (temporary / 'recs').mkdir()

@@ -268,8 +268,11 @@ check('the rule stands before "standard" (the last rule), after it only the roun
          'half-life-2-deathmatch', 'call-of-duty-modern-warfare-3', 'skyrim-2011', 'splinter-cell-double-agent']   # build 711: the owner's
          # decision, every game whose logs show the whole vertex buffer copy gets DXMT_D9_VB_RANGE
       + ['teardown']   # build 712: pull request #67, indirect-expand
-      + ['dead-space-2', 'crysis', 'kingdom-come-deliverance', 'grim-dawn', 'little-nightmares-enhanced', 'neon-abyss']   # round 714: the new rows
+      + ['dead-space-2', 'crysis', 'kingdom-come-deliverance-epic', 'kingdom-come-deliverance', 'grim-dawn', 'little-nightmares-enhanced', 'neon-abyss']   # round 714 + round 1006 (KCD Epic before KCD)
       + ['atomfall', 'rimworld', 'pentiment', 'astlibra-revision', 'morrowind', 'smite-2', 'car-parking-2', 'wolfenstein-the-new-order', 'vintage-story']   # round 1002: the new rows
+      + ['silent-hill-f', 'battlefield-3', 'beholder', 'operation-lovecraft-fallen-doll-demo', 'queens-domain-demo', 'sunset-overdrive',
+         'warriors-abyss', 'guns-of-eschaton-demo', 'resident-evil-7-teaser', 'blood-omen-legacy-of-kain', 'danganronpa-v3-killing-harmony',
+         'hitman-absolution', 'sheepy-a-short-adventure', 'persona-5-strikers', 'kunitsu-gami']   # round 1006: the new rows
       + ['standard'])
 pol = (root / 'app/Madeira/GameRecommendationsList.swift').read_text()
 check('the list policy knows the name', pol.count('"%s"' % NAME) == 2)

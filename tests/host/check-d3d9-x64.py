@@ -174,7 +174,8 @@ check("only Darksiders II Deathinitive Edition's, MudRunner's, Indivisible's, Co
       carry == ["darksiders-ii-deathinitive", "mudrunner", "indivisible", "counter-strike-source", "pico-park", "dont-starve-together", "a-hat-in-time",
                 "no-more-room-in-hell", "outlast", "far-cry-4", "baba-is-you",   # night round 2026-11-11 (agent G1 S11): Baba Is You
                 "ultimate-marvel-vs-capcom-3",   # round 707 (agent M2 S11): UMvC3's 64-bit Direct3D 9 probe fails on Wine's d3d9 without GL
-                "garrys-mod"])   # round 1002: Garry's Mod v2 (64-bit branch)
+                "garrys-mod",   # round 1002: Garry's Mod v2 (64-bit branch)
+                "warriors-abyss", "persona-5-strikers"])   # round 1006: 64-bit Direct3DCreate9Ex games
 _nm = next(r for r in recs["rules"] if r["id"] == "no-more-room-in-hell")
 # round 632 (ajan63 W13): v2 adds the opt-in directory listing cache after it, from build 632 (check-game-recommendations.py)
 check("no-more-room-in-hell: the line is from build 598 only, after the standard line",
@@ -225,7 +226,8 @@ others = [r["id"] for r in recs["rules"] if r["id"] not in ("darksiders-ii-death
                                                            "final-fantasy-xiii", "anodyne",   # round 668: the D3D9 last-calls ring (FF XIII K1 S6, Anodyne T1)
                                                            "thief-deadly-shadows",   # round 677 (A1 S11): env.MADEIRA_D3D8 = d3d9
                                                            "dont-starve", "ultimate-marvel-vs-capcom-3",   # round 707: Don't Starve's env.MADEIRA_D3D9 = emulated (G1 S10), UMvC3's D3D9_X64
-                                                           "garrys-mod")   # round 1002: Garry's Mod v2 (64-bit branch)
+                                                           "garrys-mod",   # round 1002: Garry's Mod v2 (64-bit branch)
+                                                           "the-witcher-2", "warriors-abyss", "persona-5-strikers")   # round 1006: Witcher 2 D3D9_FORCE_MT; WARRIORS: Abyss & P5S D3D9_X64
           and "d3d9" in json.dumps(r["config"]).lower()]
 check("no other list names d3d9 (the Direct3D 9 default of build 602 comes from the game's folder, BCDGraphicsDefaults.swift, not from a list)", others == [])
 print("note: the list's own version is not bumped here (the release does it); the rule's lines carry minBuild 595, so older builds skip it")

@@ -377,6 +377,15 @@ done:
 
 extern int __pthread_kill( mach_port_t, int );
 
+/* Upstream Madeira #656 (TimmyTurner51): release a thread's cached Mach send right.
+ * Called from destroy_thread() and from the ESRCH path below, so the right is never leaked. */
+void release_thread_send_port( struct thread *thread )
+{
+    if (!thread->ios_send_port) return;
+    mach_port_deallocate( mach_task_self(), (mach_port_t)thread->ios_send_port );
+    thread->ios_send_port = 0;
+}
+
 int send_thread_signal( struct thread *thread, int sig )
 {
     int ret = -1;
@@ -393,19 +402,26 @@ int send_thread_signal( struct thread *thread, int sig )
 
     if (thread->unix_pid != -1 && process_port)
     {
-        mach_msg_type_name_t type;
-        mach_port_t port;
+        mach_port_t port = (mach_port_t)thread->ios_send_port;
 
-        if (!mach_port_extract_right( process_port, thread->unix_tid,
-                                      MACH_MSG_TYPE_COPY_SEND, &port, &type ))
+        if (!port)
         {
-            ret = __pthread_kill( port, sig );
-            mach_port_deallocate( mach_task_self(), port );
+            /* Derive the thread's send right ONCE and cache it on struct thread;
+             * released in destroy_thread() or on ESRCH below. */
+            mach_msg_type_name_t type;
+
+            if (!mach_port_extract_right( process_port, thread->unix_tid,
+                                          MACH_MSG_TYPE_COPY_SEND, &port, &type ))
+                thread->ios_send_port = (unsigned int)port;
+            else errno = ESRCH;
         }
-        else errno = ESRCH;
+
+        if (thread->ios_send_port)
+            ret = __pthread_kill( (mach_port_t)thread->ios_send_port, sig );
 
         if (ret == -1 && errno == ESRCH) /* thread got killed */
         {
+            release_thread_send_port( thread );
             thread->unix_pid = -1;
             thread->unix_tid = -1;
         }

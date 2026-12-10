@@ -619,7 +619,7 @@ for cand in (root / "wine", Path(os.environ.get("WINE_SRC", "/nonexistent")), Pa
 if wine and patches:
     with tempfile.TemporaryDirectory(prefix="win64-fresh-src-") as t:
         t = Path(t)
-        a = subprocess.run("git -C '%s' archive HEAD dlls libs | tar -x -C '%s'" % (wine, t), shell=True, capture_output=True, text=True)
+        a = subprocess.run("git -C '%s' archive HEAD dlls libs programs | tar -x -C '%s'" % (wine, t), shell=True, capture_output=True, text=True)
         check("the pinned source can be staged with git archive", a.returncode == 0 and (t / "dlls/ntdll/loader.c").is_file(), a.stderr)
         if a.returncode == 0:
             def apply_all():

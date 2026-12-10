@@ -472,6 +472,12 @@ private enum BCDLiveKey {
     func setTrackpadAcceleration(_ on: Bool) { input.accelTrackpad = on }
     var lookAcceleration: Bool { input.accelLook }
     func setLookAcceleration(_ on: Bool) { input.accelLook = on }
+    var relativeCursor: String { input.relativeCursor.rawValue }
+    func setRelativeCursor(_ mode: String) {
+        input.relativeCursor = InputSettings.RelativeCursorMode(rawValue: mode) ?? .off
+    }
+    var disableLookScroll: Bool { input.disableLookScroll }
+    func setDisableLookScroll(_ on: Bool) { input.disableLookScroll = on }
     var mouseSpeed: Double { input.sensMouse }
     func setMouseSpeed(_ value: Double) { input.sensMouse = min(max(value, 0.1), 8) }
     var rightStickMouse: Bool { input.padRightStickMouse }
@@ -529,6 +535,9 @@ private enum BCDLiveKey {
         case .none: return stick ? "Mouse" : "Nothing"
         case .mouseLeft: return "Left click"
         case .mouseRight: return "Right click"
+        case .mouseMiddle: return "Middle click"
+        case .wheelUp: return "Scroll up"
+        case .wheelDown: return "Scroll down"
         case .joystickWASD: return "W A S D"
         case .joystickArrows: return "Arrow keys"
         case .keyboardToggle: return "Keyboard"
@@ -1519,6 +1528,15 @@ struct BCDLiveSwitch {
         let id = BCDLiveID.local(LibraryEntry.desktopID)
         let game = live.store.games.first { $0.id == id } ?? BCDGame(id: id, title: "Windows desktop", store: .local, state: .ready)
         live.play(game)
+    }
+
+    var movableDesktopIcons: Bool {
+        MadeiraConfig.get("env.MADEIRA_DESKTOP_MOVABLE_ICONS") == "1"
+    }
+
+    func setMovableDesktopIcons(_ on: Bool) {
+        MadeiraConfig.set("env.MADEIRA_DESKTOP_MOVABLE_ICONS", on ? "1" : nil)
+        objectWillChange.send()
     }
 
     /// The last 64 KB of this run's log, from the start of a line.

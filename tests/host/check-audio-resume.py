@@ -31,6 +31,7 @@ import re, shutil, subprocess, sys, tempfile
 
 root = Path(__file__).resolve().parents[2]
 src = (root / "build/ntdll-unix/audio_null_ios.c").read_text()
+clock_guard = (root / "build/ntdll-unix/audio_clock_guard.h").read_text()
 bridge = (root / "app/Madeira/WineProcessBridge.m").read_text()
 catalog = (root / "app/Madeira/ConfigCatalog.generated.swift").read_text()
 workflow = (root / ".github/workflows/build-ipa.yml").read_text()
@@ -157,7 +158,7 @@ static OSStatus AudioOutputUnitStart(AudioUnit u) { (void)u; n_start++; if (star
 static OSStatus AudioOutputUnitStop(AudioUnit u) { (void)u; n_stop++; unit_isrunning = 0; return 0; }
 static OSStatus ios_audio_render_cb(void *r, AudioUnitRenderActionFlags *f, const AudioTimeStamp *t, UInt32 b, UInt32 n, AudioBufferList *io)
 { (void)r; (void)f; (void)t; (void)b; (void)n; (void)io; return 0; }
-""" + stream + device + r"""
+""" + clock_guard + "\n" + stream + device + r"""
 /* usleep: the liveness probe's wait; render passes happen meanwhile when passes_on_sleep */
 static int sleeps, passes_on_sleep;
 static void fake_usleep(unsigned us) { (void)us; sleeps++; if (passes_on_sleep) atomic_fetch_add(&g_dev.cb_epoch, 3); }

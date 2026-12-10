@@ -220,9 +220,9 @@ check('486: the probe waits for its command buffer, counts an error as not run, 
       'for (i = 0; i < 4; i++) if (tex[i]) NSObject_release(tex[i]);' in probe and 'if (pool) NSObject_release(pool);' in probe and
       'NSObject_retain(cb);' in probe and 'if (cb) NSObject_release(cb);' in probe)
 check('486: no helper kernel (or no probe in it): no exact starts',
-      'd3d12_log("[typed-view] probe: no helper kernel in this build; views start at a 16-byte boundary\\n");\n        return 0;' in probe)
+      'd3d12_log("[typed-view] probe: no helper kernel in this build; views start at the typed-view-align boundary (16 for 4)\\n");\n        return 0;' in probe)
 check('486: probed once, before the first view and outside the view lock',
-      'if (mad_tv_mode() == 4) mad_tv_probe_once(d);' in tbv and
+      'if (mad_tv_exact_on() || mad_tv_mode() == 4) mad_tv_probe_once(d);' in tbv and
       tbv.index('mad_tv_probe_once(d);') < tbv.index('EnterCriticalSection(&d->view_lock);') and
       'if (g_tv_exact < 0) g_tv_exact = mad_tv_probe(d);' in pe)
 check('486: a refused start goes to 16 (from an exact start), else to 64',
@@ -263,7 +263,7 @@ static LONG64 InterlockedExchangeAdd64(volatile LONG64 *p, LONG64 v) { LONG64 o 
 static LONG InterlockedExchange(volatile LONG *p, LONG v) { LONG o = *p; *p = v; return o; }
 struct mad_tvs { LONG64 seen; UINT32 k; int dropped; };
 struct mad_tview { UINT fmt; UINT64 off, num; UINT8 uav, eoff; obj_handle_t tex; UINT64 id, sh_gpu; struct mad_tvs *sh; };
-struct mad_resource { obj_handle_t buffer; void *cpu; UINT64 size, gpu_address; struct mad_tview *tview; unsigned ntview, tview_cap; int heap;
+struct mad_resource { obj_handle_t buffer; void *cpu; UINT64 size, gpu_address; struct mad_tview *tview; unsigned ntview, tview_cap; int heap; UINT serial;
                       void *own_mem; /* default-buffer-swap: a typed view over our storage is Shared */
                       UINT32 *tvh; unsigned tvh_cap; /* tv-hash */ };
 typedef struct mad_resource ID3D12Resource;
@@ -294,8 +294,9 @@ struct mad_device { CRITICAL_SECTION view_lock; };
 static LONG g_tview_live, g_tview_made, g_typed_atomic_views;
 static int metal_refuses, grow_fails, refuse_unaligned64, refuse_unaligned16;
 static UINT tv_align = 64; static volatile LONG g_tv_fallback, g_tv_eoff_views, g_tv_exact_views, g_tv_eoff_pf[1024];
-static int tv_mode = 64, probes;
+static int tv_mode = 64, g_tv_exact_on = 0, probes;
 static int mad_tv_mode(void) { return tv_mode; }
+static int mad_tv_exact_on(void) { return g_tv_exact_on; }
 static void mad_tv_probe_once(struct mad_device *d) { (void)d; probes++; }
 /* tv_align 4 stands for the exact start: the element size */
 static UINT mad_tv_align(struct mad_device *d, enum WMTPixelFormat pf, UINT bytes) { (void)d; (void)pf; return tv_align == 4 ? (bytes < 16 ? bytes : 16) : tv_align; }
@@ -752,18 +753,24 @@ int main(void) {
 harness3 = r"""
 #include <stdio.h>
 #include <stdarg.h>
+#include <string.h>
 typedef unsigned UINT; typedef unsigned long long UINT64; typedef long LONG; typedef unsigned short UINT16;
 enum WMTPixelFormat { WMTPixelFormatR32Uint = 53 };
 struct mad_device { void *mtl_device; };
-static long long cfg; static long long mad_cfg_int_pe(const char *k, long long d) { (void)k; (void)d; return cfg; }
+static long long cfg, cfg_exact = 0;
+static long long mad_cfg_int_pe(const char *k, long long d) {
+    if (!strcmp(k, "typed-view-exact")) return cfg_exact;
+    (void)d;
+    return cfg;
+}
 static int logged;
 static void d3d12_log(const char *fmt, ...) { (void)fmt; logged++; }
 static int g_view_census;
 static LONG InterlockedIncrement(volatile LONG *p) { return ++*p; }
 static UINT64 metal_min = 16; static int asked;
 static UINT64 MTLDevice_minimumLinearTextureAlignmentForPixelFormat(void *d, enum WMTPixelFormat pf) { (void)d; (void)pf; asked++; return metal_min; }
-static int g_tv_align = -1, g_tv_exact = -1; static UINT16 g_tv_floor[1024]; static volatile LONG g_tv_said;
-""" + body('static int mad_tv_mode(void) {') + '\n' + body('static UINT mad_tv_align(struct mad_device *d, enum WMTPixelFormat pf, UINT bytes) {') + r"""
+static int g_tv_align = -1, g_tv_exact_on = -1, g_tv_exact = -1; static UINT16 g_tv_floor[1024]; static volatile LONG g_tv_said;
+""" + body('static int mad_tv_mode(void) {') + '\n' + body('static int mad_tv_exact_on(void) {') + '\n' + body('static UINT mad_tv_align(struct mad_device *d, enum WMTPixelFormat pf, UINT bytes) {') + r"""
 static int bad;
 #define EXPECT(c, what) do { if (!(c)) { printf("FAIL %s\n", what); bad = 1; } else printf("ok   %s\n", what); } while (0)
 int main(void) {
@@ -791,6 +798,9 @@ int main(void) {
     EXPECT(mad_tv_align(&d, WMTPixelFormatR32Uint, 4) == 64 && asked == 0, "unset: 64, Metal not asked");
     g_tv_align = -1; cfg = 8;
     EXPECT(mad_tv_mode() == 64, "8 is not a value: 64");
+    g_tv_align = -1; g_tv_exact_on = -1; cfg = 16; cfg_exact = 1; g_tv_exact = 7;
+    EXPECT(mad_tv_align(&d, WMTPixelFormatR32Uint, 4) == 4 && mad_tv_align(&d, WMTPixelFormatR32Uint, 12) == 16,
+           "typed-view-exact = 1 (opt-in): power-of-two exact starts, 12-byte rgb32 stays at typed-view-align");
     printf("%s\n", bad ? "harness FAILED" : "harness ok");
     return bad;
 }

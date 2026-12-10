@@ -32,6 +32,9 @@ extension BCDTouchAction {
         case .key(let vk): self = .key(vk)
         case .mouseLeft: self = .mouseLeft
         case .mouseRight: self = .mouseRight
+        case .mouseMiddle: self = .mouseMiddle
+        case .wheelUp: self = .wheelUp
+        case .wheelDown: self = .wheelDown
         case .joystickWASD: self = .keyStick(.wasd)
         case .joystickArrows: self = .keyStick(.arrows)
         case .keyboardToggle: self = .keyboard
@@ -45,6 +48,9 @@ extension BCDTouchAction {
         case .key(let vk): return .key(vk)
         case .mouseLeft: return .mouseLeft
         case .mouseRight: return .mouseRight
+        case .mouseMiddle: return .mouseMiddle
+        case .wheelUp: return .wheelUp
+        case .wheelDown: return .wheelDown
         case .keyStick(.wasd): return .joystickWASD
         case .keyStick(.arrows): return .joystickArrows
         case .keyboard: return .keyboardToggle
@@ -55,9 +61,11 @@ extension BCDTouchAction {
 
 extension BCDTouchItem {
     init(stored c: TouchControl) {
+        let z = c.zone.map { BCDTouchZone.clamped(w: $0.w, h: $0.h, ox: $0.ox ?? 0, oy: $0.oy ?? 0,
+                                                  follow: $0.follow == true, hideIdle: $0.hideIdle == true) }
         self.init(id: c.id, x: c.nx, y: c.ny, scale: c.scale, action: BCDTouchAction(stored: c.action), padLink: c.padBinding,
                   locked: c.locked == true, customShape: BCDTouchCustomShape(name: c.face?.shape, aspect: c.face?.aspect),
-                  customText: BCDTouchText.clean(c.face?.text), latch: c.latch == true)
+                  customText: BCDTouchText.clean(c.face?.text), latch: c.latch == true, zone: z)
     }
 
     var stored: TouchControl {
@@ -71,6 +79,14 @@ extension BCDTouchItem {
         c.locked = locked ? true : nil   // never written as false: a layout with nothing locked is the file it always was
         c.face = TouchControl.Face.from(shape: customShape, text: customText)
         c.latch = latch ? true : nil   // build 666: never written as false, so a layout without it is the file it always was
+        c.zone = action.isStick ? zone.map {
+            let cz = BCDTouchZone.clamped(w: $0.w, h: $0.h, ox: $0.ox, oy: $0.oy, follow: $0.follow, hideIdle: $0.hideIdle)
+            return TouchControl.DynamicZone(w: cz.w, h: cz.h,
+                                            ox: abs(cz.ox) > 0.001 ? cz.ox : nil,
+                                            oy: abs(cz.oy) > 0.001 ? cz.oy : nil,
+                                            follow: cz.follow ? true : nil,
+                                            hideIdle: cz.hideIdle ? true : nil)
+        } : nil   // build 1006: never written unless set on a stick
         return c
     }
 }
@@ -126,6 +142,7 @@ extension TouchControl {
         switch event {
         case .key(let vk, let down): winios_post_key(vk, down ? 1 : 0)
         case .mouse(let flags): winios_pointer(0, 0, flags, 0)
+        case .wheel(let delta): winios_pointer(0, 0, 0x0800, UInt32(bitPattern: delta))
         case .toggleKeyboard: MetalBackedView.toggleKeyboard()
         }
     }
@@ -143,6 +160,12 @@ extension TouchControl {
     func floatingPadSurface(control: UUID, name: String, diameter: CGFloat, changed: @escaping (CGSize, Bool) -> Void,
                             landed: @escaping (CGSize?) -> Void) -> AnyView {
         AnyView(TouchPadSurface(control: control, action: name, changed: changed, floatDiameter: diameter, landed: landed))
+    }
+
+    /// build 1006 (Discord #ideas #1): floating stick surface with optional dynamic center follow.
+    func floatingPadSurface(control: UUID, name: String, diameter: CGFloat, follow: Bool,
+                            changed: @escaping (CGSize, Bool) -> Void, landed: @escaping (CGSize?) -> Void) -> AnyView {
+        AnyView(TouchPadSurface(control: control, action: name, changed: changed, floatDiameter: diameter, floatFollow: follow, landed: landed))
     }
 
     // MARK: State for the views
@@ -353,6 +376,21 @@ extension TouchControl {
         update(id) { c in
             let face = TouchControl.Face(shape: c.face?.shape, aspect: c.face?.aspect, text: BCDTouchText.clean(text))
             c.face = face.isEmpty ? nil : face
+        }
+    }
+
+    /// build 1006 (Discord #ideas #1): per-stick dynamic thumbstick zone (sticks only; written only when set).
+    func setZone(_ id: UUID, _ zone: BCDTouchZone?) {
+        update(id) { c in
+            guard c.locked != true, BCDTouchAction(stored: c.action).isStick else { return }
+            c.zone = zone.map {
+                let cz = BCDTouchZone.clamped(w: $0.w, h: $0.h, ox: $0.ox, oy: $0.oy, follow: $0.follow, hideIdle: $0.hideIdle)
+                return TouchControl.DynamicZone(w: cz.w, h: cz.h,
+                                                ox: abs(cz.ox) > 0.001 ? cz.ox : nil,
+                                                oy: abs(cz.oy) > 0.001 ? cz.oy : nil,
+                                                follow: cz.follow ? true : nil,
+                                                hideIdle: cz.hideIdle ? true : nil)
+            }
         }
     }
 

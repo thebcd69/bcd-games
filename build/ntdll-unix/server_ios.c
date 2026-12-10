@@ -345,18 +345,31 @@ static void ios_fdt_autopsy( const char *what, int fd, int ret, int err )
                    e ? e->gen : 0, e ? ios_fdt_names[e->prev_kind] : "oob");
 }
 
+/* Upstream Madeira #609 (SirDank): A slot is free while its PEB is NULL (an exited child clears it).
+ * The table used to hand out a new index for every child and never take one back, so the 65th child
+ * a launch ever started had no master socket, however few were alive. Now the first free slot is taken:
+ * ios_proc_socket_count is the high-water mark lock-free readers scan up to. A slot is claimed with
+ * IOS_PROC_SLOT_CLAIMED, which is never a PEB, so two registrations cannot take one slot and a reader
+ * never sees a slot whose fd is not yet written. An exiting child closes its fd before clearing its PEB. */
+#define IOS_PROC_SLOT_CLAIMED ((void *)1)
+
 static void ios_register_proc_socket(void *peb_id, int fd)
 {
-    int idx = __sync_fetch_and_add(&ios_proc_socket_count, 1);
+    int idx, n;
+    for (idx = 0; idx < IOS_MAX_PROC_SOCKETS; idx++)
+        if (ios_proc_sockets[idx].peb == NULL &&
+            __sync_bool_compare_and_swap( &ios_proc_sockets[idx].peb, NULL, IOS_PROC_SLOT_CLAIMED )) break;
     if (idx >= IOS_MAX_PROC_SOCKETS)
     {
-        wine_log_write("[Wine child] proc-socket table FULL (%d)!", idx);
+        wine_log_write("[Wine child] proc-socket table FULL: %d live child processes!", IOS_MAX_PROC_SOCKETS);
         return;
     }
     ios_fdt_reg( fd, FDT_MASTER, peb_id );
     ios_proc_sockets[idx].fd = fd;
     ios_proc_sockets[idx].exiting = FALSE;
     { int d; for (d = 0; d < IOS_DEAD_PEB_MAX; d++) if (ios_dead_pebs[d] == peb_id) ios_dead_pebs[d] = NULL; }
+    while ((n = ios_proc_socket_count) < idx + 1)
+        if (__sync_bool_compare_and_swap( &ios_proc_socket_count, n, idx + 1 )) break;
     __sync_synchronize();
     ios_proc_sockets[idx].peb = peb_id;
 }
@@ -3162,7 +3175,11 @@ static void ios_xprobe_main( void )
                 if (look) ios_spin_capture_cpu( wall, look, hot_wtid, hot_share, cpu_state.ms );
             }
             n = snprintf( line, sizeof(line),
-                          "[xp] %s +%.2f dt=%.0f cpu=%.0f (thr %.0f) P=%.0f E=%.0f run=%.0f pgw=%.1f GHz P=%.2f E=%.2f Minst=%.0f IPC=%.2f mJ=%.0f pin=%llu rdKB=%llu fpMB=%llu",
+                          /* Upstream Madeira #647 (TimmyTurner51): The P/E pair appears twice and they are different quantities:
+                           * the first is P/E-core MILLISECONDS for the process, the second is the
+                           * P/E-core CLOCK in GHz. `pgw` is ri page-wait time in ms, not a "package GHz".
+                           * Both are PROCESS-wide (Wine, FEX, Metal driver and helper threads). */
+                          "[xp] %s +%.2f dt=%.0f cpu=%.0f (thr %.0f) Pms=%.0f Ems=%.0f run=%.0f pgw=%.1f ms Pclk=%.2f Eclk=%.2f Minst=%.0f IPC=%.2f mJ=%.0f pin=%llu rdKB=%llu fpMB=%llu",
                           wall, XP_MS( now - t_start ) / 1000.0, dt_ms, cpu, sum_thr_ms, pms, ems,
                           XP_MS( ru.ri_runnable_time - pru.ri_runnable_time ), page_wait_ms,
                           pms > 0 ? pcy / (pms * 1e6) : 0, ems > 0 ? (cy - pcy) / (ems * 1e6) : 0, ins / 1e6, cy > 0 ? ins / cy : 0,
@@ -6152,6 +6169,7 @@ void ios_vcrt_arm64_key_publish(void)
     };
     const char *sw = getenv( "MADEIRA_VCRT_ARM64_KEY" );
     unsigned int v[4] = { 14, 44, 35211, 0 }, i, made = 0, kept = 0, failed = 0;
+    int explicit_ver = 0;
     char version[32], path[160];
     WCHAR pathW[160];
     UNICODE_STRING name;
@@ -6159,11 +6177,15 @@ void ios_vcrt_arm64_key_publish(void)
     HANDLE key;
 
     if (!sw || !sw[0] || !strcmp( sw, "0" )) return;
-    if (strcmp( sw, "1" ) && !ios_vcrt_version( sw, v ))
+    if (strcmp( sw, "1" ))
     {
-        wine_log_write( "[vcrt-arm64] madeira-bcd: MADEIRA_VCRT_ARM64_KEY=\"%.40s\" is neither 1 nor a version "
-                        "like 14.42.34433.0, nothing written", sw );
-        return;
+        if (!ios_vcrt_version( sw, v ))
+        {
+            wine_log_write( "[vcrt-arm64] madeira-bcd: MADEIRA_VCRT_ARM64_KEY=\"%.40s\" is neither 1 nor a version "
+                            "like 14.42.34433.0, nothing written", sw );
+            return;
+        }
+        explicit_ver = 1;
     }
     snprintf( version, sizeof(version), "%u.%u.%u.%u", v[0], v[1], v[2], v[3] );
 
@@ -6173,7 +6195,9 @@ void ios_vcrt_arm64_key_publish(void)
         ascii_to_unicode( pathW, path, strlen( path ) + 1 );
         init_unicode_string( &name, pathW );
         InitializeObjectAttributes( &attr, &name, OBJ_CASE_INSENSITIVE, 0, NULL );
-        if (!NtOpenKey( &key, KEY_QUERY_VALUE, &attr ))
+        /* build 1006 (C37AW4): "1" leaves any pre-existing key alone; an explicit version string
+         * (e.g. 14.50.35719.0 or 14.99.65535.0) updates an existing key via ios_hidpad_key. */
+        if (!explicit_ver && !NtOpenKey( &key, KEY_QUERY_VALUE, &attr ))
         {
             NtClose( key );
             kept++;

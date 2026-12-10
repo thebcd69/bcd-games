@@ -77,13 +77,6 @@ build() {
 # transition code (DispatchJump .. the end of CheckCall) instruction by
 # instruction with addresses blanked -- a different link order moves every
 # function, so raw bytes cannot be compared.
-fingerprint() {
-    "$MINGW/llvm-objdump" -d --no-show-raw-insn "$1" | grep -E '^[0-9a-f]+ <.+>:$' | sed 's/^[0-9a-f]* //' | sort
-    "$MINGW/llvm-objdump" -d --no-show-raw-insn "$1" \
-        | awk '/<DispatchJump>:/{f=1} f && /^ *[0-9a-f]+:/{l=$0; sub(/^ *[0-9a-f]+:[ \t]*/,"",l); print l} /<CheckCall>:/{c=1} c && /\tret$/{exit}' \
-        | sed -E 's/0x[0-9a-f]+//g; s/<[^>]*>//g'
-    sectionsizes "$1"
-}
 sectionsizes() {
     python3 - "$1" <<'PY'
 import struct, sys
@@ -98,6 +91,13 @@ for _ in range(n):
     o += 40
 PY
     "$MINGW/llvm-readobj" --coff-exports "$1" | awk '$1 == "Name:" { print $2 }'
+}
+fingerprint() {
+    "$MINGW/llvm-objdump" -d --no-show-raw-insn "$1" | grep -E '^[0-9a-f]+ <.+>:$' | sed 's/^[0-9a-f]* //' | sort
+    "$MINGW/llvm-objdump" -d --no-show-raw-insn "$1" \
+        | awk '/<DispatchJump>:/{f=1} f && /^ *[0-9a-f]+:/{l=$0; sub(/^ *[0-9a-f]+:[ \t]*/,"",l); print l} /<CheckCall>:/{c=1} c && /\tret$/{exit}' \
+        | sed -E 's/0x[0-9a-f]+//g; s/<[^>]*>//g'
+    sectionsizes "$1"
 }
 
 echo "=== unpatched rebuild, compared with the committed xtajit64.dll ==="

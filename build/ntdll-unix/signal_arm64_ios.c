@@ -3358,14 +3358,25 @@ static void *ios_mach_exception_thread( void *arg )
                 hint_last_ns = now_ns; hint_last_n = n;
                 if (hint_hot >= 3 && !hint_done)
                 {
-                    const char *plain = getenv( "MADEIRA_WOW_RWX_PLAIN" );
+                    /* build 1006 (AEG5RB Vintage Story): report the key matching the faulting process's bitness
+                     * (MADEIRA_WOW_RWX_PLAIN on 32-bit, MADEIRA_X64_RWX_PLAIN on 64-bit). Log text only;
+                     * the unchanged prefix keeps every rule table entry and check-wow-unity-plain.py matching. */
+                    uintptr_t hint_teb = 0;
+                    void *hint_tramp = NULL;
+                    uint64_t hint_peb = 0;
+                    int hint_is_wow = 0;
+                    ios_lookup_thread( thread, &hint_teb, &hint_tramp );
+                    if (hint_teb && ios_ajan2_read( hint_teb + offsetof(TEB, Peb), &hint_peb, 8 ) && hint_peb)
+                        hint_is_wow = ios_wow_base_for_peb( (void *)(uintptr_t)hint_peb ) != 0;
+                    const char *plain_key = hint_is_wow ? "MADEIRA_WOW_RWX_PLAIN" : "MADEIRA_X64_RWX_PLAIN";
+                    const char *plain = getenv( plain_key );
                     hint_done = 1;
                     /* Round 670 (engine review I1): the line names the 64-bit key too; it named only the 32-bit one, which does nothing for a
                      * 64-bit program (Jetboard Joust, Slay the Spire 2). Log text only; the rule table reads the unchanged first words. */
                     dprintf(STDERR_FILENO, "[perf-hint] r624 emulated stores keep faulting at 20000 a second or more "
-                            "(MADEIRA_WOW_RWX_PLAIN=%s): env.MADEIRA_WOW_RWX_PLAIN = 1 in the game's settings (or the Desktop's, "
+                            "(%s=%s): env.MADEIRA_WOW_RWX_PLAIN = 1 in the game's settings (or the Desktop's, "
                             "for a program started there) makes a 32-bit Mono program's code memory plain, "
-                            "env.MADEIRA_X64_RWX_PLAIN = 1 a 64-bit .NET or Mono program's\n", plain ? plain : "(unset)");
+                            "env.MADEIRA_X64_RWX_PLAIN = 1 a 64-bit .NET or Mono program's\n", plain_key, plain ? plain : "(unset)");
                 }
             }
         }
@@ -3759,6 +3770,51 @@ static void *ios_mach_exception_thread( void *arg )
                             if (a[0] != '.' && a[1] != '.' && a[2] != '.')
                                 dprintf(STDERR_FILENO,
                                         "[int3-guest]   ASCII x%d = \"%s\"  <== text in a register\n", gi, a);
+                        }
+                        /* build 1006 (8X3VGW AOT3.exe): on 64-bit guest int3 traps (log-only, capped at 8),
+                         * also preview inline ASCII and fault-safe dereferenced ASCII/UTF-16LE strings in gregs[0..15]. */
+                        {
+                            static int guest_str_said;
+                            if (grip >= 0x100000000ULL && guest_str_said < 8)
+                            {
+                                guest_str_said++;
+                                for (gi = 0; gi < 16; gi++)
+                                {
+                                    unsigned long long gv = gregs[gi];
+                                    char ga[9]; int k;
+                                    for (k = 0; k < 8; k++)
+                                    { unsigned char c = (unsigned char)(gv >> (8 * k)); ga[k] = (c >= 32 && c < 127) ? (char)c : '.'; }
+                                    ga[8] = 0;
+                                    if (ga[0] != '.' && ga[1] != '.' && ga[2] != '.')
+                                        dprintf(STDERR_FILENO, "[int3-guest]   GUEST-ASCII %s = \"%s\"\n", gn[gi], ga);
+                                    if (gv >= 0x10000ull && gv < 0x0000800000000000ull)
+                                    {
+                                        unsigned char pb[48];
+                                        mach_vm_size_t pgot = 0;
+                                        if (mach_vm_read_overwrite( mach_task_self(), (mach_vm_address_t)gv, sizeof(pb),
+                                                                    (mach_vm_address_t)pb, &pgot ) == KERN_SUCCESS && pgot >= 8)
+                                        {
+                                            char pa[49]; int pn = 0;
+                                            while (pn < 48 && pn < (int)pgot && pb[pn] >= 32 && pb[pn] < 127)
+                                            { pa[pn] = (char)pb[pn]; pn++; }
+                                            pa[pn] = 0;
+                                            if (pn >= 4)
+                                                dprintf(STDERR_FILENO, "[int3-guest]   GUEST-PTR %s=0x%llx -> \"%s\"\n", gn[gi], gv, pa);
+                                            else if (pgot >= 8 && pb[0] >= 32 && pb[0] < 127 && pb[1] == 0 &&
+                                                     pb[2] >= 32 && pb[2] < 127 && pb[3] == 0)
+                                            {
+                                                char pw[25]; int wn = 0;
+                                                while (wn < 24 && (wn * 2 + 1) < (int)pgot &&
+                                                       pb[wn * 2] >= 32 && pb[wn * 2] < 127 && pb[wn * 2 + 1] == 0)
+                                                { pw[wn] = (char)pb[wn * 2]; wn++; }
+                                                pw[wn] = 0;
+                                                if (wn >= 4)
+                                                    dprintf(STDERR_FILENO, "[int3-guest]   GUEST-WPTR %s=0x%llx -> L\"%s\"\n", gn[gi], gv, pw);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         /* iOS-Madeira ml616 [brp-contain]: WHICH PartitionAlloc callsite
@@ -9421,6 +9477,11 @@ NTSTATUS signal_set_full_context( CONTEXT *context )
             }
             frame->sp = (ULONG_PTR)user_context;
             frame->pc = (ULONG_PTR)IOS_PFUNC(KiUserEmulationDispatcher);
+            /* Upstream Madeira #658 (TimmyTurner51): KiUserEmulationDispatcher reads
+             * CONTEXT from SP and does not consume x16/x17; fixup lets
+             * __wine_syscall_dispatcher_return take the userspace ret-x16 fastpath
+             * instead of raise(SIGUSR2). */
+            syscall_frame_fixup_for_fastpath( frame );
         }
     }
     return status;

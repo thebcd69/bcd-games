@@ -67,5 +67,20 @@ import Foundation
         let preview = BCDCompatibilityReport(id: UUID(), product: product,
             context: .init(model: "Simulator", ios: "27.2.0", build: 736), verdict: .works, timing: nil)
         require((try? preview.feedbackText()) == nil, "simulator results stay local")
+        let rev3 = BCDCompatibilityCatalog(schema: catalog.schema, revision: 3, reports: [test], documentedGames: [listing])
+        require(BCDCompatibilityCatalog.preferred(cached: nil, builtIn: rev3) == rev3, "bundled catalog loads on fresh install")
+        require(BCDCompatibilityCatalog.preferred(cached: documented, builtIn: rev3) == rev3, "newer bundled revision beats older cache")
+        let rev4 = BCDCompatibilityCatalog(schema: catalog.schema, revision: 4, reports: [test], documentedGames: [listing])
+        require(BCDCompatibilityCatalog.preferred(cached: rev4, builtIn: rev3) == rev4, "newer cached revision beats older bundled list")
+        require(!BCDCompatibilityCatalog.allowsReplacement(from: rev3, to: documented), "online older revision cannot downgrade bundled list")
+        require(BCDCompatibilityCatalog.allowsReplacement(from: rev3, to: rev3), "identical revision is accepted")
+        let rev3Conflict = BCDCompatibilityCatalog(schema: catalog.schema, revision: 3, reports: [], documentedGames: [listing])
+        require(!BCDCompatibilityCatalog.allowsReplacement(from: rev3, to: rev3Conflict), "conflicting same-revision catalog rejected")
+        let t0 = Date(timeIntervalSince1970: 1_700_000_000)
+        require(BCDCompatibilityRefreshPolicy.shouldRefresh(lastSuccess: nil, lastAttempt: nil, now: t0), "first visit refreshes")
+        require(!BCDCompatibilityRefreshPolicy.shouldRefresh(lastSuccess: t0, lastAttempt: t0, now: t0.addingTimeInterval(3600)), "fresh catalog skips refresh within 24h")
+        require(BCDCompatibilityRefreshPolicy.shouldRefresh(lastSuccess: t0, lastAttempt: t0, now: t0.addingTimeInterval(24 * 60 * 60 + 1)), "stale catalog refreshes after 24h")
+        require(!BCDCompatibilityRefreshPolicy.shouldRefresh(lastSuccess: nil, lastAttempt: t0, now: t0.addingTimeInterval(60)), "failed attempt respects retry cooldown")
+        require(BCDCompatibilityRefreshPolicy.shouldRefresh(lastSuccess: nil, lastAttempt: t0, now: t0.addingTimeInterval(5 * 60 + 1)), "failed attempt retries after cooldown")
     }
 }

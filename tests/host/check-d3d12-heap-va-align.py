@@ -98,7 +98,8 @@ check("the generated catalog carries the key (regenerate it in the full tree)",
       re.search(r'ConfigOption\(key: "d3d12-heap-va-align", [^\n]*kind: \.int, defaultValue: "0"', swift) is not None)
 lists = json.loads((R / "recommended/recommendations.json").read_text())
 carriers = sorted(r["id"] for r in lists["rules"] if any((c["line"] if isinstance(c, dict) else c).startswith("d3d12-heap-va-align") for c in r["config"]))
-check("only Expedition 33's row sets it, from build 626", carriers == ["clair-obscur-expedition-33"]
+check("only Expedition 33's and (round 1006) SILENT HILL f's rows set it, from build 626",
+      carriers == ["clair-obscur-expedition-33", "silent-hill-f"]
       and all({"line": "d3d12-heap-va-align = 1", "minBuild": 626} in r["config"] for r in lists["rules"] if r["id"] in carriers), carriers)
 rules = (R / "build/tools/autotune_rules.py").read_text()
 rule = rules[rules.index('"id": "ue-transient-heap-misaligned-va"'):] if '"id": "ue-transient-heap-misaligned-va"' in rules else ""

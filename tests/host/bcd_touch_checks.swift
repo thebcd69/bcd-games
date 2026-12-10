@@ -28,6 +28,7 @@ func record(_ e: BCDTouchEvent) -> String {
     switch e {
     case .key(let vk, let down): return "key \(vk) \(down ? 1 : 0)"
     case .mouse(let flags): return "mouse \(flags)"
+    case .wheel(let delta): return "wheel \(delta)"
     case .toggleKeyboard: return "keyboard"
     }
 }
@@ -615,6 +616,39 @@ for (w, h) in [(844.0, 390.0), (667.0, 375.0), (956.0, 440.0), (1180.0, 820.0), 
     }
 }
 require(covered.isEmpty, "the selected control's panel stays on screen and off the control \(covered.prefix(3))")
+
+// ---- build 1006 (Discord #ideas #1 & #2c): mouseMiddle, wheelUp/Down and per-stick DynamicZone ----
+require(BCDTouchRules.press(.mouseMiddle, down: true) == [.mouse(BCDTouchEvent.middleDown)]
+        && BCDTouchRules.press(.mouseMiddle, down: false) == [.mouse(BCDTouchEvent.middleUp)],
+        "build 1006: mouseMiddle posts MIDDLEDOWN (0x0020) and MIDDLEUP (0x0040)")
+require(BCDTouchRules.press(.wheelUp, down: true) == [.wheel(120)] && BCDTouchRules.press(.wheelUp, down: false).isEmpty
+        && BCDTouchRules.press(.wheelDown, down: true) == [.wheel(-120)] && BCDTouchRules.press(.wheelDown, down: false).isEmpty,
+        "build 1006: wheelUp/wheelDown post +120/-120 on press and nothing on release")
+require(holdItem(.mouseMiddle).holds && !holdItem(.wheelUp).holds && !holdItem(.wheelDown).holds,
+        "build 1006: mouseMiddle can Tap to hold; wheelUp/wheelDown never hold")
+for a in [ControlAction.mouseMiddle, .wheelUp, .wheelDown] {
+    var c = TouchControl()
+    c.action = a
+    let back = BCDTouchItem(stored: c).stored
+    require(back == c && (try! JSONDecoder().decode(TouchControl.self, from: try! encoder.encode(back))) == c,
+            "build 1006: \(a) survives view conversion and JSON round-trip")
+}
+require(!plainJSON.contains("zone"), "build 1006: a control without a dynamic zone is written without the key")
+do {
+    var stick = TouchControl()
+    stick.action = .pad("LS")
+    stick.zone = TouchControl.DynamicZone(w: 0.35, h: 0.55, ox: 0.04, oy: -0.02, follow: true, hideIdle: true)
+    let item = BCDTouchItem(stored: stick)
+    require(item.ownZone == BCDTouchZone(w: 0.35, h: 0.55, ox: 0.04, oy: -0.02, follow: true, hideIdle: true)
+            && item.stored == stick
+            && (try! JSONDecoder().decode(TouchControl.self, from: try! encoder.encode(stick))) == stick,
+            "build 1006: a stick's DynamicZone survives view conversion and JSON round-trip")
+    var nonStick = TouchControl()
+    nonStick.action = .key(0x20)
+    nonStick.zone = TouchControl.DynamicZone(w: 0.3, h: 0.4, ox: 0, oy: 0, follow: nil, hideIdle: nil)
+    require(BCDTouchItem(stored: nonStick).ownZone == nil && BCDTouchItem(stored: nonStick).stored.zone == nil,
+            "build 1006: non-sticks ignore DynamicZone and omit the key on save")
+}
 
 if failures > 0 { print("\(failures) FAILED"); exit(1) }
 print("PASS: BCD's touch controls send the same events, take the same touches and keep layouts byte for byte")

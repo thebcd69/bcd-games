@@ -30,4 +30,28 @@ enum BCDFloatingStick {
         let r = diameter / 2
         return CGPoint(x: min(max(touch.x, field.minX + r), field.maxX - r), y: min(max(touch.y, field.minY + r), field.maxY - r))
     }
+
+    /// build 1006 (Discord #ideas #1, Dynamic Thumbstick): user-configured normalized zone centered on the stick plus
+    /// optional offset (ox, oy), clamped to `screen`. Pure geometry so host tests compile it directly.
+    static func customZone(center: CGPoint, w: CGFloat, h: CGFloat, ox: CGFloat, oy: CGFloat, screen: CGSize) -> CGRect {
+        let cw = min(max(w, 0.08), 1.0) * screen.width
+        let ch = min(max(h, 0.08), 1.0) * screen.height
+        let cx = center.x + ox * screen.width
+        let cy = center.y + oy * screen.height
+        let x = min(max(cx - cw / 2, 0), max(0, screen.width - cw))
+        let y = min(max(cy - ch / 2, 0), max(0, screen.height - ch))
+        return CGRect(x: x, y: y, width: cw, height: ch)
+    }
+
+    /// build 1006 (Discord #ideas #1): when dynamic center follow is enabled and the thumb drags beyond `radius`,
+    /// pull `start` toward `touch` so the thumb stays on the rim at distance `radius`, clamped inside `field`.
+    static func followCentre(start: CGPoint, touch: CGPoint, radius: CGFloat, diameter: CGFloat, field: CGRect?) -> CGPoint {
+        guard radius > 0 else { return start }
+        let dx = touch.x - start.x, dy = touch.y - start.y
+        let dist = hypot(dx, dy)
+        guard dist > radius else { return start }
+        let pull = dist - radius
+        let shifted = CGPoint(x: start.x + dx / dist * pull, y: start.y + dy / dist * pull)
+        return centre(touch: shifted, diameter: diameter, field: field)
+    }
 }

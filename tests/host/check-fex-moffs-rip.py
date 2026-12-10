@@ -226,8 +226,11 @@ recs = json.loads((root / "recommended/recommendations.json").read_text())
 carriers = sorted(r["id"] for r in recs["rules"]
                   if any("MADEIRA_FEX_MOFFS_RIP" in (c["line"] if isinstance(c, dict) else c) for c in r["config"]))
 ug = next((r for r in recs["rules"] if r["id"] == "unreal-gold"), None)
-check("only the unreal-gold row carries it, from build 630",
-      carriers == ["unreal-gold"] and {"line": "env.MADEIRA_FEX_MOFFS_RIP = 1", "minBuild": 630} in ug["config"], carriers)
+ut = next((r for r in recs["rules"] if r["id"] == "unreal-tournament-goty"), None)
+check("only unreal-gold and unreal-tournament-goty carry it, from build 630",
+      carriers == ["unreal-gold", "unreal-tournament-goty"]
+      and {"line": "env.MADEIRA_FEX_MOFFS_RIP = 1", "minBuild": 630} in ug["config"]
+      and {"line": "env.MADEIRA_FEX_MOFFS_RIP = 1", "minBuild": 630} in ut["config"], carriers)
 rules = (root / "build/tools/autotune_rules.py").read_text()
 rb = rules[rules.index('"id": "unreal-fire-smc-moffs"'):]
 rb = rb[:rb.index("\n    },\n")]

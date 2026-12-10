@@ -733,6 +733,12 @@ OVERLAY = {
                         "kept), so threads that create views no longer wait for each other. For a game that makes tens "
                         "of thousands of typed views a second from several threads. Views that need a copy of the data, "
                         "another alignment or atomic access are made under the lock as before. Read once per game start."},
+    # Upstream Madeira #664 (125hz): exact starts where GPU probe passes regardless of typed-view-align; opt-in (default 0) in BCD so typed-view-unlocked remains active for working games.
+    "typed-view-exact": {"category": "Direct3D 12", "title": "Experiment: exact typed buffer view starts via GPU probe",
+                "kind": "bool", "default": "0",
+                "note": "Default off in BCD to preserve typed-view-unlocked for working games. 1: run the GPU texture-buffer "
+                        "offset probe and start typed-buffer views exactly at their first element for element sizes that "
+                        "pass, regardless of typed-view-align. Read once per game start."},
     # build 660 (upstream Madeira's codex/d3d12-consolidation, 5a3db65f + 3557bae9, Shitiz Garg and intraducine; always on there, on by
     # default here with 0 as the way back): madeira_d3d12.c device_CreateSampler. tests/host/check-d3d12-sampler-cache.py.
     "sampler-cache": {"category": "Direct3D 12", "title": "Identical samplers share one Metal sampler",
@@ -920,6 +926,8 @@ OVERLAY = {
                 "note": "2 selects broad swap coverage (ml1257) when env.MADEIRA_SWAP_COVERAGE is unset; any other value, classic. The coverage key wins when set."},
     "swap-min-mb": {"category": "Memory & JIT pool", "title": "Swap tier floor (MB)",
                 "note": "The smallest allocation the swap tier backs (ml1257): 8 MB in classic, 1 MB in blocks and wide, 4 MB in broad unless set. MADEIRA_SWAP_MIN_KB overrides it for blocks, wide and broad."},
+    "env.MADEIRA_SWAP_FILE": {"category": "Memory & JIT pool", "title": "Swap tier backing file (internal path)", "kind": "text", "default": "",
+                "note": "Internal absolute path set automatically by BCD when swap-mb >= 64 (not a 0/1 switch — use swap-mb to turn swap on). Non-path values or config overrides when swap-mb is armed are ignored."},
     "inproc-sync": { "category": "Synchronisation","title": "Madsync (in-process sync)", "default": "0",
                 "note": "1 selects madsync (Settings › Memory & performance › Thread sync › Madsync). Unset: fastsync, the default engine; 0 without env.MADEIRA_FASTSYNC: Wine standard sync."},
     # Memory and process switches ported from Madeira (2026-10-25): every one is off unless set; the notes say what it does for a person.
@@ -1501,6 +1509,12 @@ OVERLAY = {
                 "note": "Default off. Only with env.DXMT_TYPELESS_COMPRESSION = 1: 1 puts Metal's pixelFormatView usage back on "
                         "every typeless format (the behaviour without either key).",
                 "sources": ["dxmt/src/d3d11/d3d11_resource_helper.cpp"]},
+    "env.MADEIRA_D3D9_FORCE_MT": {"category": "Direct3D 9/10/11 (DXMT)", "kind": "bool", "default": "0",
+                "title": "Direct3D 9: keep multithreaded device locking",
+                "note": "Default off (build 1006, Grim Dawn WBK361). 1: keeps D3DCREATE_MULTITHREADED enabled when creating "
+                        "the DXMT Direct3D 9 device (both d3d9_device.cpp and d3d9_native_glue.cpp) so a multithreaded game "
+                        "cannot race m_pendingDraws. Off: stock native-bridge behavior.",
+                "sources": ["tools/patch-dxmt-d9-batch-safety.py"]},
     # Upstream Madeira #575 (125hz; dxmt e82c8646 + 3d62913b), opt-in in BCD (dxmt fork 121e8552): build 660.
     "env.MADEIRA_D3D9_LUMINANCE_RT": {"category": "Direct3D 9/10/11 (DXMT)", "kind": "bool", "default": "0",
                 "title": "Direct3D 9: luminance render targets",
@@ -2049,6 +2063,12 @@ OVERLAY = {
                 "sources": ["wine/dlls/opengl32/unix_wgl.c"]},
     "fence-chain": {"title": "D3D12 fence chain mode"},
     "async-submit": {"title": "D3D12 asynchronous submission"},
+    # Upstream Madeira #659 (TimmyTurner51): detached command-list snapshots and off-worker Present GPU wait; opt-in (default 0).
+    "async-snap": {"category": "Direct3D 12", "title": "Experiment: detached command-list snapshots and off-worker Present wait",
+                "kind": "bool", "default": "0",
+                "note": "Default off. 1: ExecuteCommandLists detaches a snapshot of recorded arrays for async replay so "
+                        "Reset can reuse lists without waiting on mad_sub_worker, and moves the frame-latency GPU wait "
+                        "off mad_sub_worker onto Present. Read once per game start."},
     "upload-swap": {"title": "D3D12 upload buffers on file-backed memory"},
     "d3d12-typed-uav-load": {"title": "D3D12 typed UAV loads (report support)"},
     # madeira-bcd: the packed shader cache (madeira-d3d12/src/unix/madeira_sc_pack.c).
@@ -2120,6 +2140,13 @@ OVERLAY = {
                         "the pointer, without the classification and instead of the automatic lock. Never: relative, "
                         "as before. The game's own file wins.",
                 "choices": [("", "Automatic (default)"), ("1", "Always"), ("0", "Never")],
+                "sources": ["app/Madeira/HardwareInput.swift"]},
+    # Upstream Madeira #625 (alantangok): opt-in relative mouse-look and auto pointer lock from launch.
+    "env.MADEIRA_POINTER_LOCK_ON_START": {"category": "Windows, display & input", "kind": "bool", "default": "0",
+                "title": "Mouse: lock pointer in relative mode from launch",
+                "note": "Off by default. 1 (a game's own config): the game starts in relative mouse-look with automatic "
+                        "pointer lock, as with the Relative toggle, without waiting for a hidden-cursor report. For "
+                        "first-person games whose camera must turn past the screen edges. The game's own file wins.",
                 "sources": ["app/Madeira/HardwareInput.swift"]},
     "env.MADEIRA_KEY_REPEAT": {"category": "Windows, display & input", "kind": "bool", "default": "0",
                 "title": "Keyboard: repeat a held key",
@@ -2295,6 +2322,13 @@ OVERLAY = {
                         "Windows desktop is touched: a library game or a BCD Dock session behaves as before. 0: Close and Shut Down "
                         "end nothing, as before (the desktop stays until BCD is swiped away in the app switcher).",
                 "sources": ["app/Madeira/Library.swift", "app/Madeira/WineProcessBridge.m"]},
+    "env.MADEIRA_DESKTOP_MOVABLE_ICONS": {"category": "App & front end", "title": "Movable Windows desktop icons",
+                "kind": "bool", "default": "0",
+                "note": "Default off (build 1006, Discord #ideas #3). 1: in the Windows desktop session, links the patched "
+                        "explorer-fresh.exe so desktop shortcut icons can be dragged across the desktop, snapped to the icon "
+                        "grid, and persisted across sessions under HKCU\\Software\\Wine\\Explorer\\Desktops\\Default\\IconPositions. "
+                        "0: stock Wine desktop icon layout.",
+                "sources": ["app/Madeira/WineProcessBridge.m", "tools/patch-wine-explorer-desktop-drag.py"]},
     "env.MADEIRA_DOCK_GAME_END": {"category": "Steam & Dock", "title": "End a Dock session when the game crashed",
                 "kind": "bool", "default": "1",
                 "note": "On (default): a BCD Dock session whose game's last program ended with a Windows error (an "

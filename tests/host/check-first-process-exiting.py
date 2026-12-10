@@ -71,7 +71,8 @@ require('if (!process_exiting) pthread_mutex_lock( mutex );' in locks,
 
 start = server.index('#define IOS_MAX_PROC_SOCKETS')
 table = server[start:server.index('\n}\n', server.index('BOOL *ios_process_exiting_ptr(void)')) + 3]
-register = function(server, 'static void ios_register_proc_socket(void *peb_id, int fd)')
+claimed = '#define IOS_PROC_SLOT_CLAIMED ((void *)1)\n' if '#define IOS_PROC_SLOT_CLAIMED' in server else ''
+register = claimed + function(server, 'static void ios_register_proc_socket(void *peb_id, int fd)')
 
 # ------------------------------------------------------------------ static
 require(server.count('&process_exiting') == 1 and 'ios_first_proc_own_flag() ? &ios_initial_process_exiting : &process_exiting;' in server

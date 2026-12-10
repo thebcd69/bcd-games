@@ -873,8 +873,8 @@ docs_path = root / 'docs/KEYBOARD_MOUSE.md'
 if docs_path.is_file():
     docs = docs_path.read_text()
     for name in switches + ('MADEIRA_NAV_KEYS_E0', 'sensMouse', 'padRightStickMouse', 'ignoreTouchesWithMouse',
-                            'Ctrl+Alt+P', 'MADEIRA_POINTER_FOLLOW', 'MADEIRA_KEY_REPEAT', 'UIPointerLockState',
-                            'UIRequiresFullScreen'):
+                            'Ctrl+Alt+P', 'MADEIRA_POINTER_FOLLOW', 'MADEIRA_POINTER_LOCK_ON_START',
+                            'MADEIRA_KEY_REPEAT', 'UIPointerLockState', 'UIRequiresFullScreen'):
         check(name in docs, f'docs/KEYBOARD_MOUSE.md mentions {name}')
 else:
     print('SKIP: docs/KEYBOARD_MOUSE.md is absent (the public export has no docs/)')
@@ -905,6 +905,10 @@ check('case .auto: return capture.reading == .position && Self.pointerLockAvaila
       'automatic following needs a position reader on an iPad; 1 always follows; 0 never')
 check('Self.sessionValue("MADEIRA_POINTER_FOLLOW")' in glue and 'Self.sessionValue("MADEIRA_KEY_REPEAT") == "1"' in glue,
       'the two switches are read per session, the game\'s own lines first; key repeat is opt-in')
+check('Self.sessionValue("MADEIRA_POINTER_LOCK_ON_START") == "1"' in glue
+      and 'if Self.lockOnStart { return false }' in glue
+      and 'let relOptIn = InputSettings.shared.relative || Self.lockOnStart' in glue,
+      'MADEIRA_POINTER_LOCK_ON_START is opt-in per session and activates relative route + auto-lock without waiting for a hidden cursor')
 check('else if keysPosted.down.contains(vk), keyRepeatEnabled {' in glue
       and 'guard let vk = keyRepeat.key, keyboardFocused, keysPosted.down.contains(vk) else {' in glue,
       'key repeat only repeats a key the program holds, with keyboard focus')

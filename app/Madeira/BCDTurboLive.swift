@@ -136,6 +136,7 @@ final class BCDTurboLive: @unchecked Sendable {
             case BCDTouchEvent.rightUp: return (.mouseRight, false)
             default: return nil
             }
+        case .wheel: return nil
         case .toggleKeyboard: return nil
         }
     }

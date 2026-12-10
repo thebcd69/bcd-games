@@ -568,6 +568,7 @@ private struct BCDDuoFrontEnd: View {
             }
             if hideTabsForController && controllerTabsAtBottom { controllerTabs }
         }
+            .background((BCDInterfaceDesign.isEdition ? BCDEdition.paper : BCDStyle.ground).ignoresSafeArea())
             .coordinateSpace(name: BCDFocus.space)
             .modifier(BCDMenuHost(model: cardMenu))
             .environment(\.bcdLayout, layout)
@@ -590,8 +591,11 @@ private struct BCDDuoFrontEnd: View {
 
     /// System tabs own their glass and placement: a sidebar on the inner display,
     /// vertical bars where Duo requires them, and standard tabs on other phones.
-    private var nativeTabs: some View {
-        TabView(selection: Binding(get: { tab }, set: select)) {
+    /// build 1006 (ZMM36T): when BCD's own Arcade rail (or controller tabs) replaces the
+    /// system navigation, switch TabView to .tabBarOnly so UIKit does not render a second
+    /// system sidebar or stray sidebar-toggle chrome alongside BCDArcadeNavigation.
+    @ViewBuilder private var nativeTabs: some View {
+        let tabs = TabView(selection: Binding(get: { tab }, set: select)) {
             ForEach(BCDDuoTab.visible) { item in
                 Tab(item.title, systemImage: item.symbol, value: item) {
                     page(item)
@@ -601,16 +605,21 @@ private struct BCDDuoFrontEnd: View {
                 .badge(item == .downloads ? store.downloads.count : 0)
             }
         }
-        .tabViewStyle(.sidebarAdaptable)
-        .defaultAdaptableTabBarPlacement(usesArcadeBar ? .tabBar : .sidebar)
-        .tabViewSidebarHeader {
-            if !BCDInterfaceDesign.isEdition {
-                Label("BCD", systemImage: "gamecontroller.fill")
-                    .font(.title2.bold()).padding(.vertical, 12)
-            }
-        }
-        .tabViewSidebarFooter {
-            jitStatus.padding(.vertical, 10)
+        if usesArcadeBar || hideTabsForController {
+            tabs.tabViewStyle(.tabBarOnly)
+        } else {
+            tabs
+                .tabViewStyle(.sidebarAdaptable)
+                .defaultAdaptableTabBarPlacement(.sidebar)
+                .tabViewSidebarHeader {
+                    if !BCDInterfaceDesign.isEdition {
+                        Label("BCD", systemImage: "gamecontroller.fill")
+                            .font(.title2.bold()).padding(.vertical, 12)
+                    }
+                }
+                .tabViewSidebarFooter {
+                    jitStatus.padding(.vertical, 10)
+                }
         }
     }
 

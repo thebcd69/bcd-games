@@ -62,6 +62,8 @@ struct BCDTouchEditorState: Equatable {
     func setCustomShape(_ id: UUID, _ shape: BCDTouchCustomShape?)
     /// Words drawn on the control in place of its label (cleaned: BCDTouchText); nil or empty: its label again.
     func setCustomText(_ id: UUID, _ text: String?)
+    /// build 1006 (Discord #ideas #1): per-stick dynamic thumbstick zone (nil: standard fixed/floating behavior).
+    func setZone(_ id: UUID, _ zone: BCDTouchZone?)
     func setOpacity(_ value: Double)
     func setLayoutScale(_ value: Double)
     /// What is on screen becomes a new layout of its own (named BCDTouchLayouts.nextName).
@@ -76,6 +78,7 @@ extension BCDTouchEditorActions {
     func setGroupAverageScale(_ ids: Set<UUID>, _ average: Double) {
         ids.forEach { setScale($0, average) }
     }
+    func setZone(_ id: UUID, _ zone: BCDTouchZone?) {}
 }
 
 // MARK: - The editor
@@ -309,7 +312,7 @@ enum BCDTouchEditorTab: String, CaseIterable, Identifiable {
         switch action {
         case .key: return .keys
         case .pad: return .controller
-        case .none, .mouseLeft, .mouseRight, .keyStick, .keyboard: return .mouse
+        case .none, .mouseLeft, .mouseRight, .mouseMiddle, .wheelUp, .wheelDown, .keyStick, .keyboard: return .mouse
         }
     }
 }
@@ -472,7 +475,8 @@ struct BCDTouchInspector: View {
 
     private var mouse: some View {
         VStack(alignment: .leading, spacing: 14) {
-            section("Mouse", [("Left click", .mouseLeft), ("Right click", .mouseRight)], wide: true)
+            section("Mouse", [("Left click", .mouseLeft), ("Right click", .mouseRight), ("Middle click", .mouseMiddle),
+                              ("Scroll up", .wheelUp), ("Scroll down", .wheelDown)], wide: true)
             section("Sticks", [("WASD", .keyStick(.wasd)), ("Arrow keys", .keyStick(.arrows))], wide: true)
             section("Other", [("Keyboard", .keyboard), ("Nothing", .none)], wide: true)
         }
@@ -515,11 +519,58 @@ struct BCDTouchInspector: View {
     private var look: some View {
         VStack(alignment: .leading, spacing: 16) {
             if item.action.isStick {
-                note("A stick keeps its ring and its own labels: the ring is where the thumb moves.")
+                dynamicZoneSection
             } else {
                 shapeSection
                 wordsSection
             }
+        }
+    }
+
+    private var dynamicZoneSection: some View {
+        let z = item.ownZone
+        return VStack(alignment: .leading, spacing: 10) {
+            BCDEyebrow(text: "Dynamic thumbstick")
+            note("Touches anywhere inside the dashed zone center the stick under your thumb while playing.")
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle("Dynamic zone", isOn: Binding(
+                    get: { z != nil },
+                    set: { on in actions.setZone(item.id, on ? .defaultZone : nil) }
+                ))
+                .font(BCDStyle.label(roomy ? 15 : 13))
+                .tint(BCDTouchPalette.rim)
+                if let active = z {
+                    BCDTouchSliderRow(title: "Zone width", value: active.w, range: BCDTouchZone.widthRange,
+                                      text: "\(Int((active.w * 100).rounded()))%") {
+                        var next = active; next.w = $0; actions.setZone(item.id, next)
+                    }
+                    BCDTouchSliderRow(title: "Zone height", value: active.h, range: BCDTouchZone.heightRange,
+                                      text: "\(Int((active.h * 100).rounded()))%") {
+                        var next = active; next.h = $0; actions.setZone(item.id, next)
+                    }
+                    BCDTouchSliderRow(title: "Horizontal offset", value: active.ox, range: BCDTouchZone.offsetRange,
+                                      text: String(format: "%+.0f%%", active.ox * 100)) {
+                        var next = active; next.ox = $0; actions.setZone(item.id, next)
+                    }
+                    BCDTouchSliderRow(title: "Vertical offset", value: active.oy, range: BCDTouchZone.offsetRange,
+                                      text: String(format: "%+.0f%%", active.oy * 100)) {
+                        var next = active; next.oy = $0; actions.setZone(item.id, next)
+                    }
+                    Toggle("Center follows thumb", isOn: Binding(
+                        get: { active.follow },
+                        set: { on in var next = active; next.follow = on; actions.setZone(item.id, next) }
+                    ))
+                    .font(BCDStyle.label(roomy ? 14 : 12.5))
+                    .tint(BCDTouchPalette.rim)
+                    Toggle("Hide ring until touched", isOn: Binding(
+                        get: { active.hideIdle },
+                        set: { on in var next = active; next.hideIdle = on; actions.setZone(item.id, next) }
+                    ))
+                    .font(BCDStyle.label(roomy ? 14 : 12.5))
+                    .tint(BCDTouchPalette.rim)
+                }
+            }
+            .disabled(item.locked).opacity(item.locked ? 0.45 : 1)
         }
     }
 

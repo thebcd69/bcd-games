@@ -87,6 +87,7 @@ struct BCDCompatibilityView: View {
         .preferredColorScheme(BCDEdition.colorScheme)
         .onAppear {
             results.loadCatalogIfNeeded()
+            Task { await results.refreshCatalogIfStale() }
             focus.openLayer(Self.layer)
             focus.focused = "compatibility.back"
             installButtons()

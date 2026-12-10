@@ -62,8 +62,10 @@ patch-wine-vkd3d-keyword-names.py @W@
 patch-wine-d3dx-hresult.py @W@
 patch-wine-d3dcompile-diag.py @W@
 patch-wine-vkd3d-hlsl-fail-dump.py @W@
+patch-wine-vkd3d-sm1-texld.py @W@
 patch-wine-vkd3d-loop-fallback.py @W@
 patch-wine-rpc-np-diag.py @W@
+patch-wine-rpc-assoc-rebind.py @W@
 patch-wine-cpu-error-diag.py @W@
 patch-wine-msgbox-timeout.py @W@
 patch-wine-wintrust-diag.py @W@
@@ -88,6 +90,7 @@ patch-wine-kernel32-usd-direct.py @W@/dlls/kernel32/sync.c
 patch-wine-xinput-vibration.py @W@/dlls/xinput1_3/main.c
 patch-wine-wgi-host-pads.py @W@/dlls/windows.gaming.input
 patch-wine-apiset-memory-1-1-7.py @W@
+patch-wine-explorer-desktop-drag.py @W@
 "
 
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/wine-fresh-stage.XXXXXX")"

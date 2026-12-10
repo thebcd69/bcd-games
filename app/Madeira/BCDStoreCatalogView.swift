@@ -86,7 +86,10 @@ struct BCDStoreCatalogView: View {
         .onChange(of: availableProviders) { _, providers in
             if let provider, !providers.contains(provider) { self.provider = nil }
         }
-        .onAppear { compatibility.loadCatalogIfNeeded() }
+        .onAppear {
+            compatibility.loadCatalogIfNeeded()
+            Task { await compatibility.refreshCatalogIfStale() }
+        }
         .bcdGamePage($opening, from: "Store", startInstall: openToInstall)
         .bcdCompatibility($reviewing)
     }

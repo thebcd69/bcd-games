@@ -278,7 +278,7 @@ known = set(re.findall(r'ConfigOption\(key: "([^"]+)"', catalog)) | set(cat.OVER
 NOT_FROM_LAYER = {"metalfx-upscale", "fps-limit", "env.MADEIRA_PAD_MODE", "pool", "wx", "usd-time", "d3d9", "metal-validation"}
 LINE = re.compile(r"^([A-Za-z0-9._-]+) = (\S.*)$")
 FIELDS = {"id", "lines", "priority", "all", "any", "none", "outcomes", "session", "api", "ramMinMB", "ramMaxMB",
-          "minStage", "maxStage", "maxBuild", "imageMaxMB", "exeMaxMB", "exeMinMB", "memoryMinPct", "upgrade", "listUpgrade", "listUpgradeFailure", "noRetry", "reason",
+          "minStage", "maxStage", "minBuild", "maxBuild", "imageMaxMB", "exeMaxMB", "exeMinMB", "memoryMinPct", "upgrade", "listUpgrade", "listUpgradeFailure", "noRetry", "reason",
           "evidence", "fixedIn", "noFix", "evaluateWhenRan", "ranOnly", "swapCapHit", "partialUserKeys", "bcCensusMinPct", "lead", "whenPlayed", "unansweredJITPoolRequest", "requires32BitFaultPC", "wowFreeVAMinMB", "requiresObservedFrames", "requiresQwaveLoaderThread",
           "requiresRepeatedShortAudioPasses"}
 ids = [r["id"] for r in rules]
@@ -322,6 +322,8 @@ for r in rules:
             bad.append(f"{k} is true when present")
     if r.get("exeMinMB") is not None and r.get("exeMaxMB") is not None and r["exeMinMB"] > r["exeMaxMB"]:
         bad.append("exeMinMB above exeMaxMB")
+    if r.get("minBuild") is not None and r.get("maxBuild") is not None and r["minBuild"] > r["maxBuild"]:
+        bad.append("minBuild above maxBuild")
     for k in ("memoryMinPct", "bcCensusMinPct"):
         if r.get(k) is not None and not (isinstance(r[k], int) and 1 <= r[k] <= 100):
             bad.append("%s is a percentage" % k)

@@ -538,6 +538,10 @@ struct BCDSettingsBinding: Hashable {
     func setTrackpadAcceleration(_ on: Bool)
     var lookAcceleration: Bool { get }
     func setLookAcceleration(_ on: Bool)
+    var relativeCursor: String { get }
+    func setRelativeCursor(_ mode: String)
+    var disableLookScroll: Bool { get }
+    func setDisableLookScroll(_ on: Bool)
     var mouseSpeed: Double { get }
     func setMouseSpeed(_ value: Double)
     var rightStickMouse: Bool { get }
@@ -633,6 +637,17 @@ struct BCDControlsSettings<Backend: BCDControlsBackend>: View {
                 BCDSettingsToggleRow(id: id("look-accel"), title: "Mouse-look acceleration",
                                      note: "Faster finger swipes turn the camera farther.",
                                      isOn: backend.lookAcceleration) { backend.setLookAcceleration($0) }
+                BCDSettingsValueRow(id: id("rel-cursor"), title: "Mouse-look cursor",
+                                    note: "Off hides the cursor in Mouse-look (default). Auto shows the cursor in menus or when a game uses the default arrow. Always keeps a cursor visible.",
+                                    choices: [
+                                        BCDSettingsChoice(value: "off", label: "Off"),
+                                        BCDSettingsChoice(value: "auto", label: "Auto"),
+                                        BCDSettingsChoice(value: "always", label: "Always"),
+                                    ],
+                                    value: backend.relativeCursor) { backend.setRelativeCursor($0) }
+                BCDSettingsToggleRow(id: id("look-no-scroll"), title: "Disable two-finger scroll in Mouse-look",
+                                     note: "Prevents accidental scroll-wheel switching when a second finger touches the screen while aiming.",
+                                     isOn: backend.disableLookScroll) { backend.setDisableLookScroll($0) }
                 speedRow("mouse-speed", "Mouse speed", backend.mouseSpeed, note: "A mouse or trackpad connected to this device.") {
                     backend.setMouseSpeed($0)
                 }
@@ -1809,6 +1824,9 @@ struct BCDUpdatesSettings: View {
 @MainActor protocol BCDDeveloperBackend: ObservableObject {
     /// Starts the Windows desktop, as a game starts (Settings has closed by then).
     func startDesktop()
+    /// build 1006 (Discord #ideas #3): opt-in movable Windows desktop icons (env.MADEIRA_DESKTOP_MOVABLE_ICONS = 1).
+    var movableDesktopIcons: Bool { get }
+    func setMovableDesktopIcons(_ on: Bool)
     /// The end of this run's log, to read in place.
     func logTail() -> String
     func clearLog()
@@ -1830,6 +1848,10 @@ struct BCDDeveloperSettings<Backend: BCDDeveloperBackend>: View {
                 BCDSettingsActionRow(id: BCDSettingsID.control(.developer, "desktop"), title: "Start the Windows desktop",
                                      note: "Explorer and Windows' own tools, full screen. Your library has it too.",
                                      symbol: "desktopcomputer") { model.startDesktop() }
+                BCDSettingsToggleRow(id: BCDSettingsID.control(.developer, "desktop-movable-icons"),
+                                     title: "Movable desktop icons",
+                                     note: "Drag Windows desktop shortcuts to rearrange them and save their positions across sessions. Takes effect on the next Desktop launch.",
+                                     isOn: backend.movableDesktopIcons) { backend.setMovableDesktopIcons($0) }
             }
             BCDSettingsGroup(title: "BCD's log") {
                 BCDSettingsActionRow(id: BCDSettingsID.control(.developer, "read-log"), title: "Read the log",

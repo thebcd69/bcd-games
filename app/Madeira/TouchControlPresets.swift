@@ -445,7 +445,7 @@ enum TouchLayoutKind: String {
         for c in controls {
             switch c.action {
             case .pad(let name): if TouchPadAction.supported(name) { pad = true }
-            case .key, .mouseLeft, .mouseRight, .joystickWASD, .joystickArrows, .keyboardToggle: keys = true
+            case .key, .mouseLeft, .mouseRight, .mouseMiddle, .wheelUp, .wheelDown, .joystickWASD, .joystickArrows, .keyboardToggle: keys = true
             case .none: break
             }
         }

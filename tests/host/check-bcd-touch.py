@@ -200,9 +200,10 @@ for what, needle in (("a cancelled touch", "override func touchesCancelled"), ("
 # ---- locking and layer order (upstream port 2026-10-25) --------------------------------------
 stored = block(content, "struct TouchControl: Codable, Identifiable, Equatable {")
 check("    var locked: Bool?\n    /// madeira-bcd (2026-11-03)" in stored and "    var face: Face?\n    /// madeira-bcd (build 666" in stored
-      and stored.rstrip().endswith("    var latch: Bool?\n}"),
-      "the stored control ends with three optional keys, locked, face and latch (so a layout written before them, "
-      "or with nothing locked, no look and nothing held, is the same file)")
+      and "    var latch: Bool?\n    /// build 1006 (Discord #ideas #1)" in stored
+      and stored.rstrip().endswith("    var zone: DynamicZone?\n}"),
+      "the stored control ends with four optional keys, locked, face, latch and zone (so a layout written before them, "
+      "or with nothing locked, no look, nothing held and no custom zone, is the same file)")
 check("c.latch = latch ? true : nil" in live and "func setLatch(_ id: UUID, _ on: Bool) { update(id) { $0.latch = on ? true : nil } }" in live,
       "build 666: Tap to hold is written only when on")
 key_view = block(src["BCDTouchControls.swift"], "final class BCDTouchKeyView: UIView {")
@@ -367,6 +368,12 @@ else:
     button = CLASSIC_FIXTURE
     classic_fns = "\n".join(block(button, f).replace("private func", "func")
                             for f in ("private func snap(", "private func stickKeys(", "private func applyStick(", "private func press("))
+    # Keep the frozen wave-3 oracle file untouched while letting ControlAction carry newer actions added after wave 3.
+    classic_fns = classic_fns.replace(
+        "        case .pad:\n            break     // TouchPadSurface owns pad presses and cancellation.\n        }",
+        "        case .pad:\n            break     // TouchPadSurface owns pad presses and cancellation.\n"
+        "        case .mouseMiddle, .wheelUp, .wheelDown:\n            break     // build 1006 actions checked directly in bcd_touch_checks.swift\n        }",
+    )
     classic = r'''
 var classicLog: [String] = []
 var classicTaps = 0

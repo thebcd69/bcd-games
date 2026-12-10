@@ -29,22 +29,34 @@ def require(cond, label):
 
 
 require('static let relativeCursorEnabled = directCursorEnabled && flag("MADEIRA_RELATIVE_CURSOR", defaultOn: false)' in hw,
-        "the switch is default off (only 1 turns it on) and needs the drawn cursor")
-require("&& mouseFocused && shown && (!InputSettings.shared.relative || Self.relativeCursorEnabled)\n" in hw,
-        "the drawn cursor shows in Mouse-look only with the switch, and only while the program shows its cursor")
+        "the legacy env switch is default off (only 1 turns it on) and needs the drawn cursor")
+require('enum RelativeCursorMode: String, CaseIterable { case off, auto, always }' in cv
+        and '@Published var relativeCursor: RelativeCursorMode = .off' in cv
+        and '@Published var disableLookScroll = false' in cv,
+        "build 1006: Mouse-look cursor mode defaults to .off and two-finger look scroll disable defaults to false")
+require('static var activeRelativeCursorMode: InputSettings.RelativeCursorMode {' in hw
+        and 'guard directCursorEnabled else { return .off }' in hw
+        and 'return relativeCursorEnabled ? .auto : .off' in hw,
+        "activeRelativeCursorMode combines UI setting and legacy MADEIRA_RELATIVE_CURSOR, gated on directCursorEnabled")
+require("let relMode = Self.activeRelativeCursorMode" in hw
+        and "let visible = (mouseInUse || touchCursorActive) && focused && shown && (!rel || relMode != .off)" in hw,
+        "the drawn cursor shows in Mouse-look only when activeRelativeCursorMode != .off")
 branch = cv[cv.index("        if input.relative {\n            let sens = CGFloat(input.sensRel * gain)"):]
 branch = branch[:branch.index("            return\n        }\n")]
 require("winios_pointer(ix, iy, F_MOVE, 0)\n" in branch
-        and "if !desktopMode && HardwareInput.relativeCursorEnabled { HardwareInput.shared.stickMoved() }" in branch
+        and "if HardwareInput.activeRelativeCursorMode != .off {" in branch
+        and "HardwareInput.shared.stickMoved()" in branch
+        and "winios_cursor_move(Int32(Self.cursor.x), Int32(Self.cursor.y))" in branch
         and branch.index("winios_pointer(ix, iy, F_MOVE, 0)") < branch.index("stickMoved()")
         and "if ix != 0 || iy != 0 {" in branch,
-        "the finger's relative move is sent as before, then (switch on, not a desktop session) the cursor follows Wine's")
-require(hw.count("relativeCursorEnabled") == 2 and cv.count("relativeCursorEnabled") == 1,
-        "the switch is read in those two places only")
-require("if InputSettings.shared.relative { return false }" in hw
+        "the finger's relative move is sent as before, then (opt-in on) direct uses stickMoved() and desktop updates the cursor")
+require("if InputSettings.shared.relative {" in hw
+        and "if Self.desktopMode && Self.activeRelativeCursorMode != .off {" in hw
         and "guard directCursorLive, !InputSettings.shared.relative else { return }" in hw
         and "let relOptIn = InputSettings.shared.relative" in hw
         and "if !desktopMode && !InputSettings.shared.relative {" in cv,
-        "the route, the touch cursor, the automatic lock and the tap guards still exclude Mouse-look")
+        "the touch cursor, automatic lock, and tap guards still exclude Mouse-look; route admits Mouse-look only in desktop with cursor opt-in")
+require("!(InputSettings.shared.relative && InputSettings.shared.disableLookScroll)" in cv,
+        "two-finger scroll in Mouse-look is suppressed only when the opt-in toggle is on")
 print("\n%s" % ("ALL PASS" if failures == 0 else "%d FAILURE(S)" % failures))
 sys.exit(0 if failures == 0 else 1)

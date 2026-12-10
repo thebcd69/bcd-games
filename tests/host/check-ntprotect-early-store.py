@@ -44,6 +44,9 @@ late = fn[fn.index('    if (status == STATUS_SUCCESS)\n    {', setp):]
 check(re.search(r'if \(!ios_ntprotect_early_stored\)[^\n]*\n#endif\n        \{\n            \*addr_ptr = base;', late) is not None,
       'the stores after a successful change are skipped when the early store ran')
 check('if (ios_wc_old_prot_enabled() && !ios_ntprotect_early_stored)' in late, 'so is the WRITECOPY rewrite')
+check('static int ios_ntprotect_unarm_all_locked(' in src and 'ios_ntprotect_unarm_all_locked( addr_ptr, size_ptr, old_prot' in fn
+      and 'ios_ntprotect_armed_restore(' in fn,
+      'build 1006: out-parameter on an already-armed SEC_IMAGE page outside [base, base + size) is written safely')
 
 model = r'''
 #include <stdio.h>

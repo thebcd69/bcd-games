@@ -96,6 +96,20 @@ BUILDS = [
                 ('.text.global_loop', 'IPC_GLOBAL_LOOP', 'ios_sch302_ipc_global_loop'),
                 ('.text.initial_connect', 'IPC_INITIAL_CONNECT', 'ios_sch302_ipc_initial_connect'),
                 ('.text.direct', 'IPC_DIRECT', 'ios_sch302_ipc_direct')]),
+    # 2.4.0.319: 2.4.0.302's code moved (virtual_ios.c), so the same sources with SCH296=1.
+    dict(name='2.4.0.319', prefix='IOS_SCH319_', table='ios_sch319_code', hooks='ios_sch319_hook',
+         defsym=['--defsym', 'SCH296=1'],
+         currently_on=0x1a6b00, browser=0x1f8ba0, helper_new=0x163eb8, helper_delete=0x163ef4,
+         ctor=0x4af10, init=0x4c830, ctor_store=0x4b0d3, role_store=0x4c896,
+         global_loop=0x140330, loop_call=0x4e087, connect_call=0x4e133, connect=0x4ba20,
+         dtor=0x4b230, dtor_store=0x4b269, getter=0x4c0c0, direct=0x4e75a, log=0,
+         text_vs=define('IOS_SCH319_TEXT_VS'), text_raw=define('IOS_SCH319_TEXT_RAW'),
+         data=define('IOS_SCH319_DATA'), data_vs=define('IOS_SCH319_DATA_VS'),
+         full_preserve=0, creation_log=0, rebind_trace=0,
+         split=[('.text', 'IPC_SPLIT', 'ios_sch319_ipc_split'),
+                ('.text.global_loop', 'IPC_GLOBAL_LOOP', 'ios_sch319_ipc_global_loop'),
+                ('.text.initial_connect', 'IPC_INITIAL_CONNECT', 'ios_sch319_ipc_initial_connect'),
+                ('.text.direct', 'IPC_DIRECT', 'ios_sch319_ipc_direct')]),
 ]
 
 # The helper's code stays out of the tree: each build's table holds each range's
@@ -487,7 +501,8 @@ int main(int argc, char **argv)
 #endif
         assert((unsigned char)image[sch_build == &ios_sch_builds[0] ? IOS_SCH_RENDER_DRAIN_SITE
                                     : sch_build == &ios_sch_builds[1] ? IOS_SCH296_RENDER_DRAIN_SITE
-                                                                      : IOS_SCH302_RENDER_DRAIN_SITE] == 0xe8);
+                                    : sch_build == &ios_sch_builds[2] ? IOS_SCH302_RENDER_DRAIN_SITE
+                                                                      : IOS_SCH319_RENDER_DRAIN_SITE] == 0xe8);
         assert(!memcmp(image + R_KEEP, before + R_KEEP, 7));
         free(before);
         assert(!munmap(image, B_SIZE));

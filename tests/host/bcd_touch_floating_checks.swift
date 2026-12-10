@@ -24,6 +24,19 @@ check("a thumb near the left edge: the ring moves in just far enough to be whole
 check("no field, or one smaller than the ring: the thumb's own point",
       BCDFloatingStick.centre(touch: CGPoint(x: 5, y: 5), diameter: 90, field: nil) == CGPoint(x: 5, y: 5)
       && BCDFloatingStick.centre(touch: CGPoint(x: 5, y: 5), diameter: 90, field: CGRect(x: 0, y: 0, width: 80, height: 400)) == CGPoint(x: 5, y: 5))
+// build 1006 (Discord #ideas #1): custom per-stick dynamic zone & follow-centre geometry
+let cz = BCDFloatingStick.customZone(center: CGPoint(x: 200, y: 300), w: 0.30, h: 0.50, ox: 0.05, oy: -0.05, screen: CGSize(width: 1000, height: 400))
+check("customZone scales fractionally with screen, applies offset, and clamps inside screen bounds",
+      abs(cz.width - 300) < 1e-6 && abs(cz.height - 200) < 1e-6 && abs(cz.midX - 250) < 1e-6 && abs(cz.midY - 280) < 1e-6)
+let czClamped = BCDFloatingStick.customZone(center: CGPoint(x: 10, y: 10), w: 0.40, h: 0.50, ox: -0.5, oy: -0.5, screen: CGSize(width: 1000, height: 400))
+check("customZone never escapes the screen edges",
+      czClamped.minX >= 0 && czClamped.minY >= 0 && czClamped.maxX <= 1000 && czClamped.maxY <= 400)
+let insideFollow = BCDFloatingStick.followCentre(start: CGPoint(x: 200, y: 200), touch: CGPoint(x: 220, y: 200), radius: 40, diameter: 90, field: field)
+check("followCentre stays put while thumb is inside stick radius", insideFollow == CGPoint(x: 200, y: 200))
+let draggedFollow = BCDFloatingStick.followCentre(start: CGPoint(x: 200, y: 200), touch: CGPoint(x: 260, y: 200), radius: 40, diameter: 90, field: field)
+check("followCentre pulls centre along excess thumb drag past stick radius", abs(draggedFollow.x - 220) < 1e-6 && abs(draggedFollow.y - 200) < 1e-6)
+let edgeFollow = BCDFloatingStick.followCentre(start: CGPoint(x: 200, y: 200), touch: CGPoint(x: 0, y: 200), radius: 40, diameter: 90, field: field)
+check("followCentre stays clamped inside safe field", edgeFollow.x >= field.minX + 45 - 1e-6)
 
 // ---- the layouts
 let screens: [(String, ControlPresetScreen)] = [

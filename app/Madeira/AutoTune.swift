@@ -507,11 +507,23 @@ enum AutoTune {
         return key.hasPrefix("env.") ? "[madeira-env] game \(key.dropFirst(4))=\(value)" : "[game-cfg]   \(key) = \(value)"
     }
 
+    /// build 1006 (MiloGameDemo 102B0D): MADEIRA_OPTIN_DLLS merges comma-separated DLL names across list/kept/candidate
+    /// lines, so match the prefix plus every requested DLL token on the echoed line instead of requiring exact equality.
+    static func echoSignal(_ line: String) -> AutoTuneSignal {
+        if AutoTuneRules.key(line) == AutoTuneState.optinKey {
+            let names = AutoTuneState.optinNames(line)
+            if !names.isEmpty {
+                return AutoTuneSignal(has: ["[madeira-env] game MADEIRA_OPTIN_DLLS="] + names)
+            }
+        }
+        return AutoTuneSignal(has: [echo(line)])
+    }
+
     private static func analyse(_ m: Marker, end: AutoTuneSessionEnd, log: URL) {
         let rules = rules()
         let before = state(m.windowsPath)
         // The lines this session was to try must show up in its log, or the attempt says nothing.
-        let tried = (before.candidate ?? []).map { AutoTuneSignal(has: [echo($0)]) }
+        let tried = (before.candidate ?? []).map { echoSignal($0) }
         let ruleSignals = AutoTuneEngine.signals(rules)
         guard let scanner = AutoTuneLogScanner.scan(log, signals: ruleSignals + tried) else { return }
         // madeira-bcd (round 579): a Dock session that ran only the one-time installs, and whose batch ended, is no session of the

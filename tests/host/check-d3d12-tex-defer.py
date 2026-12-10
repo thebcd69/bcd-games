@@ -54,8 +54,9 @@ check("res_Release: typed views, extra views, the texture and the resolve stand-
       and "mad_unresident(r->owner, r->xview[k].tex); mad_release_after_gpu(r->owner, r->xview[k].tex); InterlockedDecrement(&g_xview_live);" in rel
       and "if (r->texture && !r->borrowed) mad_release_after_gpu(r->owner, r->texture);" in rel
       and "if (r->resolve_tmp) mad_release_after_gpu(r->owner, r->resolve_tmp);" in rel)
-check("...the buffer is still released at once, and no texture is released at once any more",
-      "if (r->buffer) NSObject_release(r->buffer);" in rel
+check("...the buffer also goes to mad_release_after_gpu (build 1006, SILENT HILL f), and no texture/buffer is released at once",
+      "if (r->buffer) mad_release_after_gpu(r->owner, r->buffer);" in rel
+      and "NSObject_release(r->buffer)" not in rel
       and "NSObject_release(r->texture)" not in rel and "NSObject_release(r->resolve_tmp)" not in rel
       and "NSObject_release(r->tview[k].tex)" not in rel and "NSObject_release(r->xview[k].tex)" not in rel)
 check("the two older enqueue sites (buffer storage, heaps) clear the new field",

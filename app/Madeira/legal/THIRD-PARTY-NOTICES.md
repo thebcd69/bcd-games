@@ -725,6 +725,32 @@ lines, comments left out):
 
 The scripts' checks (`tests/host/check-d11-query-park.py`, `tests/host/check-fex-section-skip.py`) are BCD's own.
 
+Taken on 2026-12-08 from Madeira's open pull requests and recent commits (`willfaust/Madeira`), under GPL-3.0-or-later with the Madeira Converter Exception (the lines in `build/ntdll-unix`, `build/wineserver` and `tools/patch-wine-wineserver-sendport-cache.py`: LGPL-2.1-or-later, as those Wine files); BCD's section 7 terms do not apply to these lines. Taken: #658 (`6f3621b1`, TimmyTurner51), #609 (`83b9ac70`, SirDank), #647 (`85c4acec`, TimmyTurner51), #655 (`d73bddb1`, TimmyTurner51), #656 (`f57eb3d0`, TimmyTurner51, adapted as a build-time Wine patch preserving BCD's desktop shutdown flag), #639 (`130d6aa9`, TimmyTurner51), #638 (`9d060a1c`, TimmyTurner51), #640 (`2213f01a`, TimmyTurner51), #642 (`62552a69`, TimmyTurner51), #659 (`dc2d8d85`, TimmyTurner51, gated behind opt-in `async-snap = 1`, default off), #664 (`17573ba7`, samuaz, gated behind opt-in `typed-view-exact = 1`, default off), #625 (`68bb8e91`, alantangok, opt-in `MADEIRA_POINTER_LOCK_ON_START = 1`, default off) and #661 (`91b19fa6`, TimmyTurner51). Counted as above (lines added):
+
+| File | Taken | Lines | Source, author, lines |
+|---|---|---|---|
+| `.github/workflows/build-ipa.yml` | portions | 33 | #638/#640/#642/#656/#661 TimmyTurner51 33 |
+| `app/Madeira/HardwareInput.swift` | portions | 8 | #625 alantangok 8 |
+| `build/ntdll-unix/audio_clock_guard.h` | whole file | 61 | #655 TimmyTurner51 61 |
+| `build/ntdll-unix/audio_null_ios.c` | portions | 93 | #655 TimmyTurner51 93 |
+| `build/ntdll-unix/server_ios.c` | portions | 20 | #609 SirDank, #647 TimmyTurner51 20 |
+| `build/ntdll-unix/signal_arm64_ios.c` | portions | 5 | #658 TimmyTurner51 5 |
+| `build/ntdll-unix/virtual_ios.c` | portions | 60 | #639 TimmyTurner51 60 |
+| `build/wineserver/mach_ios.c` | portions | 23 | #656 TimmyTurner51 23 |
+| `docs/KEYBOARD_MOUSE.md` | portions | 6 | #625 alantangok 6 |
+| `madeira-d3d12/src/pe/madeira_d3d12.c` | portions | 300 | #640/#642/#659 TimmyTurner51, #664 samuaz 300 |
+| `tests/host/check-audio-downmix.py` | portions | 2 | #655 TimmyTurner51 2 |
+| `tests/host/check-cbmeta-table.py` | whole file | 149 | #642 TimmyTurner51 149 |
+| `tests/host/check-d3d12-perf-window.py` | whole file | 86 | #638 TimmyTurner51 86 |
+| `tests/host/check-proc-socket-reuse.py` | whole file | 151 | #609 SirDank 151 |
+| `tests/host/check-replay-split.py` | portions | 89 | #640 TimmyTurner51 89 |
+| `tests/host/check-reset-latency.py` | whole file | 94 | #640 TimmyTurner51 94 |
+| `tests/host/check-sh-functions-defined-first.py` | whole file | 205 | #661 TimmyTurner51 205 |
+| `tests/host/check-wineserver-sendport-cache.py` | portions | 179 | #656 TimmyTurner51 (test wrapper BCD) 179 |
+| `tests/host/test-audio-clock-guard.c` | whole file | 89 | #655 TimmyTurner51 89 |
+| `tests/host/test-audio-clock-guard.sh` | whole file | 9 | #655 TimmyTurner51 9 |
+| `tools/patch-wine-wineserver-sendport-cache.py` | portions | 91 | #656 TimmyTurner51 (Wine `server/thread.c` hunk) 91 |
+
 Vulkan for 32-bit programs (2026-11-14, build 660) is BCD's own work on that route and on Wine's own WoW64 Vulkan path; Madeira has no 32-bit
 Vulkan and no Madeira code was taken for it. `tools/patch-wine-vulkan-wow64.py` changes Wine's `dlls/winevulkan` (the generator `make_vulkan`, the
 generated `vulkan_thunks.c`, `vulkan.c`, `vulkan_private.h`) and `dlls/win32u/vulkan.c` in the checked-out tree at build time: the text it writes and

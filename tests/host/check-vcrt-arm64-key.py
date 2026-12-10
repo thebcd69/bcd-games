@@ -88,8 +88,8 @@ check("one getenv of MADEIRA_VCRT_ARM64_KEY, and the function returns on unset/e
       and pub.index("return;") < pub.index("NtOpenKey") and pub.index("return;") < pub.index("ios_hidpad_key"))
 check("keys are made by the volatile level-by-level helper only (no NtCreateKey of its own)",
       "ios_hidpad_key( machine, keys[i] )" in pub and "NtCreateKey" not in region)
-check("an existing key is only opened for query, never written",
-      "NtOpenKey( &key, KEY_QUERY_VALUE, &attr )" in pub and "KEY_SET_VALUE" not in pub)
+check("with 1 an existing key is only opened for query; explicit version updates via ios_hidpad_key",
+      "!explicit_ver && !NtOpenKey( &key, KEY_QUERY_VALUE, &attr )" in pub and "KEY_SET_VALUE" not in pub)
 check("the region sits inside the WINE_IOS block that ends before server_ios.c's server_init_process",
       server.rindex("#ifdef WINE_IOS", 0, server.index("void ios_vcrt_arm64_key_publish(void)"))
       < server.index("void ios_vcrt_arm64_key_publish(void)") < server.index("size_t server_init_process(void)"))
@@ -349,7 +349,7 @@ int main( void )
         }
     }
 
-    /* a key the prefix already has (an installed redistributable) is never touched, the other view is made */
+    /* a key the prefix already has (an installed redistributable) is never touched by "1", the other view is made */
     reset();
     {
         struct node *rt = find( "\\Registry\\Machine\\Software\\Microsoft\\VisualStudio\\14.0\\VC\\Runtimes" );
@@ -360,6 +360,15 @@ int main( void )
     ios_vcrt_arm64_key_publish();
     assert( !strcmp( vals( K64 ), "" ) && !find( K64 )->is_volatile && !strcmp( vals( K32 ), DEF ) && find( K32 )->is_volatile );
     assert( creates == 1 && strstr( last_log, "1 of 2 view(s) written, 1 already there and left alone, 0 could not be made" ) );
+
+    /* build 1006 (C37AW4): an explicit version string updates both pre-existing views */
+    creates = sets = log_lines = 0;
+    setenv( "MADEIRA_VCRT_ARM64_KEY", "14.50.35719.0", 1 );
+    ios_vcrt_arm64_key_publish();
+    assert( !open_handles && creates == 0 && sets == 12 && log_lines == 1 );
+    assert( !strcmp( vals( K64 ), "Bld=dword:35719;Installed=dword:1;Major=dword:14;Minor=dword:50;Rbld=dword:0;Version=sz:14.50.35719.0;" ) );
+    assert( !strcmp( vals( K32 ), "Bld=dword:35719;Installed=dword:1;Major=dword:14;Minor=dword:50;Rbld=dword:0;Version=sz:14.50.35719.0;" ) );
+    assert( strstr( last_log, "2 of 2 view(s) written, 0 already there and left alone, 0 could not be made" ) );
 
     /* a prefix without Runtimes at all: the levels are made volatile too */
     reset();

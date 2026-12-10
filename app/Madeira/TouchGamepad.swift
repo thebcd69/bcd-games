@@ -118,6 +118,7 @@ struct TouchPadSurface: UIViewRepresentable {
     /// madeira-bcd (Porthole port, item 9): a floating stick's diameter (the surface is then its whole zone) and where its ring is drawn
     /// while a thumb is on it, from the surface's centre (nil at rest). nil: the stick as it always was.
     var floatDiameter: CGFloat? = nil
+    var floatFollow = false
     var landed: ((CGSize?) -> Void)? = nil
     /// madeira-bcd (build 666, issue #45): a button that holds from one press to the next (BCDTouchItem.holds); never a stick.
     var latches = false
@@ -125,6 +126,7 @@ struct TouchPadSurface: UIViewRepresentable {
     func updateUIView(_ view: TouchPadView, context: Context) {
         view.configure(control: control, action: action, changed: changed)
         view.floatDiameter = floatDiameter
+        view.floatFollow = floatFollow
         view.landed = landed
         view.latches = latches && floatDiameter == nil && action != "LS" && action != "RS"
     }
@@ -140,6 +142,7 @@ final class TouchPadView: UIView {
     private var previousSize = CGSize.zero
     /// madeira-bcd (Porthole port, item 9): set for a floating stick only (TouchPadSurface.floatDiameter, .landed).
     var floatDiameter: CGFloat?
+    var floatFollow = false
     var landed: ((CGSize?) -> Void)?
     /// madeira-bcd (build 666, issue #45): a lifted finger leaves the button held (`held`, its touch owner) and the next press
     /// lets it go; that press's finger is then only watched to its lift (`swallowed`). Turned off while held, it lets go.
@@ -171,7 +174,23 @@ final class TouchPadView: UIView {
         super.layoutSubviews()
         if previousSize != bounds.size { releaseAll(); previousSize = bounds.size }
     }
-    override func didMoveToWindow() { super.didMoveToWindow(); if window == nil { releaseAll() } }
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil {
+            releaseAll()
+        } else {
+            // build 1006 (GC6A28): defuse SwiftUI ancestor gesture recognizers inside ControlsWindow so
+            // touchesBegan reaches game controls immediately without ~0.12s recognizer delay.
+            var v = superview
+            while let s = v, !(s is UIWindow) {
+                for g in s.gestureRecognizers ?? [] {
+                    g.delaysTouchesBegan = false
+                    g.cancelsTouchesInView = false
+                }
+                v = s.superview
+            }
+        }
+    }
     @objc private func interrupted() { releaseAll(); changed?(.zero, false); landed?(nil) }
     func releaseAll() {
         for finger in fingers.values {
@@ -186,6 +205,8 @@ final class TouchPadView: UIView {
         swallowed.removeAll()
     }
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        let wasIdle = fingers.isEmpty && held == nil
+        var pressedDiscrete = false
         for touch in touches {
             if let owner = held {   // build 666 (issue #45): this press lets the held button go
                 held = nil
@@ -203,7 +224,10 @@ final class TouchPadView: UIView {
                 continue
             }
             fingers[ObjectIdentifier(touch)] = Finger(owner: UUID(), start: touch.location(in: self))
+            if action != "LS" && action != "RS" { pressedDiscrete = true }
         }
+        // build 1006 (CZHBTN): fire button haptics on discrete controller button press (respects BCDTouchFeel.haptics).
+        if wasIdle && pressedDiscrete { BCDTouchHaptic.tap() }
         update(touches)
     }
     /// The part of the screen a floating stick's ring may be drawn in (the window's safe area), in this view's points.
@@ -211,12 +235,25 @@ final class TouchPadView: UIView {
         guard let w = window else { return nil }
         return convert(w.bounds.inset(by: w.safeAreaInsets), from: w)
     }
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { update(touches) }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // build 1006 (GC6A28): digital controller buttons need no 120 Hz SwiftUI state churn on finger micro-jitter.
+        guard action == "LS" || action == "RS" else { return }
+        update(touches)
+    }
     private func update(_ touches: Set<UITouch>) {
         guard UIApplication.shared.applicationState == .active else { interrupted(); return }
         for touch in touches {
-            guard let finger = fingers[ObjectIdentifier(touch)] else { continue }
+            let key = ObjectIdentifier(touch)
+            guard var finger = fingers[key] else { continue }
             let point = touch.location(in: self), radius = max(1, (floatDiameter ?? bounds.width) * 0.35)
+            if floatFollow, let d = floatDiameter {
+                let next = BCDFloatingStick.followCentre(start: finger.start, touch: point, radius: radius, diameter: d, field: field())
+                if next != finger.start {
+                    finger.start = next
+                    fingers[key] = finger
+                    landed?(CGSize(width: next.x - bounds.midX, height: next.y - bounds.midY))
+                }
+            }
             let (x, y) = TouchPadAction.vector(x: Double((point.x - finger.start.x) / radius),
                                               y: Double((finger.start.y - point.y) / radius))
             GamepadInput.shared.touch(owner: finger.owner, control: control,

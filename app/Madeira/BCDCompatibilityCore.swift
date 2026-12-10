@@ -63,14 +63,43 @@ struct BCDCompatibilityContext: Codable, Equatable, Hashable {
     /// Apple model identifiers from the matching Xcode device profiles. Unknown models keep their identifier.
     var deviceName: String { Self.deviceNames[model] ?? model }
     private static let deviceNames = [
+        "iPhone12,1": "iPhone 11", "iPhone12,3": "iPhone 11 Pro", "iPhone12,5": "iPhone 11 Pro Max",
+        "iPhone12,8": "iPhone SE (2nd generation)",
+        "iPhone13,1": "iPhone 12 mini", "iPhone13,2": "iPhone 12", "iPhone13,3": "iPhone 12 Pro", "iPhone13,4": "iPhone 12 Pro Max",
         "iPhone14,2": "iPhone 13 Pro", "iPhone14,3": "iPhone 13 Pro Max",
+        "iPhone14,4": "iPhone 13 mini", "iPhone14,5": "iPhone 13", "iPhone14,6": "iPhone SE (3rd generation)",
+        "iPhone14,7": "iPhone 14", "iPhone14,8": "iPhone 14 Plus",
+        "iPhone15,2": "iPhone 14 Pro", "iPhone15,3": "iPhone 14 Pro Max",
+        "iPhone15,4": "iPhone 15", "iPhone15,5": "iPhone 15 Plus",
         "iPhone16,1": "iPhone 15 Pro", "iPhone16,2": "iPhone 15 Pro Max",
         "iPhone17,1": "iPhone 16 Pro", "iPhone17,2": "iPhone 16 Pro Max",
+        "iPhone17,3": "iPhone 16", "iPhone17,4": "iPhone 16 Plus", "iPhone17,5": "iPhone 16e",
         "iPhone18,1": "iPhone 17 Pro", "iPhone18,2": "iPhone 17 Pro Max",
-        "iPhone19,4": "iPhone Duo",
-        "iPad15,7": "iPad (A16)", "iPad16,2": "iPad mini (A17 Pro)",
-        "iPad16,9": "11-inch iPad Air (M4)", "iPad16,11": "13-inch iPad Air (M4)",
-        "iPad17,2": "11-inch iPad Pro (M5)", "iPad17,4": "13-inch iPad Pro (M5)",
+        "iPhone18,3": "iPhone 17", "iPhone18,4": "iPhone Air", "iPhone18,5": "iPhone 17e",
+        "iPhone19,2": "iPhone 18 Pro", "iPhone19,3": "iPhone 18 Pro Max", "iPhone19,4": "iPhone Duo", "iPhone19,7": "iPhone 18 Pro Max",
+        "iPad13,1": "iPad Air (4th generation)", "iPad13,2": "iPad Air (4th generation)",
+        "iPad13,4": "11-inch iPad Pro (3rd generation)", "iPad13,5": "11-inch iPad Pro (3rd generation)",
+        "iPad13,6": "11-inch iPad Pro (3rd generation)", "iPad13,7": "11-inch iPad Pro (3rd generation)",
+        "iPad13,8": "12.9-inch iPad Pro (5th generation)", "iPad13,9": "12.9-inch iPad Pro (5th generation)",
+        "iPad13,10": "12.9-inch iPad Pro (5th generation)", "iPad13,11": "12.9-inch iPad Pro (5th generation)",
+        "iPad13,16": "iPad Air (5th generation)", "iPad13,17": "iPad Air (5th generation)",
+        "iPad13,18": "iPad (10th generation)", "iPad13,19": "iPad (10th generation)",
+        "iPad14,1": "iPad mini (6th generation)", "iPad14,2": "iPad mini (6th generation)",
+        "iPad14,3": "11-inch iPad Pro (4th generation)", "iPad14,4": "11-inch iPad Pro (4th generation)",
+        "iPad14,5": "12.9-inch iPad Pro (6th generation)", "iPad14,6": "12.9-inch iPad Pro (6th generation)",
+        "iPad14,8": "11-inch iPad Air (M2)", "iPad14,9": "11-inch iPad Air (M2)",
+        "iPad14,10": "13-inch iPad Air (M2)", "iPad14,11": "13-inch iPad Air (M2)",
+        "iPad15,3": "11-inch iPad Air (M3)", "iPad15,4": "11-inch iPad Air (M3)",
+        "iPad15,5": "13-inch iPad Air (M3)", "iPad15,6": "13-inch iPad Air (M3)",
+        "iPad15,7": "iPad (A16)", "iPad15,8": "iPad (A16)",
+        "iPad16,1": "iPad mini (A17 Pro)", "iPad16,2": "iPad mini (A17 Pro)",
+        "iPad16,3": "11-inch iPad Pro (M4)", "iPad16,4": "11-inch iPad Pro (M4)",
+        "iPad16,5": "13-inch iPad Pro (M4)", "iPad16,6": "13-inch iPad Pro (M4)",
+        "iPad16,8": "11-inch iPad Air (M4)", "iPad16,9": "11-inch iPad Air (M4)",
+        "iPad16,10": "13-inch iPad Air (M4)", "iPad16,11": "13-inch iPad Air (M4)",
+        "iPad17,1": "11-inch iPad Pro (M5)", "iPad17,2": "11-inch iPad Pro (M5)",
+        "iPad17,3": "13-inch iPad Pro (M5)", "iPad17,4": "13-inch iPad Pro (M5)",
+        "iPad19,1": "iPad mini (A20 Pro)", "iPad19,2": "iPad mini (A20 Pro)",
     ]
 
     var isPhysicalDevice: Bool {
@@ -239,5 +268,39 @@ struct BCDCompatibilityCatalog: Codable, Equatable {
         case 1: return verdicts.first?.title
         default: return "Mixed results"
         }
+    }
+
+    /// Picks whichever verified local catalog has the newer revision (built-in wins on tie so an app update refreshes metadata).
+    static func preferred(cached: Self?, builtIn: Self?) -> Self? {
+        switch (cached, builtIn) {
+        case let (c?, b?):
+            return c.revision > b.revision ? c : b
+        case let (c?, nil):
+            return c
+        case let (nil, b?):
+            return b
+        case (nil, nil):
+            return nil
+        }
+    }
+
+    /// Rejects older revisions and conflicting payloads at the same revision so online refreshes never downgrade local data.
+    static func allowsReplacement(from current: Self?, to next: Self) -> Bool {
+        guard let current else { return true }
+        if next.revision < current.revision { return false }
+        if next.revision == current.revision && next != current { return false }
+        return true
+    }
+}
+
+/// Bounds automatic background refreshes of the signed community catalog.
+enum BCDCompatibilityRefreshPolicy {
+    static let interval: TimeInterval = 24 * 60 * 60
+    static let retryCooldown: TimeInterval = 5 * 60
+
+    static func shouldRefresh(lastSuccess: Date?, lastAttempt: Date?, now: Date) -> Bool {
+        if let lastSuccess, now.timeIntervalSince(lastSuccess) < interval { return false }
+        if let lastAttempt, now.timeIntervalSince(lastAttempt) < retryCooldown { return false }
+        return true
     }
 }

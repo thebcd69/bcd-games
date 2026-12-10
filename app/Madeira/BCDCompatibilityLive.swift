@@ -12,13 +12,19 @@ import Foundation
 
     private static let source = URL(string: "https://raw.githubusercontent.com/thebcd69/bcd-games/main/recommended/compatibility.json")!
     private static let signatureSource = source.appendingPathExtension("sig")
+    private static let lastRefreshKey = "bcd.compatibility.lastRefresh"
     private static let cached = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
         .appendingPathComponent("Compatibility/ReviewedTests.json")
 
     static func install() {
         BCDCompatibilityStore.shared.services = BCDCompatibilityStore.Services(
-            loadCatalog: { try? cachedCatalog() },
+            loadCatalog: { bestLocalCatalog() },
             refresh: refresh,
+            lastRefreshed: {
+                let timestamp = UserDefaults.standard.double(forKey: lastRefreshKey)
+                return timestamp > 0 ? Date(timeIntervalSince1970: timestamp) : nil
+            },
+            recordRefresh: { UserDefaults.standard.set($0.timeIntervalSince1970, forKey: lastRefreshKey) },
             submit: { text, done in FeedbackUpload.send(kind: "other", text: text, done: done) },
             canMeasure: { game in game.state.isInstalled && !game.isWindowsDesktop },
             arm: arm,
@@ -42,6 +48,19 @@ import Foundation
         return try check(JSONDecoder().decode(SignedCatalog.self, from: raw))
     }
 
+    private static func builtInCatalog() -> BCDCompatibilityCatalog? {
+        guard let bodyURL = Bundle.main.url(forResource: "compatibility", withExtension: "json"),
+              let sigURL = Bundle.main.url(forResource: "compatibility.json", withExtension: "sig"),
+              let data = try? Data(contentsOf: bodyURL),
+              let rawSignature = try? Data(contentsOf: sigURL),
+              let signature = RecommendationsSignature.signature(fromFile: rawSignature) else { return nil }
+        return try? check(SignedCatalog(body: data, signature: signature))
+    }
+
+    private static func bestLocalCatalog() -> BCDCompatibilityCatalog? {
+        BCDCompatibilityCatalog.preferred(cached: try? cachedCatalog(), builtIn: builtInCatalog())
+    }
+
     private static func refresh() async throws -> BCDCompatibilityCatalog {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpShouldSetCookies = false
@@ -57,8 +76,7 @@ import Foundation
         }
         let value = SignedCatalog(body: data, signature: signature)
         let next = try check(value)
-        if let old = try? cachedCatalog(),
-           next.revision < old.revision || (next.revision == old.revision && next != old) {
+        guard BCDCompatibilityCatalog.allowsReplacement(from: bestLocalCatalog(), to: next) else {
             throw BCDCompatibilityError.olderCatalog
         }
         if let cached {

@@ -292,8 +292,9 @@ respective owners; BCD is not affiliated with or endorsed by them.
 **Madeira**, which BCD is a fork of, by Will Faust ([willfaust](https://github.com/willfaust)) and its contributors. BCD carries
 code from Madeira and from the people who contribute to it; every file, author and source is listed in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). From open pull requests to Madeira and to its Wine, FEX and DXMT forks, BCD also
-carries fixes by [Dragooon](https://github.com/Dragooon), [spenstars1](https://github.com/spenstars1) and
-[wenze-allen](https://github.com/wenze-allen).
+carries fixes by [Dragooon](https://github.com/Dragooon), [spenstars1](https://github.com/spenstars1),
+[wenze-allen](https://github.com/wenze-allen), [TimmyTurner51](https://github.com/TimmyTurner51),
+[samuaz](https://github.com/samuaz), [alantangok](https://github.com/alantangok) and [SirDank](https://github.com/SirDank).
 
 **Porthole** ([tylerkaska112/Porthole](https://github.com/tylerkaska112/Porthole)), another fork of Madeira, by The Porthole
 authors: BCD carries their code for frame generation with Lossless Scaling, live MetalFX upscaling, floating sticks and touch
