@@ -55,16 +55,21 @@ fi
 # what reproduces the committed module, and on the macOS runner it aborts the
 # configure. Name it outright.
 # Always (re)configure: a cached tree from before the ASM flag would keep it.
+# FEX_MTUNE (default apple-a19): schedule the code for that core with -mtune, on top of TUNE_CPU's instruction set. -mtune never adds an
+# instruction, so the module still runs on every core cortex-a78's set runs on (checked with -###: target-cpu stays cortex-a78, no
+# A19-only feature such as CSSC, SME or MOPS is enabled). FEX_MTUNE= (empty) builds the plain cortex-a78 module.
+FEX_MTUNE="${FEX_MTUNE-apple-a19}"
+TUNE_FLAGS="${FEX_MTUNE:+ -mtune=$FEX_MTUNE}"
 {
     cmake -S "$R/FEX" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_TOOLCHAIN_FILE="$R/FEX/Data/CMake/toolchain_mingw.cmake" \
         -DMINGW_TRIPLE=arm64ec-w64-mingw32 -DTUNE_CPU=cortex-a78 \
         -DFEX_IOS_HOST_BUILD=ON \
-        -DCMAKE_C_FLAGS=-DFEX_IOS_HOST=1 -DCMAKE_CXX_FLAGS=-DFEX_IOS_HOST=1 \
+        -DCMAKE_C_FLAGS="-DFEX_IOS_HOST=1$TUNE_FLAGS" -DCMAKE_CXX_FLAGS="-DFEX_IOS_HOST=1$TUNE_FLAGS" \
         -DCMAKE_ASM_FLAGS=-DFEX_IOS_HOST=1 \
         -DENABLE_LTO=OFF -DENABLE_FEX_ALLOCATOR=ON -DENABLE_JEMALLOC_GLIBC_ALLOC=ON \
         -DBUILD_FEXCONFIG=OFF -DENABLE_CCACHE=OFF -DBUILD_TESTING=OFF -DBUILD_THUNKS=OFF \
-        -DENABLE_ASSERTIONS=OFF > "$B.cfg.log" 2>&1 \
+        -DENABLE_ASSERTIONS=OFF -DCMAKE_DISABLE_FIND_PACKAGE_fmt=ON > "$B.cfg.log" 2>&1 \
         || { tail -30 "$B.cfg.log"; exit 1; }
 }
 
@@ -267,6 +272,13 @@ python3 "$R/tools/patch-fex-ios-callret-lean.py" "$R/FEX" || echo "::warning::th
 # ExitFunctionECJitPool, the lean JIT exit with a per-thread hint for targets that are already pool addresses (method tables of an
 # image's pool copy), which ExitFunctionECJit walks the whole alias table for. Last, after every overlay that touches Module.cpp.
 python3 "$R/tools/patch-fex-ios-ec-exit-pool.py" "$R/FEX"
+# Opt-in, whichever pin (Persona 5 Royal, 2026-12-08): MADEIRA_FEX_SMC_HOST_GRANULE=1 arms, lifts and invalidates the SMC write trap per
+# 16 KB host page, so a 4 KB neighbour left writable no longer turns the trap off ("[rwx-fault] ... trap: OFF", c000001d in a protector stub).
+python3 "$R/tools/patch-fex-ios-smc-host-granule.py" "$R/FEX" || echo "::warning::the SMC host-granule opt-in was not applied (FEX anchor changed); xtajit64.dll is built without it"
+# Whichever pin (2026-12-08): the JIT uses CSSC, FRINTTS and RPRES when the app's sysctl probe reports them (=1); MADEIRA_FEX_APPLE_FEATURES=0 disables.
+python3 "$R/tools/patch-fex-ios-apple-features.py" "$R/FEX" || echo "::warning::the Apple host-feature overlay was not applied (FEX anchor changed); xtajit64.dll is built without it"
+# Whichever pin (2026-12-08): MADEIRA_FEX_PARK_RIP=<hex>,... puts threads that start at those guest addresses (endless spin loops) in the Darwin background state.
+python3 "$R/tools/patch-fex-ios-spin-park.py" "$R/FEX" || echo "::warning::the spin-park overlay was not applied (FEX anchor changed); xtajit64.dll is built without it"
 build
 git -C FEX checkout -- "$CPUF" Source/Windows/ARM64EC/Module.cpp Source/Windows/ARM64EC/Module.S Source/Windows/Common/InvalidationTracker.h Source/Windows/Common/InvalidationTracker.cpp FEXCore/Source/Interface/IR/PassManager.cpp Source/Windows/Common/Priv.h FEXCore/Source/Interface/Core/CPUID.cpp Source/Windows/ARM64EC/IosJitAlias.cpp FEXCore/include/FEXCore/Core/CoreState.h FEXCore/Source/Interface/Core/JIT/BranchOps.cpp Source/Windows/ARM64EC/libarm64ecfex.def FEXCore/include/FEXCore/Debug/InternalThreadState.h FEXCore/Source/Interface/Core/Core.cpp FEXCore/Source/Interface/Core/LookupCache.cpp Source/Windows/Common/CallRetStack.h FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.h FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.cpp FEXCore/Source/Interface/Core/JIT/JIT.cpp FEXCore/Source/Interface/Core/JIT/MiscOps.cpp FEXCore/Source/Interface/Core/JIT/AtomicOps.cpp FEXCore/include/FEXCore/Utils/ThreadPoolAllocator.h FEXCore/Source/Interface/IR/IntrusiveIRList.h FEXCore/Source/Interface/IR/IREmitter.h FEXCore/Source/Interface/Core/OpcodeDispatcher.h FEXCore/Source/Interface/Core/OpcodeDispatcher.cpp FEXCore/Source/Interface/Core/Frontend.h FEXCore/Source/Interface/Core/Frontend.cpp FEXCore/Source/Interface/Core/X86Tables/SecondaryTables.cpp FEXCore/Source/Utils/AllocWatch.cpp FEXCore/Source/Interface/Core/JIT/JITClass.h
 git -C FEX/External/rpmalloc checkout -- rpmalloc/rpmalloc.c
