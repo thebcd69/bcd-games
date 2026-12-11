@@ -2457,6 +2457,11 @@ jobs:
       - name: Check the raw video converter
         run: python3 tests/host/check-vproc.py
 
+      # 2026-12-10 (PUKEY GODDESS SHOT TRICK, Unreal's Electra player): the H.264 and AAC decoder transforms behind Windows' decoder
+      # MFTs (env.MADEIRA_OPTIN_DLLS = msmpeg2vdec,msauddecmft), on stub VideoToolbox / AudioToolbox backends.
+      - name: Check the H.264 and AAC decoder transforms
+        run: python3 tests/host/check-h264-aac-mft.py
+
       # Windows thread priorities must not demote USER_INTERACTIVE guest
       # threads onto the efficiency cores (Crysis's main thread ran there).
       - name: Patch wineserver thread priorities (keep pthread QoS)
