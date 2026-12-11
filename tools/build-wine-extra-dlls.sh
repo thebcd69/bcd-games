@@ -240,7 +240,13 @@ fi
 # Wine's mscms imports lcms2 (the arm64ec configure has LCMS2_PE_LIBS), shlwapi and advapi32, which ship.
 # Pentiment (87WNBT, build 724) requires the ARM64EC SAPI class factory at the registered Speech/Common path.
 # Resident Evil 4 (CDFP3H / GEK9FY / 317YBV, build 1000): RoGetActivationFactory(Windows.Gaming.UI.GameBar) needs windows.gaming.ui.gamebar.dll.
-OPTIN_WANT="dxva2 evr xpsprint sfc sfc_os tbs twinapi.appcore mfasfsrcsnk wmvdecod wmadmod oledlg fwpuclnt sensapi ddraw msi mspatcha odbccp32 sxs rstrtmgr glu32 tdh gamingtcui qwave msvproc xinputuap httpapi dxdiagn msvcp_win bluetoothapis gameinput ntdsapi mfplay avicap32 coremessaging mscms sapi windows.gaming.ui.gamebar"
+# msmpeg2vdec and msauddecmft (2026-12-10, PUKEY GODDESS SHOT TRICK, Unreal Engine 5.8): Unreal's Electra player decodes its movies with
+# Windows' decoder MFTs, found with MFTEnumEx: CLSID_MSH264DecoderMFT (registered in the prefix as C:\windows\system32\msmpeg2vdec.dll)
+# and CLSID_MSAACDecMFT (msauddecmft.dll). Only the 32-bit set had them ("[dll-missing] L"msmpeg2vdec.dll" status=c0000135"), and every
+# movie stayed black. Both forward to winegstreamer.dll (h264_decoder_create, aac_decoder_create), whose transforms run on BCD's unix
+# side with env.MADEIRA_WG_64BIT = 1 (build/ntdll-unix/winegstreamer_h264_ios.c: VideoToolbox and AudioToolbox). msmpeg2vdec is built
+# from wmvdecod's video_decoder.c (PARENTSRC); their imports (combase, mfplat, uuid libraries) all ship.
+OPTIN_WANT="dxva2 evr xpsprint sfc sfc_os tbs twinapi.appcore mfasfsrcsnk wmvdecod wmadmod oledlg fwpuclnt sensapi ddraw msi mspatcha odbccp32 sxs rstrtmgr glu32 tdh gamingtcui qwave msvproc xinputuap httpapi dxdiagn msvcp_win bluetoothapis gameinput ntdsapi mfplay avicap32 coremessaging mscms sapi windows.gaming.ui.gamebar msmpeg2vdec msauddecmft"
 OPT=""
 MSI_WORKER="programs/msiexec/arm64ec-windows/msiexec.exe"
 BUILD_MSI_WORKER=0
@@ -370,6 +376,19 @@ for d in $todo $OPT; do
     rm -f "$B/dlls/$d/arm64ec-windows/$d.dll"
     undelayed="$undelayed $d"
 done
+# winegstreamer.dll (2026-12-10): its H.264 decoder MFT writes to memory and never asks for Direct3D textures (DXMT has no NV12),
+# and H.264's MF_MT_MPEG_SEQUENCE_HEADER reaches the unix side (tools/patch-wine-h264-mft-cpu-output.py). A patch that does not
+# apply leaves the DLL as before: its H.264 decoder then fails at the first picture of a Direct3D 11 caller.
+H264P=""
+case " $todo " in *" winegstreamer "*) H264P=winegstreamer ;; esac
+if [ -n "$H264P" ]; then
+    if python3 "$R/tools/patch-wine-h264-mft-cpu-output.py" "$R/wine"; then
+        rm -f "$B/dlls/winegstreamer/arm64ec-windows/winegstreamer.dll" "$B"/dlls/winegstreamer/arm64ec-windows/*.o
+    else
+        echo "::warning::winegstreamer H.264 MFT patch did not apply; its H.264 decoder asks a Direct3D caller for NV12 textures"
+        H264P=""
+    fi
+fi
 # mfasfsrcsnk-optin.dll: Wine's ASF byte stream handler, patched to use winedmo (see the script). A patch that does not
 # apply drops the DLL (an unpatched one would hand the game to the generic handler, which cannot read ASF here).
 MFA=""
@@ -416,6 +435,7 @@ git -C "$R/wine" checkout -- dlls/msvcrt/main.c dlls/xinput1_3/main.c dlls/d2d1/
     dlls/windows.gaming.input/provider.c dlls/windows.gaming.input/main.c
 for d in $undelayed; do git -C "$R/wine" checkout -- "dlls/$d/Makefile.in"; done
 [ -n "$MFA" ] && git -C "$R/wine" checkout -- dlls/mfsrcsnk/media_source.c
+[ -n "$H264P" ] && git -C "$R/wine" checkout -- dlls/winegstreamer/video_decoder.c dlls/winegstreamer/main.c
 [ -n "$DXD" ] && git -C "$R/wine" checkout -- dlls/dxdiagn/provider.c
 [ -n "$undelayed" ] && echo "::notice::delay imports linked as plain imports:$undelayed"
 # madeira-bcd: ucrtbase-x64math.dll (see UCX above), from the restored tree:

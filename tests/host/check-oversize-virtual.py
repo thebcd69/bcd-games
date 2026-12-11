@@ -224,6 +224,9 @@ typedef struct { WORD NumberOfSections; WORD Characteristics; } FILEHDR;
 typedef struct { WORD Magic; } OPTHDR;
 typedef struct { FILEHDR FileHeader; OPTHDR OptionalHeader; } IMAGE_NT_HEADERS;
 typedef struct { DWORD VirtualAddress; DWORD SizeOfRawData; struct { DWORD VirtualSize; } Misc; DWORD Characteristics; } IMAGE_SECTION_HEADER;
+/* bcd.cfg oversize-reserve-sparse (tests/host/check-oversize-sparse.py): off here, so the request goes on to the paths below it */
+static int ios_osp_on( void ) { return 0; }
+static NTSTATUS ios_osp_place( void **ret, SIZE_T *size_ptr, SIZE_T want ) { (void)ret; (void)size_ptr; (void)want; return 0xc0000017u; }
 @FUNCS@
 /* ------------------------------------------------------------------ scenarios */
 static ULONG_PTR A_base, B_base, C_base; static SIZE_T A_size = 16ULL << 30, B_size = 64ULL << 30, C_size = 32ULL << 30, C_real;

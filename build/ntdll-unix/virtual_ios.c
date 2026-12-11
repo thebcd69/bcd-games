@@ -11994,9 +11994,34 @@ static struct ios_wow_window *ios_wow_live_slot_for_addr( const void *addr )
  * previous exited thread's TEB in a static that every pseudo-process shares. When that thread's 32-bit process ended, its window was
  * torn down (PROT_NONE, kept as a placeholder) and the next exit read pthread_id inside it: a host fault at exit_thread+0x138 with
  * "[teb-uaf]". True when `teb` lies in a guest window or placeholder of this session that is not live any more. */
+/* madeira-bcd [oversize-sparse]: windows whose placeholder ios_osp_free_idle_wow handed back to the kernel. They are in no list above any more,
+ * but exit_thread's prev_teb can still name a TEB of theirs: build 1005's v2 device run, 0x73002e0000 (a vc_redist.arm64.exe thread of the window
+ * at 0x7300000000); that range had become a head of the game's sparse reserve (PROT_NONE), the next exit read pthread_id there (exit_thread+0x138),
+ * faulted, and the game's exiting thread never ended. Only ever appended to (at most IOS_WOW_RETIRED_MAX), read without the lock. */
+#define IOS_WOW_RETIRED_MAX 16
+static ULONG_PTR ios_wow_retired[IOS_WOW_RETIRED_MAX];
+static unsigned ios_wow_retired_n;
+
+static void ios_wow_note_retired( ULONG_PTR base )
+{
+    unsigned i, n = __atomic_load_n( &ios_wow_retired_n, __ATOMIC_ACQUIRE );
+
+    for (i = 0; i < n; i++) if (ios_wow_retired[i] == base) return;
+    if (n >= IOS_WOW_RETIRED_MAX) return;
+    ios_wow_retired[n] = base;
+    __atomic_store_n( &ios_wow_retired_n, n + 1, __ATOMIC_RELEASE );
+}
+
 int ios_teb_in_dead_window( const void *teb )
 {
-    return ios_wow_addr_in_any_window( teb ) && !ios_wow_live_slot_for_addr( teb );
+    ULONG_PTR a = (ULONG_PTR)teb;
+    unsigned i, n;
+
+    if (ios_wow_addr_in_any_window( teb ) && !ios_wow_live_slot_for_addr( teb )) return 1;
+    n = __atomic_load_n( &ios_wow_retired_n, __ATOMIC_ACQUIRE );
+    for (i = 0; i < n; i++)   /* a window handed back to the kernel, unless a live window was made there again */
+        if (a >= ios_wow_retired[i] && a < ios_wow_retired[i] + IOS_WOW_WINDOW_SIZE) return !ios_wow_live_slot_for_addr( teb );
+    return 0;
 }
 
 /* Guest addresses below this are never handed out, mirroring upstream Wine's
@@ -25167,6 +25192,10 @@ static int ios_thin_placing;
  * made inside the FEX arena (ios_unity_va.h); the arena guard lets that one fixed request through. */
 static int ios_usva_placing;
 
+/* madeira-bcd [oversize-sparse] (bcd.cfg oversize-reserve-sparse = 1): set, with virtual_mutex held, while a head or growth view of a sparse
+ * oversized reserve is made (ios_oversize_sparse.h); the arena guard lets that one fixed request through. */
+static int ios_osp_placing;
+
 /* The jumbo aligned walk (upstream Madeira v0.2.0, ml2020, #516; BCD's form): a hinted reservation of 1-4 GB at a 4 GB boundary is a
  * request for a 4 GB-ALIGNED base (V8's trusted range, cppgc's caged heap). A kernel pick gave it an unaligned one (0x7177920000
  * three times upstream, each freed as misaligned; in BCD's FM66KY the aligned gigabyte 0x7300000000 was free for the whole GB and the
@@ -25343,6 +25372,7 @@ static int ios_arena_guard_refuses( void *base, size_t size, ULONG_PTR limit_low
 
     if (!ios_arena_guard_enabled()) return 0;
     if (ios_usva_placing) return 0;   /* madeira-bcd [unity-va]: the window's own head or growth view */
+    if (ios_osp_placing) return 0;    /* madeira-bcd [oversize-sparse]: a sparse reserve's own head or growth view */
     if (limit_high && fex_arena_covers( (void *)limit_low, (void *)limit_high )) return 0;
 
     LIST_FOR_EACH_ENTRY( area, &reserved_areas, struct reserved_area, entry )
@@ -35807,6 +35837,552 @@ static void ios_fex_arena_fill_line( const char *why )
     dprintf( 2, "[fex-arena] r669 fill (%s): %llu MB in %u views of the %llu MB arena (%llu MB of them in %u unity-va views), highest end +%llu MB, "
                 "largest free gap %llu MB\n", why, bytes >> 20, n, (unsigned long long)(hi - lo) >> 20, ours >> 20, nours, extent >> 20, gap_max >> 20 );
 }
+
+/* madeira-bcd [oversize-sparse] (bcd.cfg oversize-reserve-sparse = 1, with oversize-reserve = 1; default off, per game): SPARSE OVERSIZED RESERVES.
+ *
+ * Read ios_oversize_sparse.h first (why, what, and the pure decisions; tests/host/check-oversize-sparse.py compiles it on the host). In short: an
+ * unhinted reserve that ios_oversize_reserve would serve in part (oversize-reserve-min-mb or more) is answered with a base and a head of real address
+ * space at every stride (oversize-sparse-stride-mb, 1024; oversize-sparse-head-mb, 256); a commit in the reserve that no view holds gets a view
+ * (grown to oversize-sparse-grow-mb, 32) where the address space is free and STATUS_NO_MEMORY where it is not. Idle 32-bit windows and placeholders
+ * are handed back first, as env.MADEIRA_WOW_PRESSURE_RELEASE_MB does under pressure, so their 4 GB ranges can take heads. Every hook below is skipped
+ * while ios_osp_live_n is 0, which it is without the key. */
+#include "ios_oversize_sparse.h"
+#define IOS_VIEW_OSP 0x200   /* a head or growth view of a sparse oversized reserve */
+
+static struct
+{
+    uint64_t base, size, stride, head, grow;
+    void *peb;
+    unsigned heads, grows, splits, refused, foreign, live;
+    uint64_t hw[IOS_OSP_HEADS_MAX];              /* per stride: the highest committed end seen, as an offset from the stride's start */
+    unsigned char held[IOS_OSP_HEADS_MAX];       /* per stride: its head was made */
+} ios_osp[IOS_OSP_MAX];
+#define IOS_OSP_HEAD_MIN (16ULL << 20)           /* a head that is not free whole is halved down to 16 MB */
+static unsigned ios_osp_n;        /* entries used in the table */
+static unsigned ios_osp_live_n;   /* live reserves; 0 = every hook is a no-op */
+
+static int ios_osp_on( void )
+{
+    static int on = -1;
+
+    if (on < 0)
+        on = ios_oversize_real_mb() > 0 &&
+             madeira_cfg_bool( "oversize-reserve-sparse", 0 );   /* madeira-bcd [oversize-sparse]: with oversize-reserve = 1, an oversized reserve gets a real head at every stride and real address space for each commit, instead of one real stretch at its start (UE5's 48 GB binned allocator) */
+    return on;
+}
+
+static void ios_osp_sizes( uint64_t *stride, uint64_t *head, uint64_t *grow )
+{
+    static uint64_t s, h, g;
+
+    if (!s)
+    {
+        g = ios_osp_mb( madeira_cfg_int( "oversize-sparse-grow-mb", IOS_OSP_GROW_DEFAULT ), IOS_OSP_GROW_DEFAULT, 1, 1024 );   /* madeira-bcd [oversize-sparse]: a commit past a head gets a view grown to this many MB */
+        h = ios_osp_mb( madeira_cfg_int( "oversize-sparse-head-mb", IOS_OSP_HEAD_DEFAULT ), IOS_OSP_HEAD_DEFAULT, 16, 16384 );   /* madeira-bcd [oversize-sparse]: real address space held at the start of every stride (MB) */
+        s = ios_osp_mb( madeira_cfg_int( "oversize-sparse-stride-mb", IOS_OSP_STRIDE_DEFAULT ), IOS_OSP_STRIDE_DEFAULT, 64, 65536 );   /* madeira-bcd [oversize-sparse]: the spacing of the heads (MB); UE5 keeps one pool per 1024 MB */
+        if (h > s) h = s;
+    }
+    *stride = s;
+    *head = h;
+    *grow = g;
+}
+
+/* madeira-bcd [oversize-sparse]: with the key, ios_reserve_fex_arena's first candidate is the top 8 GB of the map, [0x7e00000000, 0x8000000000),
+ * instead of the 16 GB hardware high band [0x7c00000000, 0x8000000000). Build 1005's second device run: a 16 GB arena leaves 47.9 GB of the
+ * program's band below it, so a 48 GB block could only be placed over the arena (see ios_oversize_sparse.h), and the emulator used under 2 GB of
+ * the 16 (the 64-bit game, its launcher and three 32-bit installer processes). The emulator consumes whatever range is published; the 32-bit
+ * emulator's request for the whole hardware band is served from the arena by fex_arena_covers' [wow-band] rule, as with env.MADEIRA_SC_PA_POOLS's
+ * 12 GB arena at 0x7d00000000. 1 with the arena in *addr / *size (held natively as PROT_NONE, as the arena always is), 0 with nothing held: the
+ * plan goes on as without the key. Never without the key, never with bcd.cfg arena-mb under 16 GB (that skips the first candidate before this). */
+#define IOS_OSP_ARENA_SIZE 0x200000000ULL
+static int ios_osp_arena_moved;   /* the arena is ios_osp_hold_arena's; undone (and the plan retried from its first step) if it cannot be registered */
+
+static int ios_osp_hold_arena( mach_vm_address_t *addr, SIZE_T *size )
+{
+    static int tried;
+    mach_vm_address_t a = 0x8000000000ULL - IOS_OSP_ARENA_SIZE;
+    kern_return_t kr;
+
+    if (tried || !ios_osp_on()) return 0;
+    tried = 1;
+    if (host_addr_space_limit && (ULONG_PTR)host_addr_space_limit < 0x8000000000ULL) return 0;   /* a smaller map: no high band at all */
+    if (ios_layerkit_hi && a + IOS_OSP_ARENA_SIZE > ios_layerkit_lo && a < ios_layerkit_hi) return 0;   /* CoreAnimation's range (ml900) */
+    kr = mach_vm_map( mach_task_self(), &a, IOS_OSP_ARENA_SIZE, 0xffff, VM_FLAGS_FIXED, MEMORY_OBJECT_NULL, 0, 0,
+                      PROT_NONE, VM_PROT_ALL, VM_INHERIT_COPY );
+    if (kr != KERN_SUCCESS)
+    {
+        dprintf( 2, "[oversize-sparse] the emulator's arena could not take the top 8 GB [0x%llx,0x8000000000) (kr=%d): it is placed as without "
+                    "oversize-reserve-sparse, and a 48 GB reserve will find no room below it\n", (unsigned long long)a, (int)kr );
+        return 0;
+    }
+    ios_osp_arena_moved = 1;
+    *addr = a;
+    *size = IOS_OSP_ARENA_SIZE;
+    dprintf( 2, "[oversize-sparse] the emulator's arena is the top 8 GB [0x%llx,0x8000000000) instead of 16 GB, so an oversized reserve fits "
+                "below it (oversize-reserve-sparse = 1)\n", (unsigned long long)a );
+    return 1;
+}
+
+/* Nothing of the kernel's map in [lo, hi): the first region at or above lo starts at hi or above. */
+static int ios_osp_kernel_free( char *lo, char *hi )
+{
+    mach_vm_address_t a = (mach_vm_address_t)(ULONG_PTR)lo;
+    mach_vm_size_t sz = 0;
+    vm_region_basic_info_data_64_t info;
+    mach_msg_type_number_t cnt = VM_REGION_BASIC_INFO_COUNT_64;
+    mach_port_t obj = MACH_PORT_NULL;
+
+    if (hi <= lo) return 1;
+    if (mach_vm_region( mach_task_self(), &a, &sz, VM_REGION_BASIC_INFO_64, (vm_region_info_t)&info, &cnt, &obj ) != KERN_SUCCESS) return 1;
+    return a >= (mach_vm_address_t)(ULONG_PTR)hi;
+}
+
+/* virtual_mutex held. No mapping of the kernel's in [lo, hi) outside Wine's reserved areas: inside one, the PROT_NONE reservation is Wine's own
+ * free space (its views are checked apart); outside, a region the kernel holds there (an emulator buffer the kernel placed, the app's own memory)
+ * is not Wine's, and a view would not get it (map_fixed_area's anon_mmap_tryfixed fails there). */
+static int ios_osp_host_free( char *lo, char *hi )
+{
+    struct reserved_area *area;
+    char *p = lo;
+
+    LIST_FOR_EACH_ENTRY( area, &reserved_areas, struct reserved_area, entry )
+    {
+        char *as = area->base, *ae = as + area->size;
+
+        if (as >= hi) break;
+        if (ae <= p) continue;
+        if (as > p && !ios_osp_kernel_free( p, as )) return 0;
+        p = ae;
+        if (p >= hi) return 1;
+    }
+    return ios_osp_kernel_free( p, hi );
+}
+
+/* virtual_mutex held. Can a head go at [lo, lo + len)? No view, no 32-bit window or placeholder, no soft pool, nothing of the emulator's arena,
+ * no thin or fixed-only area and nothing of the kernel's outside Wine's reserved areas there. */
+static int ios_osp_range_free( void *ctx, uint64_t lo, uint64_t len )
+{
+    struct reserved_area *area;
+    char *start = (char *)(ULONG_PTR)lo, *end = start + len;
+    unsigned i;
+
+    (void)ctx;
+    if (!len || end < start || find_view_range( start, len )) return 0;
+    if (ios_fex_arena_base_unix && lo < ios_fex_arena_end_unix && lo + len > ios_fex_arena_base_unix) return 0;
+    if (ios_wow_window_covering( start, end )) return 0;
+    for (i = 0; i < ios_soft_n; i++)
+        if (ios_soft[i].base < lo + len && ios_soft[i].base + ios_soft[i].size > lo) return 0;
+    LIST_FOR_EACH_ENTRY( area, &reserved_areas, struct reserved_area, entry )
+    {
+        char *as = area->base, *ae = as + area->size;
+
+        if (as >= end) break;
+        if (ae <= start) continue;
+        if (area->fex_only || area->thin_only || area->fixed_only) return 0;
+    }
+    return ios_osp_host_free( start, end );
+}
+
+/* virtual_mutex held. A new PAGE_NOACCESS reserve view at exactly [base, base + size), tagged as ours. */
+static NTSTATUS ios_osp_make_view( uint64_t base, uint64_t size )
+{
+    void *b = (void *)(ULONG_PTR)base;
+    SIZE_T s = size;
+    NTSTATUS st;
+    struct file_view *v;
+
+    ios_osp_placing = 1;
+    st = allocate_virtual_memory( &b, &s, MEM_RESERVE, PAGE_NOACCESS, 0, 0, 0, 0 );
+    ios_osp_placing = 0;
+    if (st) return st;
+    if ((ULONG_PTR)b != base || s != size || !(v = find_view( b, 0 )) || v->base != b)
+    {
+        if ((v = find_view( b, 0 )) && v->base == b) free_pages( v, v->base, v->size );
+        return STATUS_CONFLICTING_ADDRESSES;
+    }
+    v->ios_flags |= IOS_VIEW_OSP;
+    return STATUS_SUCCESS;
+}
+
+/* virtual_mutex held. Every view of ours that lies wholly inside [lo, hi) is freed; the views of others there stay. Returns how many. */
+static unsigned ios_osp_free_views( char *lo, char *hi )
+{
+    unsigned freed = 0, round;
+
+    for (round = 0; round < 64; round++)
+    {
+        struct file_view *v;
+        void *vb[64];
+        unsigned nv = 0, k;
+
+        for (v = ios_lowest_view_in( lo, hi ); v && (char *)v->base < hi && nv < 64; )
+        {
+            struct rb_entry *e = rb_next( &v->entry );
+
+            if ((v->ios_flags & IOS_VIEW_OSP) && (char *)v->base >= lo && (char *)v->base + v->size <= hi) vb[nv++] = v->base;
+            v = e ? RB_ENTRY_VALUE( e, struct file_view, entry ) : NULL;
+        }
+        if (!nv) break;
+        for (k = 0; k < nv; k++)
+            if ((v = find_view( vb[k], 0 )) && v->base == vb[k] && !free_pages( v, v->base, v->size )) freed++;
+    }
+    return freed;
+}
+
+/* virtual_mutex held. What the views overlapping [lo, hi) are, as ios_unity_va.h's IOS_USVA_COVER_* (ios_usva_cover_of), ours = a view of a sparse reserve. */
+static int ios_osp_cover( char *lo, char *hi )
+{
+    struct ios_usva_iv iv[IOS_USVA_IV_MAX];
+    struct file_view *v;
+    unsigned n = 0;
+    int overflow = 0;
+
+    for (v = ios_lowest_view_in( lo, hi ); v && (char *)v->base < hi; )
+    {
+        struct rb_entry *e = rb_next( &v->entry );
+
+        if ((char *)v->base + v->size > lo)
+        {
+            if (n < IOS_USVA_IV_MAX)
+            {
+                iv[n].base = (uint64_t)(ULONG_PTR)v->base;
+                iv[n].end = (uint64_t)(ULONG_PTR)v->base + v->size;
+                iv[n++].ours = (v->ios_flags & IOS_VIEW_OSP) != 0;
+            }
+            else overflow = 1;
+        }
+        v = e ? RB_ENTRY_VALUE( e, struct file_view, entry ) : NULL;
+    }
+    return ios_usva_cover_of( (uint64_t)(ULONG_PTR)lo, (uint64_t)(ULONG_PTR)hi, iv, n, overflow );
+}
+
+/* The live sparse reserve whose range holds addr, or -1. Without the lock it is a hint; with virtual_mutex held a reserve whose first head is
+ * gone (its process ended, or it was released) is retired here. */
+static int ios_osp_find( uint64_t addr, int locked )
+{
+    unsigned i;
+
+    for (i = 0; i < ios_osp_n; i++)
+    {
+        struct file_view *v;
+
+        if (!ios_osp[i].live || addr < ios_osp[i].base || addr - ios_osp[i].base >= ios_osp[i].size) continue;
+        if (!locked) return (int)i;
+        v = find_view( (void *)(ULONG_PTR)ios_osp[i].base, 0 );
+        if (v && (ULONG_PTR)v->base == ios_osp[i].base && (v->ios_flags & IOS_VIEW_OSP)) return (int)i;
+        ios_osp[i].live = 0;
+        ios_osp_live_n--;
+        dprintf( 2, "[oversize-sparse] the reserve at 0x%llx has lost its first head: retired (%u growth views, %u split, %u refused)\n",
+                 (unsigned long long)ios_osp[i].base, ios_osp[i].grows, ios_osp[i].splits, ios_osp[i].refused );
+    }
+    return -1;
+}
+
+/* Exited 32-bit windows and idle window placeholders handed back to the kernel, the same two steps as ios_wow_pressure_tick, so that a sparse
+ * reserve's heads and growth views can use their 4 GB ranges. With `reap` (only when the reserve is placed), a window that its exited process's
+ * leftover threads still keep has them ended first, as ios_wow_window_reserve's last resort does (ios_wow_reap_dead_windows; build 1005: the
+ * second vc_redist.arm64.exe left 3 threads in B=0x7200000000, and a window costs any lattice 4 strides). Never with virtual_mutex held. Not
+ * while the session's 32-bit main image still has to take its window. Returns how many placeholders were handed back. */
+static unsigned ios_osp_free_idle_wow( const char *why, int reap )
+{
+    unsigned released = 0;
+    int ended;
+
+    if (!ios_wow_placeholder_count && !ios_wow_window_count) return 0;
+    if (ios_main_image_i386 && !ios_wow_window_count) return 0;
+    ios_wow_reclaim_dead_windows();
+    if (reap && (ended = ios_wow_reap_dead_windows()) > 0)
+    {
+        ios_wow_reclaim_dead_windows();
+        dprintf( 2, "[oversize-sparse] %d leftover thread(s) of exited 32-bit processes ended, so their windows can be handed back (%s)\n", ended, why );
+    }
+    for (;;)
+    {
+        ULONG_PTR base = 0, size = 0;
+        sigset_t sigset;
+        unsigned i;
+
+        pthread_mutex_lock( &ios_wow_mutex );
+        for (i = 0; i < ios_wow_placeholder_count; i++)
+        {
+            if (ios_wow_placeholders[i].adopted || ios_wow_slot_at_base( ios_wow_placeholders[i].base )) continue;
+            base = ios_wow_placeholders[i].base;
+            size = IOS_WOW_WINDOW_SIZE + (ios_wow_placeholders[i].guard_owned ? ios_wow_guard_size() : 0);
+            ios_wow_placeholders[i] = ios_wow_placeholders[--ios_wow_placeholder_count];
+            memset( &ios_wow_placeholders[ios_wow_placeholder_count], 0, sizeof(ios_wow_placeholders[0]) );
+            break;
+        }
+        pthread_mutex_unlock( &ios_wow_mutex );
+        if (!base) break;
+        ios_wow_note_retired( base );   /* before the range can be anything else: exit_thread's prev_teb may still name a TEB in it */
+        server_enter_uninterrupted_section( &virtual_mutex, &sigset );
+        remove_reserved_area( (void *)base, size );
+        server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+        released++;
+        dprintf( 2, "[oversize-sparse] idle 32-bit placeholder B=%p..%p handed back to the kernel (%s)\n",
+                 (void *)base, (void *)(base + IOS_WOW_WINDOW_SIZE), why );
+    }
+    return released;
+}
+
+/* ios_oversize_reserve's first step with the key: the reserve [base, base + want) with its heads. STATUS_NO_MEMORY = not placed this way (the
+ * paths below it serve the request as without the key). virtual_mutex not held. */
+static NTSTATUS ios_osp_place( void **ret, SIZE_T *size_ptr, SIZE_T want )
+{
+    uint64_t stride, head, grow, full = ROUND_SIZE( 0, want, page_mask ), map_end = (ULONG_PTR)host_addr_space_limit, band_lo, band_end, base;
+    unsigned n, held = 0, whole = 0, made = 0, made_whole = 0, k, slot;
+    sigset_t sigset;
+
+    if (ios_osp_n >= IOS_OSP_MAX || !map_end) return STATUS_NO_MEMORY;
+    ios_osp_sizes( &stride, &head, &grow );
+    if (!(n = ios_osp_head_count( full, stride ))) return STATUS_NO_MEMORY;
+    band_lo = map_end > IOS_OSP_BAND ? map_end - IOS_OSP_BAND : 0x100000000ULL;
+    /* the whole reserve stays below the emulator's arena: none of its addresses is one the emulator allocates from */
+    band_end = ios_fex_arena_base_unix > band_lo && ios_fex_arena_base_unix < map_end ? ios_fex_arena_base_unix : map_end;
+    ios_osp_free_idle_wow( "a sparse reserve is placed", 1 );
+
+    server_enter_uninterrupted_section( &virtual_mutex, &sigset );
+    slot = ios_osp_n;
+    memset( &ios_osp[slot], 0, sizeof(ios_osp[slot]) );
+    base = ios_osp_pick_base( band_lo, band_end, full, stride, head, IOS_OSP_HEAD_MIN, ios_osp_range_free, NULL, &held, &whole );
+    for (k = 0; base && k < n; k++)
+    {
+        uint64_t hl, hh, fit = ios_osp_head_fit( base, full, stride, head, IOS_OSP_HEAD_MIN, k, band_end, ios_osp_range_free, NULL, &hl, &hh );
+
+        if (fit && !ios_osp_make_view( hl, hh - hl ))
+        {
+            ios_osp[slot].held[k] = 1;
+            made++;
+            made_whole += fit >= head;
+        }
+        else if (!k) base = 0;   /* the first head is the reserve's base: without it there is nothing to hand out (and nothing was made yet) */
+    }
+    if (!base)
+    {
+        server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+        dprintf( 2, "[oversize-sparse] unhinted reserve of %llu MB: no base with a free first head for the whole reserve in [0x%llx,0x%llx) "
+                    "(the emulator's arena is [0x%llx,0x%llx)); served as without oversize-reserve-sparse\n", (unsigned long long)(want >> 20),
+                 (unsigned long long)band_lo, (unsigned long long)band_end, (unsigned long long)ios_fex_arena_base_unix,
+                 (unsigned long long)ios_fex_arena_end_unix );
+        return STATUS_NO_MEMORY;
+    }
+    ios_osp_n++;
+    ios_osp[slot].base = base;
+    ios_osp[slot].size = full;
+    ios_osp[slot].stride = stride;
+    ios_osp[slot].head = head;
+    ios_osp[slot].grow = grow;
+    ios_osp[slot].peb = ios_jit_current_peb();
+    ios_osp[slot].heads = made;
+    ios_osp[slot].live = 1;
+    __atomic_store_n( &ios_osp_live_n, ios_osp_live_n + 1, __ATOMIC_RELEASE );
+    server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+    dprintf( 2, "[oversize-sparse] unhinted reserve of %llu MB: base 0x%llx (all of it below 0x%llx, the emulator's arena [0x%llx,0x%llx)), "
+                "%u of %u heads held (%u at the full %llu MB) every %llu MB (%u, %u when picked); a commit elsewhere in it gets a view where the "
+                "address space is free (oversize-reserve-sparse = 1)\n",
+             (unsigned long long)(want >> 20), (unsigned long long)base, (unsigned long long)band_end,
+             (unsigned long long)ios_fex_arena_base_unix, (unsigned long long)ios_fex_arena_end_unix, made, n, made_whole,
+             (unsigned long long)(head >> 20), (unsigned long long)(stride >> 20), held, whole );
+    if (made < n)
+        for (k = 0; k < n; k++)
+            if (!ios_osp[slot].held[k])
+                dprintf( 2, "[oversize-sparse]   stride %u at 0x%llx has no head: its first commit gets a view if that address space is free then\n",
+                         k, (unsigned long long)(base + (uint64_t)k * stride) );
+    *ret = (void *)(ULONG_PTR)base;
+    *size_ptr = full;
+    return STATUS_SUCCESS;
+}
+
+/* virtual_mutex held. Make views of ours for the stretches of [x, e) that no view holds. 0: every stretch now has a view; else the status to refuse with. */
+static NTSTATUS ios_osp_fill( int i, ULONG_PTR x, ULONG_PTR e )
+{
+    ULONG_PTR rb = ios_osp[i].base, re = rb + ios_osp[i].size, map_end = (ULONG_PTR)host_addr_space_limit, p = x;
+    uint64_t grow = ios_osp[i].grow;
+
+    while (p < e)
+    {
+        struct file_view *v = find_view( (void *)p, 0 ), *above;
+        ULONG_PTR need_end, below_end, hi_lim;
+        uint64_t gb, ge;
+
+        if (v)
+        {
+            if (!(v->ios_flags & IOS_VIEW_OSP)) return STATUS_CONFLICTING_ADDRESSES;
+            p = (ULONG_PTR)v->base + v->size;
+            continue;
+        }
+        above = find_view_range( (void *)p, e - p ) ? ios_lowest_view_in( (char *)p, (char *)e ) : NULL;
+        need_end = above ? (ULONG_PTR)above->base : e;
+        /* the nearest view below p bounds the growth from below; p itself is free, so a view that overlaps [below_end, p) ends at or below p */
+        below_end = p > rb + grow ? (p - grow) & ~(ULONG_PTR)(IOS_OSP_GRAN - 1) : rb;
+        while ((v = find_view_range( (void *)below_end, p - below_end ))) below_end = (ULONG_PTR)v->base + v->size;
+        hi_lim = need_end + grow < re ? need_end + grow : re;
+        if (hi_lim > need_end && (v = find_view_range( (void *)need_end, hi_lim - need_end )))
+            hi_lim = (ULONG_PTR)ios_lowest_view_in( (char *)need_end, (char *)hi_lim )->base;
+        if (!ios_osp_grow_range( p, need_end, below_end, hi_lim, rb, re, map_end, grow, &gb, &ge ) ||
+            !ios_osp_range_free( NULL, gb, ge - gb ) || ios_osp_make_view( gb, ge - gb ))
+        {
+            /* the exact stretch, rounded to 64 KB, as a last try */
+            gb = p & ~(ULONG_PTR)(IOS_OSP_GRAN - 1);
+            ge = (need_end + IOS_OSP_GRAN - 1) & ~(ULONG_PTR)(IOS_OSP_GRAN - 1);
+            if (gb < below_end || ge > hi_lim || ge > map_end || !ios_osp_range_free( NULL, gb, ge - gb ) || ios_osp_make_view( gb, ge - gb ))
+                return STATUS_NO_MEMORY;
+        }
+        if (++ios_osp[i].grows <= 48 || !(ios_osp[i].grows & 63))
+            dprintf( 2, "[oversize-sparse] grow #%u: [0x%llx,0x%llx) of the reserve at 0x%llx (+%llu MB) got a view tid=%04x\n", ios_osp[i].grows,
+                     (unsigned long long)gb, (unsigned long long)ge, (unsigned long long)rb, (unsigned long long)((gb - rb) >> 20),
+                     NtCurrentTeb() ? (unsigned)(ULONG_PTR)NtCurrentTeb()->ClientId.UniqueThread : 0 );
+        p = ge;
+    }
+    return STATUS_SUCCESS;
+}
+
+/* virtual_mutex held. A commit [x, e) of reserve i went through: the highest committed end of its stride moves up (within the stride). */
+static void ios_osp_note_hw( int i, ULONG_PTR x, ULONG_PTR e )
+{
+    uint64_t k = (x - ios_osp[i].base) / ios_osp[i].stride, start = ios_osp[i].base + k * ios_osp[i].stride, top;
+
+    if (k >= IOS_OSP_HEADS_MAX) return;
+    top = e - start < ios_osp[i].stride ? e - start : ios_osp[i].stride;
+    if (top > ios_osp[i].hw[k]) ios_osp[i].hw[k] = top;
+}
+
+/* allocate_virtual_memory's entry for a commit (MEM_COMMIT without MEM_RESERVE) at an explicit address while a sparse reserve lives.
+ * 0: go on with the ordinary commit; 1: answered, *status says how. */
+static int ios_osp_commit( void **ret, SIZE_T *size_ptr, ULONG type, ULONG protect, NTSTATUS *status )
+{
+    ULONG_PTR x = (ULONG_PTR)ROUND_ADDR( *ret, page_mask ), len = ROUND_SIZE( *ret, *size_ptr, page_mask ), e = x + len, p;
+    NTSTATUS st = STATUS_SUCCESS;
+    sigset_t sigset;
+    int i = -1, tries, cover;
+
+    /* Without the lock first: the emulator and every other program make thousands of commits, none of them in a sparse reserve. */
+    if (!len || e < x || ios_osp_find( x, 0 ) < 0) return 0;
+    for (tries = 0; tries < 2; tries++)
+    {
+        server_enter_uninterrupted_section( &virtual_mutex, &sigset );
+        if ((i = ios_osp_find( x, 1 )) < 0 || e - ios_osp[i].base > ios_osp[i].size)
+        {
+            server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+            return 0;   /* not ours, or it leaves the reserve: the ordinary commit */
+        }
+        cover = ios_osp_cover( (char *)x, (char *)e );
+        if (cover == IOS_USVA_COVER_OURS)
+        {
+            ios_osp_note_hw( i, x, e );
+            server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+            return 0;   /* one view of ours holds it all: the ordinary commit */
+        }
+        if (cover == IOS_USVA_COVER_FOREIGN)
+        {
+            /* wholly inside another owner's view: that owner's own commit passes; the stride's own next step (or the first commit of a stride
+             * whose head could not be had) is refused, so the program is never handed that memory */
+            uint64_t k = (x - ios_osp[i].base) / ios_osp[i].stride, off = x - ios_osp[i].base - k * ios_osp[i].stride;
+
+            if (k >= IOS_OSP_HEADS_MAX || !ios_osp_refuse_foreign( off, ios_osp[i].hw[k], ios_osp[i].held[k] ))
+            {
+                if (++ios_osp[i].foreign <= 16 || !(ios_osp[i].foreign & 255))
+                    dprintf( 2, "[oversize-sparse] AMBIGUOUS #%u: commit 0x%llx+0x%lx (stride %llu +0x%llx) lies wholly inside a view that is not the "
+                                "reserve's; passed as that view's own commit\n", ios_osp[i].foreign, (unsigned long long)x, (unsigned long)len,
+                             (unsigned long long)k, (unsigned long long)off );
+                server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+                return 0;
+            }
+            st = STATUS_CONFLICTING_ADDRESSES;
+        }
+        else st = cover == IOS_USVA_COVER_FOREIGN_PART ? STATUS_CONFLICTING_ADDRESSES : ios_osp_fill( i, x, e );
+        if (!st) ios_osp_note_hw( i, x, e );
+        if (!st && find_view( (void *)x, len ))
+        {
+            server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+            return 0;   /* the range has one view of ours now: the ordinary commit */
+        }
+        server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+        if (!st) break;
+        if (tries || !ios_osp_free_idle_wow( "a sparse reserve's commit met a 32-bit placeholder", 0 )) break;
+    }
+    if (st)
+    {
+        if (++ios_osp[i].refused <= 24 || !(ios_osp[i].refused & 63))
+            dprintf( 2, "[oversize-sparse] REFUSED #%u (0x%x): commit 0x%llx+0x%lx in the reserve at 0x%llx (+%llu MB): the address space there is "
+                        "not free; the program is answered STATUS_NO_MEMORY tid=%04x\n", ios_osp[i].refused, (unsigned)st, (unsigned long long)x,
+                     (unsigned long)len, (unsigned long long)ios_osp[i].base, (unsigned long long)((x - ios_osp[i].base) >> 20),
+                     NtCurrentTeb() ? (unsigned)(ULONG_PTR)NtCurrentTeb()->ClientId.UniqueThread : 0 );
+        *status = STATUS_NO_MEMORY;
+        return 1;
+    }
+    /* the range spans views of ours: committed view by view (each piece lies in one view, so this hook passes it to the ordinary commit) */
+    for (p = x; p < e; )
+    {
+        struct file_view *v;
+        ULONG_PTR pe;
+        void *pb = (void *)p;
+        SIZE_T ps;
+
+        server_enter_uninterrupted_section( &virtual_mutex, &sigset );
+        v = find_view( (void *)p, 0 );
+        pe = v ? (ULONG_PTR)v->base + v->size : e;
+        server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+        if (!v) { *status = STATUS_NO_MEMORY; return 1; }
+        if (pe > e) pe = e;
+        ps = pe - p;
+        if ((st = allocate_virtual_memory( &pb, &ps, type, protect, 0, 0, 0, 0 ))) { *status = st; return 1; }
+        p = pe;
+    }
+    if (++ios_osp[i].splits <= 16)
+        dprintf( 2, "[oversize-sparse] commit 0x%llx+0x%lx spans views of the reserve at 0x%llx: committed view by view\n",
+                 (unsigned long long)x, (unsigned long)len, (unsigned long long)ios_osp[i].base );
+    *ret = (void *)x;
+    *size_ptr = len;
+    *status = STATUS_SUCCESS;
+    return 1;
+}
+
+/* NtFreeVirtualMemory's MEM_DECOMMIT (virtual_mutex held) of a range in a sparse reserve that no single view holds: each view of ours in it is
+ * decommitted; a stretch without a view has nothing committed. 0: not ours (the ordinary path); 1: done, *size the range. */
+static int ios_osp_decommit( char *base, SIZE_T *size )
+{
+    ULONG_PTR x = (ULONG_PTR)base, e = x + *size, p;
+    int cover;
+
+    if (!*size || e < x || ios_osp_find( x, 1 ) < 0 || find_view( base, *size )) return 0;
+    cover = ios_osp_cover( (char *)x, (char *)e );
+    if (cover != IOS_USVA_COVER_OURS_PART && cover != IOS_USVA_COVER_NONE) return 0;
+    for (p = x; p < e; )
+    {
+        struct file_view *v = find_view( (void *)p, 0 );
+        ULONG_PTR pe;
+
+        if (!v)
+        {
+            struct file_view *n = find_view_range( (void *)p, e - p ) ? ios_lowest_view_in( (char *)p, (char *)e ) : NULL;
+
+            p = n ? (ULONG_PTR)n->base : e;
+            continue;
+        }
+        pe = (ULONG_PTR)v->base + v->size < e ? (ULONG_PTR)v->base + v->size : e;
+        decommit_pages( v, (char *)p, pe - p );
+        p = pe;
+    }
+    return 1;
+}
+
+/* virtual_mutex held, after a successful MEM_RELEASE at base: the reserve's other heads and growth views go with its first head. */
+static void ios_osp_released( void *base )
+{
+    unsigned i, freed;
+
+    for (i = 0; i < ios_osp_n; i++)
+    {
+        if (!ios_osp[i].live || ios_osp[i].base != (uint64_t)(ULONG_PTR)base || find_view( base, 0 )) continue;
+        freed = ios_osp_free_views( (char *)base, (char *)base + ios_osp[i].size );
+        ios_osp[i].live = 0;
+        ios_osp_live_n--;
+        dprintf( 2, "[oversize-sparse] the reserve at %p is released: %u more views freed (%u growth views, %u split, %u refused)\n", base, freed,
+                 ios_osp[i].grows, ios_osp[i].splits, ios_osp[i].refused );
+        return;
+    }
+}
 #endif /* WINE_IOS */
 
 static NTSTATUS allocate_virtual_memory( void **ret, SIZE_T *size_ptr, ULONG type, ULONG protect,
@@ -35846,6 +36422,13 @@ static NTSTATUS allocate_virtual_memory( void **ret, SIZE_T *size_ptr, ULONG typ
         NTSTATUS usva_status = STATUS_SUCCESS;
 
         if (ios_usva_commit( *ret, *size_ptr, &usva_status )) return usva_status;
+    }
+    /* madeira-bcd [oversize-sparse]: a commit in a sparse oversized reserve gets a view where none holds it (bcd.cfg oversize-reserve-sparse = 1) */
+    if (*ret && (type & MEM_COMMIT) && !(type & MEM_RESERVE) && __atomic_load_n( &ios_osp_live_n, __ATOMIC_ACQUIRE ))
+    {
+        NTSTATUS osp_status = STATUS_SUCCESS;
+
+        if (ios_osp_commit( ret, size_ptr, type, protect, &osp_status )) return osp_status;
     }
 #endif
 
@@ -38398,6 +38981,9 @@ static NTSTATUS ios_oversize_reserve( void **ret, SIZE_T *size_ptr, ULONG type, 
     real = (SIZE_T)cap_mb << 20;
     floor = min( real, (SIZE_T)1 << 30 );
     if (ios_fft_arena_size > floor) floor = ios_fft_arena_size;   /* ml1299: the patched arena must be real */
+    /* madeira-bcd [oversize-sparse]: bcd.cfg oversize-reserve-sparse = 1 first (ios_osp_place): heads at every stride and a view for each commit;
+     * when it is not placed, the paths below serve the request exactly as without the key. */
+    if (ios_osp_on() && !ios_osp_place( ret, size_ptr, want )) return STATUS_SUCCESS;
     /* madeira-bcd (K7R, build 663): bcd.cfg oversize-reserve-virtual = 1 first, for a reserve of 64 GB or more (ios_vres_place); when it is
      * not placed, the loop below serves the request exactly as without the key. */
     if (ios_oversize_virtual_on() && want >= IOS_OVERSIZE_MIN && !ios_vres_place( ret, size_ptr, protect, want, real, floor ))
@@ -40839,6 +41425,8 @@ void ios_reserve_fex_arena(void)
          * up and holds the 4 GB below it (ios_sc_pa_hold_arena); without it this
          * is never taken. */
         if (i == 0 && ios_sc_pa_hold_arena( &addr, &size )) goto sc_arena_placed;
+        /* madeira-bcd [oversize-sparse]: with bcd.cfg oversize-reserve-sparse = 1, the top 8 GB instead (ios_osp_hold_arena); never otherwise */
+        if (i == 0 && ios_osp_hold_arena( &addr, &size )) goto sc_arena_placed;
 
         /* ml802: 64KiB alignment mask. Wine's allocation granularity is 64KiB and
          * FEX asks with Alignment=0x10000; a base that is merely page-aligned
@@ -40944,6 +41532,7 @@ void ios_reserve_fex_arena(void)
             /* madeira-bcd: the moved arena failed -- drop the hold, retry this
              * candidate where it always was */
             if (ios_sc_brp_layout) { ios_sc_pa_drop_hold(); i--; }
+            else if (ios_osp_arena_moved) { ios_osp_arena_moved = 0; i--; }   /* [oversize-sparse]: the first step as without the key */
             continue;
         }
 
@@ -42789,6 +43378,14 @@ NTSTATUS WINAPI NtFreeVirtualMemory( HANDLE process, PVOID *addr_ptr, SIZE_T *si
         server_leave_uninterrupted_section( &virtual_mutex, &sigset );
         return STATUS_SUCCESS;
     }
+    /* madeira-bcd [oversize-sparse]: a decommit across the views of a sparse oversized reserve, view by view: see ios_osp_decommit. */
+    if (ios_osp_live_n && type == MEM_DECOMMIT && base && size && ios_osp_decommit( base, &size ))
+    {
+        *addr_ptr = base;
+        *size_ptr = size;
+        server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+        return STATUS_SUCCESS;
+    }
 #endif
 
     /* avoid freeing the DOS area when a broken app passes a NULL pointer */
@@ -42839,6 +43436,7 @@ NTSTATUS WINAPI NtFreeVirtualMemory( HANDLE process, PVOID *addr_ptr, SIZE_T *si
 #ifdef WINE_IOS
         if ((type & MEM_RELEASE) && ios_thin_live_n) ios_thin_released( base );
         if ((type & MEM_RELEASE) && ios_usva_live_n) ios_usva_released( base );   /* madeira-bcd [unity-va] */
+        if ((type & MEM_RELEASE) && ios_osp_live_n) ios_osp_released( base );     /* madeira-bcd [oversize-sparse] */
         if (type == MEM_RELEASE && ios_sc_tbl_n) ios_sc_tbl_forget( base );   /* round 631 (R4 S1) */
 #endif
     }

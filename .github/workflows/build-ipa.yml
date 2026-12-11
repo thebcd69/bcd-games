@@ -793,6 +793,11 @@ jobs:
       - name: Check oversize virtual
         run: python3 tests/host/check-oversize-virtual.py
 
+      # [oversize-sparse] (UE5 Shipping, PUKEY GODDESS SHOT TRICK; ue5-reserve-served-in-part): bcd.cfg oversize-reserve-sparse (off) serves a
+      # 48 GiB binned-allocator reserve as a head at every 1 GiB and grows a view on demand where a commit lands between them.
+      - name: Check oversize sparse
+        run: python3 tests/host/check-oversize-sparse.py
+
       # [sc-rph]: the browser CefApp hands out the renderer app's handler, for both analysed helper builds (ios_sch_builds:
       # the first one and Social Club 2.4.0.296 of 2026-11-03). Without GNU as the thunks are not reassembled (a note says so).
       - name: Check sc render handler
@@ -2451,6 +2456,11 @@ jobs:
       # wg_transform (NV12/YV12/I420 to RGB/YUV of the same size), behind env.MADEIRA_WG_VPROC = 1; key off is the old refusal.
       - name: Check the raw video converter
         run: python3 tests/host/check-vproc.py
+
+      # 2026-12-10 (PUKEY GODDESS SHOT TRICK, Unreal's Electra player): the H.264 and AAC decoder transforms behind Windows' decoder
+      # MFTs (env.MADEIRA_OPTIN_DLLS = msmpeg2vdec,msauddecmft), on stub VideoToolbox / AudioToolbox backends.
+      - name: Check the H.264 and AAC decoder transforms
+        run: python3 tests/host/check-h264-aac-mft.py
 
       # Windows thread priorities must not demote USER_INTERACTIVE guest
       # threads onto the efficiency cores (Crysis's main thread ran there).
