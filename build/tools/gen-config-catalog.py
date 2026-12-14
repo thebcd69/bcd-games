@@ -2274,6 +2274,14 @@ OVERLAY = {
                         "runs here (iOS 26 or later). If the device refuses that pairing, the same attempt goes on with StikDebug. "
                         "0: StikDebug whenever it is installed, as before build 663. A method chosen by hand is never changed.",
                 "sources": ["app/Madeira/JITSetup.swift"]},
+    # 2026-12-14 (build 1011): opt-in WireGuard loopback responder for Built-in StikJIT after LocalDevVPN left the App Store.
+    "env.MADEIRA_WG_LOOPBACK": {"category": "App & front end", "title": "WireGuard loopback responder (Experimental)",
+                "kind": "bool", "default": "0",
+                "note": "Off (default): existing LocalDevVPN and StikDebug setups are untouched. 1: BCD runs a local loopback-only "
+                        "WireGuard peer on 127.0.0.1:51820 (build/rppairing-ios/src/loopback.rs, boringtun) for the official App Store "
+                        "WireGuard app's Loopback profile (AllowedIPs = 10.7.0.1/32) and hands it off to MadeiraJITHelper while the "
+                        "debugger attaches. Toggle in Settings › JIT › Local connection.",
+                "sources": ["app/Madeira/JITNetwork.swift", "app/Madeira/JITSetup.swift", "app/MadeiraJITHelper/MadeiraJITHelper.swift"]},
     # madeira-bcd (2026-10-28): the in-place External SSD folder picker fix (ExternalGamesPicker.swift).
     "external-picker-fix": {"category": "App & front end", "title": "In-place fix for the External SSD folder picker",
                 "kind": "choice", "default": "auto",

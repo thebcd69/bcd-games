@@ -59,6 +59,26 @@ exported = set(re.findall(r'#\[unsafe\(no_mangle\)\]\s*pub (?:unsafe )?extern "C
 declared = set(re.findall(r'\b(madeira_rppairing_\w+)\s*\(', header))
 require(len(exported) == 11 and exported == declared,
         f'MadeiraRPPairing.h declares exactly the exported functions ({sorted(exported ^ declared) or "in step"})')
+wg_rust = (crate / 'src/loopback.rs').read_text()
+wg_exported = set(re.findall(r'#\[unsafe\(no_mangle\)\]\s*pub (?:unsafe )?extern "C" fn (\w+)', wg_rust))
+wg_declared = set(re.findall(r'\b(madeira_wg_loopback_\w+)\s*\(', header))
+require(len(wg_exported) == 5 and wg_exported == wg_declared,
+        f'MadeiraRPPairing.h declares exactly the 5 WireGuard loopback functions ({sorted(wg_exported ^ wg_declared) or "in step"})')
+require('!addr.ip().is_loopback()' in wg_rust and '!from.ip().is_loopback()' in wg_rust
+        and 'boringtun = { version = "=' in (crate / 'Cargo.toml').read_text(),
+        'WireGuard loopback pins boringtun and enforces loopback-only bind/traffic')
+require(project.count('"$(SRCROOT)/Madeira/libmadeira_rppairing.a"') == 2
+        and (root / 'LICENSES/BSD-3-boringtun.txt').exists(),
+        'MadeiraJITHelper links libmadeira_rppairing.a (Debug & Release) and BSD-3-boringtun.txt is bundled')
+wg_msgs = (app / 'JITBuiltInMessages.swift').read_text()
+wg_helper = (root / 'app/MadeiraJITHelper/MadeiraJITHelper.swift').read_text()
+wg_net = (app / 'JITNetwork.swift').read_text()
+wg_content = (app / 'ContentView.swift').read_text()
+require('case wgRelay' in wg_msgs and 'var relayControlPort: UInt16?' in wg_msgs
+        and 'HelperWireGuardLoopback.relay(' in wg_helper and 'inet_addr("127.0.0.1")' in wg_helper
+        and 'startRelayForExternalDebugger(' in wg_net and 'peer.sin_addr.s_addr != inet_addr("127.0.0.1")' in wg_net
+        and 'WireGuardLoopback.stopRelayAsync()' in wg_content,
+        'StikDebug WireGuard relay uses a loopback-only control socket in MadeiraJITHelper and stops after detach')
 require('#import "MadeiraRPPairing.h"' in bridging, 'the bridging header imports the pairing interface')
 require('PairableHost' in rust and 'RpPairingSocket::new_device' in rust and 'mdns' not in rust.lower().replace('mdns_txt_records', ''),
         "the library uses idevice's pairable host and does no mDNS itself")

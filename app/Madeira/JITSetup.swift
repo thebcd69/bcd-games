@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Madeira Converter Exception: see LICENSE-EXCEPTION.md
+// Modified by BCD on 2026-12-14 for local connection recovery.
 
 import Foundation
 import Security
@@ -144,7 +145,7 @@ final class JITCoordinator: ObservableObject {
 
     /// Why the built-in helper could not reach this device, read from its error.
     enum ConnectionProblem: Equatable {
-        /// Nothing answered at LocalDevVPN's address: the VPN is off or not routing.
+        /// The helper could not reach this device over its local connection.
         case vpn
         /// The device closed the connection, usually because it no longer accepts this
         /// pairing (every new pairing replaces the last).
@@ -166,9 +167,9 @@ final class JITCoordinator: ObservableObject {
         var message: String {
             switch self {
             case .vpn:
-                return "There's no connection to this device. Connect LocalDevVPN and try again."
+                return "BCD couldn't reach this device. Check the local connection in Settings › JIT and try again."
             case .pairing:
-                return "This device dropped the connection. Most often that means it has stopped accepting BCD's pairing. Pair again, and make sure LocalDevVPN is connected."
+                return "This device dropped the connection. Check the local connection first, then pair again if the device still rejects the pairing."
             }
         }
     }
@@ -177,10 +178,6 @@ final class JITCoordinator: ObservableObject {
         didSet { UserDefaults.standard.set(method.rawValue, forKey: "madeiraJITMethod") }
     }
     @Published private(set) var connectionProblem: ConnectionProblem?
-    /// What the last loopback check found (nil: none ran). A JIT failure after it found no
-    /// lockdownd is a LocalDevVPN problem whatever the helper's message says: a network
-    /// that accepts any connection makes the helper's read end early ("early eof").
-    private var loopbackAnswered: Bool?
     @Published var showSetup = false
     @Published private(set) var busy = false
     @Published private(set) var status: String?
@@ -250,8 +247,8 @@ final class JITCoordinator: ObservableObject {
         error = nil
         status = nil
         connectionProblem = nil
-        ensureLoopback(then: { [weak self] restoreOnFailure in
-            self?.enableResolved { result in
+        ensureLoopback(then: { [weak self] restoreOnFailure, loopbackAnswered in
+            self?.enableResolved(loopbackAnswered: loopbackAnswered) { result in
                 // Nothing will hold the network open now: put back what the shortcut changed.
                 if restoreOnFailure, case .failure = result {
                     JITNetworkShortcut.shared.restoreIfNeeded {}
@@ -274,15 +271,16 @@ final class JITCoordinator: ObservableObject {
     /// not answer and the Madeira JIT shortcut is on, the shortcut turns Cellular Data
     /// off without Wi-Fi and connects LocalDevVPN, and the loopback is checked again
     /// while the VPN settles. Either way JIT is then attempted, so a failure still gets
-    /// the usual explanation. `proceed`'s argument: the shortcut ran.
-    private func ensureLoopback(then proceed: @escaping (Bool) -> Void, stopped: @escaping (String) -> Void) {
+    /// the usual explanation. Pass whether the shortcut ran and this attempt's probe result.
+    private func ensureLoopback(then proceed: @escaping (Bool, Bool) -> Void, stopped: @escaping (String) -> Void) {
         let vpnWasUp = LoopbackProbe.vpnInterfaceUp
-        LoopbackProbe.check { [weak self] probe in
-            LogStore.shared.log(String(format: "[jit-loopback] %@ in %.0f ms (vpn-interface=%d, %@)",
+        let ownWG = WireGuardLoopback.shared.ensure()
+        let finishProbe: (LoopbackProbe.Result) -> Void = { [weak self] probe in
+            LogStore.shared.log(String(format: "[jit-loopback] %@ in %.0f ms (vpn-interface=%d, wg-loopback=%d, %@)",
                                        probe.reachable ? "reachable" : "unreachable", probe.milliseconds,
-                                       vpnWasUp ? 1 : 0, probe.detail))
-            self?.loopbackAnswered = probe.reachable
-            guard let self, !probe.reachable, JITNetworkShortcut.shared.enabled else { proceed(false); return }
+                                       vpnWasUp ? 1 : 0, ownWG ? 1 : 0, probe.detail))
+            guard let self else { return }
+            guard !probe.reachable, JITNetworkShortcut.shared.canStart else { proceed(false, probe.reachable); return }
             status = "Starting the JIT shortcut…"
             JITNetworkShortcut.shared.start { [weak self] outcome in
                 if case .failed(let why) = outcome {
@@ -293,14 +291,22 @@ final class JITCoordinator: ObservableObject {
                 // on the 18 Pro): go on the moment lockdownd answers.
                 self?.status = "LocalDevVPN is connecting…"
                 let waitStart = CFAbsoluteTimeGetCurrent()
-                LoopbackProbe.waitUntilReachable(within: 15) { [weak self] probe in
+                LoopbackProbe.waitUntilReachable(within: 15) { probe in
                     LogStore.shared.log(String(format: "[jit-loopback] after the shortcut: %@ after %.1f s (vpn-interface=%d, %@)",
                                                probe.reachable ? "reachable" : "unreachable",
                                                CFAbsoluteTimeGetCurrent() - waitStart,
                                                LoopbackProbe.vpnInterfaceUp ? 1 : 0, probe.detail))
-                    self?.loopbackAnswered = probe.reachable
-                    proceed(true)
+                    proceed(true, probe.reachable)
                 }
+            }
+        }
+        LoopbackProbe.check { probe in
+            // A newly brought-up WireGuard utun interface can take several seconds before
+            // lockdownd binds it and the first Noise handshake completes.
+            if !probe.reachable, WireGuardLoopback.shared.enabled, LoopbackProbe.vpnInterfaceUp {
+                LoopbackProbe.waitUntilReachable(within: 8.0) { settled in finishProbe(settled) }
+            } else {
+                finishProbe(probe)
             }
         }
     }
@@ -308,6 +314,10 @@ final class JITCoordinator: ObservableObject {
     /// JIT setup's connect action with the Madeira JIT shortcut on: the shortcut connects
     /// LocalDevVPN (turning Cellular Data off without Wi-Fi); then the loopback is checked.
     func connectWithShortcut() {
+        guard JITNetworkShortcut.shared.canStart else {
+            error = "The JIT shortcut needs LocalDevVPN on a supported installation. Check the local connection in Settings › JIT."
+            return
+        }
         busy = true
         error = nil
         status = "Starting the JIT shortcut…"
@@ -331,7 +341,7 @@ final class JITCoordinator: ObservableObject {
         }
     }
 
-    private func enableResolved(_ completion: @escaping (Result<Void, Error>) -> Void) {
+    private func enableResolved(loopbackAnswered: Bool, _ completion: @escaping (Result<Void, Error>) -> Void) {
         switch resolvedMethod {
         case .automatic:
             assertionFailure("Automatic must resolve to a concrete JIT method")
@@ -350,7 +360,7 @@ final class JITCoordinator: ObservableObject {
                 completion(.failure(CoordinatorError.setupRequired(message)))
                 return
             }
-            enableBuiltIn { [weak self] result in
+            enableBuiltIn(loopbackAnswered: loopbackAnswered) { [weak self] result in
                 guard let self, stikDebugBehind, case .failure(let failure) = result, pairingRefused(failure) else {
                     completion(result)
                     return
@@ -369,14 +379,23 @@ final class JITCoordinator: ObservableObject {
             return
         }
         busy = true
-        status = "StikDebug is attaching…"
-        StikJITHelper.enableJIT { [weak self] result in
-            Task { @MainActor in
-                self?.busy = false
-                self?.status = (try? result.get()).map { _ in "StikDebug has attached." }
-                if case .failure(let failure) = result { self?.error = failure.localizedDescription }
-                if case .success = result { self?.attachedMethod = .stikDebug }
-                completion(result)
+        status = WireGuardLoopback.shared.enabled && MadeiraBuiltInJIT.isAvailable
+            ? "Starting WireGuard relay for StikDebug…"
+            : "StikDebug is attaching…"
+        WireGuardLoopback.shared.startRelayForExternalDebugger { [weak self] in
+            self?.status = "StikDebug is attaching…"
+            StikJITHelper.enableJIT { [weak self] result in
+                Task { @MainActor in
+                    WireGuardLoopback.shared.endRelayBackgroundTask()
+                    if case .failure = result {
+                        WireGuardLoopback.shared.stopRelay()
+                    }
+                    self?.busy = false
+                    self?.status = (try? result.get()).map { _ in "StikDebug has attached." }
+                    if case .failure(let failure) = result { self?.error = failure.localizedDescription }
+                    if case .success = result { self?.attachedMethod = .stikDebug }
+                    completion(result)
+                }
             }
         }
     }
@@ -431,7 +450,8 @@ final class JITCoordinator: ObservableObject {
         busy = true
         error = nil
         connectionProblem = nil
-        status = "Testing LocalDevVPN and preparing the Developer Disk Image…"
+        status = "Checking the device connection and preparing the Developer Disk Image…"
+        _ = WireGuardLoopback.shared.ensure()
         MadeiraBuiltInJIT.send(.prepare(pairingData: pairing)) { [weak self] result in
             guard let self else { return }
             busy = false
@@ -446,7 +466,7 @@ final class JITCoordinator: ObservableObject {
         }
     }
 
-    func enableBuiltIn(completion: @escaping (Result<Void, Error>) -> Void = { _ in }) {
+    func enableBuiltIn(loopbackAnswered: Bool? = nil, completion: @escaping (Result<Void, Error>) -> Void = { _ in }) {
         guard MadeiraBuiltInJIT.isAvailable else {
             let failure = NSError(
                 domain: "MadeiraJIT", code: 12,
@@ -469,12 +489,18 @@ final class JITCoordinator: ObservableObject {
 
         busy = true
         error = nil
+        connectionProblem = nil
         status = "BCD's JIT helper is starting…"
         var readinessTimer: Timer?
         var readinessFinished = false
+        var enableRequest = MadeiraJITRequest.enable(targetPID: getpid(), pairingData: pairing,
+                                                     scriptBase64: script.base64EncodedString())
+        // Attaching the debugger suspends all main-app threads: hand off the WireGuard loopback
+        // socket to the helper only when spawning a fresh helper (not when joining an active Enable).
+        let handedOffWG = !MadeiraBuiltInJIT.willJoinEnable ? WireGuardLoopback.shared.handOff() : nil
+        enableRequest.wgPeer = handedOffWG
         MadeiraBuiltInJIT.send(
-            .enable(targetPID: getpid(), pairingData: pairing,
-                    scriptBase64: script.base64EncodedString()),
+            enableRequest,
             started: { [weak self] in
                 self?.status = "The JIT helper is attaching to BCD…"
                 readinessTimer = StikJITHelper.waitForDebugger { [weak self] result in
@@ -493,6 +519,9 @@ final class JITCoordinator: ObservableObject {
                 }
             },
             completion: { [weak self] result in
+                if handedOffWG != nil {
+                    WireGuardLoopback.shared.reclaimAfterHelper()
+                }
                 switch result {
                 case .success(let response):
                     self?.txmPresent = response.txmPresent
@@ -502,7 +531,7 @@ final class JITCoordinator: ObservableObject {
                         readinessFinished = true
                         readinessTimer?.invalidate()
                         busy = false
-                        let message = helperFailure(response.message)
+                        let message = helperFailure(response.message, loopbackAnswered: loopbackAnswered)
                         error = message
                         completion(.failure(NSError(
                             domain: "MadeiraJIT", code: 13,
@@ -522,7 +551,7 @@ final class JITCoordinator: ObservableObject {
 
     /// The helper's failure as shown: a connection problem gets its plain explanation
     /// (the helper's own message is already in the log).
-    private func helperFailure(_ message: String) -> String {
+    private func helperFailure(_ message: String, loopbackAnswered: Bool? = nil) -> String {
         connectionProblem = ConnectionProblem(helperMessage: message) ?? (loopbackAnswered == false ? .vpn : nil)
         return connectionProblem?.message ?? message
     }
@@ -544,20 +573,19 @@ final class JITCoordinator: ObservableObject {
     }
 }
 
-/// LocalDevVPN, which built-in JIT and StikDebug reach the device through: open it to
-/// connect when it is installed, otherwise its App Store page.
+/// Connect an existing LocalDevVPN installation or show Apple's redownload instructions.
 enum LocalDevVPN {
-    static let appStore = URL(string: "https://apps.apple.com/us/app/localdevvpn/id6755608044")!
+    static let redownloadHelp = URL(string: "https://support.apple.com/en-us/102417")!
     /// `enable` connects the VPN; `scheme` has LocalDevVPN return to Madeira a second later.
     static let connect = URL(string: "localdevvpn://enable?scheme=bcd")!
 
     static var isInstalled: Bool { UIApplication.shared.canOpenURL(URL(string: "localdevvpn://")!) }
-    static var actionTitle: String { isInstalled ? "Connect LocalDevVPN" : "Get LocalDevVPN" }
+    static var actionTitle: String { isInstalled ? "Connect LocalDevVPN" : "Redownload help" }
 
     static func open() {
         let installed = isInstalled
-        LogStore.shared.log("[jit] LocalDevVPN \(installed ? "connect" : "app-store")")
-        UIApplication.shared.open(installed ? connect : appStore)
+        LogStore.shared.log("[jit] LocalDevVPN \(installed ? "connect" : "redownload-help")")
+        UIApplication.shared.open(installed ? connect : redownloadHelp)
     }
 }
 
@@ -576,7 +604,7 @@ enum LocalDevVPN {
                 JITCoordinator.shared.showSetup = true
             }
         }
-        if JITNetworkShortcut.shared.enabled {
+        if JITNetworkShortcut.shared.canStart {
             Button("Run the JIT shortcut") {
                 dismiss()
                 if let retry { retry() } else { JITCoordinator.shared.connectWithShortcut() }

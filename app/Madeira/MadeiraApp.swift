@@ -61,6 +61,7 @@ struct MadeiraApp: App {
                     BCDControllerHub.shared.start(.live)
                     HardwareInput.shared.start()
                     JITNetworkShortcut.shared.restoreLeftover()   // also starts its network path monitor
+                    _ = WireGuardLoopback.shared.ensure()   // no-op unless env.MADEIRA_WG_LOOPBACK = 1
                 }
                 // madeira://jit-network/... (the Madeira JIT shortcut returning, JITNetwork.swift),
                 // else madeira://play?exe=... (Home Screen shortcuts, SavesAndShortcuts.swift).

@@ -12,6 +12,8 @@ path = "src/lib.rs"
 [dependencies]
 idevice = { version = "=0.1.68", default-features = false, features = ["remote_pairing", "ring"] }
 tokio = { version = "1", features = ["rt", "net", "sync", "macros", "time"] }
+boringtun = { version = "=0.7.1", default-features = false }
+base64 = "0.22"
 
 [profile.release]
 opt-level = "s"

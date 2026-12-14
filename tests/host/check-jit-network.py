@@ -45,8 +45,12 @@ enable = setup[setup.index('    func enable(completion:'):setup.index('    priva
 require(enable.index('ensureLoopback') < enable.index('self?.enableResolved'),
         'Enable JIT checks the loopback before any JIT method')
 ensure = enable[enable.index('private func ensureLoopback('):]
-require('guard let self, !probe.reachable, JITNetworkShortcut.shared.enabled else { proceed(false); return }' in ensure,
-        'the shortcut runs only when the loopback does not answer and the shortcut is turned on')
+require('guard !probe.reachable, JITNetworkShortcut.shared.canStart else { proceed(false, probe.reachable); return }' in ensure
+        and 'enabled && JITShortcutFile.supported && getenv("LC_HOME_PATH") == nil && LocalDevVPN.isInstalled' in net,
+        'a missing LocalDevVPN or ineligible shortcut leaves the manual connection and helper path available')
+require('guard JITNetworkShortcut.shared.canStart else {' in ensure
+        and ensure.index('guard JITNetworkShortcut.shared.canStart else {') < ensure.index('busy = true'),
+        'requesting the shortcut directly checks its prerequisites before starting it')
 require('JITNetworkShortcut.shared.restoreIfNeeded' in enable,
         'a JIT attempt that fails after the shortcut ran puts back what it changed')
 start = net[net.index('    func start(completion:'):net.index('    /// From the launch thread')]
@@ -82,9 +86,10 @@ require('Bundle.main.url(forResource: "Madeira JIT", withExtension: "shortcut")'
         and 'static let name = "Madeira JIT"' in net,
         "the file's name is the shortcut's name Madeira runs (Shortcuts names an import after its file)")
 require('OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0)' in net
-        and 'if JITShortcutFile.supported, JITShortcutFile.url != nil {' in onboarding
-        and 'next.shortcutCopy = BCDJITRules.shortcutAvailable(platform) ? JITShortcutFile.url : nil' in bcd_jit_live,
-        'the shortcut is offered on iOS 27 or later only (it uses Store Content)')
+        and 'if JITShortcutFile.supported, localDevVPNInstalled, getenv("LC_HOME_PATH") == nil, JITShortcutFile.url != nil {' in onboarding
+        and 'next.shortcutCopy = next.shortcutAvailable ? JITShortcutFile.url : nil' in bcd_jit_live
+        and 'localDevVPNInstalled == true && BCDJITRules.shortcutAvailable(platform)' in bcd_jit_ui,
+        'the legacy shortcut is offered with LocalDevVPN and the supported callback environment only')
 shortcut_page = onboarding[onboarding.index('private var shortcutPage'):onboarding.index('private var signInPage')]
 require('case .shortcut: shortcutPage' in onboarding and 'JITShortcutOffer' not in onboarding
         and onboarding.count('finishJIT()') == 3 and 'jitPath = .shortcut' in onboarding,
@@ -152,8 +157,7 @@ with tempfile.TemporaryDirectory() as tmp:
         require(not refused['reachable'] and refused['ms'] < 100,
                 'a closed port fails at once (%.1f ms, %s)' % (refused['ms'], refused['detail']))
         require(up['ldv'] == [True, False, False],
-                "LocalDevVPN is told from another VPN by its tunnel address: utun5 10.7.1.1 is LocalDevVPN; "
-                "utun5 172.19.0.1 (a VPN carrying all traffic) and en0 are not")
+                "The expected tunnel route requires a VPN interface and the expected source range")
         srv.close()
 
 # Round 668 (A1 S7; PE0FAY): BCD Dock does not count the network as down while the shortcut's "start cellular" holds cellular data off.

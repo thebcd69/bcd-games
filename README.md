@@ -294,7 +294,7 @@ code from Madeira and from the people who contribute to it; every file, author a
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). From open pull requests to Madeira and to its Wine, FEX and DXMT forks, BCD also
 carries fixes by [Dragooon](https://github.com/Dragooon), [spenstars1](https://github.com/spenstars1),
 [wenze-allen](https://github.com/wenze-allen), [TimmyTurner51](https://github.com/TimmyTurner51),
-[samuaz](https://github.com/samuaz), [alantangok](https://github.com/alantangok) and [SirDank](https://github.com/SirDank).
+[samuaz](https://github.com/samuaz), [alantangok](https://github.com/alantangok), [SirDank](https://github.com/SirDank) and [emrah1818](https://github.com/emrah1818) (WireGuard loopback responder and JIT helper handoff).
 
 **Porthole** ([tylerkaska112/Porthole](https://github.com/tylerkaska112/Porthole)), another fork of Madeira, by The Porthole
 authors: BCD carries their code for frame generation with Lossless Scaling, live MetalFX upscaling, floating sticks and touch

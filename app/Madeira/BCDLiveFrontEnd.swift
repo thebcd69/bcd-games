@@ -304,7 +304,7 @@ struct BCDLiveFrontEnd: View {
                         jit.showSetup = true
                     })
                 }
-                if JITNetworkShortcut.shared.enabled {
+                if JITNetworkShortcut.shared.canStart {
                     actions.append(item("shortcut", "Run the JIT shortcut") { dismiss(); enableJIT() })
                 } else {
                     actions.append(item("vpn", LocalDevVPN.actionTitle) { dismiss(); LocalDevVPN.open() })

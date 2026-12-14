@@ -78,7 +78,7 @@ coordinator_enable = function(setup, "func enable(completion:")
 coordinator_route = function(setup, "private func enableResolved(")
 require("ensureLoopback" in coordinator_enable and "self?.enableResolved" in coordinator_enable
         and "switch resolvedMethod" in coordinator_route
-        and "enableBuiltIn { [weak self] result in" in coordinator_route
+        and "enableBuiltIn(loopbackAnswered: loopbackAnswered) { [weak self] result in" in coordinator_route
         and "enableStikDebug(completion: completion)" in coordinator_route
         and setup.count("StikJITHelper.enableJIT") == 1,
         "the coordinator routes each selected JIT method once, after the loopback check")
@@ -183,8 +183,10 @@ problem = setup[setup.index("enum ConnectionProblem"):setup.index("var message: 
 require(problem.index('"connectionreset"') < problem.index("self = .pairing") < problem.index('"connectionrefused"')
         < problem.index('"timedout"') < problem.index("self = .vpn"),
         "a reset connection reads as a rejected pairing; refused, timed out or unreachable as LocalDevVPN")
-require(setup.count("helperFailure(response.message)") == 2,
-        "Check setup and Enable JIT both explain connection problems")
+require(setup.count("helperFailure(response.message") == 2
+        and "helperFailure(response.message, loopbackAnswered: loopbackAnswered)" in setup
+        and "private var loopbackAnswered" not in setup,
+        "Check setup explains its own result and Enable JIT may use only the probe result from its attempt")
 # Wave 3: the library's error alert is BCD's interface's (BCDLiveFrontEnd), over the whole shell, Settings included.
 front = (app / "BCDLiveFrontEnd.swift").read_text()
 require("if let jitProblem { jitConnectionActions(jitProblem, retry: enableJIT) { library.error = nil } }" in front,
@@ -196,6 +198,10 @@ require('URL(string: "localdevvpn://enable?scheme=bcd")' in setup
         and "localdevvpn" in app_plist["LSApplicationQueriesSchemes"]
         and any("bcd" in t.get("CFBundleURLSchemes", []) for t in app_plist.get("CFBundleURLTypes", [])),
         "LocalDevVPN opens to connect and returns to Madeira's own URL scheme")
+require('URL(string: "https://support.apple.com/en-us/102417")' in setup
+        and 'UIApplication.shared.open(installed ? connect : redownloadHelp)' in setup
+        and 'id6755608044' not in setup,
+        "LocalDevVPN keeps its connect action and offers redownload help when it is missing")
 
 # Play without JIT runs Enable JIT, then starts the game, once: only with the debugger
 # attached (so the start cannot ask again), and never after a failure.

@@ -36,4 +36,17 @@ void madeira_rppairing_free(MadeiraRPPairing *session);
 void madeira_rppairing_bytes_free(uint8_t *bytes, size_t len);
 void madeira_rppairing_string_free(char *string);
 
+/// Built-in WireGuard loopback responder (build/rppairing-ios/src/loopback.rs).
+/// Starts the loopback peer on `bind` ("127.0.0.1:51820"); 0 on success, -1 invalid/non-loopback,
+/// -2 bad key, -3 port already taken, -4 thread failed.
+int32_t madeira_wg_loopback_start(const char *bind);
+/// As madeira_wg_loopback_start, then initiates a handshake to loopback `peer` ("127.0.0.1:port").
+int32_t madeira_wg_loopback_start_to(const char *bind, const char *peer);
+/// Stops the loopback peer synchronously; 0 if running, -1 otherwise.
+int32_t madeira_wg_loopback_stop(void);
+/// 1 while the loopback peer is running and alive; 0 otherwise.
+int32_t madeira_wg_loopback_running(void);
+/// Writes the WireGuard app's last loopback socket ("127.0.0.1:port") into `buf`; length or -1.
+int32_t madeira_wg_loopback_peer(char *buf, size_t len);
+
 #endif

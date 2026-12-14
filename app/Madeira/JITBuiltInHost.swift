@@ -121,6 +121,12 @@ enum MadeiraBuiltInJIT {
         return traced || age < enableJoinWindow
     }
 
+    /// True when a new `.enable` request will join an already-running Enable instead of spawning a new helper.
+    static var willJoinEnable: Bool {
+        guard let current = running.last(where: { $0.isOpenEnable }) else { return false }
+        return joins(.enable, runningAge: current.age, traced: isDebuggerTraced())
+    }
+
     /// Starts the helper for one request, or joins the running Enable (see `joins`).
     static func start(_ operation: MadeiraJITRequest.Operation, data: Data, extension found: AnyObject, identifier: String,
                       started: @escaping () -> Void,

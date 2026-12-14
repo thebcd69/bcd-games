@@ -164,9 +164,10 @@ require('secondary("Decide later") { model.next() }' in choices, 'JIT: visible d
 require('jit.importPairingFile(url)' in view and 'jit.method = .builtIn' in view,
         'JIT: validated import selects Built-in StikJIT through the coordinator')
 ldv_page = block(view, 'private var localDevVPNPage')
-require('UIApplication.shared.open(LocalDevVPN.appStore)' in ldv_page and 'secondary("Later") { model.next() }' in ldv_page
+require('UIApplication.shared.open(LocalDevVPN.redownloadHelp)' in ldv_page
+        and ldv_page.count('primary("Continue", symbol: "arrow.right") { model.next() }') == 2
         and 'if localDevVPNInstalled' in ldv_page and 'case .localDevVPN: localDevVPNPage' in view,
-        "LocalDevVPN's page sends a missing LocalDevVPN to the App Store, and can be skipped")
+        "the optional local connection page advances with or without LocalDevVPN and offers redownload instructions")
 require('if phase == .active { localDevVPNInstalled = LocalDevVPN.isInstalled }' in view
         and 'UIApplication.shared.canOpenURL(URL(string: "localdevvpn://")!)' in (app / 'JITSetup.swift').read_text(),
         'LocalDevVPN is checked with canOpenURL (nothing opens), again whenever Madeira comes back to the front')

@@ -1349,6 +1349,7 @@ struct ContentView: View {
             } message: { Text(library.cloudNotice?.message ?? "") }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 library.refreshFlag()
+                _ = WireGuardLoopback.shared.ensure()
                 if library.current == nil { MetalHostView.shared.isHidden = true }
             }
             .onAppear {
@@ -2495,6 +2496,7 @@ struct ContentView: View {
                 // and its heartbeat as a finished session does.
                 DispatchQueue.main.async { ws_log_quiet = 0; heartbeat.invalidate() }
                 // A library session that never started returns to the library.
+                WireGuardLoopback.stopRelayAsync()
                 let offerJIT = reason == StikJITHelper.noDebuggerMessage
                 DispatchQueue.main.async { LibraryModel.shared.launchFailed(reason, offerJIT: offerJIT) }
                 return
@@ -2544,6 +2546,7 @@ struct ContentView: View {
             // for this JIT (JITNetwork.swift). The pool is mapped and the debugger is
             // gone, so put them back now: running the shortcut leaves Madeira for a
             // moment, which is safe only before Wine starts drawing.
+            WireGuardLoopback.stopRelayAsync()
             JITNetworkShortcut.restoreBlocking()
 
             // Step 2: Start wineserver

@@ -7,7 +7,11 @@
 // (app/Madeira/JITBuiltInHost.swift), so a sideloader's renamed install still finds it.
 // One MadeiraJITRequest per extension request, answered when the request completes.
 
+import Darwin
 import Foundation
+// libmadeira_rppairing.a (WireGuard loopback handoff) links against Security and SystemConfiguration.
+import Security
+import SystemConfiguration
 #if !targetEnvironment(simulator)
 import StikJIT
 #endif
@@ -45,9 +49,87 @@ private enum StikJIT {
 }
 #endif
 
+#if os(iOS) && !targetEnvironment(simulator)
+// build/rppairing-ios/src/loopback.rs, linked from libmadeira_rppairing.a on iOS device builds.
+@_silgen_name("madeira_wg_loopback_start_to")
+private func madeira_wg_loopback_start_to(_ bind: UnsafePointer<CChar>?, _ peer: UnsafePointer<CChar>?) -> Int32
+@_silgen_name("madeira_wg_loopback_stop")
+private func madeira_wg_loopback_stop() -> Int32
+
+/// Answers the WireGuard app's Loopback profile from the helper process while `.enable`
+/// attaches a debugger (which suspends the main app's own responder thread).
+private enum HelperWireGuardLoopback {
+    static func begin(peer: String?) -> Bool {
+        guard let peer else { return false }
+        let result = madeira_wg_loopback_start_to("127.0.0.1:51820", peer.isEmpty ? nil : peer)
+        NSLog("[MadeiraJIT] WireGuard loopback in helper: result=%d peer=%@", result, peer.isEmpty ? "pending" : "known")
+        return result == 0
+    }
+
+    static func end() {
+        _ = madeira_wg_loopback_stop()
+    }
+
+    /// Runs the WireGuard loopback responder in this helper process for StikDebug until the
+    /// main app closes its loopback TCP control socket on `controlPort` (after debugger detach,
+    /// failure, or app exit), or `maxSeconds` elapses. Staying blocked on `poll`/`recv` keeps
+    /// the tunnel alive even while StikDebug suspends all threads in the main app.
+    static func relay(peer: String?, controlPort: UInt16?, maxSeconds: Int) -> MadeiraJITRequest.Response {
+        let clampedSeconds = max(5, min(maxSeconds, 1800))
+        guard let controlPort, controlPort > 0 else {
+            return .init(success: false, message: "WireGuard relay is missing its control port.", txmPresent: nil)
+        }
+        guard begin(peer: peer ?? "") else {
+            return .init(success: false, message: "The JIT helper couldn't bind the WireGuard loopback port.", txmPresent: nil)
+        }
+        defer { end() }
+
+        let fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)
+        guard fd >= 0 else {
+            return .init(success: false, message: "WireGuard relay couldn't open its control socket.", txmPresent: nil)
+        }
+        defer { close(fd) }
+
+        var addr = sockaddr_in()
+        addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_port = controlPort.bigEndian
+        addr.sin_addr = in_addr(s_addr: inet_addr("127.0.0.1"))
+        let connected = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        guard connected == 0 else {
+            NSLog("[MadeiraJIT] WireGuard relay control connect failed: errno=%d", errno)
+            return .init(success: false, message: "WireGuard relay stopped before the app connected.", txmPresent: nil)
+        }
+
+        NSLog("[MadeiraJIT] WireGuard relay active (max %ds)", clampedSeconds)
+        let deadline = CFAbsoluteTimeGetCurrent() + Double(clampedSeconds)
+        var byte: UInt8 = 0
+        while CFAbsoluteTimeGetCurrent() < deadline {
+            let remainingMs = Int32(max(1, min(1000, (deadline - CFAbsoluteTimeGetCurrent()) * 1000)))
+            var pfd = pollfd(fd: fd, events: Int16(POLLIN | POLLHUP | POLLERR), revents: 0)
+            let ready = poll(&pfd, 1, remainingMs)
+            if ready > 0 {
+                let got = recv(fd, &byte, 1, 0)
+                if got <= 0 { break }   // EOF or reset: main app finished or exited
+            } else if ready < 0, errno != EINTR {
+                break
+            }
+        }
+        NSLog("[MadeiraJIT] WireGuard relay ended cleanly")
+        return .init(success: true, message: "WireGuard loopback relay finished.", txmPresent: nil)
+    }
+}
+#endif
+
 private enum MadeiraJITWork {
     /// One request at a time, as the XPC handler ran them before.
     static let queue = DispatchQueue(label: "com.willfaust.madeora.jit-helper")
+    /// Dedicated queue for long-lived `.wgRelay` requests so they never block `.prepare`/`.enable`/`.resetDDI`.
+    static let relayQueue = DispatchQueue(label: "com.willfaust.madeora.jit-helper.wg-relay")
 
     /// Another preparation may install the cryptex after StikJIT's initial check
     /// ("system: cryptex already exists", com.apple.security.cryptex 17).
@@ -71,8 +153,23 @@ private enum MadeiraJITWork {
         let root = manager.urls(for: .libraryDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("StikJIT", isDirectory: true)
         let paths = DDIPaths.default(in: root)
+        #if os(iOS) && !targetEnvironment(simulator)
+        let answeringWG = request.operation == .enable && HelperWireGuardLoopback.begin(peer: request.wgPeer)
+        defer { if answeringWG { HelperWireGuardLoopback.end() } }
+        #endif
 
         do {
+            if request.operation == .wgRelay {
+                #if os(iOS) && !targetEnvironment(simulator)
+                return HelperWireGuardLoopback.relay(peer: request.wgPeer,
+                                                     controlPort: request.relayControlPort,
+                                                     maxSeconds: request.relaySeconds ?? 900)
+                #else
+                return .init(success: false,
+                             message: "Built-in JIT works only on a real device, not in the simulator.",
+                             txmPresent: nil)
+                #endif
+            }
             try manager.createDirectory(at: root, withIntermediateDirectories: true)
             if request.operation == .resetDDI {
                 try StikJIT.resetCachedDDI(at: paths)
@@ -106,7 +203,7 @@ private enum MadeiraJITWork {
                 switch readiness {
                 case .ready(let security):
                     return .init(success: true,
-                                 message: "All set: this device answers through LocalDevVPN, and the Developer Disk Image is ready.",
+                                 message: "All set: this device answers through the local connection, and the Developer Disk Image is ready.",
                                  txmPresent: security.isTXMPresent)
                 case .unreachable(let reason), .preparationFailed(let reason):
                     return .init(success: false, message: reason,
@@ -140,7 +237,7 @@ private enum MadeiraJITWork {
                 return .init(success: true,
                              message: "BCD detached cleanly from its built-in JIT helper.",
                              txmPresent: StikJIT.isTXMPresent)
-            case .resetDDI:
+            case .resetDDI, .wgRelay:
                 preconditionFailure("Handled above")
             }
         } catch {
@@ -159,9 +256,11 @@ final class MadeiraJITHelperHandler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {
         let info = (context.inputItems.first as? NSExtensionItem)?.userInfo
         let data = info?[MadeiraJITRequest.itemKey] as? Data
-        MadeiraJITWork.queue.async {
+        let decoded = data.flatMap { try? JSONDecoder().decode(MadeiraJITRequest.self, from: $0) }
+        let targetQueue = decoded?.operation == .wgRelay ? MadeiraJITWork.relayQueue : MadeiraJITWork.queue
+        targetQueue.async {
             let response: MadeiraJITRequest.Response
-            if let data, let request = try? JSONDecoder().decode(MadeiraJITRequest.self, from: data) {
+            if let request = decoded {
                 response = MadeiraJITWork.handle(request)
             } else {
                 response = .init(success: false, message: "The JIT helper didn't get a request from BCD.",

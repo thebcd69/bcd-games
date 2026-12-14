@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Madeira Converter Exception: see LICENSE-EXCEPTION.md
+// Modified by BCD on 2026-12-14 to check the LocalDevVPN shortcut's prerequisites.
 //
 // Getting this device's own network path ready for JIT (docs/JIT.md).
 //
@@ -45,7 +46,7 @@ enum LoopbackProbe {
         let address: String
         /// utun (packet tunnels such as LocalDevVPN), ipsec or ppp.
         var isVPN: Bool { ["utun", "ipsec", "ppp"].contains { interface.hasPrefix($0) } }
-        /// LocalDevVPN's own tunnel: a VPN interface whose address is in its 10.7.0.0/16.
+        /// A VPN interface with the expected source range. This does not identify the provider app.
         var isLocalDevVPN: Bool { isVPN && address.hasPrefix("10.7.") }
     }
 
@@ -109,7 +110,7 @@ enum LoopbackProbe {
         guard let route = route() else { return done(false, "no route") }
         if requireVPN, !route.isVPN { return done(false, "routed via \(route.interface), not a VPN") }
         if requireVPN, !route.isLocalDevVPN {
-            return done(false, "routed via \(route.interface) \(route.address): another VPN, not LocalDevVPN")
+            return done(false, "routed via \(route.interface) \(route.address): unexpected local tunnel route")
         }
         guard var addr = target() else { return done(false, "bad address") }
         let fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)
@@ -122,11 +123,11 @@ enum LoopbackProbe {
             guard errno == EINPROGRESS else { return done(false, String(cString: strerror(errno))) }
             var pfd = pollfd(fd: fd, events: Int16(POLLOUT), revents: 0)
             let ready = poll(&pfd, 1, Int32(max(1, (start + timeout - CFAbsoluteTimeGetCurrent()) * 1000)))
-            guard ready > 0 else { return done(false, ready == 0 ? "timed out via \(route.interface)" : String(cString: strerror(errno))) }
+            guard ready > 0 else { return done(false, ready == 0 ? "timed out via \(route.interface) \(route.address)" : String(cString: strerror(errno))) }
             var err: Int32 = 0
             var len = socklen_t(MemoryLayout<Int32>.size)
             getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &len)
-            guard err == 0 else { return done(false, "\(String(cString: strerror(err))) via \(route.interface)") }
+            guard err == 0 else { return done(false, "\(String(cString: strerror(err))) via \(route.interface) \(route.address)") }
         }
         return done(true, "connected via \(route.interface) \(route.address)")
     }
@@ -211,6 +212,10 @@ enum JITShortcutFile {
             MadeiraConfig.set("env.MADEIRA_JIT_SHORTCUT", enabled ? "1" : nil)
             LogStore.shared.log("[jit-shortcut] setting on=\(enabled ? 1 : 0)")
         }
+    }
+
+    var canStart: Bool {
+        enabled && JITShortcutFile.supported && getenv("LC_HOME_PATH") == nil && LocalDevVPN.isInstalled
     }
 
     enum Outcome { case done(String), failed(String) }
@@ -340,5 +345,406 @@ enum JITShortcutFile {
         case .failed(let why):  LogStore.shared.log("[jit-shortcut] failed: \(why)", level: .error)
         }
         waiting(outcome)
+    }
+}
+
+/// Built-in WireGuard loopback responder (build/rppairing-ios/src/loopback.rs;
+/// portions derived from emrah1818/Madeira commits 571b7740 and 1e1cac5c).
+///
+/// Opt-in and OFF by default (`env.MADEIRA_WG_LOOPBACK = 1` in bcd.cfg, toggled from
+/// Settings › JIT › Local connection) so existing LocalDevVPN and StikDebug users are
+/// completely unaffected. When enabled, BCD answers the official App Store WireGuard
+/// app's Loopback profile strictly on `127.0.0.1:51820` and hands ownership of that
+/// socket to `MadeiraJITHelper` while the debugger attaches (which freezes the main app).
+/// Log tag: [jit-wg].
+@MainActor final class WireGuardLoopback: ObservableObject {
+    static let shared = WireGuardLoopback()
+    static let bind = "127.0.0.1:51820"
+    static let configKey = "env.MADEIRA_WG_LOOPBACK"
+    static let appStoreURL = URL(string: "https://apps.apple.com/app/id1441195209")!
+
+    /// Minimal loopback-only WireGuard profile compatible with the App Store WireGuard app
+    /// and standard SideStore.conf keys. Routes ONLY 10.7.0.1/32 to 127.0.0.1:51820; leaves
+    /// internet routing and system DNS untouched.
+    static let loopbackConfig = """
+        [Interface]
+        PrivateKey = AIIeeUDvk3NeAFJ9BWCQvPJize/9WZibMnGJ/0rt5k4=
+        Address = 10.7.0.10/24
+
+        [Peer]
+        PublicKey = kHDoekeYhBvfW9a9UQ+UCmpbG423eejTjcjW+DT+JF0=
+        AllowedIPs = 10.7.0.1/32
+        Endpoint = 127.0.0.1:51820
+        PersistentKeepalive = 25
+        """
+
+    @Published var enabled = MadeiraConfig.flag("MADEIRA_WG_LOOPBACK", fallback: false) {
+        didSet {
+            guard enabled != oldValue else { return }
+            MadeiraConfig.set(Self.configKey, enabled ? "1" : nil)
+            LogStore.shared.log("[jit-wg] setting on=\(enabled ? 1 : 0)")
+            if enabled {
+                _ = ensure()
+            } else {
+                stop()
+            }
+        }
+    }
+
+    /// True while BCD's own responder thread is bound to 127.0.0.1:51820 and alive.
+    @Published private(set) var running = false
+    /// True when 127.0.0.1:51820 is already held by another app (such as SideStore).
+    @Published private(set) var portBusy = false
+    /// True while MadeiraJITHelper is holding 127.0.0.1:51820 on behalf of an external debugger (StikDebug).
+    @Published private(set) var relayActive = false
+
+    private var activeHelperHandoffs = 0
+    private var reclaimGeneration = 0
+    private var relayControl: WireGuardRelayControl?
+    private var relayBackgroundTask: UIBackgroundTaskIdentifier = .invalid
+
+    var isHandedOff: Bool { activeHelperHandoffs > 0 }
+
+    private init() {}
+
+    /// Starts the local WireGuard loopback responder if enabled and not currently handed
+    /// off to MadeiraJITHelper. Cheap and idempotent; safe at launch and on foreground.
+    @discardableResult
+    func ensure() -> Bool {
+        guard enabled else {
+            if running || madeira_wg_loopback_running() == 1 { stop() }
+            return false
+        }
+        guard activeHelperHandoffs == 0 else { return false }
+        if madeira_wg_loopback_running() == 1 {
+            if !running || portBusy {
+                running = true
+                portBusy = false
+            }
+            return true
+        }
+        _ = madeira_wg_loopback_stop()
+        let result = madeira_wg_loopback_start(Self.bind)
+        switch result {
+        case 0:
+            running = true
+            portBusy = false
+            LogStore.shared.log("[jit-wg] answering the WireGuard Loopback profile on \(Self.bind)")
+        case -3:
+            running = false
+            portBusy = true
+            LogStore.shared.log("[jit-wg] \(Self.bind) is already in use by another app")
+        default:
+            running = false
+            portBusy = false
+            LogStore.shared.log("[jit-wg] could not start (\(result))", level: .error)
+        }
+        return result == 0
+    }
+
+    /// Stops BCD's responder synchronously and releases 127.0.0.1:51820.
+    func stop() {
+        stopRelay()
+        reclaimGeneration &+= 1
+        if madeira_wg_loopback_running() == 1 || running {
+            _ = madeira_wg_loopback_stop()
+            LogStore.shared.log("[jit-wg] stopped")
+        }
+        running = false
+        portBusy = false
+    }
+
+    /// Transfers 127.0.0.1:51820 to MadeiraJITHelper before an `.enable` request.
+    /// Returns the WireGuard app's last loopback socket ("127.0.0.1:port", or "" if
+    /// no packet has arrived yet), or nil when WireGuard loopback is off, already handed
+    /// off, or answered by another app.
+    func handOff() -> String? {
+        guard enabled, activeHelperHandoffs == 0 else { return nil }
+        if madeira_wg_loopback_running() != 1 { _ = ensure() }
+        guard madeira_wg_loopback_running() == 1 else { return nil }
+        var buffer = [CChar](repeating: 0, count: 64)
+        let length = madeira_wg_loopback_peer(&buffer, buffer.count)
+        _ = madeira_wg_loopback_stop()
+        activeHelperHandoffs += 1
+        reclaimGeneration &+= 1
+        running = false
+        portBusy = false
+        let peer = length > 0 ? String(cString: buffer) : ""
+        LogStore.shared.log("[jit-wg] handed off to the JIT helper (peer=\(peer.isEmpty ? "pending" : "known"))")
+        return peer
+    }
+
+    /// Called once the helper that took the handoff finishes (on success, error, cancel,
+    /// or interruption) so BCD reclaims 127.0.0.1:51820 after the helper releases it.
+    func reclaimAfterHelper() {
+        guard activeHelperHandoffs > 0 else { return }
+        activeHelperHandoffs -= 1
+        guard activeHelperHandoffs == 0, enabled else { return }
+        let generation = reclaimGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.reclaimGeneration == generation,
+                      self.activeHelperHandoffs == 0, self.enabled else { return }
+                if !self.ensure(), self.portBusy {
+                    // Helper teardown can briefly still hold :51820; retry once before giving up.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                        MainActor.assumeIsolated {
+                            guard let self, self.reclaimGeneration == generation,
+                                  self.activeHelperHandoffs == 0, self.enabled else { return }
+                            _ = self.ensure()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Moves 127.0.0.1:51820 into MadeiraJITHelper before opening an external debugger (StikDebug),
+    /// because StikDebug suspends BCD's own threads when it attaches and during JIT pool allocation.
+    /// No-op (calls `ready` immediately) when WireGuard loopback is off or the helper cannot run here.
+    func startRelayForExternalDebugger(maxSeconds: Int = 900, ready: @escaping () -> Void) {
+        guard enabled, MadeiraBuiltInJIT.isAvailable else {
+            ready()
+            return
+        }
+        if relayActive {
+            beginRelayBackgroundTask()
+            ready()
+            return
+        }
+        guard let peer = handOff() else {
+            ready()
+            return
+        }
+        guard let control = WireGuardRelayControl() else {
+            LogStore.shared.log("[jit-wg] couldn't open loopback control socket for StikDebug relay", level: .error)
+            reclaimAfterHelper()
+            ready()
+            return
+        }
+        beginRelayBackgroundTask()
+        relayControl = control
+        relayActive = true
+
+        var proceeded = false
+        let proceedOnce: @MainActor () -> Void = {
+            guard !proceeded else { return }
+            proceeded = true
+            ready()
+        }
+
+        control.acceptHelper(timeout: 10.0) {
+            // The helper binds 127.0.0.1:51820 and initiates the WireGuard handshake before
+            // connecting here; allow a short loopback round-trip before switching to StikDebug.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                MainActor.assumeIsolated {
+                    LogStore.shared.log("[jit-wg] helper relay ready for StikDebug")
+                    proceedOnce()
+                }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+            MainActor.assumeIsolated {
+                if !proceeded {
+                    LogStore.shared.log("[jit-wg] helper relay startup wait reached 2.5 s; opening StikDebug")
+                    proceedOnce()
+                }
+            }
+        }
+
+        MadeiraBuiltInJIT.send(
+            .wgRelay(targetPID: getpid(), wgPeer: peer, controlPort: control.port, maxSeconds: maxSeconds),
+            started: {},
+            completion: { [weak self] result in
+                guard let self else { return }
+                if self.relayControl === control {
+                    self.relayControl = nil
+                    self.relayActive = false
+                    self.endRelayBackgroundTask()
+                }
+                control.close()
+                self.reclaimAfterHelper()
+                switch result {
+                case .success(let response):
+                    LogStore.shared.log("[jit-wg] helper relay finished (ok=\(response.success ? 1 : 0)): \(response.message)")
+                case .failure(let failure):
+                    LogStore.shared.log("[jit-wg] helper relay ended: \(failure.localizedDescription)", level: .error)
+                }
+                proceedOnce()
+            }
+        )
+    }
+
+    private func beginRelayBackgroundTask() {
+        endRelayBackgroundTask()
+        relayBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "bcd.wg-relay") { [weak self] in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { self?.endRelayBackgroundTask() }
+            }
+        }
+    }
+
+    /// Ends the short foreground-switch background task once StikDebug returns to BCD, while
+    /// leaving the helper relay itself running until the debugger detaches.
+    func endRelayBackgroundTask() {
+        guard relayBackgroundTask != .invalid else { return }
+        let task = relayBackgroundTask
+        relayBackgroundTask = .invalid
+        UIApplication.shared.endBackgroundTask(task)
+    }
+
+    /// Closes the loopback TCP control socket so MadeiraJITHelper stops relaying and releases :51820.
+    func stopRelay() {
+        let hadRelay = relayActive || relayControl != nil
+        relayActive = false
+        let control = relayControl
+        relayControl = nil
+        endRelayBackgroundTask()
+        control?.close()
+        if hadRelay {
+            LogStore.shared.log("[jit-wg] stopping helper relay")
+        }
+    }
+
+    /// Launch-thread hook called right after the debugger detaches (or pool allocation aborts).
+    nonisolated static func stopRelayAsync() {
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { shared.stopRelay() }
+        }
+    }
+
+    /// Writes `BCD-Loopback.conf` in the temporary directory for the iOS Share Sheet.
+    func configFileURL() -> URL? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("BCD-Loopback.conf")
+        do {
+            try (Self.loopbackConfig + "\n").write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            LogStore.shared.log("[jit-wg] couldn't write BCD-Loopback.conf: \(error.localizedDescription)", level: .error)
+            return nil
+        }
+    }
+}
+
+/// Loopback-only TCP control listener (`127.0.0.1:0`) for MadeiraJITHelper's `.wgRelay`.
+/// While the accepted connection stays open (even when StikDebug suspends BCD's threads),
+/// the helper keeps answering `127.0.0.1:51820`. Calling `close()` or exiting the process
+/// delivers immediate TCP EOF so the helper stops and releases `:51820`.
+private final class WireGuardRelayControl: @unchecked Sendable {
+    let port: UInt16
+    private let lock = NSLock()
+    private var listenFD: Int32
+    private var clientFD: Int32 = -1
+    private var closed = false
+
+    init?() {
+        let fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)
+        guard fd >= 0 else { return nil }
+        var one: Int32 = 1
+        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout<Int32>.size))
+        var addr = sockaddr_in()
+        addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_port = 0
+        addr.sin_addr = in_addr(s_addr: inet_addr("127.0.0.1"))
+        let bound = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        guard bound == 0, Darwin.listen(fd, 1) == 0 else {
+            Darwin.close(fd)
+            return nil
+        }
+        var assigned = sockaddr_in()
+        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let named = withUnsafeMutablePointer(to: &assigned) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.getsockname(fd, $0, &len)
+            }
+        }
+        guard named == 0, assigned.sin_port != 0 else {
+            Darwin.close(fd)
+            return nil
+        }
+        _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK)
+        self.listenFD = fd
+        self.port = UInt16(bigEndian: assigned.sin_port)
+    }
+
+    func acceptHelper(timeout: TimeInterval = 10.0, onConnected: @escaping @Sendable () -> Void) {
+        let lfd: Int32 = lock.withLock { closed ? -1 : listenFD }
+        guard lfd >= 0 else { return }
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            defer {
+                let remaining: Int32 = lock.withLock {
+                    let fd = listenFD
+                    listenFD = -1
+                    return fd
+                }
+                if remaining >= 0 { Darwin.close(remaining) }
+            }
+            let deadline = CFAbsoluteTimeGetCurrent() + timeout
+            while CFAbsoluteTimeGetCurrent() < deadline {
+                if lock.withLock({ closed }) { return }
+                var pfd = pollfd(fd: lfd, events: Int16(POLLIN), revents: 0)
+                let ready = poll(&pfd, 1, 50)
+                if ready > 0 {
+                    var peer = sockaddr_in()
+                    var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+                    let accepted = withUnsafeMutablePointer(to: &peer) {
+                        $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                            Darwin.accept(lfd, $0, &len)
+                        }
+                    }
+                    if accepted >= 0 {
+                        if peer.sin_addr.s_addr != inet_addr("127.0.0.1") {
+                            Darwin.close(accepted)
+                            continue
+                        }
+                        var one: Int32 = 1
+                        setsockopt(accepted, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout<Int32>.size))
+                        let keep: Bool = lock.withLock {
+                            if closed { return false }
+                            clientFD = accepted
+                            return true
+                        }
+                        if !keep {
+                            Darwin.close(accepted)
+                            return
+                        }
+                        onConnected()
+                        return
+                    } else if errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR {
+                        return
+                    }
+                } else if ready < 0, errno != EINTR {
+                    return
+                }
+            }
+        }
+    }
+
+    func close() {
+        let cfd: Int32 = lock.withLock {
+            closed = true
+            let c = clientFD
+            clientFD = -1
+            return c
+        }
+        if cfd >= 0 {
+            _ = Darwin.shutdown(cfd, SHUT_RDWR)
+            Darwin.close(cfd)
+        }
+    }
+
+    deinit {
+        close()
+        let lfd: Int32 = lock.withLock {
+            let l = listenFD
+            listenFD = -1
+            return l
+        }
+        if lfd >= 0 { Darwin.close(lfd) }
     }
 }

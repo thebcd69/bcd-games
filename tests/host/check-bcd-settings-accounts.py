@@ -435,7 +435,7 @@ stik_steps = stik_steps[:stik_steps.index('return list')]
 require('if BCDJITRules.needsAlwaysRunScripts(platform) {' in stik_steps and 'Always Run Scripts' in stik_steps,
         'JIT: the StikDebug guide asks for Always Run Scripts where StikDebug needs it')
 require('let offered = BCDJITRules.offered(platform)' in jit and 'ForEach(offered)' in jit
-        and 'if BCDJITRules.shortcutAvailable(platform) || state.shortcutOn { shortcutCard }' in jit
+        and 'if state.shortcutAvailable || state.shortcutOn { shortcutCard }' in jit
         and 'if BCDJITRules.builtInBlock(platform) == nil { pairingCard }' in jit,
         'JIT: the methods, the pairing and the shortcut shown come from the rules')
 require('backend.enableJIT()' in jit and 'backend.importPairingFile(url)' in jit and 'backend.startPairing()' in jit
@@ -450,8 +450,12 @@ require(not re.search(r'StikJITHelper\.(enableJIT|allocatePool|allocateAndDetach
         and 'StikJITHelper.ready' in live_jit and 'StikJITHelper.flaggedWithoutDebugger' in live_jit,
         'JIT live: reads the JIT state Play itself checks and changes no JIT engine state '
         '(the built-in helper on demand is the old setup\'s own enableBuiltIn)')
-require('if BCDJITRules.shortcutAvailable(platform) || state.shortcutOn { shortcutCard }' in jit,
+require('if state.shortcutAvailable || state.shortcutOn { shortcutCard }' in jit,
         'JIT: a JIT shortcut left on where it cannot work stays visible, so it can be turned off')
+require('next.localRouteDetected = LoopbackProbe.vpnInterfaceUp' in live_jit
+        and 'next.localDevVPNInstalled = platform.inLiveContainer ? nil : LocalDevVPN.isInstalled' in live_jit
+        and 'guard let self, probeRequest == request else { return }' in live_jit,
+        'JIT: app discovery and the local route are separate, and an old foreground probe cannot win')
 require('getenv("LC_HOME_PATH")' in source['BCDJITLive.swift'], 'JIT live: LiveContainer is recognised as the app recognises it')
 
 # 6. Dock.

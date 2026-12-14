@@ -1912,7 +1912,7 @@ struct BCDSettingsPlaceholder: View {
         case .jit:
             return [("How JIT turns on", "Built-in pairing, a pairing file made on a computer, or StikDebug."),
                     ("Pairing", "Pair this device again, or import a pairing file."),
-                    ("LocalDevVPN", "Whether it is installed, and how to get it."),
+                    ("Local connection", "Test the route the JIT helper uses."),
                     ("JIT shortcut", "Lets Enable JIT connect the network by itself (iOS 27)."),
                     ("Enable JIT now", "Turns JIT on for the next game."),
                     ("Setup again", "Runs the first-start setup once more.")]

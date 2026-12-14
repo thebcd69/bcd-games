@@ -169,12 +169,6 @@ enum BCDJITPairingRun: Equatable {
     case failed(String)
 }
 
-enum BCDJITVPN: Equatable {
-    case notInstalled, installed, connected
-    /// BCD cannot tell (inside LiveContainer, which hides other apps from it).
-    case unknown
-}
-
 enum BCDJITProbe: Equatable { case notRun, checking, answered, noAnswer }
 
 /// What a failed Enable JIT offers next.
@@ -192,9 +186,19 @@ struct BCDJITSectionState: Equatable {
     var stikDebugFound = false
     var pairingFile: BCDJITPairingFile = .none
     var pairing: BCDJITPairingRun = .idle
-    var vpn: BCDJITVPN = .unknown
+    /// The route uses a compatible interface. It does not identify the VPN app.
+    var localRouteDetected = false
+    /// App discovery is unavailable inside LiveContainer.
+    var localDevVPNInstalled: Bool?
     var probe: BCDJITProbe = .notRun
+    var wireGuardOn = false
+    var wireGuardRunning = false
+    var wireGuardPortBusy = false
+    var wireGuardAvailable: Bool { BCDJITRules.builtInBlock(platform) == nil }
     var shortcutOn = false
+    var shortcutAvailable: Bool {
+        localDevVPNInstalled == true && BCDJITRules.shortcutAvailable(platform)
+    }
     /// The JIT shortcut's copy inside BCD, for adding it without a connection.
     var shortcutCopy: URL?
     var busy = false
@@ -222,9 +226,11 @@ struct BCDJITSectionState: Equatable {
     /// Turns JIT on with the built-in helper now, whatever method is chosen.
     func enableWithBuiltIn()
     func clearDiskImageCache()
-    /// Connects LocalDevVPN, or opens its App Store page when it is missing.
+    /// Connects LocalDevVPN, or opens Apple's instructions for previously downloaded apps.
     func openLocalDevVPN()
     func testConnection()
+    func setWireGuardLoopback(_ on: Bool)
+    func wireGuardConfigURL() -> URL?
     func setShortcut(_ on: Bool)
     func addShortcut()
     func runShortcut()
@@ -238,6 +244,7 @@ enum BCDJITGuide: String, Hashable { case pairHere, pairingFile, stikDebug }
 enum BCDJITLinks {
     static let stikDebug = URL(string: "https://github.com/StikDebug/StikDebug/releases/latest")!
     static let pairingFileGuide = URL(string: "https://github.com/StikDebug/StikDebug-Guide/blob/main/pairing_file.md")!
+    static let wireGuardApp = URL(string: "https://apps.apple.com/app/id1441195209")!
 }
 
 // MARK: - The section
@@ -255,7 +262,7 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
     @State private var guide: BCDJITGuide?
     @State private var importing = false
     @State private var importError: String?
-    @State private var sharing = false
+    @State private var shareURL: URL?
 
     private static var prefix: String { "settings.jit." }
     private var state: BCDJITSectionState { backend.state }
@@ -272,7 +279,7 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
             } right: {
                 if BCDJITRules.builtInBlock(platform) == nil { pairingCard }
                 vpnCard
-                if BCDJITRules.shortcutAvailable(platform) || state.shortcutOn { shortcutCard }
+                if state.shortcutAvailable || state.shortcutOn { shortcutCard }
             }
         }
         .modifier(BCDSectionKit.Buttons(focus: focus, key: 0, inner: { false }, back: back, hook: backHook))
@@ -287,8 +294,8 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
                 backend.pairingImportFailed(failure.localizedDescription)
             }
         }
-        .sheet(isPresented: $sharing) {
-            if let copy = state.shortcutCopy { BCDSectionKit.ShareSheet(items: [copy]) }
+        .sheet(isPresented: Binding(get: { shareURL != nil }, set: { if !$0 { shareURL = nil } })) {
+            if let url = shareURL { BCDSectionKit.ShareSheet(items: [url]) }
         }
     }
 
@@ -318,7 +325,7 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
         switch state.now {
         case .on:
             BCDSectionKit.Headline(text: "JIT is on", symbol: "bolt.fill", tone: .good,
-                                   detail: "Games can start. It stays on until BCD closes.")
+                                   detail: "BCD prepares the game's JIT memory when you press Play.")
         case .off:
             BCDSectionKit.Headline(text: "JIT is off", symbol: "bolt.slash.fill", tone: .warn,
                                    detail: "Turn it on here, or press Play: BCD turns it on before the game starts.")
@@ -344,7 +351,7 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
     @ViewBuilder private func fixButton(_ fix: BCDJITFix) -> some View {
         switch fix {
         case .connectVPN:
-            BCDSectionKit.ActionButton(title: state.vpn == .notInstalled ? "Get LocalDevVPN" : "Connect LocalDevVPN", symbol: "network",
+            BCDSectionKit.ActionButton(title: state.localDevVPNInstalled == true ? "Connect LocalDevVPN" : "Redownload help", symbol: "network",
                                        fill: true, id: Self.prefix + "fix.vpn") { backend.openLocalDevVPN() }
         case .runShortcut:
             BCDSectionKit.ActionButton(title: "Run the JIT shortcut", symbol: "bolt.horizontal.circle", fill: true,
@@ -493,36 +500,59 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
         }
     }
 
-    // MARK: LocalDevVPN
+    // MARK: Local connection
 
     private var vpnCard: some View {
-        BCDSectionKit.Card(eyebrow: "LocalDevVPN", symbol: "network") {
-            Text("StikDebug and the built-in helper reach this \(device) through LocalDevVPN, a free app from the App Store. Keep it connected while JIT turns on.")
+        BCDSectionKit.Card(eyebrow: "Local connection", symbol: "network") {
+            Text(BCDJITRules.builtInBlock(platform) == nil
+                 ? "Test checks the local connection. Check setup also verifies this \(device) with BCD's helper."
+                 : "Keep the local VPN connected while StikDebug enables JIT.")
                 .bcdFont(.body, 14).foregroundStyle(BCDStyle.textSoft).fixedSize(horizontal: false, vertical: true)
-            switch state.vpn {
-            case .notInstalled:
-                BCDSectionKit.Note(text: "Not installed.", symbol: "xmark.circle", tone: .warn)
-            case .installed:
-                BCDSectionKit.Note(text: "Installed, not connected.", symbol: "circle.dashed", tone: .warn)
-            case .connected:
-                BCDSectionKit.Note(text: "Connected.", symbol: "checkmark.circle.fill", tone: .good)
-            case .unknown:
-                BCDSectionKit.Note(text: "Inside LiveContainer, BCD can't see whether it's installed.", symbol: "questionmark.circle")
-            }
             switch state.probe {
-            case .notRun: EmptyView()
+            case .notRun:
+                BCDSectionKit.Note(text: state.localRouteDetected ? "Local route detected. Test the connection." : "No compatible local route detected.",
+                                   symbol: "network", tone: state.localRouteDetected ? .info : .warn)
             case .checking: BCDSectionKit.Note(text: "Checking the connection…", symbol: "hourglass")
-            case .answered: BCDSectionKit.Note(text: "This \(device) answers through it.", symbol: "checkmark.circle.fill", tone: .good)
-            case .noAnswer: BCDSectionKit.Note(text: "No answer through it yet. Connect it, then test again.", symbol: "exclamationmark.circle", tone: .warn)
+            case .answered: BCDSectionKit.Note(text: "The connection opened. The JIT helper still needs to verify the device.", symbol: "checkmark.circle.fill", tone: .good)
+            case .noAnswer: BCDSectionKit.Note(text: "Couldn't open the connection. Check the local VPN, then test again.", symbol: "exclamationmark.circle", tone: .warn)
+            }
+            if state.localDevVPNInstalled == false {
+                BCDSectionKit.Note(text: "Previously downloaded LocalDevVPN? You can try redownloading it from your App Store account.", symbol: "arrow.down.app")
+            } else if state.localDevVPNInstalled == nil {
+                BCDSectionKit.Note(text: "Open your VPN from the Home Screen when using LiveContainer.", symbol: "info.circle")
             }
             BCDSectionKit.Flow {
-                BCDSectionKit.ActionButton(title: state.vpn == .notInstalled ? "Get LocalDevVPN" : (state.vpn == .connected ? "Open LocalDevVPN" : "Connect"),
-                                           symbol: state.vpn == .notInstalled ? "arrow.down.app" : "network",
-                                           kind: state.vpn == .connected ? .outline : .primary, id: Self.prefix + "vpn") {
-                    backend.openLocalDevVPN()
+                if let installed = state.localDevVPNInstalled {
+                    BCDSectionKit.ActionButton(title: installed ? "Connect LocalDevVPN" : "Redownload help",
+                                               symbol: installed ? "network" : "arrow.down.app",
+                                               kind: .outline, id: Self.prefix + "vpn") { backend.openLocalDevVPN() }
                 }
                 BCDSectionKit.ActionButton(title: "Test", symbol: "antenna.radiowaves.left.and.right", kind: .quiet,
                                            id: Self.prefix + "vpn.test", enabled: state.probe != .checking) { backend.testConnection() }
+            }
+            if state.wireGuardAvailable || state.wireGuardOn {
+                BCDSectionKit.SwitchRow(title: "WireGuard loopback (Experimental)",
+                                        detail: state.wireGuardAvailable
+                                        ? "Use the App Store WireGuard app with Built-in JIT or StikDebug instead of LocalDevVPN. Off by default; turn off anytime to keep your previous setup."
+                                        : "WireGuard loopback applies only where BCD's built-in JIT helper runs.",
+                                        isOn: state.wireGuardOn, id: Self.prefix + "wg") { backend.setWireGuardLoopback($0) }
+                if state.wireGuardOn {
+                    if state.wireGuardPortBusy {
+                        BCDSectionKit.Note(text: "Port 51820 is already used by another app; that responder answers the WireGuard tunnel.",
+                                           symbol: "info.circle", tone: .info)
+                    } else if state.wireGuardRunning {
+                        BCDSectionKit.Note(text: "BCD is answering WireGuard's Loopback tunnel on 127.0.0.1:51820.",
+                                           symbol: "checkmark.circle", tone: .good)
+                    }
+                    BCDSectionKit.Flow {
+                        BCDSectionKit.ActionButton(title: "Get WireGuard", symbol: "arrow.down.app", kind: .outline,
+                                                   id: Self.prefix + "wg.get") { openURL(BCDJITLinks.wireGuardApp) }
+                        BCDSectionKit.ActionButton(title: "Share Loopback config", symbol: "square.and.arrow.up", kind: .quiet,
+                                                   id: Self.prefix + "wg.config") { shareURL = backend.wireGuardConfigURL() }
+                    }
+                    Text("Install WireGuard from the App Store, share the Loopback config to WireGuard, connect the tunnel, then tap Test.")
+                        .bcdFont(.body, 12).foregroundStyle(BCDStyle.textSoft).fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
@@ -532,13 +562,13 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
     private var shortcutCard: some View {
         BCDSectionKit.Card(eyebrow: "JIT shortcut", symbol: "bolt.horizontal.circle") {
             BCDSectionKit.SwitchRow(title: "Use the JIT shortcut",
-                                    detail: "When LocalDevVPN isn't reachable, Enable JIT runs the shortcut. It connects LocalDevVPN, turns Cellular Data off if there's no Wi-Fi, and puts both back once the game runs. Shortcuts shows for a moment each time.",
+                                    detail: state.shortcutAvailable
+                                    ? "The shortcut connects LocalDevVPN when the local connection doesn't answer. BCD restores any network settings it changed once the game starts."
+                                    : "Connect your local VPN separately on this installation.",
                                     isOn: state.shortcutOn, id: Self.prefix + "shortcut") { backend.setShortcut($0) }
-            if !BCDJITRules.shortcutAvailable(platform) {
-                BCDSectionKit.Note(text: platform.inLiveContainer
-                                   ? "The shortcut can't hand back to BCD inside LiveContainer, so Enable JIT stops at it. Turn it off."
-                                   : "The shortcut needs iOS 27 or newer, so on this \(device) Enable JIT stops at it. Turn it off.",
-                                   symbol: "exclamationmark.triangle.fill", tone: .warn)
+            if !state.shortcutAvailable {
+                BCDSectionKit.Note(text: "This shortcut requires LocalDevVPN on a supported installation of BCD.",
+                                   symbol: "info.circle", tone: .info)
             } else {
                 shortcutButtons
             }
@@ -551,9 +581,9 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
                 BCDSectionKit.ActionButton(title: "Add the shortcut", symbol: "plus.square.on.square", id: Self.prefix + "shortcut.add") {
                     backend.addShortcut()
                 }
-                if state.shortcutCopy != nil {
+                if let copy = state.shortcutCopy {
                     BCDSectionKit.ActionButton(title: "Offline copy", symbol: "square.and.arrow.up", kind: .quiet,
-                                               id: Self.prefix + "shortcut.share") { sharing = true }
+                                               id: Self.prefix + "shortcut.share") { shareURL = copy }
                 }
             }
             if state.shortcutCopy != nil {
@@ -619,7 +649,7 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
     }
 
     private func steps(_ guide: BCDJITGuide) -> [BCDSectionKit.Step] {
-        let vpnDone = state.vpn == .connected
+        let connectionTestPassed = state.probe == .answered
         switch guide {
         case .pairHere:
             return [
@@ -628,7 +658,7 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
                       done: state.pairingFile == .pairedHere),
                 .init(id: 3, text: "Type the code BCD shows. It's also in a notification and at the top of the screen.",
                       done: state.pairingFile == .pairedHere),
-                .init(id: 4, text: "Connect **LocalDevVPN**, or switch on the JIT shortcut, then tap **Enable JIT**.", done: vpnDone),
+                .init(id: 4, text: "Connect your local VPN, then tap **Enable JIT**.", done: connectionTestPassed),
             ]
         case .pairingFile:
             return [
@@ -636,13 +666,13 @@ struct BCDJITSection<Backend: BCDJITBackend>: View {
                       done: state.pairingFile != .none),
                 .init(id: 2, text: "Send it to this \(device) with AirDrop or Files, then tap **Import a pairing file** above.",
                       done: state.pairingFile != .none),
-                .init(id: 3, text: "Connect **LocalDevVPN**.", done: vpnDone),
+                .init(id: 3, text: "Connect your local VPN and tap **Test**.", done: connectionTestPassed),
                 .init(id: 4, text: "Tap **Enable JIT**. BCD's own helper attaches; no other app opens."),
             ]
         case .stikDebug:
             var list: [BCDSectionKit.Step] = [
                 .init(id: 1, text: "Install **StikDebug** and add this \(device)'s pairing file to it.", done: state.stikDebugFound),
-                .init(id: 2, text: "Install **LocalDevVPN** from the App Store and connect it.", done: vpnDone),
+                .init(id: 2, text: "Connect your local VPN and tap **Test**.", done: connectionTestPassed),
             ]
             if BCDJITRules.needsAlwaysRunScripts(platform) {
                 list.append(.init(id: 3, text: "In StikDebug, open **Settings** and switch on **Always Run Scripts**. On this \(device) StikDebug runs BCD's script only with it on, and without the script games can't start."))

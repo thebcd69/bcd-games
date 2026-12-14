@@ -22,8 +22,8 @@ import SwiftUI
             s.resolved = .stikDebug
             s.stikDebugFound = true
             s.pairingFile = .imported
-            s.vpn = .installed
-            s.error = "There's no connection to this iPhone. Connect LocalDevVPN and try again."
+            s.localDevVPNInstalled = true
+            s.error = "BCD couldn't reach this iPhone. Check the local connection in Settings › JIT and try again."
             s.fixes = [.connectVPN]
             s.setupAvailable = true
             s.txm = false
@@ -35,7 +35,8 @@ import SwiftUI
             s.method = .automatic
             s.resolved = .stikDebug
             s.stikDebugFound = true
-            s.vpn = .connected
+            s.localRouteDetected = true
+            s.localDevVPNInstalled = true
             s.probe = .answered
             s.setupAvailable = true
             state = s
@@ -44,7 +45,6 @@ import SwiftUI
             s.now = .enableAgain
             s.method = .automatic
             s.resolved = .builtIn
-            s.vpn = .unknown
             state = s
         case "lc-ready", "lc-off":
             // iOS 27 inside LiveContainer: its Helper Process Support starts BCD's helper ("lc-ready"), or the switch is off ("lc-off").
@@ -56,8 +56,29 @@ import SwiftUI
             s.resolved = ready ? .builtIn : .stikDebug
             s.stikDebugFound = true
             s.pairingFile = ready ? .pairedHere : .none
-            s.vpn = .connected
+            s.localRouteDetected = true
             s.setupAvailable = true
+            state = s
+        case "alternate-route":
+            var s = BCDJITSectionState(platform: BCDJITPlatform(osMajor: 27, osMinor: 2, model: "iPhone18,2"))
+            s.resolved = .builtIn
+            s.pairingFile = .pairedHere
+            s.localDevVPNInstalled = false
+            s.localRouteDetected = true
+            s.probe = .answered
+            s.shortcutOn = true
+            state = s
+        case "wireguard":
+            var s = BCDJITSectionState(platform: BCDJITPlatform(osMajor: 27, osMinor: 2, model: "iPhone18,2"))
+            s.now = .off
+            s.method = .builtIn
+            s.resolved = .builtIn
+            s.pairingFile = .pairedHere
+            s.localDevVPNInstalled = false
+            s.localRouteDetected = true
+            s.wireGuardOn = true
+            s.wireGuardRunning = true
+            s.probe = .answered
             state = s
         default:
             var s = BCDJITSectionState(platform: BCDJITPlatform(osMajor: 27, osMinor: 0, model: "iPhone18,2"))
@@ -66,7 +87,8 @@ import SwiftUI
             s.resolved = .builtIn
             s.stikDebugFound = true
             s.pairingFile = .pairedHere
-            s.vpn = .connected
+            s.localRouteDetected = true
+            s.localDevVPNInstalled = true
             s.probe = .answered
             s.shortcutOn = true
             s.shortcutCopy = Bundle.main.bundleURL.appendingPathComponent("JIT.shortcut")
@@ -95,10 +117,18 @@ import SwiftUI
     func stopPairing() { state.pairing = .idle }
     func checkSetup() { state.message = "Sample: the connection works and the disk image is ready." }
     func clearDiskImageCache() {}
-    func openLocalDevVPN() { state.vpn = .connected }
-    func testConnection() { state.probe = state.vpn == .connected ? .answered : .noAnswer }
+    func openLocalDevVPN() {
+        if state.localDevVPNInstalled == true { state.localRouteDetected = true }
+    }
+    func testConnection() { state.probe = state.localRouteDetected ? .answered : .noAnswer }
+    func setWireGuardLoopback(_ on: Bool) {
+        state.wireGuardOn = on
+        state.wireGuardRunning = on
+        state.wireGuardPortBusy = false
+    }
+    func wireGuardConfigURL() -> URL? { Bundle.main.bundleURL.appendingPathComponent("BCD-Loopback.conf") }
     func setShortcut(_ on: Bool) { state.shortcutOn = on }
     func addShortcut() {}
-    func runShortcut() { state.vpn = .connected }
+    func runShortcut() { state.localRouteDetected = true }
     func runSetup() {}
 }

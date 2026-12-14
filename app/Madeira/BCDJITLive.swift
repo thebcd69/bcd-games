@@ -72,6 +72,7 @@ struct BCDJITSetupSheet: View {
     @Published private(set) var state: BCDJITSectionState
     private let enable: () -> Void
     private var probe: BCDJITProbe = .notRun
+    private var probeRequest: UUID?
     private var watching: Set<AnyCancellable> = []
 
     /// `enableJIT`: what Enable JIT does in the rest of the interface (BCDActions.enableJIT).
@@ -82,11 +83,14 @@ struct BCDJITSetupSheet: View {
             JITCoordinator.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
             OnDevicePairing.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
             JITNetworkShortcut.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
-            // Back from StikDebug, LocalDevVPN or Settings: JIT, the VPN or the pairing may have changed.
-            NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification).map { _ in () }.eraseToAnyPublisher(),
+            WireGuardLoopback.shared.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
         ]
         Publishers.MergeMany(changes).receive(on: DispatchQueue.main)
             .sink { [weak self] in MainActor.assumeIsolated { self?.read() } }
+            .store(in: &watching)
+        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.connectionMayHaveChanged() } }
             .store(in: &watching)
         read()
     }
@@ -125,8 +129,16 @@ struct BCDJITSetupSheet: View {
 
     func refresh() {
         JITCoordinator.shared.refreshPairingStatus()
+        _ = WireGuardLoopback.shared.ensure()
         read()
-        if state.vpn == .connected, probe == .notRun { testConnection() }
+        if state.localRouteDetected, probe == .notRun { testConnection() }
+    }
+
+    private func connectionMayHaveChanged() {
+        probeRequest = nil
+        probe = .notRun
+        _ = WireGuardLoopback.shared.ensure()
+        read()
     }
 
     private func read() {
@@ -153,21 +165,20 @@ struct BCDJITSetupSheet: View {
 
         next.pairing = Self.pairingRun()
 
-        // Inside LiveContainer canOpenURL cannot see LocalDevVPN, but the route still tells
-        // whether its tunnel is up (a socket call, no traffic).
-        let routed = LoopbackProbe.vpnInterfaceUp
-        if platform.inLiveContainer {
-            next.vpn = routed ? .connected : .unknown
-        } else {
-            next.vpn = !LocalDevVPN.isInstalled ? .notInstalled : (routed ? .connected : .installed)
-        }
+        next.localRouteDetected = LoopbackProbe.vpnInterfaceUp
+        next.localDevVPNInstalled = platform.inLiveContainer ? nil : LocalDevVPN.isInstalled
         // A test that passed says nothing once the tunnel is down.
-        if !routed, probe == .answered { probe = .notRun }
+        if !next.localRouteDetected, probe == .answered { probe = .notRun }
         next.probe = probe
+
+        let wg = WireGuardLoopback.shared
+        next.wireGuardOn = wg.enabled
+        next.wireGuardRunning = wg.running || wg.relayActive
+        next.wireGuardPortBusy = wg.portBusy
 
         let shortcut = JITNetworkShortcut.shared
         next.shortcutOn = shortcut.enabled
-        next.shortcutCopy = BCDJITRules.shortcutAvailable(platform) ? JITShortcutFile.url : nil
+        next.shortcutCopy = next.shortcutAvailable ? JITShortcutFile.url : nil
         next.busy = jit.busy
         next.message = jit.busy ? nil : jit.status
         next.error = jit.error
@@ -175,7 +186,11 @@ struct BCDJITSetupSheet: View {
         if let problem = jit.connectionProblem {
             if problem == .pairing { next.fixes.append(BCDJITRules.canPairOnDevice(platform) ? .pairAgain : .importFile) }
             // The shortcut is the fix only where it can work (iOS 27, not inside LiveContainer).
-            next.fixes.append(shortcut.enabled && BCDJITRules.shortcutAvailable(platform) ? .runShortcut : .connectVPN)
+            if shortcut.canStart {
+                next.fixes.append(.runShortcut)
+            } else if next.localDevVPNInstalled != nil {
+                next.fixes.append(.connectVPN)
+            }
         }
         next.setupAvailable = OnboardingModel.shared.available
         next.txm = jit.txmPresent
@@ -211,16 +226,37 @@ struct BCDJITSetupSheet: View {
     func clearDiskImageCache() { JITCoordinator.shared.resetDDI() }
     func openLocalDevVPN() { LocalDevVPN.open() }
 
-    /// LocalDevVPN's loopback, as Enable JIT checks it first (at most 0.4 s, off the main thread).
+    /// The same transport probe as Enable JIT (at most 0.4 s, off the main thread; up to 8 s
+    /// when the WireGuard loopback responder just woke on a newly brought-up tunnel).
     func testConnection() {
+        guard probe != .checking else { return }
+        _ = WireGuardLoopback.shared.ensure()
+        let request = UUID()
+        probeRequest = request
         probe = .checking
         read()
-        LoopbackProbe.check { [weak self] result in
+        let finish: @MainActor (LoopbackProbe.Result) -> Void = { [weak self] result in
+            guard let self, probeRequest == request else { return }
+            probeRequest = nil
             LogStore.shared.log("[bcd-settings] JIT loopback reachable=\(result.reachable ? 1 : 0) (\(result.detail))")
-            self?.probe = result.reachable ? .answered : .noAnswer
-            self?.read()
+            probe = result.reachable ? .answered : .noAnswer
+            read()
+        }
+        if WireGuardLoopback.shared.enabled, LoopbackProbe.vpnInterfaceUp {
+            LoopbackProbe.waitUntilReachable(within: 8.0, completion: finish)
+        } else {
+            LoopbackProbe.check(completion: finish)
         }
     }
+
+    func setWireGuardLoopback(_ on: Bool) {
+        WireGuardLoopback.shared.enabled = on
+        probeRequest = nil
+        probe = .notRun
+        read()
+    }
+
+    func wireGuardConfigURL() -> URL? { WireGuardLoopback.shared.configFileURL() }
 
     func setShortcut(_ on: Bool) { JITNetworkShortcut.shared.enabled = on }
 
