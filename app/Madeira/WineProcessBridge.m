@@ -3428,7 +3428,11 @@ static void *wine_process_thread(void *arg) {
                     [wanted addObject:@"opengl32"];
                     dprintf(STDERR_FILENO, "[WineProc] gl-backend: the opt-in opengl32 is added to MADEIRA_OPTIN_DLLS\n");
                 }
-                if (([wanted containsObject:@"wmadmod"] || [wanted containsObject:@"wmvdecod"] || [wanted containsObject:@"mfasfsrcsnk"]) && !getenv("MADEIRA_WG_64BIT")) setenv("MADEIRA_WG_64BIT", "1", 0);
+                /* madeira-bcd (2026-12-10): msmpeg2vdec and msauddecmft (Windows' H.264 and AAC decoder MFTs, Unreal's Electra player) run on
+                 * the same unix side (winegstreamer_h264_ios.c), so they turn it on too */
+                if (([wanted containsObject:@"wmadmod"] || [wanted containsObject:@"wmvdecod"] || [wanted containsObject:@"mfasfsrcsnk"]
+                     || [wanted containsObject:@"msmpeg2vdec"] || [wanted containsObject:@"msauddecmft"]) && !getenv("MADEIRA_WG_64BIT"))
+                    setenv("MADEIRA_WG_64BIT", "1", 0);
                 NSString *ecDir = [bundlePath stringByAppendingPathComponent:@"arm64ec-windows"];
                 NSString *sapiSource = [ecDir stringByAppendingPathComponent:@"sapi-optin.dll"];
                 BOOL wantSAPI = [wanted containsObject:@"sapi"];

@@ -167,6 +167,9 @@ static NTSTATUS allocate_virtual_memory(void **ret, SIZE_T *size_ptr, ULONG type
 /* round 660 (agent K7R, build 663): ios_oversize_reserve also reaches bcd.cfg oversize-reserve-virtual's anchor and the log-only tail census;
  * both are driven in tests/host/check-oversize-virtual.py. Here the key is off and the census logs nothing. */
 static int ios_oversize_virtual_on( void ) { return 0; }
+/* bcd.cfg oversize-reserve-sparse (tests/host/check-oversize-sparse.py): off here, so the request goes on to the paths below it */
+static int ios_osp_on( void ) { return 0; }
+static NTSTATUS ios_osp_place( void **ret, SIZE_T *size_ptr, SIZE_T want ) { (void)ret; (void)size_ptr; (void)want; return STATUS_NO_MEMORY; }
 static NTSTATUS ios_vres_place( void **ret, SIZE_T *size_ptr, ULONG protect, SIZE_T want, SIZE_T real, SIZE_T floor )
 { (void)ret; (void)size_ptr; (void)protect; (void)want; (void)real; (void)floor; return STATUS_NO_MEMORY; }
 static void *ios_jit_current_peb( void ) { return NULL; }
