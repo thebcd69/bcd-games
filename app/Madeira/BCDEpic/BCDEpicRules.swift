@@ -82,6 +82,9 @@ enum BCDEpicRules {
     /// Anti-cheat programs that cannot run here, found by their files. Returns the name to show.
     static func antiCheat(in files: [String]) -> String? { antiCheats(in: files).first }
 
+    /// Wine Linux: true when this build carries Wine Linux (set at launch by MadeiraApp); see manifestRefusal.
+    static var allowsLinuxEasyAntiCheat = false
+
     /// Every anti-cheat the files show, in the order found (each once).
     static func antiCheats(in files: [String]) -> [String] {
         var names: [String] = []
@@ -159,7 +162,11 @@ enum BCDEpicRules {
         guard files.contains(where: { BCDContentPaths.fold($0.replacingOccurrences(of: "\\", with: "/")) == wanted }) else {
             return Refusal(code: "no-program", message: "The program Epic names for this game isn't among its files.")
         }
-        if let name = antiCheat(in: files), antiCheatException(files: files, launchExe: launchExe) == nil {
+        // Wine Linux: with Wine Linux in the build (Obelisk's engine, ObeliskLinuxBCD.swift), a game whose only
+        // anti-cheat is Easy Anti-Cheat installs: that route runs EAC unmodified in its Linux mode (Rocket League). Wine iOS
+        // still never starts it without its exception; any other anti-cheat still refuses.
+        let linuxEAC = allowsLinuxEasyAntiCheat && !antiCheats(in: files).isEmpty && antiCheats(in: files).allSatisfy { $0 == "Easy Anti-Cheat" }
+        if let name = antiCheat(in: files), antiCheatException(files: files, launchExe: launchExe) == nil, !linuxEAC {
             return Refusal(code: "anti-cheat", message: "This game comes with anti-cheat software (\(name)), which can't run in BCD.")
         }
         return nil

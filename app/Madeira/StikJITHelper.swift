@@ -215,6 +215,8 @@ enum StikJITHelper {
     /// This app run's pool exists. The debugger detaches right after the pool is
     /// made, by design, so from then on "no debugger attached" is the normal state.
     private(set) static var poolTaken = false
+    /// Wine Linux: set by Wine Linux before its pool request: its arena needs one region.
+    static var contiguousOnly = false
     /// madeira-bcd ios18-jit: this run's pool was built without a debugger (JITNoDebuggerPool);
     /// there is no debugger to detach.
     private(set) static var poolWithoutDebugger = false
@@ -680,7 +682,8 @@ enum StikJITHelper {
         // next allocation of this size is the debugger's.
         var plugs: [(vm_address_t, vm_size_t)] = []
         // madeira-bcd split pool switch (see SPLIT POOL below); the census reads it too.
-        let splitValue = (MadeiraConfig.gameValue("pool-split") ?? MadeiraConfig.get("pool-split") ?? "")
+        // Wine Linux: Wine Linux (ObeliskLinuxBCD.swift) maps the pool as one arena: never split it.
+        let splitValue = contiguousOnly ? "0" : (MadeiraConfig.gameValue("pool-split") ?? MadeiraConfig.get("pool-split") ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         // Opt-in: keep page-sized remainders in A/B instead of discarding up to
         // 16MB from each free run. The requested A+B budget and region C stay unchanged.
@@ -1790,7 +1793,7 @@ enum StikJITHelper {
         // budget leaves 64MB for it, as a third debugger region M (see poolHole2).
         // Placed first-fit like B, every lower run that could take it plugged.
         poolMid = nil
-        let midText = (MadeiraConfig.gameValue("pool-mid") ?? MadeiraConfig.get("pool-mid") ?? "")
+        let midText = contiguousOnly ? "0" : (MadeiraConfig.gameValue("pool-mid") ?? MadeiraConfig.get("pool-mid") ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let midBudget = want - Int(size)
         if ["1", "on", "true", "yes"].contains(midText) && midBudget >= 64 << 20,

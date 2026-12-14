@@ -140,9 +140,9 @@ extension TouchControl {
     func send(_ event: BCDTouchEvent) {
         if BCDTurboLive.touchNeeded, !BCDTurboLive.shared.passes(event) { return }   // madeira-bcd (2026-10-25, round 604): turbo on a touch control's key or mouse button
         switch event {
-        case .key(let vk, let down): winios_post_key(vk, down ? 1 : 0)
-        case .mouse(let flags): winios_pointer(0, 0, flags, 0)
-        case .wheel(let delta): winios_pointer(0, 0, 0x0800, UInt32(bitPattern: delta))
+        case .key(let vk, let down): SessionInput.key(vk, down ? 1 : 0)
+        case .mouse(let flags): SessionInput.pointer(0, 0, flags, 0)
+        case .wheel(let delta): SessionInput.pointer(0, 0, 0x0800, UInt32(bitPattern: delta))
         case .toggleKeyboard: MetalBackedView.toggleKeyboard()
         }
     }

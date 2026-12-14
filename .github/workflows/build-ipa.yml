@@ -6389,6 +6389,39 @@ jobs:
           MIN=$(plutil -extract MinimumOSVersion raw build-out/Madeira.xcarchive/Products/Applications/Madeira.app/Info.plist)
           python3 tools/check-availability-warnings.py --min "$MIN" build archive.log ntdll.log win32u.log
 
+      # Wine Linux (ObeliskLinuxBCD.swift): Obelisk's Linux engine. ObeliskCore.framework and DXMTNative.framework are
+      # Twenty's prebuilt kit of 13 Dec 2026 (built for Voile v26.3.0-27), committed in third-party/obelisk-engine and
+      # checked against its SHA256SUMS; ObeliskCore stays a separate image loaded with dlopen, never linked with Metal
+      # Shader Converter. The small bundled Linux runtime (obelisk-guestfiles, for Settings' Wine Linux test) is taken
+      # unchanged from Madeira 0.2.183-eac's published IPA, pinned by hash (GPL-3.0, source in its obelisk/SOURCES.md).
+      # Settings › Graphics › Experimental › Wine Linux appears only when these are in the app. The package step below
+      # signs the two frameworks ad hoc with the rest of the app.
+      - name: Add Obelisk's Linux engine (Wine Linux)
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="build-out/Madeira.xcarchive/Products/Applications/Madeira.app"
+          IPA="$RUNNER_TEMP/madeira-0.2.183-eac.ipa"
+          OUT="$RUNNER_TEMP/obelisk-parts"
+          [ -f "$IPA" ] || curl -fsSL --retry 3 -o "$IPA" https://github.com/User-8753102/madeira-linux/releases/download/0.2.183-eac/Madeira-0.2.183-eac.ipa
+          echo "c39ed9209e2a38741cd11a91225f98624eadd6e3c2645052fbd087f61817a3f2  $IPA" | shasum -a 256 -c -
+          rm -rf "$OUT"; mkdir -p "$OUT"
+          unzip -q "$IPA" 'Payload/Madeira.app/obelisk-guestfiles/*' -d "$OUT"
+          SRC="$OUT/Payload/Madeira.app"
+          ENG=third-party/obelisk-engine
+          (cd "$ENG" && shasum -a 256 -c SHA256SUMS)
+          n=$(xcrun nm -gjU "$ENG/ObeliskCore.framework/ObeliskCore" | grep -c '^_md_obelisk_' || true)
+          [ "$n" -eq 29 ] || { echo "::error::the kit's ObeliskCore exports $n md_obelisk_ symbols, expected 29"; exit 1; }
+          mkdir -p "$APP/Frameworks"
+          for fw in ObeliskCore DXMTNative; do
+            rm -rf "$APP/Frameworks/$fw.framework"
+            ditto "$ENG/$fw.framework" "$APP/Frameworks/$fw.framework"
+            rm -rf "$APP/Frameworks/$fw.framework/_CodeSignature"
+          done
+          rm -rf "$APP/obelisk-guestfiles"
+          ditto "$SRC/obelisk-guestfiles" "$APP/obelisk-guestfiles"
+          echo "::notice::Obelisk Linux engine added: guest runtime $(cut -c1-12 "$APP/obelisk-guestfiles/runtime-id.txt"), $(du -sh "$APP/obelisk-guestfiles" | cut -f1) of guest files"
+
       - name: Package the BCD unsigned IPA
         run: python3 tools/ota-variants.py package build-out/Madeira.xcarchive/Products/Applications/Madeira.app build-out ${{ steps.bn.outputs.n }}
 
