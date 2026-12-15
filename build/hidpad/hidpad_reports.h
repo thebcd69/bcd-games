@@ -250,8 +250,8 @@ static const unsigned char hidpad_xbox360_descriptor[] =
     0xA1, 0x00,             /*   Collection (Physical) */
     0x09, 0x30,             /*     Usage (X) */
     0x09, 0x31,             /*     Usage (Y) */
-    0x16, 0x00, 0x80,       /*     Logical Minimum (-32768) */
-    0x26, 0xFF, 0x7F,       /*     Logical Maximum (32767) */
+    0x15, 0x00,             /*     Logical Minimum (0) */
+    0x27, 0xFF, 0xFF, 0x00, 0x00, /* Logical Maximum (65535): unsigned, centre 0x8000, as a wired Xbox 360 pad's HID view */
     0x75, 0x10,             /*     Report Size (16) */
     0x95, 0x02,             /*     Report Count (2) */
     0x81, 0x02,             /*     Input (Data,Var,Abs) */
@@ -462,12 +462,25 @@ static inline unsigned int hidpad_generic_input( const struct winios_hidpad *pad
     return HIDPAD_GENERIC_INPUT_LEN;
 }
 
+/* Xbox 360 input report 0x01: the generic layout, but X Y Rx Ry Z unsigned
+ * with the centre at 0x8000, as a wired Xbox 360 pad's HID view sends them
+ * (SDL2's RAWINPUT driver reads RawValue - 0x8000). */
+static inline unsigned int hidpad_xbox360_input( const struct winios_hidpad *pad, unsigned char *r )
+{
+    unsigned int i, len = hidpad_generic_input( pad, r, 10 );
+
+    for (i = 1; i <= 9; i += 2)
+        hidpad_put16( r + i, (uint16_t)((r[i] | (r[i + 1] << 8)) + 0x8000) );
+    return len;
+}
+
 static inline unsigned int hidpad_input_report( const struct hidpad_identity *id, const struct winios_hidpad *pad,
                                                 struct hidpad_report_state *st, uint64_t now_us,
                                                 unsigned char *buf )
 {
     if (id->kind == HIDPAD_KIND_DUALSENSE) return hidpad_dualsense_input( pad, st, now_us, buf );
-    return hidpad_generic_input( pad, buf, id->kind == HIDPAD_KIND_XBOX360 ? 10 : 11 );
+    if (id->kind == HIDPAD_KIND_XBOX360) return hidpad_xbox360_input( pad, buf );
+    return hidpad_generic_input( pad, buf, 11 );
 }
 
 /* DualSense feature reports. `len` is the report's length from the descriptor

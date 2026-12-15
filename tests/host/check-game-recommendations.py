@@ -579,6 +579,7 @@ assert list(presets) == ['rdr2-steam', 'rdr2-other', 'gta5e-steam', 'gta5e-other
                          'team-fortress-2', 'garrys-mod', 'left-4-dead-2', 'half-life-2-deathmatch', 'call-of-duty-modern-warfare-3', 'skyrim-2011',
                          'splinter-cell-double-agent', 'teardown', 'dead-space-2', 'crysis', 'kingdom-come-deliverance', 'grim-dawn', 'little-nightmares-enhanced',
                          'neon-abyss',   # round 707 .. round 714 (pinned below: NEW707)
+                         'hades',        # issue #100: the Xbox 360 device for SDL2's RAWINPUT driver
                          'standard'], list(presets)
 # ROUND707B-BEGIN (generated from the list before and after round 707: lead-scratch gen707test.py)
 # Round 707 (owner 2026-11-22, "hepsi uygun"): the new rows, pinned and peeled off as the rounds before did.
@@ -631,6 +632,7 @@ NEW707 = {
     'kingdom-come-deliverance': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0'], [(0, 1000000000)], {'steamAppIDs': [379430], 'steamFolders': ['kingdomcome'], 'programs': [{'name': 'kingdomcome.exe', 'beside': 'WHGame.dll'}]}, ['swap-mb = 3072', 'swap-mode = 2', 'swap-min-mb = 1'], [(600, 1000000000), (600, 1000000000), (600, 1000000000)]),
     'grim-dawn': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_X86_FAULT_DUMP = 1', 'env.MADEIRA_GUEST_LOG = all', 'env.MADEIRA_GUEST_LOG_LIMIT = 1500'], [(0, 1000000000), (630, 1000000000), (598, 1000000000), (598, 1000000000)], {'steamAppIDs': [219990], 'steamFolders': ['grim dawn'], 'programs': [{'name': 'grim dawn.exe'}]}, [], []),
     'little-nightmares-enhanced': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'd3d12-bc-decode = 1'], [(0, 1000000000), (632, 1000000000)], {'programs': [{'name': 'little_nightmares_enhanced.exe'}, {'name': 'atlas-win64-shipping.exe'}]}, ['vram-mb = 512', 'pool = 512', 'pool-split = 1', 'swap-images = 1', 'swap-mb = 8192', 'swap-mode = 2', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'env.MADEIRA_SWAP_MIN_KB = 64'], [(715, 1000000000), (715, 1000000000), (715, 1000000000), (715, 1000000000), (715, 1000000000), (715, 1000000000), (715, 1000000000), (715, 1000000000)]),
+    'hades': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_PAD_MODE = xbox360'], [(0, 1000000000), (1013, 1000000000)], {'steamAppIDs': [1145360]}, [], []),
     'neon-abyss': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_GUEST_LOG = all', 'env.MADEIRA_GUEST_LOG_LIMIT = 1500'], [(0, 1000000000), (598, 1000000000), (598, 1000000000)], {'programs': [{'name': 'neonabyss.exe'}]}, [], []),
 }
 for _id, (_ver, _lines, _builds, _match, _small, _sbuilds) in NEW707.items():

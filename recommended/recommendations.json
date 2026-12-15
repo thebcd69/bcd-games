@@ -12670,6 +12670,24 @@
       ]
     },
     {
+      "id": "hades",
+      "title": "Hades",
+      "version": 1,
+      "match": {"steamAppIDs": [1145360]},
+      "config": [
+        "# BCD's recommended settings for Hades.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_PAD_MODE = xbox360", "minBuild": 1013}
+      ],
+      "notes": [
+        "Issue #100: Hades reads pads through SDL2, whose RAWINPUT driver leaves Xbox pads to raw input,",
+        "so the XInput-only pad is never added. The Xbox 360 HID device sends its reports as WM_INPUT",
+        "from build 1013 (hidpad_ios.c), and SDL then adds it through RAWINPUT. Tested on an iPhone",
+        "(iPhone19,4) with a Switch Pro Controller."
+      ]
+    },
+    {
       "id": "standard",
       "title": "games without a list of their own",
       "version": 1,

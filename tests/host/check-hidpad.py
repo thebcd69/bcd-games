@@ -389,9 +389,17 @@ static void check_xbox360( void )
     pad.lx = -32768; pad.ly = 32767; pad.rx = 1234; pad.ry = -32768; pad.left_trigger = 255;
     len = hidpad_input_report( id, &pad, &st, 0, r );
     assert( len == HIDPAD_GENERIC_INPUT_LEN );
-    assert( scaled( &p, HID_USAGE_GENERIC_X, r, len ) == -32768 && scaled( &p, HID_USAGE_GENERIC_Y, r, len ) == -32767 );
-    assert( scaled( &p, HID_USAGE_GENERIC_RX, r, len ) == 1234 && scaled( &p, HID_USAGE_GENERIC_RY, r, len ) == 32767 );
-    assert( scaled( &p, HID_USAGE_GENERIC_Z, r, len ) == 255 * 128 );
+    /* Unsigned, centre 0x8000, as a wired Xbox 360 pad's HID view: SDL2's
+     * RAWINPUT driver reads RawValue - 0x8000 (issue #100). */
+    assert( value( &p, HID_USAGE_PAGE_GENERIC, HID_USAGE_GENERIC_X, r, len ) == 0x0000 );
+    assert( value( &p, HID_USAGE_PAGE_GENERIC, HID_USAGE_GENERIC_Y, r, len ) == 0x0001 );
+    assert( value( &p, HID_USAGE_PAGE_GENERIC, HID_USAGE_GENERIC_RX, r, len ) == 0x8000 + 1234 );
+    assert( value( &p, HID_USAGE_PAGE_GENERIC, HID_USAGE_GENERIC_RY, r, len ) == 0xffff );
+    assert( value( &p, HID_USAGE_PAGE_GENERIC, HID_USAGE_GENERIC_Z, r, len ) == 0x8000 + 255 * 128 );
+    pad.lx = pad.ly = pad.rx = pad.ry = 0; pad.left_trigger = 0;
+    len = hidpad_input_report( id, &pad, &st, 0, r );
+    assert( value( &p, HID_USAGE_PAGE_GENERIC, HID_USAGE_GENERIC_X, r, len ) == 0x8000 &&
+            value( &p, HID_USAGE_PAGE_GENERIC, HID_USAGE_GENERIC_Z, r, len ) == 0x8000 );
     for (i = 0; i < sizeof(order) / sizeof(order[0]); i++)
     {
         pad.buttons = order[i];
