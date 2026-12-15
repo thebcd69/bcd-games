@@ -2272,6 +2272,67 @@ static void dispatch_rawinput_message( struct desktop *desktop, struct rawinput_
         queue_rawinput_message( desktop, process, raw_msg );
 }
 
+/* madeira-bcd (raw input pads, #100): the wineserver's own HID pad
+ * (hidpad_ios.c) has no hidclass.sys to send its reports as WM_INPUT, so it
+ * calls these. Without them a program reading the pad through raw input (SDL2's
+ * RAWINPUT joystick driver) lists the device and never gets a report. */
+
+/* How many processes registered raw input for `usage` (MAKELONG(usage, page)),
+ * and, when `log` is set, one [hid-raw] line per process: id, flags, target. */
+int madeira_hid_rawinput_listeners( unsigned int usage, int log )
+{
+    const struct rawinput_device *device;
+    struct process *process;
+    int count = 0;
+
+    LIST_FOR_EACH_ENTRY( process, &rawinput_processes, struct process, rawinput_entry )
+    {
+        if (!(device = find_rawinput_device( process, usage ))) continue;
+        count++;
+        if (log)
+            fprintf( stderr, "[hid-raw] listener pid=%04x usage=%04x:%04x flags=%#x%s%s target=%#x\n", process->id,
+                     HIWORD(usage), LOWORD(usage), device->flags, device->flags & RIDEV_INPUTSINK ? " INPUTSINK" : "",
+                     device->flags & RIDEV_DEVNOTIFY ? " DEVNOTIFY" : "", device->target );
+    }
+    return count;
+}
+
+/* Queue one input report as WM_INPUT (RIM_TYPEHID) to every process that
+ * registered for `usage`, as hidclass.sys's hid_device_queue_input does through
+ * NtUserSendHardwareInput. Returns 1 when it was dispatched, 0 when no process
+ * listens, -1 when there is no input desktop, -2 when it has no foreground thread. */
+int madeira_queue_hid_rawinput( unsigned int handle, unsigned int usage, const void *report, unsigned int len )
+{
+    struct rawinput_message hid_msg = {0};
+    struct hw_msg_source source = { IMDT_UNAVAILABLE, IMO_HARDWARE };
+    struct winstation *winstation;
+    struct desktop *desktop;
+    struct thread *foreground;
+
+    if (!madeira_hid_rawinput_listeners( usage, 0 )) return 0;
+    if (!(winstation = get_visible_winstation()) || !(desktop = get_input_desktop( winstation ))) return -1;
+    if (!(foreground = get_foreground_thread( desktop, 0 )))
+    {
+        release_object( desktop );
+        return -2;
+    }
+    hid_msg.foreground       = foreground;
+    hid_msg.source           = source;
+    hid_msg.time             = get_tick_count();
+    hid_msg.message          = WM_INPUT;
+    hid_msg.hid_report       = report;
+    hid_msg.rawinput.type    = RIM_TYPEHID;
+    hid_msg.rawinput.device  = handle;
+    hid_msg.rawinput.wparam  = RIM_INPUT;
+    hid_msg.rawinput.usage   = usage;
+    hid_msg.data.hid.dwCount = 1;
+    hid_msg.data.hid.dwSizeHid = len;
+    dispatch_rawinput_message( desktop, &hid_msg );
+    release_object( foreground );
+    release_object( desktop );
+    return 1;
+}
+
 /* madeira-bcd (2026-10-18): what the foreground program reads the mouse with,
  * for the app (app/Madeira/Winios/WiniosCursor.c, HardwareInput.swift). A
  * program that registered raw mouse input without legacy messages or capturing

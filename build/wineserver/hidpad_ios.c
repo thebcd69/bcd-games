@@ -98,6 +98,14 @@ struct hidpad_device
     struct timeout_user          *stats_timer;
     /* ml2106: what the game's output reports asked for, for the log. */
     unsigned int                  out_rumble, out_audio, out_triggers, out_lightbar, out_leds, out_next;
+    /* raw input pads (#100): the reports as WM_INPUT, for programs that read the pad through raw input. */
+    struct timeout_user          *raw_timer;
+    unsigned int                  raw_usage;       /* MAKELONG(usage, page) of the top collection */
+    int                           raw_listeners;   /* processes registered for raw_usage at the last tick */
+    unsigned int                  raw_packet;      /* snapshot packet of the last WM_INPUT */
+    int                           raw_force;       /* send the next tick even if the packet did not move */
+    unsigned int                  raw_sent, raw_failed, raw_lines;
+    timeout_t                     raw_minute;      /* monotonic_time of the last minute line */
 };
 
 struct hidpad_file
@@ -352,6 +360,69 @@ static void hidpad_stats( void *private )
 }
 
 static void hidpad_clock( void *private );
+
+extern int madeira_hid_rawinput_listeners( unsigned int usage, int log );
+extern int madeira_queue_hid_rawinput( unsigned int handle, unsigned int usage, const void *report, unsigned int len );
+
+#define HIDPAD_RAW_IDLE (TICKS_PER_SEC / 4)   /* no listener: look again every 250 ms */
+
+/* raw input pads (#100): hidclass.sys sends every input report of a HID
+ * device as WM_INPUT to the processes that registered its usage. This device
+ * has no hidclass, so this timer does it: while some process listens, every
+ * 4 ms it sends a report when the app published a new sample (and once when a
+ * listener appears, so the reader starts from the current state). Log tag
+ * [hid-raw]: listener changes with each listener's flags, the first reports,
+ * failures, and a count line once a minute while there are listeners. */
+static void hidpad_raw_tick( void *private )
+{
+    struct hidpad_device *device = private;
+    unsigned char report[HIDPAD_DUALSENSE_INPUT_LEN];
+    struct winios_hidpad pad;
+    unsigned int len;
+    int listeners, status;
+
+    device->raw_timer = NULL;
+    listeners = madeira_hid_rawinput_listeners( device->raw_usage, 0 );
+    if (listeners != device->raw_listeners)
+    {
+        fprintf( stderr, "[hid-raw] listeners for usage %04x:%04x: %d (was %d)\n", HIWORD(device->raw_usage),
+                 LOWORD(device->raw_usage), listeners, device->raw_listeners );
+        if (listeners) madeira_hid_rawinput_listeners( device->raw_usage, 1 );
+        if (listeners > device->raw_listeners) device->raw_force = 1;
+        device->raw_listeners = listeners;
+    }
+    if (listeners)
+    {
+        winios_hidpad_get_state( &pad );
+        if (device->raw_force || pad.packet != device->raw_packet)
+        {
+            len = hidpad_input_report( device->id, &pad, &device->state, monotonic_time / 10, report );
+            status = madeira_queue_hid_rawinput( HIDPAD_RAWINPUT_HANDLE, device->raw_usage, report, len );
+            if (status > 0)
+            {
+                device->raw_packet = pad.packet;
+                device->raw_force = 0;
+                if (device->raw_sent++ < HIDPAD_LOG_LIMIT)
+                    fprintf( stderr, "[hid-raw] WM_INPUT #%u: handle %#x, %u bytes (%02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x), "
+                             "packet %u, pad %s\n", device->raw_sent, HIDPAD_RAWINPUT_HANDLE, len,
+                             report[0], report[1], report[2], report[3], report[4], report[5], report[6],
+                             report[7], report[8], report[9], report[10], report[11], report[12], report[13],
+                             pad.packet, pad.connected ? "connected" : "at rest" );
+            }
+            else if (device->raw_failed++ < HIDPAD_LOG_LIMIT)
+                fprintf( stderr, "[hid-raw] WM_INPUT not sent: %s\n",
+                         status == -1 ? "no input desktop" : status == -2 ? "no foreground thread" : "no listener" );
+        }
+    }
+    if (device->raw_sent && device->raw_lines < 30 && monotonic_time - device->raw_minute >= 60 * TICKS_PER_SEC)
+    {
+        device->raw_lines++;
+        device->raw_minute = monotonic_time;
+        fprintf( stderr, "[hid-raw] minute #%u: listeners=%d wm-input-sent=%u not-sent=%u\n", device->raw_lines,
+                 listeners, device->raw_sent, device->raw_failed );
+    }
+    device->raw_timer = add_timeout_user( listeners ? -HIDPAD_TICK : -HIDPAD_RAW_IDLE, hidpad_raw_tick, device );
+}
 
 static void hidpad_start_clock( struct hidpad_device *device )
 {
@@ -740,4 +811,16 @@ void madeira_hidpad_init( void )
              "preparsed %u bytes, \\??\\%s\n", id->env, id->vid, id->pid, device->product,
              input[1], output[id->kind == HIDPAD_KIND_DUALSENSE ? 2 : 0], feature[0x20], size, link );
     device->stats_timer = add_timeout_user( -60 * TICKS_PER_SEC, hidpad_stats, device );   /* night round 2026-11-11: the one-minute line */
+
+    /* raw input pads (#100): every descriptor here opens with Usage Page, Usage. */
+    device->raw_usage = desc_len >= 4 && desc[0] == 0x05 && desc[2] == 0x09 ? MAKELONG( desc[3], desc[1] )
+                                                                            : MAKELONG( 0x05, 0x01 );
+    device->raw_listeners = 0;
+    device->raw_packet = 0;
+    device->raw_force = 1;
+    device->raw_sent = device->raw_failed = device->raw_lines = 0;
+    device->raw_minute = monotonic_time;
+    device->raw_timer = add_timeout_user( -HIDPAD_RAW_IDLE, hidpad_raw_tick, device );
+    fprintf( stderr, "[hid-raw] WM_INPUT feed armed: handle %#x usage %04x:%04x\n", HIDPAD_RAWINPUT_HANDLE,
+             HIWORD(device->raw_usage), LOWORD(device->raw_usage) );
 }
