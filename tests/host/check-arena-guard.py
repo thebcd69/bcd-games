@@ -100,6 +100,7 @@ static struct teb_stub the_teb __attribute__((unused));
 #define NtCurrentTeb() (&the_teb)
 static int ios_fex_overlap_retry;   /* round 630 (A2 S3): virtual_ios.c declares it right above fex_arena_covers */
 static int ios_usva_placing;   /* round 2026-11-17 (K2): virtual_ios.c declares it next to ios_thin_placing; set while a Unity window's own view is made */
+static int ios_osp_placing;    /* madeira-bcd [oversize-sparse]: virtual_ios.c declares it next to ios_usva_placing; set while a sparse reserve's own view is made */
 ''' + covers + guard + r'''
 static int fails;
 static void expect( const char *what, int got, int want, int want_lines )

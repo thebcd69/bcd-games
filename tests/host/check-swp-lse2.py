@@ -73,6 +73,28 @@ if not cc:
 else:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        diagnostic = source[source.index("static unsigned lse_count;"):].split("dprintf(STDERR_FILENO,", 1)[0]
+        diagnostic = diagnostic[diagnostic.index("if (n &&"):]
+        sample = tmp / "sample.c"
+        sample.write_text("""#include <assert.h>
+static int sample(unsigned n) {
+""" + diagnostic + """return 1;
+    return 0;
+}
+int main(void) {
+    unsigned printed = 0;
+    for (unsigned n = 1; n <= 217915904u; ++n) printed += sample(n);
+    assert(printed == 279);
+    assert(!sample(0) && sample(8) && sample(256) && sample(65536));
+    assert(!sample(65792) && sample(134217728));
+}
+""")
+        run = subprocess.run([cc, "-O2", "-Wall", "-Werror", str(sample), "-o", str(tmp / "sample")],
+                             capture_output=True, text=True)
+        check("the unaligned atomic diagnostic cadence compiles", run.returncode == 0, run.stderr)
+        if run.returncode == 0:
+            run = subprocess.run([str(tmp / "sample")], capture_output=True, text=True)
+            check("5C6EQN's 217 million operations keep the early samples and emit just 279 lines", run.returncode == 0, run.stderr)
         # (1) arm64 object: the three instructions
         arm = tmp / "arm.c"
         arm.write_text("#include <stdint.h>\n#include <stddef.h>\n#include <stdlib.h>\n#include <sys/sysctl.h>\n"

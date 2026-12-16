@@ -36,6 +36,10 @@ def check(what, cond, detail=""):
 spec = importlib.util.spec_from_file_location("hlslfail", root / "tools/patch-wine-vkd3d-hlsl-fail-dump.py")
 P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
+sm1_spec = importlib.util.spec_from_file_location(
+    "sm1_texld", root / "tools/patch-wine-vkd3d-sm1-texld.py")
+SM1 = importlib.util.module_from_spec(sm1_spec)
+sm1_spec.loader.exec_module(SM1)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 step = wf.index("      - name: Patch wine vkd3d-utils to dump a refused shader (opt-in)\n")
@@ -88,6 +92,8 @@ with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-hlslfail-") as tmp:
 
     flex = shutil.which("flex")
     cc = shutil.which("cc") or shutil.which("clang")
+    bison = next((str(p) for p in (Path('/opt/homebrew/opt/bison/bin/bison'), Path('/usr/local/opt/bison/bin/bison'))
+                  if p.is_file()), shutil.which('bison'))
     gen_src = wine / "build-i386/libs/vkd3d/libs/vkd3d-shader"
     need = ["hlsl.tab.c", "hlsl.tab.h", "preproc.tab.c", "preproc.tab.h", "preproc.yy.c"]
     lex = (wine / "libs/vkd3d/libs/vkd3d-shader/hlsl.l").read_text()
@@ -161,6 +167,7 @@ typedef struct { uint32_t Data1; uint16_t Data2, Data3; uint8_t Data4[8]; } GUID
 #include <inttypes.h>
 #include "vkd3d_shader_private.h"
 @HELPER@
+@SM1_HELPER@
 static char *slurp(const char *path, size_t *n)
 {
     FILE *f = fopen(path, "rb"); char *b; long len;
@@ -203,7 +210,9 @@ int main(int argc, char **argv)
         ret = vkd3d_shader_compile(&compile_info, &code, &messages);
         if (ret < 0)
             madeira_hlsl_fail_dump(&compile_info, &preprocess_info, profile, "main", 0x1000, messages);
-        else if (argc > 4)
+        if (getenv("BCD_TEST_SM1_FALLBACK"))
+            ret = madeira_hlsl_sm1_texld_fallback(&compile_info, &hlsl_info, profile, &code, &messages, ret);
+        if (ret >= 0 && argc > 4)
         {
             FILE *output = fopen(argv[4], "wb");
             if (!output || fwrite(code.code, 1, code.size, output) != code.size || fclose(output)) return 10;
@@ -214,11 +223,21 @@ int main(int argc, char **argv)
     }
     return 0;
 }
-""".replace("@HELPER@", helper))
-            cflags = ["-std=gnu99", "-O1", "-w", "-include", str(inc / "config.h"), "-I" + str(V / "include"), "-I" + str(V / "include/private"),
+""".replace("@HELPER@", helper).replace("@SM1_HELPER@", SM1.HELPER))
+            hlsl_parser = gen_src / 'hlsl.tab.c'
+            if bison:
+                reg_spec = importlib.util.spec_from_file_location('register_target', root / 'tools/patch-wine-vkd3d-register-target.py')
+                reg_patch = importlib.util.module_from_spec(reg_spec)
+                reg_spec.loader.exec_module(reg_patch)
+                grammar = tmp / 'hlsl.y'
+                grammar.write_text(reg_patch.patch((wine / reg_patch.FILE).read_text()))
+                hlsl_parser = tmp / 'hlsl.tab.c'
+                subprocess.run([bison, '-d', '-o', str(hlsl_parser), str(grammar)], check=True,
+                               capture_output=True, text=True)
+            cflags = ["-std=gnu99", "-O1", "-w", "-include", str(inc / "config.h"), "-I" + str(tmp), "-I" + str(V / "include"), "-I" + str(V / "include/private"),
                       "-I" + str(V / "libs/vkd3d-shader"), "-I" + str(gen_src), "-I" + str(inc), "-DLIBVKD3D_SHADER_SOURCE"]
             common = sorted((V / "libs/vkd3d-shader").glob("*.c")) + [V / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", "utf8.c")]
-            common += [gen_src / "hlsl.tab.c", gen_src / "preproc.tab.c", gen_src / "preproc.yy.c"]
+            common += [hlsl_parser, gen_src / "preproc.tab.c", gen_src / "preproc.yy.c"]
             odir = tmp / "obj"
             odir.mkdir()
 
@@ -292,6 +311,55 @@ int main(int argc, char **argv)
                     wide = [l for l in err if re.search(r"\[hlsl-fail\]\s+1\| ", l)]
                     check("a 700-character line is cut at 600", rc == 0 and len(wide) == 1 and 600 <= len(wide[0].split("| ", 1)[1]) <= 600, [len(w) for w in wide])
 
+                    def compile_shader(source, profile, retry=False):
+                        shader = tmp / "sm1.hlsl"
+                        output = tmp / "sm1.bin"
+                        output.unlink(missing_ok=True)
+                        shader.write_text(source)
+                        env = dict(os.environ, MADEIRA_HLSL_FAIL_DUMP="1")
+                        env.pop("BCD_TEST_SM1_FALLBACK", None)
+                        if retry:
+                            env["BCD_TEST_SM1_FALLBACK"] = "1"
+                        result = subprocess.run([str(exe), str(shader), profile, "1", str(output)],
+                                                capture_output=True, text=True, env=env, check=True)
+                        return result.stdout.splitlines(), result.stderr, output.read_bytes() if output.is_file() else b""
+
+                    texture = ("sampler2D texSampler : register(s0);\n"
+                               "float4 main(float2 uv : TEXCOORD0) : COLOR { return tex2D(texSampler, uv); }\n")
+                    direct = compile_shader(texture, "ps_2_0")
+                    for profile, error in (("ps_1_1", "E7002"), ("ps_1_4", "E7008")):
+                        original = compile_shader(texture, profile)
+                        retried = compile_shader(texture, profile, retry=True)
+                        check(profile + " texld retry emits the same bytecode as direct ps_2_0",
+                              failed(original[0]) and error in original[1] and '"texld"' in original[1]
+                              and retried[0] == ["compile 0 ret=0"] and "[hlsl-sm1-fallback]" in retried[1]
+                              and len(direct[2]) > 4 and retried[2] == direct[2],
+                              (original[:2], retried[:2], len(direct[2])))
+                    plain = "float4 main() : COLOR { return float4(0, 0, 0, 1); }"
+                    original = compile_shader(plain, "ps_1_4")
+                    retried = compile_shader(plain, "ps_1_4", retry=True)
+                    check("a valid ps_1_4 shader keeps its bytecode and does not retry",
+                          len(original[2]) > 4 and original == retried)
+                    original_error = compile_shader(bad_src, "ps_1_4")
+                    retried_error = compile_shader(bad_src, "ps_1_4", retry=True)
+                    check("an unrelated error keeps its diagnostics and does not retry",
+                          failed(original_error[0]) and original_error == retried_error)
+
+                    if bison:
+                        def compile_binding(binding):
+                            return compile_shader("Texture2D<float4> tex " + binding + ";\n"
+                                                  "float4 main() : SV_Target { return tex.Load(int3(0, 0, 0)); }\n", "ps_4_0")
+
+                        one = compile_binding(": register(ps, t3)")
+                        for binding in (": register(ps, t3) : register(vs, t6)",
+                                        ": register(vs, t6) : register(ps, t3)"):
+                            both = compile_binding(binding)
+                            check("cross-stage register attributes keep the pixel binding: " + binding,
+                                  both[0] == one[0] == ["compile 0 ret=0"] and len(one[2]) > 4 and both[2] == one[2], both[:2])
+                        conflict = compile_binding(": register(ps, t3) : register(ps, t6)")
+                        check("two active register attributes still report the conflict",
+                              failed(conflict[0]) and "Multiple register() reservations" in conflict[1], conflict[:2])
+
                     half_spec = importlib.util.spec_from_file_location('half_arithmetic', root / 'tools/patch-wine-vkd3d-half-arithmetic.py')
                     half_patch = importlib.util.module_from_spec(half_spec)
                     half_spec.loader.exec_module(half_patch)
@@ -333,7 +401,12 @@ int main(int argc, char **argv)
         print("skip: the PE compile needs llvm-mingw and the full tree's wine/build-i386 (the Mac)")
     else:
         f = tmp / "vkd3d_utils_main.c"
-        f.write_text(patched)
+        cross_source = patched
+        if SM1.MARKER in cross_source and SM1.HELPER not in cross_source:
+            pristine = subprocess.check_output(
+                ["git", "-C", str(wine), "show", f"HEAD:{P.FILE}"], text=True)
+            cross_source = P.patch(pristine)
+        f.write_text(SM1.patch(cross_source))
         env = dict(os.environ, PATH=str(mingw) + os.pathsep + os.environ["PATH"])
         cmd = ["i686-w64-mingw32-gcc", "-D__STDC__", "-c", "-o", str(tmp / "u.o"), str(f),
                "-I" + str(build_dir / "libs/vkd3d"), "-I" + str(wine / "libs/vkd3d"), "-I" + str(build_dir / "include"), "-I" + str(wine / "include"),

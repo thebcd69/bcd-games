@@ -320,6 +320,7 @@ final class SteamOwnedLibrary: ObservableObject {
     private var active: (id: Int, task: Task<Void, Never>)?
     /// A game session runs: downloads wait, and the Steam connection stays closed.
     private var inSession = false
+    private var cloudAccessRevision: UInt64 = 0
     private var resumeAfterSession = Set<Int>()
     /// Downloads paused because iOS ended Madeira's background time.
     private var resumeAfterBackgroundIDs: [Int] = []
@@ -425,6 +426,10 @@ final class SteamOwnedLibrary: ObservableObject {
         let now = SteamSignIn.isSignedIn
         guard now != signedIn || (now && Self.accountKey(SteamSignIn.accountName) != cachedAccount) else { return }
         signedIn = now
+        cloudAccessRevision &+= 1
+        cloud.removeAll()
+        cloudBaseline = nil
+        cloudAudited = false
         if !now {
             for id in Array(downloads.keys) { pause(id) }
             session.logoff()
@@ -636,6 +641,7 @@ final class SteamOwnedLibrary: ObservableObject {
     /// copied any more, a running transfer stops between files, and what the
     /// checks found is dropped. Saves stay where they are, on both sides.
     func cloudTurnedOff() {
+        cloudAccessRevision &+= 1
         cloud.removeAll()
         if case .working = cloudQuit {} else { cloudQuit = nil }
     }
@@ -678,11 +684,31 @@ final class SteamOwnedLibrary: ObservableObject {
         let drive = Self.drive
         let external = try ExternalDrives.externalRoot(for: game.library)
         let install = try ExternalDrives.nativeURL(game.library + "/common/" + game.installDir)
-        let paths = SteamCloudPaths(
+        var paths = SteamCloudPaths(
             drive: drive, userFolder: user.url,
             installFolder: install,
             remoteFolder: MadeiraDock.clientRoot.appendingPathComponent("userdata/\(steamID & 0xFFFF_FFFF)/\(appID)/remote", isDirectory: true),
             steamID: steamID, overrides: info.rootOverrides, externalLibraryRoot: external?.root, externalLibraryID: external?.identity)
+        // Balatro's older baseline may describe a different Windows profile.
+        // Scope it even when the registry and Unix profile currently agree.
+        paths.scopeRoamingBaseline = appID == 2379780
+        if user.candidates > 1 {
+            SteamLog.event("[steam-cloud] app=\(appID) prefix-profile source=\(user.how) candidates=\(user.candidates)")
+            // Balatro reads APPDATA from Wine's Windows environment (T161QE).
+            if paths.scopeRoamingBaseline {
+                let userRegistry = MadeiraDock.prefix.appendingPathComponent("user.reg")
+                let unverifiable = SteamFileError.invalid("BCD found several Windows profiles and couldn't verify Balatro's save folder. The copies were kept in place.")
+                guard let size = (try? userRegistry.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
+                      size <= BCDRegistryEdit.maxFileBytes,
+                      let text = try? String(contentsOf: userRegistry, encoding: .utf8) else { throw unverifiable }
+                let registry = DockReset.RegText(text)
+                guard let section = registry.sections().first(where: { $0.path == "volatile environment" }),
+                      let appData = registry.string("APPDATA", in: section.range),
+                      let roaming = SteamCloudPaths.registryRoamingFolder(drive: drive, windowsPath: appData) else { throw unverifiable }
+                paths.registeredRoamingFolder = roaming
+                SteamLog.event("[steam-cloud] app=\(appID) roaming root follows Wine's registry")
+            }
+        }
         return (info, paths)
     }
 
@@ -727,15 +753,35 @@ final class SteamOwnedLibrary: ObservableObject {
     func checkCloud(_ appID: Int) async -> SteamCloudPlan? {
         guard Self.cloudEnabled, signedIn, !cloudBlocked else { return nil }
         guard !deleting.contains(appID), GameMover.shared.moving == nil else { return nil }
+        switch cloud[appID]?.phase {
+        case .downloading, .uploading: return nil
+        default: break
+        }
+        let checkID = UUID()
+        let revision = cloudAccessRevision
         var state = cloud[appID] ?? SteamCloudState()
         state.phase = .checking
+        state.checkID = checkID
         cloud[appID] = state
+        func isCurrent() -> Bool {
+            signedIn && Self.cloudEnabled && !cloudBlocked && cloudAccessRevision == revision
+                && cloud[appID]?.checkID == checkID
+        }
+        defer {
+            if cloud[appID]?.checkID == checkID {
+                cloud.removeValue(forKey: appID)
+                SteamLog.event("[steam-cloud] app=\(appID) stale comparison discarded")
+            }
+        }
         do {
             guard let context = try await cloudContext(appID) else {
+                guard isCurrent() else { return nil }
+                state.checkID = nil
                 state.phase = .failed(Self.cloudNoFolders); cloud[appID] = state; return nil
             }
-            let listing = try await cloudListing(appID)
             let saveFiles = context.info.saveFiles, paths = context.paths, drive = Self.drive
+            let roamingScope = paths.roamingBaselineScope
+            let listing = try await cloudListing(appID)
             let result = try await Task.detached(priority: .utility) { () -> (SteamCloudAudit, String?) in
                 let audit = try SteamCloudAudit.run(listing: listing, saveFiles: saveFiles, paths: paths)
                 // Every cloud file missing and nothing local: the game may keep its saves elsewhere.
@@ -746,6 +792,10 @@ final class SteamOwnedLibrary: ObservableObject {
                 }
                 return (audit, elsewhere)
             }.value
+            guard isCurrent() else { return nil }
+            guard paths.roamingBaselineScope == roamingScope else {
+                throw SteamFileError.invalid("The Windows save folder changed during comparison. Check the saves again.")
+            }
             _ = try paths.validateInstallURL(paths.installFolder)
             let audit = result.0
             // Valve's client in a session shows the game only the files its list
@@ -766,12 +816,15 @@ final class SteamOwnedLibrary: ObservableObject {
             recordBaseline(appID, settled: plan.settled)
             state.audit = audit; state.conflicts = plan.conflicts; state.checked = Date(); state.phase = .ready
             state.pendingUp = plan.upload; state.pendingDown = plan.download   // madeira-bcd: for the page's list (BCDCloudPending)
+            state.checkID = nil
             cloud[appID] = state
             let roots = Set(saveFiles.map(\.root)).sorted().joined(separator: ",")
             SteamLog.event("[steam-cloud] app=\(appID) \(audit.summary) patterns=\(saveFiles.count) roots=\(roots.isEmpty ? "-" : roots) overrides=\(context.info.rootOverrides.count) | plan download=\(plan.download.count) upload=\(plan.upload.count) ask=\(plan.conflicts.count)")
             if let elsewhere = result.1 { SteamLog.event("[steam-cloud] app=\(appID) saves-found-elsewhere=\(elsewhere == "(not found)" ? 0 : 1)") }
             return plan
         } catch {
+            guard isCurrent() else { return nil }
+            state.checkID = nil
             state.phase = .failed(SteamSignIn.message(error)); cloud[appID] = state
             SteamLog.event("[steam-cloud] app=\(appID) failed reason=\(Self.reason(error))")
             return nil
@@ -785,11 +838,14 @@ final class SteamOwnedLibrary: ObservableObject {
         guard !cloudBusy.contains(appID) else { return }
         cloudBusy.insert(appID)
         defer { cloudBusy.remove(appID) }
-        guard let plan = await checkCloud(appID), Self.cloudAutomatic else { return }
+        let revision = cloudAccessRevision
+        guard let plan = await checkCloud(appID), Self.cloudAutomatic,
+              cloudAccessRevision == revision else { return }
         var changed = false
         if !plan.download.isEmpty { changed = await download(appID, plan.download) || changed }
+        guard cloudAccessRevision == revision else { return }
         if !plan.upload.isEmpty, !inSession { changed = await upload(appID, plan.upload) || changed }
-        if changed { await checkCloud(appID) }
+        if changed && cloudAccessRevision == revision { await checkCloud(appID) }
     }
 
     /// The user's choice for the saves that differ: the cloud's replace the
@@ -827,7 +883,14 @@ final class SteamOwnedLibrary: ObservableObject {
     /// replaces is backed up first. Returns whether any file arrived.
     private func download(_ appID: Int, _ wanted: [SteamCloudEntry]) async -> Bool {
         guard Self.cloudEnabled, signedIn, !inSession, var state = cloud[appID], !wanted.isEmpty else { return false }
+        let account = Self.accountKey(SteamSignIn.accountName)
+        let revision = cloudAccessRevision
         state.phase = .downloading(done: 0, of: wanted.count); state.problem = nil; cloud[appID] = state
+        defer {
+            if cloudAccessRevision != revision, cloud[appID]?.phase == state.phase {
+                cloud.removeValue(forKey: appID)
+            }
+        }
         let backup = Self.cloudBackup(appID).appendingPathComponent("device", isDirectory: true)
         var done = 0, backedUp = 0
         var settled: [String: String] = [:]
@@ -835,12 +898,28 @@ final class SteamOwnedLibrary: ObservableObject {
             guard let context = try await cloudContext(appID) else { throw SteamFileError.invalid("BCD couldn't find this game's save folders.") }
             for entry in wanted {
                 guard !inSession, Self.cloudEnabled else { throw CancellationError() }
+                guard cloudAccessRevision == revision else { throw CancellationError() }
                 guard let place = context.paths.location(cloudPath: entry.path) else { continue }
+                guard entry.baselineScope == context.paths.baselineScope(for: place.base) else { throw CancellationError() }
                 let file = try await cloudFile(appID, entry)
+                // HTTP can finish after the owner starts a game or changes accounts.
+                guard signedIn, Self.cloudEnabled, cloud[appID]?.phase == state.phase,
+                      !inSession, cloudAccessRevision == revision else {
+                    SteamLog.event("[steam-cloud] app=\(appID) download paused before write after=\(done)")
+                    throw CancellationError()
+                }
+                guard entry.baselineScope == context.paths.baselineScope(for: place.base) else { throw CancellationError() }
                 let url = try context.paths.resolve(base: place.base, parts: place.parts)
                 let existed = FileManager.default.fileExists(atPath: url.path)
+                let changedSinceCheck = entry.kind == .cloudOnly ? existed
+                    : !entry.localSHA.isEmpty && SteamCloudAudit.sha1(of: url) != entry.localSHA
+                if changedSinceCheck {
+                    SteamLog.event("[steam-cloud] app=\(appID) local save changed before write after=\(done)")
+                    throw SteamFileError.invalid("The local save changed while downloading. Check the saves again.")
+                }
                 let label = SteamCloudPaths.split(entry.path).root ?? "remote"
-                try SteamCloudTransfer.place(file, at: url, backupTo: backup, relative: [label] + place.parts, time: entry.cloudTime)
+                let backupFolder = entry.baselineScope.map { backup.appendingPathComponent($0, isDirectory: true) } ?? backup
+                try SteamCloudTransfer.place(file, at: url, backupTo: backupFolder, relative: [label] + place.parts, time: entry.cloudTime)
                 done += 1; if existed { backedUp += 1 }
                 settled[entry.key] = SteamCloudPlan.hex(entry.cloudSHA)
                 state.phase = .downloading(done: done, of: wanted.count); cloud[appID] = state
@@ -850,6 +929,9 @@ final class SteamOwnedLibrary: ObservableObject {
             SteamLog.event("[steam-cloud] app=\(appID) download failed after=\(done) reason=\(Self.reason(error))")
             state.problem = "Couldn't finish getting saves from Steam Cloud. \(SteamSignIn.message(error)) The saves that did arrive are in place, and nothing else changed."
         }
+        guard signedIn, Self.cloudEnabled, !inSession, cloudAccessRevision == revision,
+              account == Self.accountKey(SteamSignIn.accountName),
+              cloud[appID]?.phase == state.phase else { return false }
         recordBaseline(appID, settled: settled)
         state.lastDownload = (done, backedUp); state.phase = .ready; cloud[appID] = state
         return done > 0
@@ -881,11 +963,22 @@ final class SteamOwnedLibrary: ObservableObject {
     /// confirms the cloud now holds them.
     private func upload(_ appID: Int, _ wanted: [SteamCloudEntry]) async -> Bool {
         guard Self.cloudEnabled, signedIn, !cloudBlocked, var state = cloud[appID], !wanted.isEmpty else { return false }
+        let account = Self.accountKey(SteamSignIn.accountName)
+        let revision = cloudAccessRevision
         state.phase = .uploading(done: 0, of: wanted.count); state.problem = nil; cloud[appID] = state
+        defer {
+            if cloudAccessRevision != revision, cloud[appID]?.phase == state.phase {
+                cloud.removeValue(forKey: appID)
+            }
+        }
         var done = 0
         var batchID: UInt64 = 0
+        func isCurrent() -> Bool {
+            signedIn && Self.cloudEnabled && !cloudBlocked && cloudAccessRevision == revision
+                && cloud[appID]?.phase == state.phase
+        }
         func complete(_ ok: Bool) async {
-            guard batchID != 0 else { return }
+            guard batchID != 0, signedIn, account == Self.accountKey(SteamSignIn.accountName) else { return }
             var request = ProtobufEncoder()
             request.writeUInt32(fieldNumber: 1, value: UInt32(appID))        // appid
             request.writeUInt64(fieldNumber: 2, value: batchID)              // batch_id
@@ -901,16 +994,20 @@ final class SteamOwnedLibrary: ObservableObject {
             if !replaced.isEmpty {
                 let backup = Self.cloudBackup(appID).appendingPathComponent("cloud", isDirectory: true)
                 for entry in replaced {
-                    guard !cloudBlocked, Self.cloudEnabled else { throw CancellationError() }
+                    guard isCurrent() else { throw CancellationError() }
                     guard let place = context.paths.location(cloudPath: entry.path) else { continue }
+                    guard entry.baselineScope == context.paths.baselineScope(for: place.base) else { throw CancellationError() }
                     let file = try await cloudFile(appID, entry)
-                    var target = backup.appendingPathComponent(SteamCloudPaths.split(entry.path).root ?? "remote", isDirectory: true)
+                    guard isCurrent() else { throw CancellationError() }
+                    let backupFolder = entry.baselineScope.map { backup.appendingPathComponent($0, isDirectory: true) } ?? backup
+                    var target = backupFolder.appendingPathComponent(SteamCloudPaths.split(entry.path).root ?? "remote", isDirectory: true)
                     for part in place.parts { target.appendPathComponent(part) }
                     try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
                     try file.write(to: target, options: .atomic)
                 }
                 SteamLog.event("[steam-cloud] app=\(appID) cloud copies backed up before upload files=\(replaced.count)")
             }
+            guard isCurrent() else { throw CancellationError() }
             var begin = ProtobufEncoder()
             begin.writeUInt32(fieldNumber: 1, value: UInt32(appID))          // appid
             begin.writeString(fieldNumber: 2, value: "BCD")              // machine_name
@@ -923,12 +1020,17 @@ final class SteamOwnedLibrary: ObservableObject {
             }
             guard batchID != 0 else { throw SteamFileError.invalid("Steam didn't set up an upload for this game.") }
             for entry in wanted {
-                guard !cloudBlocked, Self.cloudEnabled else { throw CancellationError() }
+                guard isCurrent() else { throw CancellationError() }
                 guard let place = context.paths.location(cloudPath: entry.path) else { continue }
+                guard entry.baselineScope == context.paths.baselineScope(for: place.base) else { throw CancellationError() }
                 let url = try context.paths.resolve(base: place.base, parts: place.parts)
                 let file = try Data(contentsOf: url)
                 guard file.count <= SteamCloudTransfer.maxFileBytes else { throw SteamFileError.invalid("One save file exceeds the upload size limit.") }
                 let sha = Data(Insecure.SHA1.hash(data: file))
+                guard sha == entry.localSHA else {
+                    SteamLog.event("[steam-cloud] app=\(appID) local save changed before upload after=\(done)")
+                    throw SteamFileError.invalid("The local save changed before uploading. Check the saves again.")
+                }
                 let time = UInt64(max(0, (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate?.timeIntervalSince1970 ?? Date().timeIntervalSince1970))
                 var request = ProtobufEncoder()
                 request.writeUInt32(fieldNumber: 1, value: UInt32(appID))            // appid
@@ -942,6 +1044,7 @@ final class SteamOwnedLibrary: ObservableObject {
                 request.writeUInt64(fieldNumber: 13, value: batchID)                 // upload_batch_id
                 let answer = try SteamCloudUploadBlock.parse(
                     try await session.callServiceMethod(method: .cloudClientBeginFileUpload, body: request.data, timeout: 30))
+                guard isCurrent() else { throw CancellationError() }
                 guard !answer.encrypt else { throw SteamFileError.invalid("Steam wants this upload encrypted, which BCD doesn't support.") }
                 var sent = true
                 var statuses: [Int] = []
@@ -949,6 +1052,7 @@ final class SteamOwnedLibrary: ObservableObject {
                     sent = false
                     SteamLog.event("[steam-cloud] app=\(appID) upload part failed reason=\(Self.reason(error))")
                 }
+                guard isCurrent() else { throw CancellationError() }
                 var commit = ProtobufEncoder()
                 commit.writeBool(fieldNumber: 1, value: sent)                        // transfer_succeeded
                 commit.writeUInt32(fieldNumber: 2, value: UInt32(appID))             // appid
@@ -962,6 +1066,7 @@ final class SteamOwnedLibrary: ObservableObject {
                 SteamLog.event("[steam-cloud] app=\(appID) upload file=\(done + 1)/\(wanted.count) bytes=\(file.count) parts=\(answer.blocks.count) http=\(statuses.map(String.init).joined(separator: ",")) committed=\(committed ? 1 : 0)")
                 guard sent, committed else { throw SteamFileError.invalid("Steam rejected one of the save files.") }
                 done += 1
+                guard isCurrent() else { throw CancellationError() }
                 state.phase = .uploading(done: done, of: wanted.count); cloud[appID] = state
             }
             await complete(true)
@@ -971,6 +1076,7 @@ final class SteamOwnedLibrary: ObservableObject {
             SteamLog.event("[steam-cloud] app=\(appID) upload failed after=\(done) reason=\(Self.reason(error))")
             state.problem = "Couldn't finish sending saves to Steam Cloud. \(SteamSignIn.message(error)) The saves on this device are untouched."
         }
+        guard isCurrent(), account == Self.accountKey(SteamSignIn.accountName) else { return false }
         state.lastUpload = done; state.phase = .ready; cloud[appID] = state
         return done > 0
     }
@@ -1058,6 +1164,7 @@ final class SteamOwnedLibrary: ObservableObject {
         if case .working = cloudQuit { return }
         cloudBusy.insert(appID)
         defer { cloudBusy.remove(appID) }
+        let revision = cloudAccessRevision
         cloudQuit = .working("Contacting Steam…")
         if !cloudTakeover {
             cloudTakeover = true
@@ -1071,20 +1178,29 @@ final class SteamOwnedLibrary: ObservableObject {
         // The game is still running and may be writing: go on once two looks,
         // 2 s apart, find the same device files.
         var plan: SteamCloudPlan?
-        var seen: [String: Data] = [:]
+        var seen: [String: Data]?
         for round in 0..<5 {
+            guard cloudAccessRevision == revision else { cloudQuit = .failed("The game or account changed. Check the saves again."); return }
             cloudQuit = .working(round == 0 ? "Looking for changed saves…" : "Giving the game a moment to finish saving…")
             guard let look = await checkCloud(appID) else {
                 SteamLog.event("[steam-cloud] app=\(appID) quit-upload: check failed")
                 cloudQuit = .failed(failure()); return
             }
             let now = (look.upload + look.conflicts).reduce(into: [String: Data]()) { $0[$1.key] = $1.localSHA }
-            plan = look
-            if round > 0, now == seen { break }
+            if now == seen {
+                plan = look
+                break
+            }
             seen = now
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if round < 4 { try? await Task.sleep(nanoseconds: 2_000_000_000) }
         }
-        guard let plan else { cloudQuit = .failed(failure()); return }
+        guard cloudAccessRevision == revision else {
+            cloudQuit = .failed("The game or account changed. Check the saves again."); return
+        }
+        guard let plan else {
+            SteamLog.event("[steam-cloud] app=\(appID) quit-upload: saves did not settle")
+            cloudQuit = .failed("The game is still changing its saves. Try again after it finishes saving."); return
+        }
         // A save missing on this device has nothing to upload; it waits for its choice.
         let differing = plan.conflicts.filter { $0.kind != .cloudOnly }
         if !differing.isEmpty, !replaceCloud {
@@ -1098,12 +1214,14 @@ final class SteamOwnedLibrary: ObservableObject {
         }
         cloudQuit = .working("Sending \(wanted.count) save\(wanted.count == 1 ? "" : "s") to Steam Cloud…")
         _ = await upload(appID, wanted)
-        guard cloud[appID]?.problem == nil, cloud[appID]?.lastUpload == wanted.count else {
+        guard cloudAccessRevision == revision, cloud[appID]?.problem == nil, cloud[appID]?.lastUpload == wanted.count else {
             cloudQuit = .failed(failure()); return
         }
         // The comparison records the uploaded files as in sync for the next start.
         cloudQuit = .working("Checking the upload…")
-        guard let after = await checkCloud(appID) else { cloudQuit = .failed(failure()); return }
+        guard let after = await checkCloud(appID), cloudAccessRevision == revision else {
+            cloudQuit = .failed(failure()); return
+        }
         let sent = Set(wanted.map(\.key))
         let left = (after.upload + after.conflicts).filter { sent.contains($0.key) }.count
         SteamLog.event("[steam-cloud] app=\(appID) quit-upload: uploaded=\(wanted.count) replaced-cloud=\(replaceCloud ? 1 : 0) changed-since=\(left)")
@@ -1120,6 +1238,7 @@ final class SteamOwnedLibrary: ObservableObject {
         guard Self.enabled, running != inSession else { return }
         if running {
             achievementRevision &+= 1
+            cloudAccessRevision &+= 1
             inSession = true
             if let current = active {
                 resumeAfterSession.insert(current.id)
@@ -1134,6 +1253,7 @@ final class SteamOwnedLibrary: ObservableObject {
             // Madeira Dock may still hold the account (dockEnded() releases it).
             guard gate.reopen(sessionRunning: false) else { return }
             achievementRevision &+= 1
+            cloudAccessRevision &+= 1
             inSession = false
             let resume = resumeAfterSession.sorted()
             resumeAfterSession.removeAll()

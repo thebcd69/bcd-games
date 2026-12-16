@@ -85,10 +85,14 @@ allowed = allowed[:allowed.index("]")]
 check("the app logs the four new numeric fields", all('"%s"' % k in allowed for k in
       ("ceg-service-start", "ceg-service-start-retry", "ceg-request-retry", "ceg-already-prepared")))
 rules = (root / "build/tools/autotune_rules.py").read_text()
-for rid in ("dock-ceg-result-55", "dock-ceg-no-job"):
+for rid, resolution in (("dock-ceg-result-55", '"noFix": True'),
+                        ("dock-ceg-job-55-after-retries", '"noFix": True'),
+                        ("dock-ceg-no-job", '"fixedIn": 632')):
     body = rules[rules.index('"id": "%s"' % rid):]
     body = body[:body.index("\n    },\n")]
-    check("auto-tune rule %s is fixedIn 632 with no line" % rid, '"fixedIn": 632' in body and '"lines": []' in body and "noFix" not in body, body[:300])
+    conflicting = '"fixedIn"' if resolution == '"noFix": True' else '"noFix"'
+    check("auto-tune rule %s records its resolution with no line" % rid,
+          resolution in body and '"lines": []' in body and conflicting not in body, body[:300])
 
 # -------------------------------------------------------------------------------------------------------- 3. the CEG gate (text)
 dock_launch = None

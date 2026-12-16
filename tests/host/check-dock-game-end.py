@@ -79,9 +79,10 @@ func runs(_ path: String, helper: Bool = false) -> DockProcess { DockProcess(pat
 let hostDone = DockHostState(gameRan: true, gameOver: true, finished: true)
 var hostAsked = 0
 func verdict(_ processes: [DockProcess], untracked: Int = 0, complete: Bool = true, grace: Double = 10,
-             host: DockHostState = hostDone) -> R.Verdict {
+             closeRenderedCleanExit: Bool = false, host: DockHostState = hostDone) -> R.Verdict {
     hostAsked = 0
-    return R.verdict(DockProcessTable(processes: processes, untracked: untracked, complete: complete), places: places, grace: grace) {
+    return R.verdict(DockProcessTable(processes: processes, untracked: untracked, complete: complete), places: places, grace: grace,
+                     closeRenderedCleanExit: closeRenderedCleanExit) {
         hostAsked += 1; return host
     }
 }
@@ -211,6 +212,27 @@ let conhost = ended("C:\\windows\\system32\\conhost.exe", 0, ago: 7)
         let noGameOver = DockHostState(gameRan: true, gameOver: false, finished: false)
         require(verdict([cleanGame, crashedDock], host: noGameOver) == .wait(status: 0, file: "reignbreaker.exe", why: "host-still-counts-the-game"),
                 "the host must have counted the game over")
+
+        // Wandering Sword H9Z9PX. The game and its wrapper exited with zero after rendering.
+        let swords = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Wandering Sword\\Wandering_Sword\\Binaries\\Win64\\JH-Win64-Shipping.exe"
+        let swordWrapper = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Wandering Sword\\JH.exe"
+        let cleanHost = DockHostState(gameRan: true, gameOver: true, finished: true, finishedCleanly: true)
+        let finishedSword = [ended(swords, 0, ago: 183, lived: 20), ended(swordWrapper, 0, ago: 182, lived: 21), dockhost]
+        require(verdict(finishedSword, host: cleanHost) == .none && hostAsked == 0,
+                "the trial off keeps the current clean-exit policy")
+        require(verdict(finishedSword, closeRenderedCleanExit: true, host: cleanHost) == .renderedCleanExit(file: "jh.exe", lived: 21),
+                "H9Z9PX: a clean game and a completed host end the session with the trial on")
+        require(verdict(finishedSword, closeRenderedCleanExit: true, host: hostDone) == .none,
+                "a nonzero host result does not prove a clean exit")
+        require(verdict(finishedSword, closeRenderedCleanExit: true, host: crashedState) == .wait(status: 0, file: "jh.exe", why: "host-not-finished"),
+                "a host that still has no result is given time to finish")
+        require(verdict(finishedSword, untracked: 1, closeRenderedCleanExit: true, host: cleanHost) == .wait(status: 0, file: "jh.exe", why: "untracked-process")
+                && verdict(finishedSword, complete: false, closeRenderedCleanExit: true, host: cleanHost) == .wait(status: 0, file: "jh.exe", why: "table-incomplete")
+                && verdict(finishedSword + [runs("")], closeRenderedCleanExit: true, host: cleanHost) == .wait(status: 0, file: "jh.exe", why: "game-still-runs")
+                && verdict(finishedSword + [runs(swords)], closeRenderedCleanExit: true, host: cleanHost) == .wait(status: 0, file: "jh.exe", why: "game-still-runs"),
+                "the clean-exit trial never ends a session with incomplete process state or a live game")
+        require(verdict([ended(swordWrapper, 0, ago: 8, lived: 21)], closeRenderedCleanExit: true, host: cleanHost) == .wait(status: 0, file: "jh.exe", why: "grace"),
+                "the grace period still gives the game time to restart")
 
         // ---- anything of the game still running keeps the session
         require(verdict([dockhost, ended(dying, 0xC0000005, ago: 60), runs(game)]) == .wait(status: 0xC0000005, file: "dyinglightgame.exe", why: "game-still-runs"),
@@ -963,9 +985,13 @@ require('[dock-clean-end]' in clean_after_crash and 'wine_session_dock_game_quit
         and 'endedByDockShortExit' not in clean_after_crash and 'wine_session_dock_game_ended' not in clean_after_crash,
         'a game that played and then quit still ends with status zero and no short-exit hint')
 # round 625 (N-S18): a short clean exit before any frame
-require('let rendered = !MadeiraConfig.flag("MADEIRA_DOCK_SHORT_EXIT_END") || madeira_get_present_count() >= launchPresent + 3' in watch
-        and 'anyStatus: asked, rendered: rendered)' in watch,
+require('let drewFrames = madeira_get_present_count() >= launchPresent + 3' in watch
+        and 'let rendered = !MadeiraConfig.flag("MADEIRA_DOCK_SHORT_EXIT_END") || drewFrames' in watch
+        and 'anyStatus: asked, rendered: rendered,' in watch,
         'the watch passes whether frames reached the screen (the starting screen\'s own test); the key off passes rendered = true')
+require('drewFrames && MadeiraConfig.flag("MADEIRA_DOCK_END_AFTER_CLEAN_EXIT", fallback: false)' in watch
+        and 'finishedCleanly: report.result == 0' in watch and 'case .renderedCleanExit' in watch,
+        'the rendered clean exit needs actual presents, an opt-in and a clean host result')
 short_branch = watch[watch.index('if !asked && !DockGameEndRules.isCrash(status) {'):]
 short_branch = short_branch[:short_branch.index('                return\n')]
 require('endedByDockShortExit = DockGameEndRules.shortExitWords(file: file, lived: lived, status: status)' in short_branch   # words: DockGameEndRules.shortExitWords

@@ -83,13 +83,38 @@ TAIL_OLD = {
 FLAG = ("            /* " + MARKER + " */\n"
         "            bool madeira_applies = madeira_reservation_target_applies(ctx, $4, &@4);\n")
 DROP = "            if (!madeira_applies)\n                memset(&$$, 0, sizeof($$));\n"
+MULTIPLE_OLD = '''            if ($$.reg_reservation.reg_type)
+                hlsl_fixme(ctx, &@2, "Multiple register() reservations.");
+
+            $$.reg_reservation.reg_type = $2.reg_type;
+            $$.reg_reservation.reg_index = $2.reg_index;
+            $$.reg_reservation.reg_space = $2.reg_space;'''
+MULTIPLE_NEW = '''            /* BCD (2026-12-15): reservations for another stage are empty.
+             * Keep any earlier binding selected for the current stage. */
+            if ($2.reg_type)
+            {
+                if ($$.reg_reservation.reg_type)
+                    hlsl_fixme(ctx, &@2, "Multiple register() reservations.");
+
+                $$.reg_reservation.reg_type = $2.reg_type;
+                $$.reg_reservation.reg_index = $2.reg_index;
+                $$.reg_reservation.reg_space = $2.reg_space;
+            }'''
+
+
+def merge_reservations(src):
+    if src.count(MULTIPLE_NEW) == 1:
+        return src
+    if src.count(MULTIPLE_OLD) != 1:
+        raise ValueError("the multiple register() rule of hlsl.y changed")
+    return src.replace(MULTIPLE_OLD, MULTIPLE_NEW, 1)
 
 
 def patch(src):
     if MARKER in src:
         if src.count(FIXME) or "hlsl_fixme(ctx, &@4, \"Reservation shader target" in src or src.count(HELPER) != 1:
             raise ValueError("partial or changed register-target patch")
-        return src
+        return merge_reservations(src)
     if src.count(ANCHOR) != 1:
         raise ValueError("parse_reservation_index() of hlsl.y not found once (vkd3d changed)")
     if src.count(R1_OLD) != 1:
@@ -110,7 +135,7 @@ def patch(src):
         src = src[:j] + DROP + src[j:]
     if src.count(FIXME) or src.count("madeira_reservation_target_applies(ctx, $4, &@4)") != 4:
         raise ValueError("register-target patch did not apply cleanly")
-    return src
+    return merge_reservations(src)
 
 
 def main():

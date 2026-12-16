@@ -212,6 +212,13 @@ static void winios_bg_observe(void) {
                     wfz_bg_exit = winios_now_mono(); wfz_bg_now = 0; }];
 }
 
+/* A watcher can be stopped more than once during one background interval. */
+static int winios_gap_is_background(double start, double end, double entered, double exited, int background) {
+    if (entered <= 0.0 || entered > start + 3.0 || entered > end) return 0;
+    if (background && exited <= entered) return 1;
+    return exited > entered && exited >= end - 3.0 && exited >= start && exited <= end;
+}
+
 /* madeira-bcd: [main-stall] IS THE iOS MAIN THREAD RUNNING? winemetal applies a
  * Metal layer's drawable size and format in a block it runs on the main thread
  * and waits for (execute_on_main: dispatch_sync), and a desktop session's
@@ -317,13 +324,9 @@ static void *winios_freeze_watch(void *arg) {
         }
 
         if (slept > GAP_S) {
-            /* ml525: did the OS stop us? A DidEnterBackground stamped at or just
-             * before the gap start, with no matching return to foreground before
-             * the gap end, means the task was SUSPENDED — not frozen. Slack on
-             * the leading edge because the notification is posted a moment before
-             * the kernel actually stops us. */
-            int bg = (wfz_bg_enter > 0.0 &&
-                      wfz_bg_enter >= last - 3.0 && wfz_bg_enter <= now);
+            const double entered = wfz_bg_enter, exited = wfz_bg_exit;
+            const int background = wfz_bg_now;
+            int bg = winios_gap_is_background(last, now, entered, exited, background);
             gaps++;
             dprintf(STDERR_FILENO,
                     "[freeze] GAP #%u  %.1fs (wall %.1fs) — started t+%.1fs, ended t+%.1fs;"
@@ -332,9 +335,8 @@ static void *winios_freeze_watch(void *arg) {
                     winios_thread_count(), winios_resident_mb(),
                     winios_dbg_str(dbg), my_gen,
                     bg ? "BACKGROUNDED(not-a-freeze)" : "unexplained-FREEZE");
-            if (bg)
-                dprintf(STDERR_FILENO, "[freeze]   bg-enter t+%.1fs bg-exit t+%.1fs bg_now=%d\n",
-                        wfz_bg_enter - t0, wfz_bg_exit - t0, wfz_bg_now);
+            dprintf(STDERR_FILENO, "[freeze]   bg-enter t+%.1fs bg-exit t+%.1fs bg_now=%d\n",
+                    entered > 0.0 ? entered - t0 : -1.0, exited > 0.0 ? exited - t0 : -1.0, background);
         }
 
         if (now - last_beat >= BEAT_S) {

@@ -16,6 +16,7 @@ import subprocess
 from urllib.parse import quote
 
 
+IPA_PREFIX = "BCD"
 APP_NAME = "Madeira"
 BUNDLE_ID = "com.thebcd69.bcd"
 
@@ -47,7 +48,7 @@ def stage_app(source, output):
         original = plistlib.load(f)
     if original["CFBundleIdentifier"] != BUNDLE_ID:
         raise ValueError("The archived app must carry the primary bundle identifier")
-    root = output / "ipa-variants" / APP_NAME
+    root = output / "ipa-variants" / IPA_PREFIX
     if root.exists():
         shutil.rmtree(root)
     app = root / "Payload" / f"{APP_NAME}.app"
@@ -89,18 +90,18 @@ def package(source, output, build):
     output = Path(output).resolve()
     app = stage_app(source, output)
     fakesign(app)
-    target = output / f"{APP_NAME}-0.1.{build}-unsigned.ipa"
+    target = output / f"{IPA_PREFIX}-0.1.{build}-unsigned.ipa"
     # Exclude ._ AppleDouble files for macOS extended attributes from the signed bundle.
     subprocess.run(["ditto", "-c", "-k", "--norsrc", "--noextattr", "--noqtn", "--noacl",
                     "--keepParent", "Payload", str(target)], cwd=app.parent.parent, check=True)
-    print(f"Packaged {APP_NAME} 0.1.{build}")
+    print(f"Packaged {IPA_PREFIX} 0.1.{build}")
 
 
 def build_version(key):
-    # Legacy BCD2 objects still age out with the rest of their build.
-    patterns = (r"ota/Madeira2?-([0-9]+(?:\.[0-9]+)+)\.ipa",
+    # Current BCD objects plus legacy Madeira/Madeira2 objects all age out with the rest of their build.
+    patterns = (r"ota/(?:BCD|Madeira2?)-([0-9]+(?:\.[0-9]+)+)\.ipa",
                 r"ota/manifest(?:-Madeira2)?-([0-9]+(?:\.[0-9]+)+)\.plist",
-                r"kurulum(?:-Madeira2?)?-([0-9]+(?:\.[0-9]+)+)\.html")
+                r"kurulum(?:-(?:BCD|Madeira2?))?-([0-9]+(?:\.[0-9]+)+)\.html")
     for pattern in patterns:
         match = re.fullmatch(pattern, key)
         if match:
@@ -122,7 +123,7 @@ def prune_plan(listing, reserve, budget, keep, current):
     total, builds = sum(objects.values()), len(groups)
     if reserve:
         # Reserve the new BCD IPA and metadata, accounting for a retry of the same build.
-        total -= objects.get(f"ota/{APP_NAME}-{current}.ipa", 0)
+        total -= objects.get(f"ota/{IPA_PREFIX}-{current}.ipa", 0)
         total += reserve
         if current not in groups:
             builds += 1
@@ -173,7 +174,7 @@ def render(data, directory):
     with (directory / f"manifest-{version}.plist").open("wb") as f:
         plistlib.dump(dict(items=[item]), f)
     page = install_page(data)
-    (directory / f"kurulum-{APP_NAME}-{version}.html").write_text(page)
+    (directory / f"kurulum-{IPA_PREFIX}-{version}.html").write_text(page)
     (directory / f"kurulum-{version}.html").write_text(page)
 
 

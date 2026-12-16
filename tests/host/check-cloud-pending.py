@@ -60,8 +60,11 @@ check("the cloud state keeps what the last comparison's plan would move, both wa
       and "state.pendingUp = plan.upload; state.pendingDown = plan.download" in steam)
 sync = steam[steam.index("    func syncCloud(_ appID: Int) async {"):]
 sync = sync[:sync.index("\n    }\n")]
-check("a sync works from its own fresh plan, not from the recorded lists", "pendingUp" not in sync and "pendingDown" not in sync
-      and "guard let plan = await checkCloud(appID), Self.cloudAutomatic else { return }" in sync and steam.count("pendingUp") == 1)
+plan = sync.find("guard let plan = await checkCloud(appID), Self.cloudAutomatic,")
+revision = sync.find("cloudAccessRevision == revision else", plan)
+transfer = sync.find("await download(appID, plan.download)")
+check("a sync works from its own current plan", "pendingUp" not in sync and "pendingDown" not in sync
+      and 0 <= plan < revision < transfer and steam.count("pendingUp") == 1)
 
 # ---- 3. the page and the live side
 cloud_page = page[page.index("    private func cloudPage(_ cloud: BCDCloudSaves) -> some View {"):page.index("    // MARK: Recommended settings")]

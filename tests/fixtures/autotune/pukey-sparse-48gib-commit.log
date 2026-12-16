@@ -1,0 +1,366 @@
+[user-comment] PUKEY GODDESS SHOT TRICK (app 4150720, UE5, x64). Same class as dumpster-gang-48gib-reserve: the game reserves 0xC00000000 (48 GiB) unhinted, reserve-only, and then walks its own pool, committing 4 KiB of metadata roughly every 1 GiB: +5, +8, +11, +12, +15, +16 GiB succeed, +44 GiB (0x7f80000000) fails -> UE5 FatalError in GenericPlatformMemory.cpp:300. oversize-reserve-virtual=1 will not help: the real part is already top-anchored at the band end (0x7480000000+30720 MB = 0x7c00000000, the FEX arena base). The band 0x7000000000..0x8000000000 is four 16 GiB slots: #0 furniture (8.8 GB live), #1/#2 clear, #3 = FEX arena 16 GiB PROT_NONE FEX_ONLY. So max contiguous = 32 GiB and the game needs 48. Only slots 1+2+3 (= 0x7400000000..0x8000000000, exactly 48 GiB) would fit, i.e. it needs the emulator arena out of slot 3, or a per-game in-memory pool size patch (fft-arena-patch style). Note for oversize-scan: its 13 movabs hits are the compiler's fixed-point x48 constant (imul 0xc00000000 / sar 32), not the reservation size; the size is an argument to the generic reserve helper at RVA 0x1315DD0 (9 callers), computed from a page count.
+[17:53:11.776] [INFO] Checking entitlements...
+[17:53:11.777] [INFO] [build] v0.1.1009 (1009)
+[17:53:11.777] [INFO] [device] model=iPhone15,4 idiom=phone os=iOS Version 27.0.1 (Build 24A446) ram=5687MB available=4067MB cores=6
+[17:53:11.778] [INFO] [device] address-map=[0x100c5c000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[17:53:11.778] [INFO] [device] signing: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 profile=none appid-match=0 wildcard=0 lc=1
+[17:53:11.794] [INFO] [device] settings: low-power=0 thermal=fair screen=1179x2556@3.0x max-fps=60 utc-offset=+05:00 free-disk=7GB stikdebug-url=1
+[17:53:11.798] [INFO] [device] gpu="Apple A16 GPU" family=apple8 argument-buffers=tier2 mesh=1 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[17:53:14.274] [INFO] [steam-cloud] sync games=2 automatic=1
+[17:53:15.576] [INFO] [steam-cloud] app=860510 cloud-change=8 cloud-files=3 same=3 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=3 roots=WinAppDataLocal,gameinstall overrides=0 | plan download=0 upload=0 ask=0
+[17:53:15.874] [INFO] [steam-cloud] app=4150720 cloud-change=3 cloud-files=2 same=2 differ=0 missing-local=0 local-only=0 unmapped=0 patterns=1 roots=WinAppDataLocalLow overrides=0 | plan download=0 upload=0 ask=0
+[17:53:16.222] [INFO] [steam-start] app=4150720 direct source=choice args=0 folder=program
+[17:53:16.236] [INFO] [autotune] PUKEY GODDESS SHOT TRICK: this session adds env.MADEIRA_X86_FAULT_DUMP = 1
+[17:53:16.237] [INFO] [bcd] library launch PUKEY_GODDESS_SHOT_TRICK: avx=1 wine-vcrt=0 nvidia=1 game-config=1 metalfx=off lc=1
+[17:53:16.326] [INFO] Running full Wine sequence...
+[17:53:16.326] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100c5c000,0x8000000000) 512GB available=4048MB low-power=0 thermal=fair
+[17:53:16.349] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_OPTIN_DLLS=tbs env.MADEIRA_VCRT_ARM64_KEY=14.99.65535.0 env.MADEIRA_X64_NOCOPY_DATAIMP=1 env.MADEIRA_X86_FAULT_DUMP=1 oversize-reserve=1 oversize-reserve-mb=30720 oversize-reserve-min-mb=32768 oversize-scan=1 oversize-scan-mb=49152 win.version=win11
+[17:53:16.349] [INFO] [launch-step] d3d9-x64 begin
+[17:53:16.350] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/D3D12/OpenGL
+[17:53:16.350] [INFO] [launch-step] game-setup begin
+[17:53:16.354] [INFO] [launch-route] library profile applied
+[17:53:16.355] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[17:53:16.369] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[17:53:16.370] [INFO] Allocating 896MB JIT pool via debugger...
+[17:53:16.370] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[17:53:16.370] [INFO] [jit-debugger] attached=1 at the pool request
+[17:53:16.371] [INFO] [jit-age] attach age=6s source=at-start method=stikdebug thermal=1
+[17:53:16.372] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[17:53:16.375] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[17:53:16.375] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=6s source=at-start method=stikdebug
+[17:53:19.862] [INFO] [jit-pool] request A answered after 3487 ms
+[17:53:19.864] [INFO] RX pool at 0x148000000
+[17:53:19.897] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[17:53:19.899] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[17:53:19.920] [OK] JIT pool ready (debugger still attached).
+[17:53:19.924] [INFO] BRK suspension lasted 3.55s
+[17:53:19.928] [INFO] Detaching debugger...
+[17:53:19.933] [OK] Debugger detached.
+[17:53:19.935] [OK] [early-detach] rev=ml524 took 7 ms
+[17:53:19.938] [INFO] Starting wineserver...
+[17:53:19.987] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  3.626s rev=ml526
+[17:53:19.996] [wineserver] send_client_fd: fd=42 handle=0x3a2 msg_fd_unix=39 proc=0020 tid=0000
+[steam-start] direct start: the game's own Steam identity (app 4150720) published
+[swap] ml1150 pool: LiveContainer helper memory off (env.MADEIRA_LC_HELPER_MEMORY = 1 turns it on)
+[game-cfg] <container>/Documents/Data/Application/<uuid>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   win.version = win11
+[game-cfg]   oversize-reserve = 1
+[game-cfg]   oversize-reserve-min-mb = 32768
+[game-cfg]   oversize-reserve-mb = 30720
+[game-cfg]   oversize-scan = 1
+[game-cfg]   oversize-scan-mb = 49152
+[madeira-env] game MADEIRA_X86_FAULT_DUMP=1
+[madeira-env] game MADEIRA_OPTIN_DLLS=tbs
+[madeira-env] game MADEIRA_X64_NOCOPY_DATAIMP=1
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\External\<uuid>\SteamLibrary\steamapps\common\PUKEY_GODDESS_SHOT_TRICK\PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 370 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] MADEIRA_OPTIN_DLLS: tbs.dll -> tbs-optin.dll (Wine's tbs.dll for this game)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\External\<uuid>\SteamLibrary\steamapps\common\PUKEY_GODDESS_SHOT_TRICK\PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe
+[WineProc] chdir(<container>/Documents/Data/Application/<uuid>/Documents/wine/drive_c/External/<uuid>/SteamLibrary/steamapps/common/PUKEY_GODDESS_SHOT_TRICK/PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\External\<uuid>\SteamLibrary\steamapps\common\PUKEY_GODDESS_SHOT_TRICK\PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=0,MOPS=?,ECV=1,WFXT=0
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=46/47 wait=48/49 rev=ml586
+[17:53:20.639] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=46/47 wait=48/49 rev=ml586
+[17:53:20.639] [Wine init_process] reply_pipe=47, sending init_first_thread...
+[vcrt-arm64] madeira-bcd: HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\arm64 (volatile) Installed=1 Version 14.99.65535.0: 2 of 2 view(s) written, 0 already there and left alone, 0 could not be made; MADEIRA_VCRT_ARM64_KEY unset or 0 turns it off
+[17:53:20.642] [vcrt-arm64] madeira-bcd: HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\arm64 (volatile) Installed=1 Version 14.99.65535.0: 2 of 2 view(s) written, 0 already there and left alone, 0 could not be made; MADEIRA_VCRT_ARM64_KEY unset or 0 turns it off
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=4150720
+ml992: os_proc_available_memory=3411 MB + phys_footprint=684 MB = 4096 MB (hw.memsize says 5687 MB)
+ml992: clamping reported physical memory 5687 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/External/<uuid>/SteamLibrary/steamapps/common/PUKEY_GODDESS_SHOT_TRICK/PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64/PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe') = 0x0
+ml985: map_image_view size=0x93d9000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x100010000..0x73fffeffff
+ml985: preferred base 0x140000000+0x93d9000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x93dc000 rev=ajan5-motor
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": movabs r1, 0xc00000000 at rva 0xe4ca86: e0 02 00 00 c4 a1 7b 10 8c 0a 98 00 00 00 c5 f0 16 8c 32 b8 00 00 00 c4 e3 4d 18 db 01 c5 fc 29 9c 24 e0 05 00 00 c4 e3 75 18 ca 01 c5 fc 29 8c 24 20 03 00 00 4c 89 84 24 a0 03 00 00 4c 89 c0 | 48 b9 <imm64> | 48 0f af c1 48 c1 f8 20 48 8b 8d 60 1d 00 00 c5 f8 10 0c 01 c5 f8 10 5c 01 10 c5 f8 10 54 01 20
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": movabs r2, 0xc00000000 at rva 0xe53517: 84 24 60 01 00 00 c4 a1 7b 10 94 3e 98 00 00 00 c4 a1 68 16 84 3e b0 00 00 00 c5 f8 29 84 24 60 03 00 00 c4 a1 7b 10 5c 3e 68 c4 a1 60 16 84 3e 80 00 00 00 c5 fc 29 84 24 a0 02 00 00 4c 89 f0 | 48 ba <imm64> | 48 0f af c2 48 c1 f8 20 c5 f8 10 24 03 c5 f8 10 6c 03 10 c5 78 10 44 03 20 c5 78 10 4c 03 30 c5
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": movabs r1, 0xc00000000 at rva 0xe67916: e0 02 00 00 c4 a1 7b 10 8c 0a 98 00 00 00 c5 f0 16 8c 32 b8 00 00 00 c4 e3 4d 18 db 01 c5 fc 29 9c 24 e0 05 00 00 c4 e3 75 18 ca 01 c5 fc 29 8c 24 20 03 00 00 4c 89 84 24 a0 03 00 00 4c 89 c0 | 48 b9 <imm64> | 48 0f af c1 48 c1 f8 20 48 8b 8d 60 1d 00 00 c5 f8 10 0c 01 c5 f8 10 5c 01 10 c5 f8 10 54 01 20
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": movabs r2, 0xc00000000 at rva 0xe6e3a7: 84 24 60 01 00 00 c4 a1 7b 10 94 3e 98 00 00 00 c4 a1 68 16 84 3e b0 00 00 00 c5 f8 29 84 24 60 03 00 00 c4 a1 7b 10 5c 3e 68 c4 a1 60 16 84 3e 80 00 00 00 c5 fc 29 84 24 a0 02 00 00 4c 89 f0 | 48 ba <imm64> | 48 0f af c2 48 c1 f8 20 c5 f8 10 24 03 c5 f8 10 6c 03 10 c5 78 10 44 03 20 c5 78 10 4c 03 30 c5
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": movabs r15, 0xc00000000 at rva 0xe7ad7f: 00 00 f3 0f 10 84 24 90 0a 00 00 44 8b 8c 24 88 0a 00 00 48 8b 94 24 70 0a 00 00 4c 8b 84 24 58 0a 00 00 48 8b 84 24 40 0a 00 00 49 be 00 00 00 00 30 00 00 00 45 8d 51 03 45 85 c9 45 0f 49 d1 | 49 bf <imm64> | f3 0f 5a d0 41 83 e2 fc 44 89 94 24 3c 02 00 00 44 89 d7 0f 29 94 24 90 01 00 00 0f 8e b3 03 00
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": movabs r1, 0xc00000000 at rva 0xe7bdab: 4c 3a 50 0f 29 8c 24 40 01 00 00 f2 42 0f 10 4c 3a 58 0f 29 8c 24 c0 00 00 00 0f 16 44 32 60 0f 29 84 24 40 02 00 00 f2 42 0f 10 04 2a 0f 29 84 24 00 02 00 00 4c 89 84 24 20 01 00 00 4c 89 c0 | 48 b9 <imm64> | 48 0f af c1 48 c1 f8 20 48 8b 8c 24 60 0a 00 00 f3 0f 6f 0c 01 0f 10 5c 01 10 0f 10 64 01 20 66
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": movabs r15, 0xc00000000 at rva 0xe8bc6f: 00 00 f3 0f 10 84 24 90 0a 00 00 44 8b 8c 24 88 0a 00 00 48 8b 94 24 70 0a 00 00 4c 8b 84 24 58 0a 00 00 48 8b 84 24 40 0a 00 00 49 be 00 00 00 00 30 00 00 00 45 8d 51 03 45 85 c9 45 0f 49 d1 | 49 bf <imm64> | f3 0f 5a d0 41 83 e2 fc 44 89 94 24 3c 02 00 00 44 89 d7 0f 29 94 24 90 01 00 00 0f 8e b3 03 00
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": the value 0xc00000000 at rva 0x6a8ab60 (data): 04 00 00 00 05 00 00 00 06 00 00 00 07 00 00 00 | <imm64> | 18 00 00 00 24 00 00 00 30 00 00 00 3c 00 00 00
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": the value 0xc00000000 at rva 0x6a8adc0 (data): 0c 00 00 00 0c 00 00 00 0c 00 00 00 0c 00 00 00 | <imm64> | 18 00 00 00 24 00 00 00 04 00 00 00 10 00 00 00
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": the value 0xc00000000 at rva 0x7e8f8b8 (data): 22 05 93 19 0a 00 00 00 34 df 5b 08 00 00 00 00 | <imm64> | 90 df 5b 08 20 00 00 00 00 00 00 00 01 00 00 00
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": the value 0xc00000000 at rva 0x7ea1ef0 (data): 22 05 93 19 04 00 00 00 18 58 5c 08 00 00 00 00 | <imm64> | 40 58 5c 08 20 00 00 00 00 00 00 00 01 00 00 00
+[oversize-scan] r663 L"\\??\\C:\\External\\<uuid>\\SteamLibrary\\steamapps\\common\\PUKEY_GODDESS_SHOT_TRICK\\PUKEY_GODDESS_SHOT_TRICK\\Binaries\\Win64\\PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe": 13 movabs of 0xc00000000 in code, 23 copies in data (oversize-scan = 1, log only)
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x93e0000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[window] 0x7048000000..0x7400000000 regions=66 occupied=8193 MB of 15232 MB free=7038 MB maxhole=7038 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x125800000+0x93d9000 (PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe) → pool 0x148005000 used=0x93e5000/0x27000000 tramp+0x0
+[copy-verify] PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe: OK, 6715 .text pages executable (copy @0x148005000)
+[window] 0x125800000..0x7807000000 regions=80017 occupied=462335 MB of 486936 MB free=24600 MB maxhole=16496 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=974 MB (peak 974) internal=969 MB compressed=1 MB external=127 MB reusable=6 MB (cycle=1)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[fex-arena] ml799 RESERVED hardware high band 16GB base=0x7c00000000 size=0x400000000 -- held natively as PROT_NONE for the process lifetime and registered FEX_ONLY; generic placement cannot allocate here
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x1513e4000 used=0x951c000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x1513e4000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[x64-data-imp] ml1245 importer pe=0x125800000 IAT window 0x12c0ed000+0x1f60: 963 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x125800000 IAT window 0x12c0ed000+0x1f60: 963 slot(s), 0 data import(s) bound
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+0024:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=-1)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+0024:err:module:loader_init loader_init: [iOS] early locale_init done (casemap wired before arm64ec module)
+0024:err:module:loader_init loader_init: calling load_arm64ec_module
+[jit-pool] image 0x71fe8a0000+0x422000 (libarm64ecfex.dll) → pool 0x15151e000 used=0x994a000/0x27000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x15151e000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x151948000 used=0x9a7c000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x151948000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x151a7c000 used=0x9b44000/0x27000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x151a7c000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x151b44000 used=0x9e44000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x151b44000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=00000001518F7B88 log=00000001518F6B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 5687 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 5687 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe (pukey_goddess_shot_trick-win64-shipping.exe-a258016e3998101d): 125800000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+0024:err:module:loader_init loader_init: load_arm64ec_module returned, calling update_load_config
+0024:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71FE220000
+D 24 Load module winemetal.dll (winemetal.dll-5dde309614d342ae): 71FE1F0000
+D 24 Load module GDI32.dll (gdi32.dll-c5970f8a59a953f3): 71FE100000
+D 24 Load module user32.dll (user32.dll-7d4349728057d260): 71FDEE0000
+[x64-data-imp] ml1245 importer pe=0x125800000 IAT window 0x12c0ee000+0xf60: 464 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x125800000 IAT window 0x12c0ee000+0xf60: 464 slot(s), 0 data import(s) bound
+[free-delay] #1 release of 0x7028400000+0x100000 held for 2000 ms (1 in flight)
+E 24 [iOS-xrem] via=aligned #1 tracker=0x1518edfd8 0x7028400000-0x7028500000
+[x64-data-imp] ml1245 importer pe=0x125800000 IAT window 0x12c0ed000+0x1000: 499 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x125800000 IAT window 0x12c0ed000+0x1000: 499 slot(s), 0 data import(s) bound
+[copy-verify] ws2_32.dll: OK, 5 .text pages executable (copy @0x152a74000)
+[xp] 17:53:25.192 +0.57 dt=308 cpu=119 (thr 119) Pms=119 Ems=0 run=124 pgw=47.0 ms Pclk=3.35 Eclk=1.42 Minst=1589 IPC=3.99 mJ=324 pin=676 rdKB=13392 fpMB=1032
+[copy-verify] winmm.dll: OK, 9 .text pages executable (copy @0x152b18000)
+[copy-verify] msacm32.dll: OK, 4 .text pages executable (copy @0x152c3c000)
+E 24 [iOS-xrem] via=aligned #2 tracker=0x1518edfd8 0x7c00511000-0x7c00520000
+[copy-verify] shell32.dll: OK, 34 .text pages executable (copy @0x152cd0000)
+[copy-verify] shlwapi.dll: OK, 8 .text pages executable (copy @0x153654000)
+E 24 [iOS-xrem] via=aligned #3 tracker=0x1518edfd8 0x7c00511000-0x7c00520000
+[xp] 17:53:25.511 +0.89 dt=319 cpu=166 (thr 166) Pms=166 Ems=0 run=170 pgw=62.2 ms Pclk=3.33 Eclk=1.58 Minst=2571 IPC=4.65 mJ=461 pin=1289 rdKB=21396 fpMB=1051
+[copy-verify] jsproxy.dll: OK, 1 .text pages executable (copy @0x154124000)
+[jit-pool] image 0x71fbe80000+0x88000 (MSVCP140.dll) → pool 0x15432e000 used=0xc3ba000/0x27000000 tramp+0x0
+D 24 Load module MSVCP140.dll (msvcp140.dll-fd95a6e9d4864391): 71FBE80000
+[jit-pool] image 0x71fbe60000+0x1e000 (VCRUNTIME140.dll) → pool 0x1543bb000 used=0xc3df000/0x27000000 tramp+0x0
+D 24 Load module VCRUNTIME140.dll (vcruntime140.dll-3d836f4658a046b2): 71FBE60000
+[jit-pool] image 0x71fbe50000+0xb000 (VCRUNTIME140_1.dll) → pool 0x1543dd000 used=0xc3ed000/0x27000000 tramp+0x0
+D 24 Load module VCRUNTIME140_1.dll (vcruntime140_1.dll-5a9929ddd843d1f1): 71FBE50000
+[jit-pool] image 0x71fbdc0000+0x90000 (version.dll) → pool 0x1543ec000 used=0xc480000/0x27000000 tramp+0x4000
+D 24 Load module VERSION.dll (version.dll-f3f7d5759bd2c065): 71FBDC0000
+[jit-pool] image 0x71fbd40000+0x80000 (tbs.dll) → pool 0x154480000 used=0xc504000/0x27000000 tramp+0x4000
+D 24 Load module tbs.dll (tbs.dll-e39ae63185d3a467): 71FBD40000
+[jit-pool] image 0x71fbc90000+0xb0000 (uxtheme.dll) → pool 0x154504000 used=0xc5b8000/0x27000000 tramp+0x4000
+D 24 Load module UxTheme.dll (uxtheme.dll-4e1d696344b97035): 71FBC90000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[xp] 17:53:25.797 +1.17 dt=286 cpu=205 (thr 205) Pms=205 Ems=0 run=208 pgw=33.9 ms Pclk=3.19 Eclk=1.52 Minst=3342 IPC=5.11 mJ=550 pin=353 rdKB=7246 fpMB=1063
+[unixlib] opengl32 (GL-absent stub table) (module 0x71fbf10000) -> 64-bit table (0x11325fef0)
+[va-scan] FAILED window=0x10000..0x8000000000 size=0xc00000000 align=0x10000 top-down tries=168194 skips=1 below-floor=0 above-ceiling=0 | seen=0x10000..0x8000000000 views=104 maxgap=0x6ef8427000 tailgap=0x0 stop=gaps-exhausted(top-down) | firstfail=0x6400000000 errno=17(File exists)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x8000000000 for 0xc00000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7bffff0000 over 4 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[jumbo] kernel-pick reserve failed (0xc0000017) for size=0xc00000000 — top window is full
+[oversize] ml1298 unhinted reserve of 49152 MB: real 0x7480000000+30720 MB, the other 18432 MB is not mapped
+[oversize] ml1298 tail r663: the unmapped [0x7c00000000,0x8080000000) of the reserve at 0x7480000000 holds 0 views (0 MB, 0 of this program) outside the emulator's arena, 25 views (70 MB) in the arena [0x7c00000000,0x8000000000), and 2048 MB lie above the map's end 0x8000000000
+E 24 [iOS-xrem] via=aligned #4 tracker=0x1518edfd8 0x7500000000-0x7500001000
+E 24 [iOS-xrem] via=aligned #5 tracker=0x1518edfd8 0x7580000000-0x7580001000
+E 24 [iOS-xrem] via=aligned #6 tracker=0x1518edfd8 0x7680000000-0x7680001000
+[oversize] ml1298 commit 0x7f80000000+0x7000 failed (0xc0000019): 45056 MB into the reserve at 0x7480000000, past its real 30720 MB
+[alloc-fail] ml814 #1 status=c0000019 hint=0x7f80000000 size=0x7000 type=0x1000 protect=0x4 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #1 NtAllocateVirtualMemory status=c0000019 proc=pukey_goddess_shot_trick-win64-shipping.exe tid=0024 size=0x7000 type=0x1000 prot=0x4 hint=0x7f80000000 zb=0x0 hits=1 rev=ajan5-rockstar
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: ".............................................................................................................."
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "LowLevelFatalError [File:D:\build\++UE5\Sync\Engine\Source\Runtime\Core\Private\GenericPlatform\GenericPlatformMemory.cpp] [Line: 300] .Ran out of memory allocating 28672 (0.0 MiB) bytes with alignment 0. Last error msg: ??"
+0024:err:seh:ios_fatal_probe [fatal-probe] ml843 tid=0024 Rip=0000000151B5C110 Rsp=0000007027B8E5D0 emulator-stack=[00000071FE360000..00000071FE3A0000) area=000000010EFC0000
+[set-ctx] ml946 distinct#3 tid=0024 req pc=0x71fe3d7f18 sp=0x7027b8e680 flags=00400007 status=00000000 | frame pc=0x71fe3d7f18 sp=0x7027b8e680 | is_ec(frame.pc)=1 ec_cur=1
+[store-noalias] #1 rev=ml348 addr=0x10 insn=0xd9010100 pc=0x16e0380a8 NO pool/anon alias | region 0x100c5c000+0x8000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fffe0000 stack=(0x7027010000,0x7027b90000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml372 teb cand1=0x71fffe0000 stack=(0x7027010000,0x7027b90000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71fe3a0000 (pc=0x16e0380a8 x18=0x71fffe0000 registry=0x71fffe0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #1 p0=WRITE p1=0x10 hostpc=0x16e0380a8 hinsn=0xd9010100 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=1 base=0x16dffc000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=1 rip=0x126a5f1bf pc=0x16e0380a8 addr=0x10 kr=1(INVALID_ADDRESS) entryprot=5 nowprot=5 region=0x100c5c000+0x8000 [first] rev=ml555
+[mach_exc] UNHANDLED #1 pc=0x16e0380a8 addr=0x10 x18=0x71fffe0000 type=1 lr=0x16effc274 sp=0x71fe3a0000 x16=0x15143d9a4 x17=0x71fe39ff20
+[guest-code] rev=ml333 pool_rip=0x1492641bf (PE 0x126a5f1bf): ff c0 4c 8d 3d 88 4a 5d 07 3b c6 0f 4c f0 45 33
+[ec-fault-regs] x8=0x0 x9=0x7027b8f8c8 x10=0x16e037fb0 x11=0x0 x0=0x126989605 x2=0x12e033c50 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[av-args] rev=ajan3-dyinglight #1 NULL-class fault addr=0x10 at host pc=0x16e0380a8; x86 registers that point at a module, an object with a vtable or text:
+[av-args]   RCX=0x126989605 = PUKEY_GODDESS_SHOT_TRICK-Win64-S+0x1189605
+[av-args]   RDX=0x12c1333ac = PUKEY_GODDESS_SHOT_TRICK-Win64-S+0x69333ac
+[av-args]   R8=0x12e033c50 = PUKEY_GODDESS_SHOT_TRICK-Win64-S+0x8833c50 "LowLevelFatalError [File:D:\build\++UE5\Sync\Eng"
+[av-args]   R13=0x7028518950 [R13]=PUKEY_GODDESS_SHOT_TRICK-Win64-S+0x693ad28
+[rwx-fault] rev=ajan5-mhs3 #1 guest rip=0x126a5b3bb (block entry 0x126a5f1bf) rva 0x125b3bb, section #0 '.text' rva 0x1000+0x68ebb9c chars 0x60000020 (R-X CODE) | host region 0x125800000+0x68f0000 prot=r-- max=rw- | Wine vprot of the 4 KB pages of host page 0x126a58000: 25 25 25 25 (this page 25) | trap: armed (a guest store here faults) | pool copy: 0x1492603bb | 32 bytes at rip, loaded image: 48 89 48 10 48 8b 0d 02 3a 5e 07 e8 f5 5d 07 00 48 83 c4 58 c3 4c 8b dc 4d 89 43 18 4d 89 4b 20 | pool copy: 48 89 48 10 48 8b 0d 02 3a 5e 07 e8 f5 5d 07 00 48 83 c4 58 c3 4c 8b dc 4d 89 43 18 4d 89 4b 20 | image and pool copy equal
+[x64-fault] #1 a 64-bit guest faulted at address 0x10 at RIP 0x126a5b3bb (PUKEY_GODDESS_SHOT_TRICK-Win64-S+0x125b3bb) [exact RIP from FEX's block table]; RAX=0x0 RCX=0x126989605 RDX=0x12c1333ac RBX=0x7f80000000 RSP=0x7027b8f910 RBP=0x702851a128 RSI=0x0 RDI=0x7000 R8=0x12e033c50 R9=0x0 R10=0x7027b8e830 R11=0x155 R12=0x2550 R13=0x7028518950 R14=0x2c R15=0x7f80000000
+[fault-host] 16e037fa8: 00000000 d503201f 000001d0 10ffffea f900038a b945eb8b 3400004b d4395fc0
+[fault-host] 16e037fc8: aa1703e5 d503201f d90180a2 d503201f d90200a3 2a3703f8 f10162e9 aa0903f7
+[fault-host] 16e037fe8: f9402ee8 910080a3 d503201f d91e80a3 2a0103e3 d503201f d91e00a2 d28746c1
+[fault-host] 16e038008: f2a58241 f2c00021 d503201f d91d80bf aa0003e2 d503201f d91d00a8 d29d4a00
+[fault-host] 16e038028: f2a58280 f2c00020 390082ff d2967346 f2a4d4a6 f2c00026 f81f8ee6 1000004a
+[fault-host] 16e038048: 94000063 10fffb2a f900038a b945eb8b 3400004b d4395fc0 d29db906 f2a5c066
+[mach_exc] insn_stream PC-12..PC+8: f2c00027 190000e6 d503201f [d9010100] d29db906 f2a5c066 f2c00026
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x7028507870 *(gs_cached+0x58)=0x7028507870
+[x86_live] RAX=0x0 RCX=0x126989605 RDX=0x12c1333ac RBX=0x7f80000000 RSP=0x7027b8f910 RBP=0x702851a128 RSI=0x0 RDI=0x7000
+[x86_live]  R8=0x12e033c50  R9=0x0 R10=0x7027b8e830 R11=0x155 R12=0x2550 R13=0x7028518950 R14=0x2c R15=0x7f80000000
+[x86_live] State.RIP=0x126a5f1bf callret_sp=0x7c01401000
+[store-noalias] #2 rev=ml348 addr=0x10 insn=0xd9010100 pc=0x16e0380a8 NO pool/anon alias | region 0x100c5c000+0x8000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fffe0000 stack=(0x7027010000,0x7027b90000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml372 teb cand1=0x71fffe0000 stack=(0x7027010000,0x7027b90000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71fe3a0000 (pc=0x16e0380a8 x18=0x71fffe0000 registry=0x71fffe0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #2 p0=WRITE p1=0x10 hostpc=0x16e0380a8 hinsn=0xd9010100 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=1 base=0x16dffc000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=2 rip=0x126a5f1bf pc=0x16e0380a8 addr=0x10 kr=1(INVALID_ADDRESS) entryprot=5 nowprot=5 region=0x100c5c000+0x8000 rev=ml555
+[mach_exc] UNHANDLED #2 pc=0x16e0380a8 addr=0x10 x18=0x71fffe0000 type=1 lr=0x16effc274 sp=0x71fe3a0000 x16=0x15143d9a4 x17=0x71fe39ff20
+[guest-code] rev=ml333 pool_rip=0x1492641bf (PE 0x126a5f1bf): ff c0 4c 8d 3d 88 4a 5d 07 3b c6 0f 4c f0 45 33
+[ec-fault-regs] x8=0x0 x9=0x7027b8f8c8 x10=0x16e037fb0 x11=0x0 x0=0x126989605 x2=0x12e033c50 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[fault-host] 16e038008: f2a58241 f2c00021 d503201f d91d80bf aa0003e2 d503201f d91d00a8 d29d4a00
+[fault-host] 16e038028: f2a58280 f2c00020 390082ff d2967346 f2a4d4a6 f2c00026 f81f8ee6 1000004a
+[fault-host] 16e038048: 94000063 10fffb2a f900038a b945eb8b 3400004b d4395fc0 d29db906 f2a5c066
+[fault-host] 16e038068: f2c00026 d94000c8 d503201f d2878a02 f2a5c062 f2c00022 f9402ee0 d2867581
+[fault-host] 16e038088: f2a58261 f2c00021 52800026 d29e1907 f2a5c007 f2c00027 190000e6 d503201f
+[fault-host] 16e0380a8: d9010100 d29db906 f2a5c066 f2c00026 00000000 00000000 00000000 00000000
+[mach_exc] insn_stream PC-12..PC+8: f2c00027 190000e6 d503201f [d9010100] d29db906 f2a5c066 f2c00026
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x7028507870 *(gs_cached+0x58)=0x7028507870
+[x86_live] RAX=0x0 RCX=0x126989605 RDX=0x12c1333ac RBX=0x7f80000000 RSP=0x7027b8f910 RBP=0x702851a128 RSI=0x0 RDI=0x7000
+[x86_live]  R8=0x12e033c50  R9=0x0 R10=0x7027b8e830 R11=0x155 R12=0x2550 R13=0x7028518950 R14=0x2c R15=0x7f80000000
+[x86_live] State.RIP=0x126a5f1bf callret_sp=0x7c01401000
+0024:err:seh:segv_handler SEGV #1: pc=0x16e0380a8 addr=0x10 uctx_x18=0x71fffe0000 disp=0 mach_exc=476
+0024:err:seh:segv_handler SEGV at pc=0x16e0380a8 addr=0x10 esr=0x92000046 TPIDR_EL0=0x1005 (informational only — TEB is tsd275 below)
+0024:err:seh:segv_handler   x0=0x126989605 x1=0x12c1333ac x2=0x12e033c50 x3=0x0
+0024:err:seh:segv_handler   x8=0x0 x9=0x7027b8f8c8 x10=0x16e037fb0 x16=0x15143d9a4 x17=0x71fe39ff20 x18=0x71fffe0000 x19=0x2550 x20=0x7028518950
+0024:err:seh:segv_handler   fp=0x702851a128 lr=0x16effc274 sp=0x71fe3a0000
+0024:err:seh:segv_handler   [teb-tsd] base=0x16f82f0e0 offset=0x918 raw=0x71fffe0000 teb_key_val=0x71fffe0000
+0024:err:seh:segv_handler   [guest-state] x28=0x7c00c01140 rip=0x126a5f1bf
+0024:err:seh:segv_handler   [guest-rip-sec] rip=0x126a5f1bf in image 0x125800000: rva 0x125f1bf, section #0 '.text' rva 0x1000+0x68ebb9c chars 0x60000020 (R-X CODE), vprot=0x25
+0024:err:seh:segv_handler   [guest-exact] ml885 block=0x16e037fb0 rip=0x126a5b3bb x86=48 89 48 10 48 8b 0d 02 3a 5e 07 e8 f5 5d 07 00
+0024:err:seh:ios_guest_fault_context   [guest-ctx] ml1291 rip=0x126a5b3bb image=0x125800000 size=0x93d9000 rva=0x125b3bb rsp=0x7027b8f910
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] rip rva 0x125b23b: 6c 05 c3 f2 0f 10 05 32 3b 6f 05 c3 cc cc cc cc cc cc cc cc cc 48 83 ec 78 33 c0 48 8d 54 24 20
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] rip rva 0x125b25b: 48 8d 4c 24 30 48 89 44 24 30 48 89 44 24 38 48 89 44 24 20 48 89 44 24 28 e8 f7 08 0c 00 41 b8
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] rip rva 0x125b27b: 9d d8 96 0b 48 8d 15 12 80 6d 05 48 8d 4c 24 50 e8 40 a3 f1 ff 45 33 c0 48 8d 15 fe 36 6f 05 48
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] rip rva 0x125b29b: 8d 4c 24 40 e8 2c a3 f1 ff 48 8b 4c 24 40 48 85 c9 74 05 e8 9d 90 f6 ff 48 8b 4c 24 50 48 85 c9
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] rip rva 0x125b2bb: 74 05 e8 8e 90 f6 ff e8 f9 16 ee ff 84 c0 48 8d 0d d8 36 6f 05 48 8d 15 49 37 6c 05 48 0f 45 d1
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x67c7690: c7 05 0e 6a 3a 02 02 00 00 00 eb 08 40 b7 01 40 88 7c 24 20 8a cb e8 59 f3 ff ff e8 4c 97 00 00
+0024:err:seh:ios_guest_fault_context   [guest-ctx] ret #11 [rsp+0x668]=0x12bfc7791 image=0x125800000 rva=0x67c7791
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x67c7731: b1 01 e8 f0 f2 ff ff 8b c3 eb 19 8b d8 e8 cd 02 00 00 84 c0 74 36 80 7c 24 20 00 75 05 e8 dc b1
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x67c7751: 00 00 8b c3 48 8b 5c 24 40 48 83 c4 30 5f c3 b9 07 00 00 00 e8 16 01 00 00 90 b9 07 00 00 00 e8
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x67c7771: 0b 01 00 00 8b cb e8 69 b0 00 00 90 8b cb e8 03 b1 00 00 90 cc cc cc 48 83 ec 28 e8 8b 95 00 00
+0024:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x67c7791: 48 83 c4 28 e9 7a fe ff ff cc cc 48 8b c4 48 89 58 08 48 89 68 10 48 89 70 18 48 89 78 20 41 56
+0024:err:seh:segv_handler   [guest-state]   rax=0x0 rcx=0x76010a1227c1 rdx=0x1 rbx=0x72
+0024:err:seh:segv_handler   [guest-state]   rsp=0x7027b8e868 rbp=0x12 rsi=0x12e033c50 rdi=0xed
+0024:err:seh:segv_handler   [guest-state]   r8 =0xf2 r9 =0x0 r10=0x7027b8e830 r11=0x155
+0024:err:seh:segv_handler   [guest-state]   r12=0x12c123a36 r13=0x12c135530 r14=0x12c1354d0 r15=0x0
+0024:err:seh:segv_handler   [guest-state] plausible-ptr gregs=6/16 (low => uninitialised frame, high => only rsp clobbered)
+0024:err:seh:segv_handler   [emit-dump]   +-24  52800026 d29e1907 f2a5c007 f2c00027 190000e6 d503201f
+0024:err:seh:segv_handler   [emit-dump]   +0    d9010100 d29db906 f2a5c066 f2c00026 d94000c0 d503201f
+0024:err:seh:segv_handler   [emit-dump]   +24   d2967966 f2a4d4a6 f2c00026 f81f8ee6 1000004a 9400001f
+0024:err:seh:segv_handler   [rsp-forensics] x23(SRA RSP)=0x7027b8f910  gregs[RSP]=0x7027b8e868  NZCV/flags[24]=0x20000000  callret_sp=0x7c01401000 base=0x7c01001000  x28=0x7c00c01140
+0024:err:seh:segv_handler   insn_stream PC-12..PC+8: f2c00027 190000e6 d503201f [d9010100] d29db906 f2a5c066 f2c00026
+0024:err:seh:segv_handler setup_exception for SEGV at pc=0x16e0380a8 addr=0x10 (virtual_handle_fault failed)
+[fault-rgn] addr=0x10 page=0x0 vprot prev/this/next=00/00/00 region=unknown/foreign
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[fault-rgn]   VIEW BELOW: none holds the byte before the fault
+[fault-rgn]   VIEW ABOVE: no view in the next 1 MB
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[fault-rgn]   small-view history: no view under 1 MB within 0x40000 of this address in the last 2048 records
+[exc-disp] raise tid=0024 code=c0000005 flags=0 addr=0x16e0380a8 pc=16e0380a8 nparams=2 p0=1 p1=10
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 RIP=0x16e0380a8 RX from -32, 64 of 64 bytes: 61 82 a5 f2 21 00 c0 f2 26 00 80 52 07 19 9e d2 07 c0 a5 f2 27 00 c0 f2 e6 00 00 19 1f 20 03 d5 00 01 01 d9 06 b9 9d d2 66 c0 a5 f2 26 00 c0 f2 c0 00 40 d9 1f 20 03 d5 66 79 96 d2 a6 d4 a4 f2
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 no RW alias for 0x16e0380a8 (not an anon-JIT page)
+D 24 Exception: Code: C0000005 Address: 16E0380A8 AV WRITE of 10
+[set-ctx] ml946 distinct#4 tid=0024 req pc=0x71ffd315d0 sp=0x7027b8f4a0 flags=00400007 status=00000000 | frame pc=0x71ffd315d0 sp=0x7027b8f4a0 | is_ec(frame.pc)=1 ec_cur=1
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 RIP=0x126a5b3bb RX from -32, 64 of 64 bytes: 8b 05 27 3a 5e 07 4c 8d 05 a8 88 5d 07 48 8b 4c 24 58 48 8d 15 f8 7f 6d 05 c6 05 0d 3d 5b 07 01 48 89 48 10 48 8b 0d 02 3a 5e 07 e8 f5 5d 07 00 48 83 c4 58 c3 4c 8b dc 4d 89 43 18 4d 89 4b 20
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 no RW alias for 0x126a5b3bb (not an anon-JIT page)
+D 24 Exception: Code: C0000005 Address: 126A5B3BB AV WRITE of 10
+0024:err:seh:call_seh_handlers [exc] ml811 code=c0000005 addr=0000000126A5B3BB flags=0 nparams=2 tid=0024 hit=1
+[valloc] ml959 # base=0x7c009e1000 size=0xf000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c009e1000 zero_bits=0x0 limit=0x0
+0024:err:seh:call_seh_handlers [unwind-root] ml633 ACCEPTING terminal root frame 7027b90000 (== stack hi) ControlPc=71ffd32dd8 handler=00000071FFCF5388 — this is the unhandled-exception filter frame
+wine: Unhandled page fault on write access to 0000000000000010 at address 0000000126A5B3BB (thread 0024), starting debugger...
+[xp-names] m3895085 "wine-x18-exc"
+[xp] 17:53:26.066 +1.44 dt=270 cpu=220 (thr 220) Pms=220 Ems=0 run=223 pgw=1.9 ms Pclk=2.92 Eclk=1.66 Minst=2905 IPC=4.52 mJ=520 pin=16 rdKB=280 fpMB=1073
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000005) syscalls=0 unix_calls=902
+[term-stack] rip=151bbc1fc stack=[71fe360000..71fe3a0000]
+[term-stack] g0-7: 151c18000 7027b8e1e0 0 7027b8f850 7027b8df18 7027b8df40 7027b8efd0 7027b90000
+[term-stack] g8-15: 0 30 7027b8df38 7027b8df38 7027b8e1e0 0 c0000005 7027b8f850
+[unwind] term ml661 begin rip=151bbc1fc rsp=7027b8df18 window=[7027b8df18..702838df18) max=32
+[unwind] term ml661 #00 pc=151bbc1fc rsp=7027b8df18  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+030:   ? 71ffcf5388  ntdll.dll+0x25388
+[term-stack] ml660 sp+0f0:   ? 71fe8011d4  ucrtbase.dll+0x911d4
+[term-stack] ml660 sp+0f8:   ? 71fe788504  ucrtbase.dll+0x18504
+[term-stack] ml660 sp+100:   ? 71fe801244  ucrtbase.dll+0x91244
+[term-stack] ml660 sp+108: CALL 12bfc7690  PUKEY_GODDESS_SHOT_TRICK-Win64-S+0x67c7690
+[term-stack] ml660 sp+110:   ? 71fe6e1b0c  kernel32.dll+0x31b0c
+[term-stack] ml660 sp+118:   ? 71fe6d6468  kernel32.dll+0x26468
+[term-stack] ml660 sp+120:   ? 71ffd32dd8  ntdll.dll+0x62dd8
+[term-stack] ml660 sp+128: CALL 126792c60  PUKEY_GODDESS_SHOT_TRICK-Win64-S+0xf92c60
+[term-stack] ml660 sp+1c0: CALL 126989605  PUKEY_GODDESS_SHOT_TRICK-Win64-S+0x1189605
+[term-stack] ml660 sp+e70: CALL 126989605  PUKEY_GODDESS_SHOT_TRICK-Win64-S+0x1189605
+[term-stack] used greg=0x7027b8e1e0, scanned 512 qwords, 11 code-like
+[Wine ntdll/server] process_exit_wrapper(-1073741819)
+[WineProc] Wine exited with code -1073741819 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[17:53:26.328] [INFO] [session] length=10s play=0s frames=0 stalls=0/0s peak=1073MB limit=4095MB thermal=fair lpm=0 api=D3D11/D3D12/OpenGL/64 res=1560x720 cap=60 game=PUKEY GODDESS SHOT TRICK
+[17:53:26.344] [INFO] [exit-report] status=0xc0000005
+[frontend] returned to library
+[xp] 17:53:26.379 +1.75 dt=312 cpu=129 (thr 88) Pms=71 Ems=58 run=126 pgw=4.6 ms Pclk=2.66 Eclk=1.84 Minst=1043 IPC=3.53 mJ=155 pin=60 rdKB=1056 fpMB=1076
+[footprint] rev=ml358 phys=1094 MB (peak 1094) internal=1021 MB compressed=62 MB external=170 MB reusable=4 MB (cycle=2)
+[xp-names] m3894726 uses 98% of a core; its stack, innermost first: libsystem_kernel.dylib`lstat+0x8 <- Foundation`<redacted>+0x134 <- Foundation`<redacted>+0xcc <- Foundation`<redacted>+0xf0 <- Foundation`<redacted>+0x1bc <- Foundation`<redacted>+0x4e8 <- Foundation`<redacted>+0x24 <- Foundation`$s10Foundation3URLV23resolvingSymlinksInPathACyF+0x48 <- Madeira`$s7Madeira19GameRecommendationsO13driveProgramsySaySSGSSFZ+0x7b4 <- Madeira`$s7Madeira12BCDLiveStoreC9steamGame33_DD80E6E8A568E042C26BF8247436D591LL_5entry5ownedAA7BCDGameVAA15SteamGamesRulesO4ItemV_AA12LibraryEntryVSgAA0q5OwnedE0VSgSiXEtFSaySSGSScfu4_+0x24 <- Madeira`$s7Madeira22GameRecommendationListV5match11windowsPath10steamAppID10fileExists10programsInAA0bC0VSgSS_SiSgSbSSXESaySSGSScSgtF+0x1860 <- Madeira`$s7Madeira19GameRecommendationsO5match11windowsPath10steamAppID10fileExists10programsInAA0B14RecommendationVSgSS_SiSgSbSSXESaySSGSScSgtFZ+0xb0 <- Madeira`$s7Madeira12BCDLiveStoreC9steamGame33_DD80E6E8A568E042C26BF8247436D591LL_5entry5ownedAA7BCDGa
+[xp-names] m3894784 uses 100% of a core; its stack, innermost first: libswiftCore.dylib`swift_release+0x34 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xeb8 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5ErrorRzRi__r0_lF+0x718 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVF+0x8c <- Madeira`$s7Madeira18AutoTuneLogScannerC4scan_7signalsACSg10Foundation3URLV_SayAA0bC6SignalVGtFZ+0x2cc <- Madeira`$s7Madeira8AutoTuneO7analyse33_9361EE6511332B07C7FB8781177D38CELL_3end3logyAC6MarkerAELLV_AA0bC10SessionEndV10Foundation3URLVtFZ+0x4d0 <- Madeira`$s7Madeira8AutoTuneO12sessionEndedyyAA0bC10SessionEndVFZyyYbcfU_+0x108 <- Madeira`$sIegh_IeyBh_TR+0x30 <- libdispatch.dylib`<redacted>+0x20 <- libdispatch.dylib`<redacted>+0x10 <- libdispatch.dylib`<redacted>+0x1e8 <- libdispatch
+[xp] 17:53:26.657 +2.01 dt=254 cpu=663 (thr 614) Pms=332 Ems=332 run=681 pgw=8.6 ms Pclk=2.82 Eclk=2.02 Minst=5988 IPC=3.73 mJ=794 pin=83 rdKB=2552 fpMB=1096
+[swap] ml1077 stats: 0 MB file-backed now (peak 0), 0 extents, file used 0 of 131072 MB, backs 0 releases 0 unbacks 0 refused 0 | coverage broad: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[17:53:27.419] [INFO] [autotune] PUKEY GODDESS SHOT TRICK: crashed at stage 2 after 10 s; matched ; status stuck; next nothing; kept env.MADEIRA_VCRT_ARM64_KEY = 1, env.MADEIRA_X86_FAULT_DUMP = 1; read bcd-log.txt (2421 lines)
+[17:53:28.315] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=1091 MB (peak 1094) internal=973 MB compressed=112 MB external=170 MB reusable=4 MB (cycle=3)
+[footprint] rev=ml358 phys=1098 MB (peak 1098) internal=973 MB compressed=112 MB external=171 MB reusable=4 MB (cycle=4)
+[xp] 17:53:31.841 +7.22 dt=255 cpu=45 (thr 45) Pms=0 Ems=45 run=51 pgw=0.0 ms Pclk=0.00 Eclk=1.40 Minst=87 IPC=1.37 mJ=5 pin=0 rdKB=0 fpMB=1098
+[xp] 17:53:32.110 +7.48 dt=268 cpu=52 (thr 51) Pms=0 Ems=52 run=58 pgw=0.0 ms Pclk=1.06 Eclk=1.22 Minst=79 IPC=1.26 mJ=4 pin=0 rdKB=0 fpMB=1094
+[xp] 17:53:32.376 +7.75 dt=266 cpu=95 (thr 95) Pms=40 Ems=55 run=112 pgw=0.0 ms Pclk=1.83 Eclk=1.55 Minst=349 IPC=2.21 mJ=38 pin=0 rdKB=0 fpMB=1098
+[xp] 17:53:32.692 +8.07 dt=316 cpu=29 (thr 28) Pms=1 Ems=28 run=32 pgw=0.0 ms Pclk=1.84 Eclk=1.35 Minst=45 IPC=1.12 mJ=3 pin=0 rdKB=0 fpMB=1098
+[footprint] rev=ml358 phys=1098 MB (peak 1098) internal=871 MB compressed=214 MB external=171 MB reusable=4 MB (cycle=5)
+[xp] 17:53:32.999 +8.37 dt=307 cpu=84 (thr 85) Pms=8 Ems=76 run=99 pgw=0.0 ms Pclk=1.93 Eclk=1.88 Minst=190 IPC=1.19 mJ=17 pin=0 rdKB=0 fpMB=1097
+[xp] 17:53:33.303 +8.68 dt=304 cpu=58 (thr 58) Pms=18 Ems=40 run=54 pgw=0.0 ms Pclk=1.42 Eclk=2.00 Minst=236 IPC=2.23 mJ=13 pin=0 rdKB=0 fpMB=1097
+n=0 rdKB=0 fpMB=1097

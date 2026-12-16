@@ -1,0 +1,1004 @@
+[20:08:47.277] [INFO] Checking entitlements...
+[20:08:47.277] [INFO] [build] v0.1.1005 (1005)
+[20:08:47.278] [INFO] [device] model=iPhone18,1 idiom=phone os=iOS Version 27.3 (Build 24C5058a) ram=11722MB available=6625MB cores=6
+[20:08:47.278] [INFO] [device] address-map=[0x100e58000,0x8000000000) 512GB increased-memory=1 extended-va=1
+[20:08:47.279] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=365d left=17d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=1 appid-match=0 wildcard=0 lc=0
+[20:08:47.285] [INFO] [device] settings: low-power=0 thermal=nominal screen=1206x2622@3.0x max-fps=120 utc-offset=+01:00 free-disk=58GB stikdebug-url=1
+[20:08:47.287] [INFO] [device] gpu="Apple A19 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[20:09:04.674] [INFO] [bcd-ui] play local
+[20:09:04.678] [INFO] Requesting JIT with Built-in StikJIT...
+[20:09:05.915] [INFO] [jit-loopback] after the shortcut: reachable after 0.3 s (vpn-interface=1, connected via utun4 <ip>)
+[20:09:07.776] [INFO] [bcd] library launch Forever-Launcher.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[20:09:07.810] [INFO] Running full Wine sequence...
+[20:09:07.810] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100e58000,0x8000000000) 512GB available=8146MB low-power=0 thermal=nominal
+[20:09:07.812] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[20:09:07.813] [INFO] [launch-step] d3d9-x64 begin
+[20:09:07.824] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): no program shows Direct3D 9 (Lancher, 9 ms)
+[20:09:07.825] [INFO] [launch-step] game-setup begin
+[20:09:07.826] [INFO] [launch-route] library profile applied
+[20:09:07.827] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[20:09:07.834] [INFO] Allocating 1024MB JIT pool (BRK will suspend process)...
+[20:09:07.835] [INFO] Allocating 1024MB JIT pool via debugger...
+[20:09:07.835] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[20:09:07.835] [INFO] [jit-debugger] attached=1 at the pool request
+[20:09:07.835] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=0
+[20:09:07.836] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[20:09:07.837] [ERR] ml1036: no hole fits a 1024MB pool — SHRINKING to 608MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[20:09:07.838] [INFO] [jit-pool] request A: size=608MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[20:09:08.627] [INFO] [jit-pool] request A answered after 789 ms
+[20:09:08.627] [INFO] RX pool at 0x148000000
+[20:09:08.637] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 637534208 bytes (partial)
+[20:09:08.637] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 637534208 bytes (partial)
+[20:09:08.643] [OK] JIT pool ready (debugger still attached).
+[20:09:08.643] [INFO] BRK suspension lasted 0.81s
+[20:09:08.645] [INFO] Detaching debugger...
+[20:09:08.650] [OK] Debugger detached.
+[20:09:08.651] [OK] [early-detach] rev=ml524 took 6 ms
+[20:09:09.034] [INFO] [session] length=1s partial=1 play=0s frames=0 stalls=0/0s peak=653MB limit=6655MB thermal=nominal lpm=0 res=1408x648 cap=60 game=Forever-Launcher
+[20:09:09.083] [INFO] Starting wineserver...
+[20:09:09.122] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  1.298s rev=ml526
+[20:09:09.132] [wineserver] send_client_fd: fd=42 handle=0x3a2 msg_fd_unix=39 proc=0020 tid=0000
+[swap] ml1150 app: helper memory takes more (env.MADEIRA_POOL_MORE)
+[swap] ml1150 pool: regions of 512 MB, guard margin 1024 MB
+[hwinput] keyboard focus: program (app active)
+[swap] ml1150 pool: 4 x 512 MB registered, extension exited
+[swap] ml1150 pool: memory-pressure source with BCD's own limit events apart
+[game-cfg] <container>/Library/Application Support/GameConfigs/4a5cd024607fb78b.cfg (read)
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Program Files (x86)\Lancher\Forever-Launcher.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 370 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] MFC mfc140.dll linked (MADEIRA_MFC=0 leaves it out)
+[WineProc] MFC mfc140u.dll linked (MADEIRA_MFC=0 leaves it out)
+[WineProc] Symlinked 12 MS VC++ Runtime DLLs over arm64ec builtins (skipped 2 for native EC SEH)
+[WineProc] argv[1] = C:\Program Files (x86)\Lancher\Forever-Launcher.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Program Files (x86)/Lancher) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Program Files (x86)\Lancher\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[swap] ml1150 pool: 4 regions, taking more (MADEIRA_POOL_MORE): takes stop below 1024 MB available (now 5044 MB) or at critical system pressure; reservations under the file's floor: off, 0 KB; FEX arena: off (MADEIRA_POOL_MARGIN_MB, MADEIRA_POOL_MIN_KB, MADEIRA_POOL_FEX)
+[valloc] ml959 # base=0x70a6000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=46/47 wait=48/49 rev=ml586
+[20:09:09.805] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=46/47 wait=48/49 rev=ml586
+[20:09:09.805] [Wine init_process] reply_pipe=47, sending init_first_thread...
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7530 MB + phys_footprint=661 MB = 8192 MB (hw.memsize says 11722 MB)
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files (x86)/Lancher/Forever-Launcher.exe') = 0x0
+ml985: preferred base 0x140000000+0x3a000 REFUSED status=0xc0000018 image_flags=0x2 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x3c000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x3c000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x119f90000+0x3a000 (?) → pool 0x148004000 used=0x40000/0x26000000 tramp+0x0
+[copy-verify] ?: OK, 13 .text pages executable (copy @0x148004000)
+ml957: ? backing 0x119f90000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[fex-arena] ml799 RESERVED hardware high band 16GB base=0x7c00000000 size=0x400000000 -- held natively as PROT_NONE for the process lifetime and registered FEX_ONLY; generic placement cannot allocate here
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x148040000 used=0x178000/0x26000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x148040000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 293)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 293)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 293)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[window] 0x7048000000..0x7400000000 regions=85 occupied=9755 MB of 15232 MB free=5508 MB maxhole=5508 MB@0x70a6850000 rev=ml787 (periodic)
+0024:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=0)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+0024:err:module:loader_init loader_init: [iOS] early locale_init done (casemap wired before arm64ec module)
+0024:err:module:loader_init loader_init: calling load_arm64ec_module
+[jit-pool] image 0x71fe8a0000+0x422000 (libarm64ecfex.dll) → pool 0x14817a000 used=0x5a6000/0x26000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14817a000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x1485a4000 used=0x6d8000/0x26000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x1485a4000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x1486d8000 used=0x7a0000/0x26000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x1486d8000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x1487a0000 used=0xaa0000/0x26000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x1487a0000)
+[window] 0x122800000..0x7886000000 regions=78014 occupied=464239 MB of 489016 MB free=43304 MB maxhole=18528 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 0 MB in 0 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +0 MB, largest free gap 16384 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=676 MB (peak 676) internal=671 MB compressed=0 MB external=82 MB reusable=7 MB (cycle=1)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000148553B88 log=0000000148552B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 11722 MB -> 8192 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module Forever-Launcher.exe (forever-launcher.exe-33ff294f6eec3311): 119F90000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+0024:err:module:loader_init loader_init: load_arm64ec_module returned, calling update_load_config
+0024:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module mscoree.dll (mscoree.dll-10c658f70803480e): 71FE2B0000
+D 24 Load module dbghelp.dll (dbghelp.dll-043eb877bc0ae473): 71FE1C0000
+D 24 Load module shell32.dll (shell32.dll-a220962968ad1278): 71FD840000
+D 24 Load module shlwapi.dll (shlwapi.dll-ce1cdcc1d59e3a45): 71FD790000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x10000 type=0x2000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x70a74b0000 size=0x10000 type=0x1000 protect=0x40
+[alias-prot] ml638 #1 0x70a74b0000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x70a74b0000,0x70a74c0000)
+E 24 [iOS-xrem] via=section tracker=0x148549fd8 0x70a74d0000-0x70a7506000
+0024:err:mscoree:madeira_mono_env_defaults iOS-Madeira ml1282: MONO_THREADS_SUSPEND=coop MONO_DEBUG=keep-delegates
+[copy-verify] libmonosgen-2.0.dll: OK, 183 .text pages executable (copy @0x14a1b1000)
+E 24 [mono-cfg] ml623 module=libmono-2.0-x86_64.dll base=0x71fc890000 xend=0x71fcb6a8f6 | MonoHacks=1 Multiblock=1 MaxInst=5000 => HOOKS ARMED (MarkMonoDetected)
+[copy-verify] bcrypt.dll: OK, 4 .text pages executable (copy @0x14a5cc000)
+[x64-data-imp] ml1245 importer pe=0x71fc890000 IAT window 0x71fcc58db8+0x248: 72 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fc890000 IAT window 0x71fcc58db8+0x248: 72 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fc890000 IAT window 0x71fcc58db8+0xe28: 429 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fc890000 IAT window 0x71fcc58db8+0xe28: 429 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fc890000 IAT window 0x71fcc59000+0xbe0: 357 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x71fc890000 IAT window 0x71fcc59000+0xbe0: 357 slot(s), 0 data import(s) bound
+E 24 [mono-cfg] ml623 module=libmono-2.0-x86_64.dll base=0x71fc890000 xend=0x71fcb6a8f6 | MonoHacks=1 Multiblock=1 MaxInst=5000 => HOOKS ARMED (MarkMonoDetected)
+[exec-alloc] NtAllocateVirtualMemory #4 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+[swap] ml1077 backed 0x70a85f0000+0x800000 (file off 8796093022208 MB): 8 MB in 1 extents, peak 8 MB, 0 refused
+[swap] ml1077 backed 0x70a8df0000+0x800000 (file off 8796093022216 MB): 16 MB in 2 extents, peak 16 MB, 0 refused
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"C:\\windows\\Microsoft.NET\\Framework64\\v2.0.50727\\fusion.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+E 24 [iOS-xrem] via=section tracker=0x148549fd8 0x70a95f0000-0x70a9a66000
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x1, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[jit-pool] image 0x71fbf30000+0x47c000 (?) → pool 0x14aa94000 used=0x2f10000/0x26000000 tramp+0x0
+ml957: ? backing 0x71fbf30000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+E 24 [iOS-xrem] via=protect tracker=0x148549fd8 0x71fbf32000-0x71fc3a8000
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"C:\\windows\\mono\\mono-2.0\\lib\\mono\\4.5\\mscorlib.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"C:\\windows\\mono\\mono-2.0\\lib/mono/aot-cache/amd64/mscorlib.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[stp-emul] ml629 #1 insn=0xad3f8500 mode=offset off=-16 Rt=q0 Rt2=q1 Rn=x8 addr=0x70a95f0b70 rw=0x7002f10b70 base 0x70a95f0b70 -> 0x70a95f0b70 (no writeback)
+[stp-emul] ml629 #2 insn=0xad3f8500 mode=offset off=-16 Rt=q0 Rt2=q1 Rn=x8 addr=0x70a95f0b90 rw=0x7002f10b90 base 0x70a95f0b90 -> 0x70a95f0b90 (no writeback)
+[stp-emul] ml629 #3 insn=0xad3f8500 mode=offset off=-16 Rt=q0 Rt2=q1 Rn=x8 addr=0x70a95f0bb0 rw=0x7002f10bb0 base 0x70a95f0bb0 -> 0x70a95f0bb0 (no writeback)
+[stp-emul] ml629 #4 insn=0xad3f8500 mode=offset off=-16 Rt=q0 Rt2=q1 Rn=x8 addr=0x70a95f0c20 rw=0x7002f10c20 base 0x70a95f0c20 -> 0x70a95f0c20 (no writeback)
+[stp-emul] ml629 #5 insn=0xad3f8500 mode=offset off=-16 Rt=q0 Rt2=q1 Rn=x8 addr=0x70a95f0c40 rw=0x7002f10c40 base 0x70a95f0c40 -> 0x70a95f0c40 (no writeback)
+[stp-emul] ml629 #6 insn=0xad3f8500 mode=offset off=-16 Rt=q0 Rt2=q1 Rn=x8 addr=0x70a95f0c60 rw=0x7002f10c60 base 0x70a95f0c60 -> 0x70a95f0c60 (no writeback)
+[stp-emul] ml629 #7 insn=0xad3f8500 mode=offset off=-16 Rt=q0 Rt2=q1 Rn=x8 addr=0x70a95f0c80 rw=0x7002f10c80 base 0x70a95f0c80 -> 0x70a95f0c80 (no writeback)
+[stp-emul] ml629 #8 insn=0xad3f8500 mode=offset off=-16 Rt=q0 Rt2=q1 Rn=x8 addr=0x70a95f0ca0 rw=0x7002f10ca0 base 0x70a95f0ca0 -> 0x70a95f0ca0 (no writeback)
+[alias-own] ml640 #1 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #2 0x70a7500000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14aa84000 rw=0x7002a84000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[swp-emul] ml626 #1 insn=0xf8fa833a size=8 Rs=x26 Rt=x26 addr=0x70a95f0bb0 rw=0x7002f10bb0 in=0x70a95f0dd0 old=0x70a95f0c03
+[alias-own] ml640 #3 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #4 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #5 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #6 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+0024:err:module:load_dll [dll-missing] rev=ml336 #4 L"C:\\Program Files (x86)\\Lancher\\Forever-Launcher.exe.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #5 L"C:\\windows\\mono\\mono-2.0\\lib/mono/aot-cache/amd64/Forever-Launcher.exe.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+E 24 [iOS-xrem] via=section tracker=0x148549fd8 0x71fbe40000-0x71fbef0000
+[image-reload] unmapped image 0x71fbe40000+0xb0000: 1 pool copy marked
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #1 hwnd=0x10028 class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #2 hwnd=0x10028 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #2 hwnd=0x10028 class='OleMainThreadWndClass' text="" rev=ml853
+0024:err:module:load_dll [dll-missing] rev=ml336 #6 L"C:\\windows\\Microsoft.NET\\Framework64\\v2.0.50727\\fusion.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+E 24 [iOS-xrem] via=section tracker=0x148549fd8 0x70a9ed0000-0x70aa512000
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x1, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[jit-pool] image 0x71fb8a0000+0x648000 (?) → pool 0x14afd4000 used=0x361c000/0x26000000 tramp+0x0
+ml957: ? backing 0x71fb8a0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+E 24 [iOS-xrem] via=protect tracker=0x148549fd8 0x71fb8a2000-0x71fbee4000
+0024:err:module:load_dll [dll-missing] rev=ml336 #7 L"C:\\windows\\mono\\mono-2.0\\lib\\mono\\gac\\PresentationFramework\\4.0.0.0__31bf3856ad364e35\\PresentationFramework.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #8 L"C:\\windows\\mono\\mono-2.0\\lib/mono/aot-cache/amd64/PresentationFramework.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #9 L"C:\\windows\\Microsoft.NET\\Framework64\\v2.0.50727\\fusion.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x1, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[jit-pool] image 0x71fb760000+0x136000 (?) → pool 0x14b61c000 used=0x3754000/0x26000000 tramp+0x0
+ml957: ? backing 0x71fb760000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x1, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[jit-pool] image 0x71fb6b0000+0xa2000 (?) → pool 0x14b754000 used=0x37f8000/0x26000000 tramp+0x0
+ml957: ? backing 0x71fb6b0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[free-delay] #1 release of 0x70a9ed0000+0x200000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x70aa0d0000+0x400000 held for 2000 ms (2 in flight)
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x1, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[jit-pool] image 0x71fb3e0000+0x2c4000 (?) → pool 0x14b7f8000 used=0x3abc000/0x26000000 tramp+0x0
+ml957: ? backing 0x71fb3e0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[free-delay] #3 release of 0x70aa4d0000+0x800000 held for 2000 ms (3 in flight)
+[free-delay] #4 release of 0x70aacd0000+0xfd0000 held for 2000 ms (4 in flight)
+[ilonly-machine] an IL-only PE32 image (CLR flags=0x1, machine=0x14c) is not promoted to the native machine 0xaa64: its set has no mscoree.dll, so it runs as its own machine (WoW64) (it ended in c000007b before; env.MADEIRA_ILONLY_WOW64 = 0 restores the native promotion; tests/host/check-ilonly-machine.py)
+[alias-own] ml640 #27 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #28 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #29 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #30 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #31 0x70a95f0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af10000 rw=0x7002f10000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-own] ml640 #32 0x70a95f4000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x14af14000 rw=0x7002f14000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[xp-names] m6205606 "wine-x18-exc"
+[xp] 20:09:10.487 +0.63 dt=308 cpu=293 (thr 288) P=292 E=1 run=308 pgw=13.9 GHz P=4.01 E=1.60 Minst=4704 IPC=4.02 mJ=1435 pin=78 rdKB=25972 fpMB=822
+[alloc-fail] ml814 #1 status=c0000018 hint=0x70a9600000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #1 NtAllocateVirtualMemory status=c0000018 proc=forever-launcher.exe tid=0024 size=0x10000 type=0x3000 prot=0x40 hint=0x70a9600000 zb=0x0 hits=1 rev=ajan5-rockstar
+[alloc-fail] ml814 #2 status=c0000018 hint=0x70acc80000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #2 NtAllocateVirtualMemory status=c0000018 proc=forever-launcher.exe tid=0024 size=0x10000 type=0x3000 prot=0x40 hint=0x70acc80000 zb=0x0 hits=2 rev=ajan5-rockstar
+[xp] 20:09:10.764 +0.91 dt=277 cpu=275 (thr 275) P=275 E=0 run=300 pgw=0.2 GHz P=3.93 E=2.22 Minst=4111 IPC=3.80 mJ=1393 pin=1 rdKB=196 fpMB=825
+[alloc-fail] ml814 #3 status=c0000018 hint=0x70accb0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #3 NtAllocateVirtualMemory status=c0000018 proc=forever-launcher.exe tid=0024 size=0x10000 type=0x3000 prot=0x40 hint=0x70accb0000 zb=0x0 hits=3 rev=ajan5-rockstar
+[alloc-fail] ml814 #4 status=c0000018 hint=0x70accd0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #4 NtAllocateVirtualMemory status=c0000018 proc=forever-launcher.exe tid=0024 size=0x10000 type=0x3000 prot=0x40 hint=0x70accd0000 zb=0x0 hits=4 rev=ajan5-rockstar
+[alloc-fail] ml814 #5 status=c0000018 hint=0x70acc90000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #6 status=c0000018 hint=0x70accf0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[xp] 20:09:11.041 +1.19 dt=277 cpu=278 (thr 278) P=278 E=0 run=306 pgw=0.0 GHz P=3.88 E=2.15 Minst=4046 IPC=3.74 mJ=1420 pin=0 rdKB=0 fpMB=825
+[copy-verify] ?: OK, 194 .text pages executable (copy @0x14c4a4000)
+[alloc-fail] ml814 #7 status=c0000018 hint=0x70acd10000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #20 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+[xp] 20:09:11.329 +1.48 dt=288 cpu=288 (thr 288) P=287 E=1 run=317 pgw=1.5 GHz P=3.78 E=1.54 Minst=4270 IPC=3.93 mJ=1180 pin=1 rdKB=3140 fpMB=836
+[alloc-fail] ml814 #8 status=c0000018 hint=0x70acf80000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #5 NtAllocateVirtualMemory status=c0000018 proc=forever-launcher.exe tid=0024 size=0x10000 type=0x3000 prot=0x40 hint=0x70acf80000 zb=0x0 hits=8 rev=ajan5-rockstar
+[alias-prot] ml638 #2 0x70acfa0000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x70acfa0000,0x70acfb0000)
+[excl-store] ml1284 #1 insn=0x880bfd0a size=4 ea=0x70acfa00d8 load-reg=9 delta=0 emulated
+[excl-store] ml1284 #2 insn=0x880afd09 size=4 ea=0x70acfa00d8 load-reg=9 delta=-1 emulated
+[excl-store] ml1284 #3 insn=0x880bfd0a size=4 ea=0x70acfa00d8 load-reg=9 delta=0 emulated
+[excl-store] ml1284 #4 insn=0x880afd09 size=4 ea=0x70acfa00d8 load-reg=9 delta=-1 emulated
+[alloc-fail] ml814 #9 status=c0000018 hint=0x70acfa0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[xp] 20:09:11.588 +1.73 dt=259 cpu=253 (thr 253) P=252 E=0 run=278 pgw=0.0 GHz P=3.95 E=1.78 Minst=3943 IPC=3.95 mJ=1217 pin=0 rdKB=140 fpMB=837
+[win-pos] #3 hwnd=0x1002c after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #3 hwnd=0x1002c class='HwndWrapper[Forever-Launcher.exe;;8f9921c4-3204-47fc-b776-3a945' text="" rev=ml853
+[win-pos] #4 hwnd=0x1002c after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10022
+[win-name] #4 hwnd=0x1002c class='HwndWrapper[Forever-Launcher.exe;;8f9921c4-3204-47fc-b776-3a945' text="" rev=ml853
+[excl-store] ml1284 #5 insn=0x880bfd0a size=4 ea=0x70acfa00d8 load-reg=9 delta=0 emulated
+[excl-store] ml1284 #6 insn=0x880afd09 size=4 ea=0x70acfa00d8 load-reg=9 delta=-1 emulated
+[xp] 20:09:11.871 +2.02 dt=283 cpu=275 (thr 275) P=274 E=0 run=302 pgw=0.9 GHz P=3.93 E=1.95 Minst=4255 IPC=3.94 mJ=1419 pin=2 rdKB=1564 fpMB=842
+[footprint] rev=ml358 phys=845 MB (peak 845) internal=856 MB compressed=0 MB external=109 MB reusable=7 MB (cycle=2)
+[alloc-fail] ml814 #10 status=c0000018 hint=0x70ad000000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #11 status=c0000018 hint=0x70acce0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[swap] ml1077 stats: 16 MB file-backed now (peak 16), 2 extents, file used 0 of 2048 MB, backs 2 releases 0 unbacks 0 refused 0 | coverage classic: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 16 MB in use (peak 16), 2 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 4757 MB available
+[alloc-fail] ml814 #12 status=c0000018 hint=0x70adff0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x16cffc000 size=0x1000000 -> free-list rev=ml438
+[fault-cost] ml685 emulated-store faults=195097 total=499 ms avg=2561 ns dropped=0 (one handler thread serves all threads)
+[footprint] rev=ml358 phys=981 MB (peak 981) internal=992 MB compressed=0 MB external=110 MB reusable=7 MB (cycle=3)
+[excl-store] ml1284 #7 insn=0x880bfd0a size=4 ea=0x70acfa00d8 load-reg=9 delta=0 emulated
+[excl-store] ml1284 #8 insn=0x880afd09 size=4 ea=0x70acfa00d8 load-reg=9 delta=-1 emulated
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x104885730 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #5 hwnd=0x10032 class='IME' text="" rev=ml853
+[win-pos] #6 hwnd=0x10032 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x104885730 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #6 hwnd=0x10032 class='IME' text="Default IME" rev=ml853
+[unixlib] opengl32 (GL-absent stub table) (module 0x71f9790000) -> 64-bit table (0x104e5e5b0)
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0030 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000000
+[vkmt] tid=0030 CloseAdapter hAdapter=0x40000000 -> 0
+[vkmt] tid=0030 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000040
+[vkmt] tid=0030 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000080
+[vkmt] tid=0030 CloseAdapter hAdapter=0x40000080 -> 0
+[vkmt] tid=0030 CreateDevice hAdapter=0x40000040 -> 0 hDevice=0x400000c0
+[win-name] #7 hwnd=0x20036 class='WineD3D_OpenGL' text="" rev=ml853
+0030:err:d3d:wined3d_caps_gl_ctx_create Failed to find a suitable pixel format.
+0030:err:d3d:wined3d_adapter_gl_init Failed to get a GL context for adapter 00000070AA09F310.
+0030:err:d3d9:d3d9_ios_probe [d3d9-probe] rev=ml700 Direct3DCreate9Ex called -> d3d9_init FAILED
+[vkmt] tid=0030 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000100
+[vkmt] tid=0030 CloseAdapter hAdapter=0x40000100 -> 0
+[vkmt] tid=0030 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000140
+[vkmt] tid=0030 OpenAdapterFromLuid luid=00000000:000003ec -> 0 hAdapter=0x40000180
+[vkmt] tid=0030 CloseAdapter hAdapter=0x40000180 -> 0
+[vkmt] tid=0030 CreateDevice hAdapter=0x40000140 -> 0 hDevice=0x400001c0
+0030:err:d3d:wined3d_caps_gl_ctx_create Failed to find a suitable pixel format.
+0030:err:d3d:wined3d_adapter_gl_init Failed to get a GL context for adapter 00000070AA09F310.
+0030:err:d3d9:d3d9_ios_probe [d3d9-probe] rev=ml700 Direct3DCreate9 called -> d3d9_init FAILED
+[image-reload] unmapped image 0x71f8e30000+0xb0000: 1 pool copy marked
+[vmode] synthesized CURRENT = 1408x648 @60Hz
+0024:err:module:load_dll [dll-missing] rev=ml336 #58 L"C:\\windows\\mono\\mono-2.0\\lib\\mono\\gac\\System.Printing\\4.0.0.0__31bf3856ad364e35\\System.Printing.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #59 L"C:\\windows\\mono\\mono-2.0\\lib/mono/aot-cache/amd64/System.Printing.dll.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[footprint] rev=ml358 phys=1042 MB (peak 1042) internal=1052 MB compressed=0 MB external=124 MB reusable=7 MB (cycle=4)
+[alloc-fail] ml814 #13 status=c0000018 hint=0x70ae290000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #14 status=c0000018 hint=0x70abc70000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[fault-cost] ml685 emulated-store faults=390095 total=1006 ms avg=2579 ns dropped=0 (one handler thread serves all threads)
+[alloc-fail] ml814 #15 status=c0000018 hint=0x70abca0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #16 status=c0000018 hint=0x70ae330000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #6 NtAllocateVirtualMemory status=c0000018 proc=forever-launcher.exe tid=0024 size=0x10000 type=0x3000 prot=0x40 hint=0x70ae330000 zb=0x0 hits=16 rev=ajan5-rockstar
+[alloc-fail] ml814 #17 status=c0000018 hint=0x70af3b0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+0024:err:module:load_dll [dll-missing] rev=ml336 #60 L"C:\\windows\\Microsoft.NET\\Framework64\\v2.0.50727\\fusion.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[alloc-fail] ml814 #18 status=c0000018 hint=0x70af4f0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[jit-pool] image 0x71f86e0000+0xe000 (?) → pool 0x14ecdc000 used=0x6cec000/0x26000000 tramp+0x0
+ml957: ? backing 0x71f86e0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[alloc-fail] ml814 #19 status=c0000018 hint=0x70afd20000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #20 status=c0000018 hint=0x70afd50000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #21 status=c0000018 hint=0x70b0010000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[footprint] rev=ml358 phys=1093 MB (peak 1093) internal=1106 MB compressed=0 MB external=126 MB reusable=7 MB (cycle=5)
+[alloc-fail] ml814 #22 status=c0000018 hint=0x70b0030000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #23 status=c0000018 hint=0x70b0070000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #24 status=c0000018 hint=0x70b1070000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #25 status=c0000018 hint=0x70b10f0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[fault-cost] ml685 emulated-store faults=588524 total=1516 ms avg=2576 ns dropped=0 (one handler thread serves all threads)
+[alloc-fail] ml814 #26 status=c0000018 hint=0x70b1170000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #27 status=c0000018 hint=0x70b14f0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[free-delay] #5 release of 0x70b1540000+0xfd0000 held for 2000 ms (1 in flight)
+[alloc-fail] ml814 #28 status=c0000018 hint=0x70b1530000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[dns] madeira-bcd begin #1 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[alloc-fail] ml814 #29 status=c0000018 hint=0x70b34f0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[dns] madeira-bcd begin #2 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd begin #3 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd begin #4 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd begin #5 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[jit-pool] image 0x71f8160000+0x10000 (?) → pool 0x14f1c0000 used=0x71d0000/0x26000000 tramp+0x0
+ml957: ? backing 0x71f8160000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[jit-pool] image 0x71f8140000+0x1a000 (?) → pool 0x14f1d0000 used=0x71ec000/0x26000000 tramp+0x0
+ml957: ? backing 0x71f8140000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[dns] madeira-bcd end #3 "logon.playwowforever.net" = 0 after 75 ms (1 result(s))
+[dns] madeira-bcd end #5 "logon.playwowforever.net" = 0 after 70 ms (1 result(s))
+[dns] madeira-bcd end #4 "logon.playwowforever.net" = 0 after 72 ms (1 result(s))
+[dns] madeira-bcd end #2 "logon.playwowforever.net" = 0 after 78 ms (1 result(s))
+[dns] madeira-bcd end #1 "logon.playwowforever.net" = 0 after 102 ms (1 result(s))
+[alloc-fail] ml814 #30 status=c0000018 hint=0x70b5500000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50530 dport=1119 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50531 dport=8095 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50532 dport=8085 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50533 dport=8105 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50534 dport=8115 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50536 dport=50535 nb=0 ret=-1 plen=16 rev=ml478
+[jit-pool] image 0x71f80c0000+0x40000 (?) → pool 0x14f20c000 used=0x724c000/0x26000000 tramp+0x0
+ml957: ? backing 0x71f80c0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[alloc-fail] ml814 #31 status=c0000018 hint=0x70b7d20000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[file-census] r624 10s: case-sensitive=1 full-path-tries=909 full-path-hits=156 component-lookups=4448 shortcut-hits=3022 misses=1310 scans=1426 entries-scanned=127152 us-in-lookup=400593 (4% of the window) slowest=0.669 ms ...069-9857C57D2981/Documents/wine/dosdevices/c:/windows/sysx64
+[dns] madeira-bcd begin #6 "playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd end #6 "playwowforever.net" = 0 after 105 ms (1 result(s))
+[footprint] rev=ml358 phys=1199 MB (peak 1199) internal=1212 MB compressed=0 MB external=129 MB reusable=7 MB (cycle=6)
+[srv-conn-done] dport=443 event=OUT err=0 fd=268 peer=YES path=REAL-kernel-completion rev=ml576
+[srv-conn-done] dport=443 event=OUT err=0 fd=269 peer=YES path=REAL-kernel-completion rev=ml576
+[alloc-fail] ml814 #32 status=c0000018 hint=0x70b8570000 size=0x10000 type=0x3000 protect=0x40 tid=0050 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #7 NtAllocateVirtualMemory status=c0000018 proc=forever-launcher.exe tid=0050 size=0x10000 type=0x3000 prot=0x40 hint=0x70b8570000 zb=0x0 hits=32 rev=ajan5-rockstar
+[free-delay] #6 release of 0x70b8ed0000+0x1a0000 held for 2000 ms (2 in flight)
+[vmode] synthesized CURRENT = 1408x648 @60Hz
+[vmode] synthesized CURRENT = 1408x648 @60Hz
+[launch-view] dismissed reason=surface logs=0
+[alloc-fail] ml814 #33 status=c0000018 hint=0x70b9080000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[vmode] synthesized CURRENT = 1408x648 @60Hz
+[free-delay] #1 reservation at 0x70b9980000+0x10000: 1 held release(s) from 0x70b9980000 (0x130000 bytes) freed at once (12 in flight)
+[image-reload] unmapped image 0x71f7cd0000+0xc0000: 1 pool copy marked
+[alloc-fail] ml814 #34 status=c0000018 hint=0x70b99a0000 size=0x10000 type=0x3000 protect=0x40 tid=004c | STAGE=none err=0 at 0x0+0x0
+[jit-pool] image 0x71f7ca0000+0x24000 (?) → pool 0x14f6e0000 used=0x7704000/0x26000000 tramp+0x0
+[copy-verify] ?: OK, 8 .text pages executable (copy @0x14f6e0000)
+ml957: ? backing 0x71f7ca0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[alloc-fail] ml814 #35 status=c0000018 hint=0x70b1100000 size=0x10000 type=0x3000 protect=0x40 tid=004c | STAGE=none err=0 at 0x0+0x0
+[free-delay] #2 reservation at 0x70b9ab0000+0x10000: 1 held release(s) from 0x70b9ab0000 (0x130000 bytes) freed at once (61 in flight)
+[store-noalias] #1 rev=ml348 addr=0x0 insn=0x99400118 pc=0x168ca9c1c NO pool/anon alias | region 0x100e58000+0x3860000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fff30000 stack=(0x70b6500000,0x70b6d00000] does NOT contain sp=0x71f8230000
+[mach-deliver] rev=ml372 teb cand1=0x71fff30000 stack=(0x70b6500000,0x70b6d00000] does NOT contain sp=0x71f8230000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71f8230000 (pc=0x168ca9c1c x18=0x71fff30000 registry=0x71fff30000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #1 p0=READ p1=0x0 hostpc=0x168ca9c1c hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=1 rip=0x70b7d1bb40 pc=0x168ca9c1c addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) [first] rev=ml555
+[mach_exc] UNHANDLED #1 pc=0x168ca9c1c addr=0x0 x18=0x71fff30000 type=1 lr=0x16dffc354 sp=0x71f8230000 x16=0xfffffffffffff0b0 x17=0x71f822cbe0
+[guest-code] rev=ml333 pool_rip=0x70b7d1bb40 (PE 0x70b7d1bb40) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x0 x9=0x0 x10=0x168ca9b70 x11=0x0 x0=0x0 x2=0x70b99bf430 | teb=0x71fff30000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[rwx-fault] rev=ajan5-mhs3 #1 guest rip=0x70b7d1bb7e (block entry 0x70b7d1bb40) no pool-copied image holds it (a run from the loaded view, or not an image) | host region 0x70b7d18000+0x4000 prot=r-x max=rwx | Wine vprot of the 4 KB pages of host page 0x70b7d18000: 25 25 25 25 (this page 25) | trap: armed (a guest store here faults) | pool copy: none | 32 bytes at rip, loaded image: 83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00 00 00 41 ff d3 c6 47 20 01 48 8b 7d f8 48 8d 65 | pool copy: - | image and pool copy not compared
+[fault-host] 168ca9b1c: f9000f85 d63f0160 6dffc20c 00000001 00000000 00000104 00000000 b54f0e6b
+[fault-host] 168ca9b3c: 00000070 00000040 00000000 00000008 00000028 00000000 00000000 93150180
+[fault-host] 168ca9b5c: 400f8c06 038e3240 d503201f d503201f d503201f 00000100 10ffffea f900038a
+[fault-host] 168ca9b7c: b945eb8b 3400004b d4395fc0 f81f8efd aa1703fd d100c2f7 d503201f d91f83ba
+[fault-host] 168ca9b9c: aa0003fa d503201f d91f03a1 d29d7b08 f2bf9908 f2c00e28 99400106 d503201f
+[fault-host] 168ca9bbc: 720000c9 d500401f 54000220 d2816b45 f2b52be5 f2c00e05 d2976e66 f2b6fa26
+[mach_exc] insn_stream PC-12..PC+8: aa0803e0 d95f03a1 d503201f [99400118] d503201f 71000309 d2983a05
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[mach_exc] bt[1] 0x70b7d1b3eb ?`?+0x70b7d1b3eb
+[x86_seg] State.gs_cached=0x71fff30000 TEB=0x71fff30000 TEB[0x58]=0x70b2731660 *(gs_cached+0x58)=0x70b2731660
+[x86_live] RAX=0x0 RCX=0x0 RDX=0x70b9a1a2c8 RBX=0x70a68565e0 RSP=0x70b6cff6c0 RBP=0x70b6cff6f0 RSI=0x70b99bf430 RDI=0x70af3db1f0
+[x86_live]  R8=0x70b99bf430  R9=0x70af3eff60 R10=0x70abf6e200 R11=0x70b7d1b490 R12=0x0 R13=0x70b256ef20 R14=0x70b6cffd78 R15=0x70b9a1a2c8
+[x86_live] State.RIP=0x70b7d1bb40 callret_sp=0x7c28801000
+[store-noalias] #2 rev=ml348 addr=0x0 insn=0x99400118 pc=0x168ca9c1c NO pool/anon alias | region 0x100e58000+0x3860000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fff30000 stack=(0x70b6500000,0x70b6d00000] does NOT contain sp=0x71f8230000
+[mach-deliver] rev=ml372 teb cand1=0x71fff30000 stack=(0x70b6500000,0x70b6d00000] does NOT contain sp=0x71f8230000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71f8230000 (pc=0x168ca9c1c x18=0x71fff30000 registry=0x71fff30000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #2 p0=READ p1=0x0 hostpc=0x168ca9c1c hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=2 rip=0x70b7d1bb40 pc=0x168ca9c1c addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[mach_exc] UNHANDLED #2 pc=0x168ca9c1c addr=0x0 x18=0x71fff30000 type=1 lr=0x16dffc354 sp=0x71f8230000 x16=0xfffffffffffff0b0 x17=0x71f822cbe0
+[guest-code] rev=ml333 pool_rip=0x70b7d1bb40 (PE 0x70b7d1bb40) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x0 x9=0x0 x10=0x168ca9b70 x11=0x0 x0=0x0 x2=0x70b99bf430 | teb=0x71fff30000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[fault-host] 168ca9b7c: b945eb8b 3400004b d4395fc0 f81f8efd aa1703fd d100c2f7 d503201f d91f83ba
+[fault-host] 168ca9b9c: aa0003fa d503201f d91f03a1 d29d7b08 f2bf9908 f2c00e28 99400106 d503201f
+[fault-host] 168ca9bbc: 720000c9 d500401f 54000220 d2816b45 f2b52be5 f2c00e05 d2976e66 f2b6fa26
+[fault-host] 168ca9bdc: f2c00e06 f81f8ee6 a94a2f8a 8a05116b 8b0b014a a940294b cb05014a b400006a
+[fault-host] 168ca9bfc: f945b38b f9000f85 d63f0160 d9410348 d503201f aa0803e0 d95f03a1 d503201f
+[fault-host] 168ca9c1c: 99400118 d503201f 71000309 d2983a05 00000000 00000000 00000000 00000000
+[mach_exc] insn_stream PC-12..PC+8: aa0803e0 d95f03a1 d503201f [99400118] d503201f 71000309 d2983a05
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[mach_exc] bt[1] 0x70b7d1b3eb ?`?+0x70b7d1b3eb
+[x86_seg] State.gs_cached=0x71fff30000 TEB=0x71fff30000 TEB[0x58]=0x70b2731660 *(gs_cached+0x58)=0x70b2731660
+[x86_live] RAX=0x0 RCX=0x0 RDX=0x70b9a1a2c8 RBX=0x70a68565e0 RSP=0x70b6cff6c0 RBP=0x70b6cff6f0 RSI=0x70b99bf430 RDI=0x70af3db1f0
+[x86_live]  R8=0x70b99bf430  R9=0x70af3eff60 R10=0x70abf6e200 R11=0x70b7d1b490 R12=0x0 R13=0x70b256ef20 R14=0x70b6cffd78 R15=0x70b9a1a2c8
+[x86_live] State.RIP=0x70b7d1bb40 callret_sp=0x7c28801000
+0050:err:seh:segv_handler SEGV #1: pc=0x168ca9c1c addr=0x0 uctx_x18=0x71fff30000 disp=0 mach_exc=735575
+0050:err:seh:segv_handler SEGV at pc=0x168ca9c1c addr=0x0 esr=0x92000006 TPIDR_EL0=0x0 (informational only — TEB is tsd275 below)
+0050:err:seh:segv_handler   x0=0x0 x1=0x70b9a1a2c8 x2=0x70b99bf430 x3=0x70af3eff60
+0050:err:seh:segv_handler   x8=0x0 x9=0x0 x10=0x168ca9b70 x16=0xfffffffffffff0b0 x17=0x71f822cbe0 x18=0x71fff30000 x19=0x0 x20=0x70b256ef20
+0050:err:seh:segv_handler   fp=0x70b6cff6f0 lr=0x16dffc354 sp=0x71f8230000
+0050:err:seh:segv_handler   [teb-tsd] base=0x16f2840e0 offset=0x928 raw=0x71fff30000 teb_key_val=0x71fff30000
+0050:err:seh:segv_handler   [guest-state] x28=0x7c28001140 rip=0x70b7d1bb40
+0050:err:seh:segv_handler   [guest-exact] ml885 block=0x168ca9b70 rip=0x70b7d1bb7e x86=83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00
+[store-noalias] #3 rev=ml348 addr=0x0 insn=0x99400118 pc=0x168ca9c1c NO pool/anon alias | region 0x100e58000+0x3860000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[av-detail] ml613 #3 p0=READ p1=0x0 hostpc=0x168ca9c1c hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=3 rip=0x70b7d1bb40 pc=0x168ca9c1c addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[mach_exc] UNHANDLED #3 pc=0x168ca9c1c addr=0x0 x18=0x71fff50000 type=1 lr=0x16dffc354 sp=0x71f82b0000 x16=0x70b7d1bb40 x17=0x0
+[guest-code] rev=ml333 pool_rip=0x70b7d1bb40 (PE 0x70b7d1bb40) -- NO pool copy for this address (identity translate)
+[ec-fault-regs] x8=0x0 x9=0x0 x10=0x168ca9b70 x11=0x0 x0=0x0 x2=0x70b99bf330 | teb=0x71fff50000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[mach_exc] insn_stream PC-12..PC+8: aa0803e0 d95f03a1 d503201f [99400118] d503201f 71000309 d2983a05
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[mach_exc] bt[1] 0x70b7d1b3eb ?`?+0x70b7d1b3eb
+[x86_seg] State.gs_cached=0x71fff50000 TEB=0x71fff50000 TEB[0x58]=0x70b2713a90 *(gs_cached+0x58)=0x70b2713a90
+[x86_live] RAX=0x0 RCX=0x0 RDX=0x70b9a1a200 RBX=0x70a68565e0 RSP=0x70b5cff6c0 RBP=0x70b5cff6f0 RSI=0x70b99bf330 RDI=0x70af3db190
+[x86_live]  R8=0x70b99bf330  R9=0x70af3efdd0 R10=0x70abf6e200 R11=0x70b7d1b490 R12=0x0 R13=0x70b256ef20 R14=0x70b5cffd78 R15=0x70b9a1a200
+[x86_live] State.RIP=0x70b7d1bb40 callret_sp=0x7c23001000
+[store-noalias] #4 rev=ml348 addr=0x0 insn=0x99400118 pc=0x168ca9c1c NO pool/anon alias | region 0x100e58000+0x3860000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[av-detail] ml613 #4 p0=READ p1=0x0 hostpc=0x168ca9c1c hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=4 rip=0x70b7d1bb40 pc=0x168ca9c1c addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[mach_exc] UNHANDLED #4 pc=0x168ca9c1c addr=0x0 x18=0x71fff50000 type=1 lr=0x16dffc354 sp=0x71f82b0000 x16=0x70b7d1bb40 x17=0x0
+[guest-code] rev=ml333 pool_rip=0x70b7d1bb40 (PE 0x70b7d1bb40) -- NO pool copy for this address (identity translate)
+[mach_exc] insn_stream PC-12..PC+8: aa0803e0 d95f03a1 d503201f [99400118] d503201f 71000309 d2983a05
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+0048:err:seh:segv_handler   [guest-state] x28=0x7c22801140 rip=0x70b7d1bb40
+0048:err:seh:segv_handler   [guest-exact] ml885 block=0x168ca9b70 rip=0x70b7d1bb7e x86=83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00
+[store-noalias] #5 rev=ml348 addr=0x0 insn=0x99400118 pc=0x168ca9c1c NO pool/anon alias | region 0x100e58000+0x3860000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[av-detail] ml613 #5 p0=READ p1=0x0 hostpc=0x168ca9c1c hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=5 rip=0x70b7d1bb40 pc=0x168ca9c1c addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[mach_exc] UNHANDLED #5 pc=0x168ca9c1c addr=0x0 x18=0x71ffef0000 type=1 lr=0x16dffc354 sp=0x71f7ca0000 x16=0x70b7d1bb40 x17=0x26b
+[guest-code] rev=ml333 pool_rip=0x70b7d1bb40 (PE 0x70b7d1bb40) -- NO pool copy for this address (identity translate)
+[mach_exc] insn_stream PC-12..PC+8: aa0803e0 d95f03a1 d503201f [99400118] d503201f 71000309 d2983a05
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[store-noalias] #6 rev=ml348 addr=0x0 insn=0x99400118 pc=0x168ca9c1c NO pool/anon alias | region 0x100e58000+0x3860000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[av-detail] ml613 #6 p0=READ p1=0x0 hostpc=0x168ca9c1c hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault-stuck] page 0x1 faulted 5 times with NO progress (pc=0x168ca9c1c sp=0x71f7ca0000) -- region map around it:
+[fault-stuck]   probe 0xffffffffffff8001 -> no region above
+[fault_rip] cnt=6 rip=0x70b7d1bb40 pc=0x168ca9c1c addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+0060:err:seh:segv_handler setup_exception for SEGV at pc=0x168ca9c1c addr=0x0 (virtual_handle_fault failed)
+[fault-rgn] addr=0x0 page=0x0 vprot prev/this/next=00/00/00 region=unknown/foreign
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[fault-rgn]   VIEW BELOW: none holds the byte before the fault
+[fault-rgn]   VIEW ABOVE: no view in the next 1 MB
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[fault-rgn]   small-view history: no view under 1 MB within 0x40000 of this address in the last 2048 records
+[exc-disp] raise tid=0060 code=c0000005 flags=0 addr=0x168ca9c1c pc=168ca9c1c nparams=2 p0=0 p1=0
+0060:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 RIP=0x168ca9c1c RX from -32, 64 of 64 bytes: 8b b3 45 f9 85 0f 00 f9 60 01 3f d6 48 03 41 d9 1f 20 03 d5 e0 03 08 aa a1 03 5f d9 1f 20 03 d5 18 01 40 99 1f 20 03 d5 09 03 00 71 05 3a 98 d2 25 fa b6 f2 05 0e c0 f2 66 72 97 d2 26 fa b6 f2
+0060:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 no RW alias for 0x168ca9c1c (not an anon-JIT page)
+D 60 Exception: Code: C0000005 Address: 168CA9C1C AV READ of 0
+0060:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 RIP=0x70b7d1bb7e RX from -32, 64 of 64 bytes: 00 01 00 00 00 74 0e 90 49 bb 5a 0b 5f a9 70 00 00 00 41 ff d3 48 8b 47 10 48 8b c8 48 8b 55 f0 83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00 00 00 41 ff d3 c6 47 20 01 48 8b 7d f8 48 8d 65
+0060:err:seh:prepare_exception_arm64ec [smc-gen] ml636 #2 alias=[0x70b7d10000,0x70b7d20000) size=0x10000 write_gen=5987 written16k=0000000f highest=0xffd8 RIP_off=0xbb7e
+0060:err:seh:prepare_exception_arm64ec [smc-gen] ml636 #2 TAIL VERDICT: highest written 0xffd8 of 0x10000 — tail WAS written (reaches the very end)
+0050:err:seh:ios_guest_fault_context   [guest-ctx] ml1291 rip=0x70b7d1bb7e image=0x0 size=0 rva=0 rsp=0x70b6cff6c0
+0048:err:seh:ios_guest_fault_context   [guest-ctx] ml1291 rip=0x70b7d1bb7e image=0x0 size=0 rva=0 rsp=0x70b5cff6c0
+0060:err:seh:prepare_exception_arm64ec [smc-gen] ml636 #2 TAIL RX -128: 55 48 8b ec 48 83 ec 30 48 89 4d f8 48 b8 d8 eb c8 fc 71 00 00 00 f7 00 01 00 00 00 74 0d 49 bb 5a 0b 5f a9 70 00 00 00 41 ff d3 48 8b 4d f8 48 8d ad 00 00 00 00 49 bb 70 fe d0 b7 70 00 00 00 41 ff d3 48 8d 65 00 5d c3 00 00 00 00 00 00 00 01 04 02 05 04 03 01 50 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0060:err:seh:prepare_exception_arm64ec [smc-gen] ml636 #2 TAIL RW -128: 00 06 6f 58 00 00 0a 6f 40 00 00 0a 26 38 3f 01 00 00 02 7b d5 00 00 04 2d 0b 02 73 3f 00 00 0a 7d d5 00 00 04 02 7b d5 00 00 04 28 4d 00 00 0a 03 06 6f 24 00 00 06 6f 1b 00 00 06 6f 58 00 00 0a 6f 40 00 00 0a 26 38 05 01 00 00 02 7b d6 00 00 04 2d 0b 02 73 3f 00 00 0a 7d d6 00 00 04 02 7b d6 00 00 04 03 06 6f 24 00 00 06 16 6f 24 00 00 06 28 a3 00 00 06 6f 40 00 00 0a 26 38 cf 00  (**RX/RW DIFFER**)
+0060:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 rw=0x7007207b7e alias=[0x70b7d10000,0x70b7d20000) RW  -32..+31: 83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00 00 00 41 ff d3 c6 47 20 01 48 8b 7d f8 48 8d 65 00 5d c3 00 00 00 00 00 00 00 01 04 02 05 04 03 01 50 00 e8 6a 46 7e ef 08 d0 cb 96 b2 70 00 00
+0060:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #2 VERDICT: RX and RW **DIFFER** — alias coherency/finalisation
+D 60 Exception: Code: C0000005 Address: 70B7D1BB7E AV READ of 0
+0048:err:seh:ios_guest_fault_context   [guest-ctx] ret #1 [rsp+0x3c8]=0x71fcb520bc image=0x71fc890000 rva=0x2c20bc
+0048:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x2c205c: 00 00 66 90 41 57 41 56 41 55 41 54 56 57 55 53 48 83 ec 38 48 89 d6 48 89 cf 48 89 d1 ff 57 08
+0048:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x2c207c: 69 c8 c9 49 03 00 c1 f9 10 69 e8 00 d2 1b 00 31 cd e8 de 6b ff ff 48 89 c3 eb 17 66 0f 1f 84 00
+0048:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x2c209c: 00 00 00 00 f0 83 0c 24 00 48 39 07 0f 84 d5 00 00 00 48 89 f9 48 89 da 45 31 c0 e8 04 6c ff ff
+0048:err:seh:segv_handler   [guest-state]   rax=0x70b99bf330 rcx=0x70af3db190 rdx=0x70b9a1a200 rbx=0x70a68565e0
+0048:err:seh:segv_handler   [guest-state]   rsp=0x70b5cff6f8 rbp=0x70b5cff810 rsi=0x70b99bf330 rdi=0x0
+0048:err:seh:segv_handler   [guest-state]   r8 =0x70b99bf330 r9 =0x70af3efdd0 r10=0x70abf6e200 r11=0x70b7d1b490
+0048:err:seh:segv_handler   [guest-state]   r12=0x0 r13=0x70b256ef20 r14=0x70b5cffd78 r15=0x70b9a1a200
+0048:err:seh:segv_handler setup_exception for SEGV at pc=0x168ca9c1c addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=0048 code=c0000005 flags=0 addr=0x168ca9c1c pc=168ca9c1c nparams=2 p0=0 p1=0
+0048:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #3 RIP=0x168ca9c1c RX from -32, 64 of 64 bytes: 8b b3 45 f9 85 0f 00 f9 60 01 3f d6 48 03 41 d9 1f 20 03 d5 e0 03 08 aa a1 03 5f d9 1f 20 03 d5 18 01 40 99 1f 20 03 d5 09 03 00 71 05 3a 98 d2 25 fa b6 f2 05 0e c0 f2 66 72 97 d2 26 fa b6 f2
+0048:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #3 no RW alias for 0x168ca9c1c (not an anon-JIT page)
+D 48 Exception: Code: C0000005 Address: 168CA9C1C AV READ of 0
+0048:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #4 RIP=0x70b7d1bb7e RX from -32, 64 of 64 bytes: 00 01 00 00 00 74 0e 90 49 bb 5a 0b 5f a9 70 00 00 00 41 ff d3 48 8b 47 10 48 8b c8 48 8b 55 f0 83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00 00 00 41 ff d3 c6 47 20 01 48 8b 7d f8 48 8d 65
+0048:err:seh:prepare_exception_arm64ec [smc-gen] ml636 #4 alias=[0x70b7d10000,0x70b7d20000) size=0x10000 write_gen=5987 written16k=0000000f highest=0xffd8 RIP_off=0xbb7e
+0048:err:seh:prepare_exception_arm64ec [smc-gen] ml636 #4 TAIL VERDICT: highest written 0xffd8 of 0x10000 — tail WAS written (reaches the very end)
+0050:err:seh:segv_handler setup_exception for SEGV at pc=0x168ca9c1c addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=0050 code=c0000005 flags=0 addr=0x168ca9c1c pc=168ca9c1c nparams=2 p0=0 p1=0
+D 50 Exception: Code: C0000005 Address: 168CA9C1C AV READ of 0
+0048:err:seh:prepare_exception_arm64ec [smc-gen] ml636 #4 TAIL RX -128: 55 48 8b ec 48 83 ec 30 48 89 4d f8 48 b8 d8 eb c8 fc 71 00 00 00 f7 00 01 00 00 00 74 0d 49 bb 5a 0b 5f a9 70 00 00 00 41 ff d3 48 8b 4d f8 48 8d ad 00 00 00 00 49 bb 70 fe d0 b7 70 00 00 00 41 ff d3 48 8d 65 00 5d c3 00 00 00 00 00 00 00 01 04 02 05 04 03 01 50 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+0048:err:seh:prepare_exception_arm64ec [smc-gen] ml636 #4 TAIL RW -128: 00 06 6f 58 00 00 0a 6f 40 00 00 0a 26 38 3f 01 00 00 02 7b d5 00 00 04 2d 0b 02 73 3f 00 00 0a 7d d5 00 00 04 02 7b d5 00 00 04 28 4d 00 00 0a 03 06 6f 24 00 00 06 6f 1b 00 00 06 6f 58 00 00 0a 6f 40 00 00 0a 26 38 05 01 00 00 02 7b d6 00 00 04 2d 0b 02 73 3f 00 00 0a 7d d6 00 00 04 02 7b d6 00 00 04 03 06 6f 24 00 00 06 16 6f 24 00 00 06 28 a3 00 00 06 6f 40 00 00 0a 26 38 cf 00  (**RX/RW DIFFER**)
+D 50 Exception: Code: C0000005 Address: 70B7D1BB7E AV READ of 0
+0048:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #4 rw=0x7007207b7e alias=[0x70b7d10000,0x70b7d20000) RW  -32..+31: 83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00 00 00 41 ff d3 c6 47 20 01 48 8b 7d f8 48 8d 65 00 5d c3 00 00 00 00 00 00 00 01 04 02 05 04 03 01 50 00 e8 6a 46 7e ef 08 d0 cb 96 b2 70 00 00
+0048:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #4 VERDICT: RX and RW **DIFFER** — alias coherency/finalisation
+D 48 Exception: Code: C0000005 Address: 70B7D1BB7E AV READ of 0
+[free-delay] #3 reservation at 0x70b9ad0000+0x10000: 1 held release(s) from 0x70b9ad0000 (0x150000 bytes) freed at once (97 in flight)
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x70a6000320 insn=0xb9432100
+[alloc-fail] ml814 #36 status=c0000018 hint=0x70b9ae0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[xp-api-top] 20:09:22.832 4096 samples: ucrtbase.dll+0x5e5b4=376795/s ucrtbase.dll+0x62e08=150600/s ucrtbase.dll+0x34108=119594/s ucrtbase.dll+0x61610=96266/s ucrtbase.dll+0x34058=93904/s ntdll.dll+0x67dcc=91837/s ntdll.dll+0x71aac=65260/s ntdll.dll+0x6784c=53744/s ucrtbase.dll+0x34148=42227/s ntdll.dll+0x67d10=27462/s ucrtbase.dll+0x627fc=25100/s kernel32.dll+0x26678=13584/s kernelbase.dll+0x6c248=10335/s ucrtbase.dll+0x34290=10040/s ucrtbase.dll+0x5a5d4=5020/s ntdll.dll+0x68cf0=3544/s ntdll.dll+0x6886c=3248/s ucrtbase.dll+0x5ae7c=2067/s ntdll.dll+0x680ec=2067/s ntdll.dll+0x68788=1772/s ucrtbase.dll+0x1d9dc=1476/s kernelbase.dll+0x6d4c0=1181/s ucrtbase.dll+0x5e880=1181/s ucrtbase.dll+0x62508=1181/s combase.dll+0x1d01c=886/s ntdll.dll+0x68bc8=886/s ntdll.dll+0x721e0=886/s dwrite.dll+0x22f8c=591/s
+[alloc-fail] ml814 #37 status=c0000018 hint=0x70b1440000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #38 status=c0000018 hint=0x70b2500000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[fault-cost] ml685 emulated-store faults=779104 total=2109 ms avg=2707 ns dropped=0 (one handler thread serves all threads)
+[perf-hint] r624 emulated stores keep faulting at 20000 a second or more (MADEIRA_WOW_RWX_PLAIN=(unset)): env.MADEIRA_WOW_RWX_PLAIN = 1 in the game's settings (or the Desktop's, for a program started there) makes a 32-bit Mono program's code memory plain, env.MADEIRA_X64_RWX_PLAIN = 1 a 64-bit .NET or Mono program's
+[swap] ml1077 backed 0x70c3070000+0x950000 (file off 8796093022224 MB): 25 MB in 3 extents, peak 25 MB, 0 refused
+[alloc-fail] ml814 #39 status=c0000018 hint=0x70b8a40000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[swap] ml1077 backed 0x70c41c0000+0xc60000 (file off 8796093022233 MB): 37 MB in 4 extents, peak 37 MB, 0 refused
+[swap] ml1077 backed 0x70c4e20000+0x950000 (file off 8796093022245 MB): 47 MB in 5 extents, peak 47 MB, 0 refused
+[xp-api-top] 20:09:23.968 4096 samples: ucrtbase.dll+0x84200=823212/s ucrtbase.dll+0x61610=295655/s ucrtbase.dll+0x3bedc=117663/s ntdll.dll+0x27cc8=97553/s ntdll.dll+0x281ac=92419/s ucrtbase.dll+0x62e08=76588/s ucrtbase.dll+0x62508=28239/s ucrtbase.dll+0x8991c=20538/s user32.dll+0x599d4=19682/s kernel32.dll+0x26678=18398/s user32.dll+0x59898=17542/s user32.dll+0x59900=16687/s ntdll.dll+0x23c0c=16687/s user32.dll+0x59b90=16259/s ntdll.dll+0x255f0=14120/s ucrtbase.dll+0x87de4=12836/s d3dx9_43.dll+0x34b4c=9413/s gdi32.dll+0x2c5a8=8129/s ucrtbase.dll+0x627fc=6846/s win32u.dll+0x102f8=6418/s d3dx9_43.dll+0x3646c=5134/s ucrtbase.dll+0x3ad0c=5134/s d3dx9_43.dll+0x33f80=3851/s kernelbase.dll+0x6c248=3851/s ucrtbase.dll+0x5a5d4=3851/s ucrtbase.dll+0x3ac4c=2567/s user32.dll+0x53ddc=2139/s dwrite.dll+0x1eb10=1284/s
+[xp-api-top] 20:09:25.209 4096 samples: ucrtbase.dll+0x84200=491500/s ucrtbase.dll+0x61610=204816/s ucrtbase.dll+0x3bedc=88370/s ntdll.dll+0x281ac=66203/s ntdll.dll+0x27cc8=65908/s ucrtbase.dll+0x3ac4c=57337/s ucrtbase.dll+0x62e08=55859/s ucrtbase.dll+0x62508=23644/s ucrtbase.dll+0x8991c=16846/s kernel32.dll+0x26678=15369/s user32.dll+0x599d4=14482/s user32.dll+0x59898=12118/s user32.dll+0x59900=12118/s user32.dll+0x59b90=11231/s ntdll.dll+0x23c0c=10935/s ucrtbase.dll+0x87de4=10049/s ntdll.dll+0x255f0=8867/s gdi32.dll+0x2c5a8=5320/s d3dx9_43.dll+0x34b4c=5024/s win32u.dll+0x102f8=5024/s ucrtbase.dll+0x627fc=3842/s d3dx9_43.dll+0x3646c=3547/s d3dx9_43.dll+0x33f80=3251/s ucrtbase.dll+0x5a5d4=3251/s ucrtbase.dll+0x3ad0c=2956/s kernelbase.dll+0x6c248=2069/s ucrtbase.dll+0x8922c=1773/s dwrite.dll+0x1eb10=1478/s
+[xp-api-top] 20:09:26.387 4096 samples: ucrtbase.dll+0x84200=488381/s ucrtbase.dll+0x61610=207416/s ucrtbase.dll+0x3ac4c=116017/s ucrtbase.dll+0x3bedc=88013/s ntdll.dll+0x281ac=67087/s ntdll.dll+0x27cc8=66164/s ucrtbase.dll+0x62e08=61240/s ucrtbase.dll+0x62508=20311/s user32.dll+0x59900=13233/s user32.dll+0x599d4=12925/s kernel32.dll+0x26678=12310/s ucrtbase.dll+0x87de4=12310/s user32.dll+0x59898=11386/s user32.dll+0x59b90=11386/s ucrtbase.dll+0x8991c=11079/s ntdll.dll+0x23c0c=10155/s ntdll.dll+0x255f0=10155/s win32u.dll+0x102f8=5847/s d3dx9_43.dll+0x34b4c=4924/s ucrtbase.dll+0x5a5d4=4308/s gdi32.dll+0x2c5a8=4001/s ucrtbase.dll+0x627fc=3385/s d3dx9_43.dll+0x33f80=2770/s kernelbase.dll+0x6c248=2770/s ucrtbase.dll+0x3ad0c=2770/s ucrtbase.dll+0x8922c=1846/s d3dx9_43.dll+0x3646c=1539/s dwrite.dll+0x1fc8c=1231/s
+[xp-api-top] 20:09:27.551 4096 samples: ucrtbase.dll+0x84200=527387/s ucrtbase.dll+0x61610=199950/s ucrtbase.dll+0x3bedc=85392/s ntdll.dll+0x281ac=64646/s ntdll.dll+0x27cc8=64345/s ucrtbase.dll+0x3ac4c=57730/s ucrtbase.dll+0x62e08=57129/s ucrtbase.dll+0x62508=18642/s ucrtbase.dll+0x8991c=15034/s kernel32.dll+0x26678=14733/s user32.dll+0x59898=14132/s user32.dll+0x599d4=14132/s user32.dll+0x59900=12328/s user32.dll+0x59b90=10524/s ntdll.dll+0x23c0c=10223/s ucrtbase.dll+0x87de4=9922/s ntdll.dll+0x255f0=9020/s win32u.dll+0x102f8=5713/s gdi32.dll+0x2c5a8=5412/s d3dx9_43.dll+0x34b4c=5112/s d3dx9_43.dll+0x3646c=3909/s ucrtbase.dll+0x5a5d4=3307/s ucrtbase.dll+0x627fc=3307/s d3dx9_43.dll+0x33f80=3007/s kernelbase.dll+0x6c248=3007/s ucrtbase.dll+0x3ad0c=2706/s ucrtbase.dll+0x8922c=1804/s user32.dll+0x53b9c=1203/s
+[xp-api-top] 20:09:28.737 4096 samples: ucrtbase.dll+0x84200=399792/s ucrtbase.dll+0x61610=185361/s ucrtbase.dll+0x3ac4c=109087/s ucrtbase.dll+0x3bedc=72245/s ntdll.dll+0x27cc8=61307/s ucrtbase.dll+0x62e08=60156/s ntdll.dll+0x281ac=59868/s ucrtbase.dll+0x5e5b4=43462/s ucrtbase.dll+0x62508=17270/s kernel32.dll+0x26678=14967/s user32.dll+0x59900=12664/s user32.dll+0x599d4=12377/s ucrtbase.dll+0x8991c=12377/s user32.dll+0x59b90=11225/s ntdll.dll+0x23c0c=10937/s user32.dll+0x59898=9786/s ucrtbase.dll+0x87de4=9498/s ntdll.dll+0x255f0=8635/s ucrtbase.dll+0x627fc=7771/s ucrtbase.dll+0x34058=7196/s win32u.dll+0x102f8=6332/s gdi32.dll+0x2c5a8=6044/s ucrtbase.dll+0x34108=5181/s d3dx9_43.dll+0x34b4c=4605/s d3dx9_43.dll+0x3646c=3166/s kernelbase.dll+0x6c248=2878/s ntdll.dll+0x67dcc=2878/s ntdll.dll+0x71aac=2878/s
+[thread-sample] ml876 b0 "" teb=0x0 cpu=1% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16efa6230 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16f0bab30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[srv-input] btn msg=0x201 at (394,242) hit win=00010046 thread=0x11c231500
+[srv-input] btn msg=0x201 at (394,242) hit win=00010046 thread=0x11c231500
+[srv-input] btn msg=0x201 at (394,242) hit win=00010046 thread=0x11c231500
+[rip-profile] ml981 gen=1 threads=2 samples=390 buckets=24 span=0x143e190fc [0x70b8d20000..0x71fcb390fc] top: 0x71fcb390c0=51% 0x71f9ededc0=11% 0x70b8d20000=9% 0x71fa1c9400=8% 0x71f9e78680=7% 0x71fa1c6c80=3% 0x71fa1b7ac0=2% 0x71fa0a27c0=1%
+[cpu-split] ml1123 gen=1 running samples=190: x64 JIT 95%, ARM64EC images 4%, native 0%
+[cpu-split] ml1123 image top (PE address/256): 0x71ffd43500=3 0x71fe7d2e00=1 0x71ffd4df00=1 0x71fe7f9900=1 0x71fe3e3d00=1 0x71fe6d6600=1
+[cpu-split] ml1123 native top: libsystem_kernel.dylib`removexattr+0xc=1
+E 3C [thr-term] rev=ml435 deinit #1 tid=0x3c
+[20:09:39.145] [INFO] detach-wait: presents=0 running=1 elapsed=30s
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=35 resident=1627MB dbg=DEBUGGED rev=ml525
+[alloc-fail] ml814 #40 status=c0000018 hint=0x70b15b0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+E 64 [thr-term] rev=ml435 deinit #2 tid=0x64
+[alloc-fail] ml814 #41 status=c0000018 hint=0x70b1680000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[jit-pool] image 0x71f8360000+0x8000 (?) → pool 0x14fbd0000 used=0x7bd8000/0x26000000 tramp+0x0
+ml957: ? backing 0x71f8360000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+E 54 [thr-term] rev=ml435 deinit #3 tid=0x54
+E 48 [thr-term] rev=ml435 deinit #4 tid=0x48
+E 58 [thr-term] rev=ml435 deinit #5 tid=0x58
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+[alias-prot] ml638 #3 0x70bb150000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x70bb150000,0x70bb160000)
+[store-undecoded] #1 rev=ml350 insn=0x78038d8a pc=0x14806beb4 addr=0x70bb150038 rw_addr=0x7007bf8038 — alias OK, ADD THIS ENCODING to the case-4 emulator
+[store-undecoded] #2 rev=ml350 insn=0x78038d8a pc=0x14806beb4 addr=0x70bb150038 rw_addr=0x7007bf8038 — alias OK, ADD THIS ENCODING to the case-4 emulator
+0024:err:seh:bus_handler BUS #1: pc=0x14806beb4 addr=0x70bb150038 x16=0xffffffffffff x17=0x5206 x18=0x0 lr=0x14806be8c insn=0x78038d8a branch@lr-4=0x97ffec7b
+0024:err:seh:bus_handler [bus-rgn] si_code=1 addr=0x70bb150038 pc=0x14806beb4 pc_in_pool=1 readable=1
+0024:err:seh:bus_handler [bus-rgn]   region=0x70bb150000+0x4000 prot=5 max=7 share_mode=5 user_tag=0
+0024:err:seh:bus_handler [bus-rgn]   OWNER extpager=0 resident=1 swapped=0 dirtied=1 reusable=0 refcnt=3 shadow=0  purgeable=not-purgeable(0x0) rev=ml560
+0024:err:seh:bus_handler [bus-rgn]   VERDICT <== ANONYMOUS AND RESIDENT — none of the standard stories fit rev=ml560
+0024:err:seh:bus_handler [bus-rgn]   PROVENANCE NO file mapping covers this address (anonymous — EOF/backing story does NOT apply) rev=ml561
+0024:err:seh:bus_handler [bus-rgn]   PAGE-CENSUS 16KB pages from 0x70bb150000: [.]  ('.'=materialises 'X'=fails; fault is at +0x38) rev=ml561
+0024:err:seh:bus_handler [wr-strip] #1 addr=0x70bb150038 pc=0x14806beb4 esr=0x9200004f write=1 wine_want=7 host_prot=5 <== HOST STRIPPED WRITE (seen=1 healed=0) rev=ml552
+0024:err:seh:bus_handler [wr-strip] restored prot=7 on 0x70bb150000 — resuming (healed=1) rev=ml552
+E 40 [thr-term] rev=ml435 deinit #6 tid=0x40
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=2 threads=1 samples=200 buckets=1 span=0x0 [0x71fcb390fc..0x71fcb390fc] top: 0x71fcb390c0=100%
+[cpu-split] ml1123 gen=2 running samples=0: x64 JIT 0%, ARM64EC images 0%, native 0%
+[cpu-split] ml1123 image top (PE address/256):
+[cpu-split] ml1123 native top:
+[window] 0x7048000000..0x7400000000 regions=2288 occupied=10374 MB of 15232 MB free=4889 MB maxhole=4843 MB@0x70c8d10000 rev=ml787 (periodic)
+[alias-prot] ml638 #4 0x70bb160000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x70bb160000,0x70bb170000)
+[swap] ml1077 stats: 37 MB file-backed now (peak 47), 4 extents, file used 0 of 2048 MB, backs 5 releases 1 unbacks 0 refused 0 | coverage classic: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 37 MB in use (peak 47), 5 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 4816 MB available
+[20:10:09.204] [INFO] detach-wait: presents=0 running=1 elapsed=60s
+[freeze] alive t+60s beats=2 gaps=0 iter=238 gen=1 threads=24 resident=1609MB dbg=DEBUGGED rev=ml525
+[srv-conn-done] dport=443 event=OUT err=0 fd=178 peer=YES path=REAL-kernel-completion rev=ml576
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=3% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[store-noalias] #7 rev=ml348 addr=0x0 insn=0x99400118 pc=0x16997f7fc NO pool/anon alias | region 0x100e58000+0x3860000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[store-noalias] #8 rev=ml348 addr=0x0 insn=0x99400118 pc=0x16997f7fc NO pool/anon alias | region 0x100e58000+0x3860000 prot=5 max=5 (prot without W = exec-downgraded page that never got dual-mapped)
+[fault_rip] cnt=10 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+0074:err:seh:segv_handler   [guest-exact] ml885 block=0x16997f750 rip=0x70b7d1bb7e x86=83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00
+[fault_rip] cnt=11 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[fault_rip] cnt=12 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+0078:err:seh:segv_handler   [guest-exact] ml885 block=0x16997f750 rip=0x70b7d1bb7e x86=83 38 00 48 8d 64 24 00 49 bb d0 c1 d1 b7 70 00
+[fault_rip] cnt=13 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[fault-stuck] page 0x1 faulted 5 times with NO progress (pc=0x16997f7fc sp=0x71f81f0000) -- region map around it:
+[fault-stuck]   probe 0xffffffffffff8001 -> no region above
+[fault_rip] cnt=14 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+007c:err:seh:segv_handler setup_exception for SEGV at pc=0x16997f7fc addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=007c code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+0078:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x20d6cc: 48 8b 05 2d 08 13 00 8b 00 b9 30 00 00 00 65 67 48 8b 09 48 83 f8 3f 77 0c 48 8d 04 c1 48 05 80
+0074:err:seh:ios_guest_fault_context   [guest-ctx] ret #8 [rsp+0x7e8]=0x71fca9d6cc image=0x71fc890000 rva=0x20d6cc
+0074:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x20d66c: 00 00 0f 85 d4 01 00 00 48 83 7e 28 00 74 47 48 89 f1 e8 8d 83 ff ff 48 83 7e 28 00 74 1a 41 83
+0074:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x20d68c: bf 98 01 00 00 00 0f 85 4a 02 00 00 8b 4e 50 48 8b 56 28 e8 0c e7 09 00 48 8b 86 a0 00 00 00 48
+0074:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x20d6ac: 8b 48 10 83 79 28 00 74 08 ff 15 1d ba 1b 00 eb 05 e8 fe b7 0c 00 48 85 db 74 71 4c 89 f1 ff d3
+0074:err:seh:ios_guest_ctx_hex   [guest-ctx] ret rva 0x20d6cc: 48 8b 05 2d 08 13 00 8b 00 b9 30 00 00 00 65 67 48 8b 09 48 83 f8 3f 77 0c 48 8d 04 c1 48 05 80
+0078:err:seh:segv_handler setup_exception for SEGV at pc=0x16997f7fc addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=0078 code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+0074:err:seh:segv_handler setup_exception for SEGV at pc=0x16997f7fc addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=0074 code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+[alloc-fail] ml814 #42 status=c0000018 hint=0x70b24c0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #43 status=c0000018 hint=0x70b1310000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[fault-cost] ml685 emulated-store faults=937577 total=2628 ms avg=2803 ns dropped=0 (one handler thread serves all threads)
+[stp-emul] ml629 #1 REFUSING: 32B span leaves the alias (insn=0xad3f8500 addr=0x70bb15fff0 rw=0x7007c07ff0 rw_end=0x7007c7800f)
+[rip-profile] ml981 gen=3 threads=2 samples=366 buckets=23 span=0x70b0066758 [0x14cad29a4..0x71fcb390fc] top: 0x71fcb390c0=54% 0x71f9ededc0=10% 0x71fa1c9400=8% 0x71f9e78680=6% 0x70b8d20000=6% 0x71fa1c6c80=4% 0x71fa1b7ac0=2% 0x71f9ede800=1%
+[20:10:39.243] [INFO] detach-wait: presents=0 running=1 elapsed=90s
+[freeze] alive t+90s beats=3 gaps=0 iter=357 gen=1 threads=26 resident=1628MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=4 threads=2 samples=392 buckets=26 span=0x143e190fc [0x70b8d20000..0x71fcb390fc] top: 0x71fcb390c0=51% 0x71f9ededc0=10% 0x71f9e78680=9% 0x70b8d20000=8% 0x71fa1c9400=8% 0x71fa1c6c80=2% 0x71fa1b7ac0=2% 0x71f9ede800=1%
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+[alias-prot] ml638 #5 0x70bb170000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x70bb170000,0x70bb180000)
+[swap] ml1077 stats: 37 MB file-backed now (peak 47), 4 extents, file used 0 of 2048 MB, backs 5 releases 1 unbacks 0 refused 0 | coverage classic: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 37 MB in use (peak 47), 5 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 4817 MB available
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+[20:11:09.274] [INFO] detach-wait: presents=0 running=1 elapsed=120s
+[freeze] alive t+120s beats=4 gaps=0 iter=476 gen=1 threads=26 resident=1615MB dbg=DEBUGGED rev=ml525
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[rip-profile] ml981 gen=5 threads=2 samples=391 buckets=27 span=0x143e190fc [0x70b8d20000..0x71fcb390fc] top: 0x71fcb390c0=51% 0x71f9ededc0=9% 0x71f9e78680=8% 0x71fa1c9400=7% 0x70b8d20000=6% 0x71fa1b7ac0=3% 0x71fa1c6c80=3% 0x71f9ede800=2%
+00a0:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe" cmdline=L"\"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe\" -config ForeverLauncher.wtf"
+[phase] spawn:L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe" t+125.776s rev=ml526
+00a0:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe\" -config ForeverLauncher.wtf" (fd=228, unixdir=230, dup_unixdir=235) cwd=L"C:\\Program Files (x86)\\World of Warcraft\\_forever_"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files (x86)/World of Warcraft/_forever_/Wow.exe') = 0x0
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+00a8:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=-1)
+00a8:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000015769FB88 log=000000015769EB50) -- band selection has not run yet
+E A8 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I A8 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemoryEx #5 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=437 peb=0x119f78000
+[copy-verify] jsproxy.dll: OK, 1 .text pages executable (copy @0x15c36c000)
+00a8:err:module:load_dll [dll-missing] rev=ml336 #1 L"sfc.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00a8:err:module:import_dll Library sfc.dll (which is needed by L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow_loader.dll") not found
+00a8:err:module:load_dll [dll-missing] rev=ml336 #2 L"tbs.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00a8:err:module:import_dll Library tbs.dll (which is needed by L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow_loader.dll") not found
+00a8:err:module:load_dll [dll-missing] rev=ml336 #3 L"Wow_loader.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00a8:err:module:import_dll Library Wow_loader.dll (which is needed by L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe") not found
+00a8:err:module:loader_init Importing dlls for L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe" failed, status c0000135
+00a8:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000135) syscalls=0 unix_calls=79359
+[term-stack] rip=0 stack=[71f7c60000..71f7ca0000]
+[term-stack] g0-7: 0 0 0 0 0 0 0 0
+[term-stack] g8-15: 0 0 0 0 0 0 0 0
+[unwind] term ml661 begin rip=0 rsp=0 window=[0..800000) max=32
+[unwind] term ml661 #00 pc=0 rsp=0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] no readable stack candidate produced hits
+[Wine ntdll/server] process_exit_wrapper(-1073741515): closing child fd_socket=233
+[pool-freechk] POISONED AT FREE off=0x7d58000 size=0x7434000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x14710000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x1465c000 size=0xa4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x145d8000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x14544000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x14410000 size=0x134000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x13e6c000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x13d48000 size=0x124000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x13cc4000 size=0x84000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x13c10000 size=0xb4000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x1328c000 size=0x984000 cur=0x3 max=0x3  <== narrowed during the module's life
+[pool-freechk] POISONED AT FREE off=0x131f8000 size=0x94000 cur=0x3 max=0x3  <== narrowed during the module's life
+[Wine ntdll/server] process_exit_wrapper(-1073741515)
+[Wine child thread] child exited with code -1073741515
+[fex-arena] r652 peb=0x119f78000 ended 5411 ms ago holding 11 view(s), 34 MB of the emulator's arena (780 of 16384 MB in views, 228 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[srv-conn-done] dport=443 event=OUT err=0 fd=178 peer=YES path=REAL-kernel-completion rev=ml576
+[fault_rip] cnt=15 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[fault_rip] cnt=16 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[fault_rip] cnt=17 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[fault_rip] cnt=18 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+00c0:err:seh:segv_handler SEGV LOOP FATAL: pc=0x16997f7fc addr=0x0 after 5 repeats, forcing thread exit
+[mach-deliver] rev=ml378 no TEB owns sp=0x71f23f0000 (pc=0x1681fe1d0 x18=0x0 registry=0x71ffef0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #19 p0=READ p1=0xdead0051 hostpc=0x1681fe1d0 hinsn=0xb8450326 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=19 rip=0x70b7d1c1d0 pc=0x1681fe1d0 addr=0xdead0051 kr=1(INVALID_ADDRESS) entryprot=5 nowprot=5 region=0x100e58000+0x3860000 [first] rev=ml555
+[mach-deliver] rev=ml378 no TEB owns sp=0x71f23f0000 (pc=0x1681fe1d0 x18=0x0 registry=0x71ffef0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #20 p0=READ p1=0xdead0051 hostpc=0x1681fe1d0 hinsn=0xb8450326 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+00c0:err:seh:segv_handler   x8=0x71fcc8ebd8 x9=0x0 x10=0x1681fe140 x16=0x70b7d1c1d0 x17=0x248 x18=0x0 x19=0x0 x20=0x70b256ef20
+00c0:err:seh:segv_handler   [guest-exact] ml885 block=0x1681fe140 rip=0x70b34e1233 x86=48 63 46 50 83 f8 01 40 0f 94 c0 48 0f b6 c0 85
+[av-detail] ml613 #21 p0=READ p1=0x0 hostpc=0x16997f7fc hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[av-detail] ml613 #22 p0=READ p1=0x0 hostpc=0x16997f7fc hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[exc-disp] raise tid=009c code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+[alloc-fail] ml814 #44 status=c0000018 hint=0x70b1390000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #45 status=c0000018 hint=0x70b1970000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[rip-profile] ml981 gen=6 threads=2 samples=396 buckets=19 span=0x143e190fc [0x70b8d20000..0x71fcb390fc] top: 0x71fcb390c0=50% 0x71f9e78680=10% 0x70b8d20000=9% 0x71f9ededc0=9% 0x71fa1c9400=7% 0x71fa1b7ac0=2% 0x71f9ede800=2% 0x71fa1c6c80=2%
+[freeze] alive t+150s beats=5 gaps=0 iter=595 gen=1 threads=27 resident=2060MB dbg=DEBUGGED rev=ml525
+[20:11:39.346] [INFO] detach-wait: presents=0 running=1 elapsed=150s
+[swap] ml1077 stats: 37 MB file-backed now (peak 47), 4 extents, file used 0 of 2048 MB, backs 5 releases 1 unbacks 0 refused 0 | coverage classic: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 37 MB in use (peak 47), 5 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 4626 MB available
+[freeze] alive t+180s beats=6 gaps=0 iter=714 gen=1 threads=25 resident=2049MB dbg=DEBUGGED rev=ml525
+[20:12:09.446] [INFO] detach-wait: presents=0 running=1 elapsed=180s
+[free-delay] #4 reservation at 0x70b19b0000+0x10000: 1 held release(s) from 0x70b19b0000 (0x150000 bytes) freed at once (92 in flight)
+[free-delay] #9216 release of 0x70bdb00000+0x150000 held for 2000 ms (96 in flight)
+[dns] madeira-bcd begin #22 "playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd end #22 "playwowforever.net" = 0 after 1 ms (1 result(s))
+[srv-conn-done] dport=443 event=OUT err=0 fd=178 peer=YES path=REAL-kernel-completion rev=ml576
+[av-detail] ml613 #23 p0=READ p1=0x0 hostpc=0x16997f7fc hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[av-detail] ml613 #24 p0=READ p1=0x0 hostpc=0x16997f7fc hinsn=0x99400118 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=2 base=0x164ffc000 size=0x8000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[exc-disp] raise tid=00d4 code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+[mach-deliver] rev=ml372 teb cand0=0x71fff50000 stack=(0x70c9d10000,0x70ca510000] does NOT contain sp=0x71f7c60000
+[mach-deliver] rev=ml372 teb cand1=0x71fff50000 stack=(0x70c9d10000,0x70ca510000] does NOT contain sp=0x71f7c60000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71f7c60000 (pc=0x16997f7fc x18=0x71fff50000 registry=0x71fff50000) -> BEST-EFFORT delivery on guest stack
+[fault-stuck] page 0x1 faulted 5 times with NO progress (pc=0x16997f7fc sp=0x71f7c60000) -- region map around it:
+[fault-stuck]   probe 0xffffffffffff8001 -> no region above
+[exc-disp] raise tid=00d8 code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+D D8 Exception: Code: C0000005 Address: 70B7D1BB7E AV READ of 0
+00d0:err:seh:segv_handler setup_exception for SEGV at pc=0x16997f7fc addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=00d0 code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+D D0 Exception: Code: C0000005 Address: 16997F7FC AV READ of 0
+D D0 Exception: Code: C0000005 Address: 70B7D1BB7E AV READ of 0
+[free-delay] #5 reservation at 0x70b19c0000+0x10000: 1 held release(s) from 0x70b19c0000 (0x150000 bytes) freed at once (93 in flight)
+[fault-cost] ml685 emulated-store faults=1069714 total=3056 ms avg=2857 ns dropped=0 (one handler thread serves all threads)
+[free-delay] #10240 release of 0x70b3640000+0x150000 held for 2000 ms (71 in flight)
+[20:12:39.508] [INFO] detach-wait: presents=0 running=1 elapsed=210s
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+[win-name] #3712 hwnd=0x10046 class='HwndWrapper[Forever-Launcher.exe;;878e5a25-86ec-4e1b-8ef7-9b9ff' text="Forever Launcher" rev=ml853
+[alias-prot] ml638 #6 0x70bb180000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x70bb180000,0x70bb190000)
+[stp-emul] ml629 #2 REFUSING: 32B span leaves the alias (insn=0xad3f8500 addr=0x70bb17fff0 rw=0x7007d27ff0 rw_end=0x70140ec00f)
+0024:fixme:uiautomation:UiaReturnRawElementProvider Unsupported object id -4, ignoring.
+[free-delay] #11264 release of 0x70c0140000+0x150000 held for 2000 ms (96 in flight)
+[win-pos] #3840 hwnd=0x10046 after=0x0 flags=0000001c vis={189,-1,1219,649} surface=0x112215b00 rev=ml505 style=160a0000 visible=1 parent=0x10020
+[win-name] #3840 hwnd=0x10046 class='HwndWrapper[Forever-Launcher.exe;;878e5a25-86ec-4e1b-8ef7-9b9ff' text="Forever Launcher" rev=ml853
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+ml985: preferred base 0x140000000+0x742e000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=none err=0 at 0x0+0x0 rev=ajan5-motor
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+ml985: preferred base 0x140000000+0x742e000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=none err=1 at 0x100000000+0x7430000 rev=ajan5-motor
+[jit-pool] L"\\??\\C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+00e8:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe" cmdline=L"\"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe\" -config ForeverLauncher.wtf"
+[phase] spawn:L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe" t+228.891s rev=ml526
+00e8:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe\" -config ForeverLauncher.wtf" (fd=202, unixdir=203, dup_unixdir=208) cwd=L"C:\\Program Files (x86)\\World of Warcraft\\_forever_"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files (x86)/World of Warcraft/_forever_/Wow.exe') = 0x0
+ml985: map_image_view size=0x742e000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+ml985: preferred base 0x140000000+0x742e000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=none err=3 at 0x7026000000+0x4000 rev=ajan5-motor
+00f0:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=-1)
+[nls-getptr] type=11 id=1252 peb=0x119f7c000
+[nls-getptr] type=11 id=437 peb=0x119f7c000
+00f0:err:module:loader_init loader_init: [iOS] early locale_init done (casemap wired before arm64ec module)
+00f0:err:module:loader_init loader_init: calling load_arm64ec_module
+[file-census] r624 103s: case-sensitive=1 full-path-tries=206 full-path-hits=107 component-lookups=492 shortcut-hits=308 misses=170 scans=184 entries-scanned=14005 us-in-lookup=49730 (0% of the window) slowest=0.499 ms ...9-9857C57D2981/Documents/wine/dosdevices/c:/windows/system32
+00f0:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000015719FB88 log=000000015719EB50) -- band selection has not run yet
+[nls-getptr] type=11 id=20127 peb=0x119f7c000
+E F0 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #6 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I F0 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemoryEx #7 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+00f0:err:module:loader_init loader_init: load_arm64ec_module returned, calling update_load_config
+00f0:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32
+[nls-getptr] type=11 id=1252 peb=0x119f7c000
+[nls-getptr] type=11 id=437 peb=0x119f7c000
+[copy-verify] winhttp.dll: OK, 8 .text pages executable (copy @0x15a4f8000)
+[jit-pool] image 0x71ed400000+0xa0000 (jsproxy.dll) → pool 0x1576b8000 used=0xf75c000/0x26000000 tramp+0x4000
+D F0 Load module jsproxy.dll (jsproxy.dll-cf964b9ca28dbd5b): 71ED400000
+[jit-pool] image 0x71ed2d0000+0x130000 (oleaut32.dll) → pool 0x15a2d8000 used=0x1240c000/0x26000000 tramp+0x4000
+D F0 Load module OLEAUT32.dll (oleaut32.dll-ed3f8116102cb254): 71ED2D0000
+[jit-pool] image 0x71ed240000+0x90000 (version.dll) → pool 0x15aa9c000 used=0x12b30000/0x26000000 tramp+0x4000
+D F0 Load module VERSION.dll (version.dll-f3f7d5759bd2c065): 71ED240000
+[jit-pool] image 0x71ed1c0000+0x80000 (ncrypt.dll) → pool 0x15bf54000 used=0x13fd8000/0x26000000 tramp+0x4000
+D F0 Load module ncrypt.dll (ncrypt.dll-3873da50498c047a): 71ED1C0000
+[jit-pool] image 0x71ed120000+0xa0000 (wintrust.dll) → pool 0x15a6a0000 used=0x12744000/0x26000000 tramp+0x4000
+D F0 Load module WINTRUST.dll (wintrust.dll-f4c54b53ba879395): 71ED120000
+00f0:err:module:load_dll [dll-missing] rev=ml336 #1 L"sfc.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00f0:err:module:import_dll Library sfc.dll (which is needed by L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow_loader.dll") not found
+00f0:err:module:load_dll [dll-missing] rev=ml336 #2 L"tbs.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00f0:err:module:import_dll Library tbs.dll (which is needed by L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow_loader.dll") not found
+[jit-pool] image 0x71ed090000+0x90000 (secur32.dll) → pool 0x15a5fc000 used=0x12690000/0x26000000 tramp+0x4000
+D F0 Load module Secur32.dll (secur32.dll-f6ff7e0cf92170a6): 71ED090000
+00f0:err:module:load_dll [dll-missing] rev=ml336 #3 L"Wow_loader.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00f0:err:module:import_dll Library Wow_loader.dll (which is needed by L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe") not found
+00f0:err:module:loader_init Importing dlls for L"C:\\Program Files (x86)\\World of Warcraft\\_forever_\\Wow.exe" failed, status c0000135
+00f0:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000135) syscalls=0 unix_calls=127685
+[term-stack] rip=0 stack=[71f8260000..71f82a0000]
+[term-stack] g0-7: 0 0 0 0 0 0 0 0
+[term-stack] g8-15: 0 0 0 0 0 0 0 0
+[unwind] term ml661 begin rip=0 rsp=0 window=[0..800000) max=32
+[unwind] term ml661 #00 pc=0 rsp=0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] no readable stack candidate produced hits
+[Wine ntdll/server] process_exit_wrapper(-1073741515): closing child fd_socket=207
+[Wine ntdll/server] process_exit_wrapper(-1073741515)
+[Wine child thread] child exited with code -1073741515
+[win-pos] #3968 hwnd=0x10046 after=0x0 flags=0000001c vis={189,-1,1219,649} surface=0x112215b00 rev=ml505 style=160a0000 visible=1 parent=0x10020
+[win-name] #3968 hwnd=0x10046 class='HwndWrapper[Forever-Launcher.exe;;878e5a25-86ec-4e1b-8ef7-9b9ff' text="Forever Launcher" rev=ml853
+[swap] ml1077 stats: 37 MB file-backed now (peak 47), 4 extents, file used 0 of 2048 MB, backs 5 releases 1 unbacks 0 refused 0 | coverage classic: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 37 MB in use (peak 47), 5 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 4411 MB available
+[win-pos] #4096 hwnd=0x10046 after=0x0 flags=0000001c vis={189,-1,1219,649} surface=0x112215b00 rev=ml505 style=160a0000 visible=1 parent=0x10020
+[win-name] #4096 hwnd=0x10046 class='HwndWrapper[Forever-Launcher.exe;;878e5a25-86ec-4e1b-8ef7-9b9ff' text="Forever Launcher" rev=ml853
+[20:13:09.741] [INFO] detach-wait: presents=0 running=1 elapsed=240s
+[free-delay] #12288 release of 0x70bfff0000+0x150000 held for 2000 ms (95 in flight)
+[win-pos] #4224 hwnd=0x10046 after=0x0 flags=0000001c vis={189,-1,1219,649} surface=0x112215b00 rev=ml505 style=160a0000 visible=1 parent=0x10020
+[win-name] #4224 hwnd=0x10046 class='HwndWrapper[Forever-Launcher.exe;;878e5a25-86ec-4e1b-8ef7-9b9ff' text="Forever Launcher" rev=ml853
+[fex-arena] r652 peb=0x119f7c000 ended 22324 ms ago holding 11 view(s), 34 MB of the emulator's arena (842 of 16384 MB in views, 239 view(s) in all); 1 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[dns] madeira-bcd begin #23 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd end #23 "logon.playwowforever.net" = 0 after 1 ms (1 result(s))
+[dns] madeira-bcd begin #24 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd end #24 "logon.playwowforever.net" = 0 after 0 ms (1 result(s))
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50557 dport=1119 nb=1 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd begin #25 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd begin #26 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[dns] madeira-bcd end #26 "logon.playwowforever.net" = 0 after 1 ms (1 result(s))
+[dns] madeira-bcd end #25 "logon.playwowforever.net" = 0 after 1 ms (1 result(s))
+[dns] madeira-bcd begin #27 "logon.playwowforever.net" "0" family=2 flags=0x2 type=1
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50558 dport=8085 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50559 dport=8105 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50560 dport=8115 nb=1 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd end #27 "logon.playwowforever.net" = 0 after 1 ms (1 result(s))
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50561 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=50562 dport=8095 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=178 peer=YES path=REAL-kernel-completion rev=ml576
+00f4:err:seh:segv_handler SEGV LOOP FATAL: pc=0x16997f7fc addr=0x0 after 5 repeats, forcing thread exit
+00f4:err:seh:segv_handler   [guest-exact] ml885 block=0x1681fe140 rip=0x70b34e1233 x86=48 63 46 50 83 f8 01 40 0f 94 c0 48 0f b6 c0 85
+00f4:err:seh:segv_handler   [guest-state]   rsp=0x70bfbff6f8 rbp=0x70bfbff810 rsi=0x70b17f74b0 rdi=0x0
+00f4:err:seh:segv_handler   [guest-state]   r8 =0x70b17f74b0 r9 =0x70b17ff470 r10=0x70abf6e200 r11=0x70b7d1b490
+00f4:err:seh:segv_handler   [guest-state]   r12=0x0 r13=0x70b256ef20 r14=0x70bfbffd78 r15=0x70b1ab4388
+00f4:err:seh:segv_handler   [guest-state] plausible-ptr gregs=14/16 (low => uninitialised frame, high => only rsp clobbered)
+00f4:err:seh:segv_handler setup_exception for SEGV at pc=0x1681fe1d0 addr=0xdead0051 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=00f4 code=c0000005 flags=0 addr=0x1681fe1d0 pc=1681fe1d0 nparams=2 p0=0 p1=dead0051
+D F4 Exception: Code: C0000005 Address: 1681FE1D0 AV READ of DEAD0051
+D F4 Exception: Code: C0000005 Address: 70B34E1233 AV READ of DEAD0051
+no-teb:err:seh:ios_mach_exception_thread [x18-decline] #1 pc=0x16997f7fc fault_addr=0x0 insn=99400118 rn=8 xRn=0x0 (rn_val==fault_addr? 1) x18=0 teb=0x71ffef0000
+[fault_rip] cnt=33 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[fault_rip] cnt=34 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+0108:err:seh:segv_handler [x18-decline] #1 pc=0x16997f7fc fault_addr=0x0 insn=99400118 rn=8 xRn=0x0 (rn_val==fault_addr? 1) x18=0 teb=0x71ffef0000
+0108:err:seh:segv_handler setup_exception for SEGV at pc=0x16997f7fc addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=0108 code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+D 108 Exception: Code: C0000005 Address: 16997F7FC AV READ of 0
+D 108 Exception: Code: C0000005 Address: 70B7D1BB7E AV READ of 0
+[fault_rip] cnt=35 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[fault_rip] cnt=36 rip=0x70b7d1bb40 pc=0x16997f7fc addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+0100:err:seh:segv_handler setup_exception for SEGV at pc=0x16997f7fc addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=0100 code=c0000005 flags=0 addr=0x16997f7fc pc=16997f7fc nparams=2 p0=0 p1=0
+D 100 Exception: Code: C0000005 Address: 16997F7FC AV READ of 0
+[fault_rip] cnt=37 rip=0x70b7d1bb40 pc=0x0 addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[mach_exc] UNHANDLED #37 pc=0x0 addr=0x0 x18=0x0 type=1 lr=0x0 sp=0x71ed04f050 x16=0x70b7d1bb40 x17=0x0
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[thunk-slot] WEDGE pc=0x0 lr_exec=0x0 lr_va=0x0 (?) x0=0x0 x1=0x70b1ab41f8 x2=0x70b17f72b0 x3=0x70b17ff1f0 x4=0x70abf6e200 x8=0x0 x9=0x0 x10=0x16997f750 x11=0x0 fp=0x0
+[fault_rip] cnt=38 rip=0x70b7d1bb40 pc=0x0 addr=0x0 kr=1(INVALID_ADDRESS) entryprot=-1 nowprot=-1 region=0x0+0x0  <== UNMAPPED AT ENTRY (wild pointer) rev=ml555
+[mach_exc] UNHANDLED #38 pc=0x0 addr=0x0 x18=0x0 type=1 lr=0x0 sp=0x71ed04f050 x16=0x70b7d1bb40 x17=0x0
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[thunk-slot] WEDGE pc=0x0 lr_exec=0x0 lr_va=0x0 (?) x0=0x0 x1=0x70b1ab41f8 x2=0x70b17f72b0 x3=0x70b17ff1f0 x4=0x70abf6e200 x8=0x0 x9=0x0 x10=0x16997f750 x11=0x0 fp=0x0
+0100:err:seh:segv_handler   x8=0x0 x9=0x0 x10=0x16997f750 x16=0x70b7d1bb40 x17=0x0 x18=0x0 x19=0x0 x20=0x0
+0100:err:seh:segv_handler   [guest-state] x28=0x0 UNREADABLE got=0
+0100:err:seh:segv_handler setup_exception for SEGV at pc=0x0 addr=0x0 (virtual_handle_fault failed)
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[exc-disp] raise tid=0100 code=c0000005 flags=0 addr=0x0 pc=0 nparams=2 p0=8 p1=0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+[mach-deliver] rev=ml369 #100 code=c0000005 pc=0x0 excaddr=0x0 addr=0x0 frame=0x71ed003400 teb=0x71ffee0000 disp=0x71ffd315d0
+[mach-deliver] rev=ml369 #200 code=c0000005 pc=0x0 excaddr=0x0 addr=0x0 frame=0x71ecfa1340 teb=0x71ffee0000 disp=0x71ffd315d0
+[redeliv] 256 identical redeliveries pc=0x0 addr=0x0 — storm forming rev=ml461
+[vm-fault-wait] #1 a other fault at 0x0 of tid=0100 teb=0x71ffee0000 waits for virtual_mutex
+[vm-fault-wait] #2 a other fault at 0x0 of tid=0100 teb=0x71ffee0000 waits for virtual_mutex
+[vm-fault-wait] #3 a other fault at 0x0 of tid=0100 teb=0x71ffee0000 waits for virtual_mutex
+[mach-deliver] rev=ml369 #300 code=c0000005 pc=0x0 excaddr=0x0 addr=0x0 frame=0x71ecf3f280 teb=0x71ffee0000 disp=0x71ffd315d0
+[vm-fault-wait] #4 a other fault at 0x0 of tid=0100 teb=0x71ffee0000 waits for virtual_mutex
+[vm-fault-wait] #5 a other fault at 0x0 of tid=0100 teb=0x71ffee0000 waits for virtual_mutex
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+D 100 Exception: Code: C0000005 Address: 0 AV EXEC of 0
+[fault_rip] cnt=39 rip=0x70b7d1bb40 pc=0x148083800 addr=0x71ecf0fff4 kr=1(INVALID_ADDRESS) entryprot=3 nowprot=3 region=0x71ecf10000+0x40000 rev=ml555
+[fault_rip] cnt=40 rip=0x70b7d1bb40 pc=0x148083800 addr=0x71ecf0fff4 kr=1(INVALID_ADDRESS) entryprot=3 nowprot=3 region=0x71ecf10000+0x40000 rev=ml555
+0100:err:seh:segv_handler   x8=0xffffffff x9=0x34 x10=0x0 x16=0x148110000 x17=0x0 x18=0x0 x19=0x0 x20=0x7fffffff
+0100:err:seh:segv_handler   fp=0x0 lr=0x148083598 sp=0x71ecf0ffe0
+0100:err:seh:segv_handler   [teb-tsd] base=0x16f04c0e0 offset=0x928 raw=0x71ffee0000 teb_key_val=0x71ffee0000
+0100:err:seh:segv_handler   [guest-state] x28=0x0 UNREADABLE got=0
+0100:err:seh:segv_handler   insn_stream PC-12..PC+8: 14000002 2a1f03eb 12800008 [2902afea] b9005be8 39400028 b90013ec
+0100:err:seh:segv_handler setup_exception for SEGV at pc=0x148083800 addr=0x71ecf0fff4 (virtual_handle_fault failed)
+[fault-rgn] addr=0x71ecf0fff4 page=0x71ecf0c000 vprot prev/this/next=00/00/23 region=unknown/foreign
+[fault-rgn]   NO wine view — Wine doesn't own this addr (FEX/foreign mmap)
+[fault-rgn]   VIEW BELOW: none holds the byte before the fault
+[fault-rgn]   VIEW ABOVE: base=0x71ecf50000 size=0x40000 protect=0x23 (VirtualAlloc), 0x4000c above the fault
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[fault-rgn]   small-view history: view 0x71ecf10000+0x40000 (ends 0x71ecf50000) protect=0x23 CREATED by tid 0110 3031 ms ago
+[exc-disp] raise tid=0100 code=c0000005 flags=0 addr=0x71ffd13800 pc=148083800 nparams=2 p0=1 p1=71ecf0fff4
+[alloc-fail] ml814 #46 status=c0000018 hint=0x70b1a40000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #47 status=c0000018 hint=0x70ab810000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #48 status=c0000018 hint=0x70b1300000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[jit-pool] reused freed range off=0x14588000 size=0x10000 (freelist 83 ranges) no-madvise
+[jit-pool] anon RWX 0x70b1580000 size=0x10000 → used=0x14598000/0x26000000 NEW off=0x14588000 tid=0024 peb=0x71ffff0000 rev=ml625
+[jit-pool] reused freed range off=0x14598000 size=0x10000 (freelist 83 ranges) no-madvise
+[jit-pool] anon RWX 0x70b1590000 size=0x10000 → used=0x145a8000/0x26000000 NEW off=0x14598000 tid=0024 peb=0x71ffff0000 rev=ml625
+[alloc-fail] ml814 #49 status=c0000018 hint=0x70b15a0000 size=0x10000 type=0x3000 protect=0x40 tid=0024 | STAGE=none err=0 at 0x0+0x0
+[jit-pool] reused freed range off=0x145a8000 size=0x10000 (freelist 83 ranges) no-madvise
+[jit-pool] anon RWX 0x70b34f0000 size=0x10000 → used=0x145b8000/0x26000000 NEW off=0x145a8000 tid=0024 peb=0x71ffff0000 rev=ml625
+[win-pos] #4352 hwnd=0x10046 after=0x0 flags=0000001c vis={189,-1,1219,649} surface=0x112215b00 rev=ml505 style=160a0000 visible=1 parent=0x10020
+[win-name] #4352 hwnd=0x10046 class='HwndWrapper[Forever-Launcher.exe;;878e5a25-86ec-4e1b-8ef7-9b9ff' text="Forever Launcher" rev=ml853
+[xp-api-top] 20:13:27.902 4096 samples: ucrtbase.dll+0x84200=377811/s ucrtbase.dll+0x61610=172215/s ucrtbase.dll+0x3ac4c=95591/s ucrtbase.dll+0x3bedc=73084/s ntdll.dll+0x281ac=55635/s ntdll.dll+0x27cc8=52853/s ucrtbase.dll+0x62e08=48807/s ucrtbase.dll+0x62508=20484/s user32.dll+0x59b90=12391/s kernel32.dll+0x26678=11380/s user32.dll+0x59900=11127/s ucrtbase.dll+0x87de4=10874/s ucrtbase.dll+0x8991c=10368/s ntdll.dll+0x23c0c=10115/s user32.dll+0x599d4=9610/s user32.dll+0x59898=8598/s ntdll.dll+0x255f0=8345/s gdi32.dll+0x2c5a8=5816/s win32u.dll+0x102f8=5563/s d3dx9_43.dll+0x34b4c=4552/s ucrtbase.dll+0x5a5d4=3793/s d3dx9_43.dll+0x33f80=3540/s ucrtbase.dll+0x627fc=3288/s d3dx9_43.dll+0x3646c=2782/s kernelbase.dll+0x6c248=2529/s ucrtbase.dll+0x3ad0c=2023/s ucrtbase.dll+0x8922c=2023/s dwrite.dll+0x1ea94=1012/s
+E F8 [thr-term] rev=ml435 deinit #40 tid=0xf8
+[xp-api-top] 20:13:29.166 4096 samples: ucrtbase.dll+0x84200=361496/s ucrtbase.dll+0x61610=181390/s ucrtbase.dll+0x3ac4c=96604/s ucrtbase.dll+0x3bedc=75793/s ntdll.dll+0x281ac=61662/s ntdll.dll+0x27cc8=61406/s ucrtbase.dll+0x62e08=50358/s ucrtbase.dll+0x62508=16957/s kernel32.dll+0x26678=14131/s user32.dll+0x59b90=13360/s user32.dll+0x599d4=12332/s ucrtbase.dll+0x87de4=11048/s ucrtbase.dll+0x8991c=11048/s ntdll.dll+0x23c0c=10534/s user32.dll+0x59898=9763/s user32.dll+0x59900=9506/s ntdll.dll+0x255f0=8992/s win32u.dll+0x102f8=6166/s d3dx9_43.dll+0x34b4c=5909/s gdi32.dll+0x2c5a8=5652/s ucrtbase.dll+0x627fc=3854/s d3dx9_43.dll+0x33f80=3340/s kernelbase.dll+0x6c248=3340/s d3dx9_43.dll+0x3646c=2569/s ucrtbase.dll+0x5a5d4=2312/s ucrtbase.dll+0x3ad0c=2055/s ucrtbase.dll+0x8922c=2055/s dwrite.dll+0x1fc8c=1285/s
+[xp-api-top] 20:13:30.353 4096 samples: ucrtbase.dll+0x84200=298336/s ucrtbase.dll+0x3ac4c=187490/s ucrtbase.dll+0x61610=168766/s ucrtbase.dll+0x3bedc=68655/s ntdll.dll+0x27cc8=55673/s ntdll.dll+0x281ac=53426/s ucrtbase.dll+0x62e08=47434/s ucrtbase.dll+0x62508=15728/s user32.dll+0x599d4=11983/s user32.dll+0x59898=10735/s kernel32.dll+0x26678=10735/s user32.dll+0x59b90=9487/s ucrtbase.dll+0x8991c=9487/s ucrtbase.dll+0x87de4=8988/s user32.dll+0x59900=8738/s ntdll.dll+0x23c0c=8488/s ntdll.dll+0x255f0=8239/s d3dx9_43.dll+0x34b4c=5243/s win32u.dll+0x102f8=4743/s gdi32.dll+0x2c5a8=4743/s ucrtbase.dll+0x627fc=2996/s ucrtbase.dll+0x5a5d4=2746/s ucrtbase.dll+0x8922c=2746/s d3dx9_43.dll+0x33f80=2497/s d3dx9_43.dll+0x3646c=2497/s kernelbase.dll+0x6c248=2247/s dwrite.dll+0x1eb10=1248/s user32.dll+0x53ddc=999/s
+E 110 [thr-term] rev=ml435 deinit #41 tid=0x110
+E 30 [iOS-xrem] via=aligned #31168 tracker=0x148549fd8 0x70cc0f0000-0x70cc130000
+[xp-api-top] 20:13:31.519 4096 samples: ucrtbase.dll+0x84200=320193/s ucrtbase.dll+0x3ac4c=168326/s ucrtbase.dll+0x61610=159847/s ucrtbase.dll+0x3bedc=69575/s ntdll.dll+0x281ac=54363/s ntdll.dll+0x27cc8=50872/s ucrtbase.dll+0x62e08=46633/s ucrtbase.dll+0x62508=17207/s kernel32.dll+0x26678=12718/s user32.dll+0x59898=10972/s ucrtbase.dll+0x8991c=10972/s ntdll.dll+0x23c0c=10224/s user32.dll+0x59b90=9975/s ucrtbase.dll+0x87de4=9975/s user32.dll+0x599d4=8977/s ntdll.dll+0x255f0=8728/s user32.dll+0x59900=8479/s win32u.dll+0x102f8=5736/s d3dx9_43.dll+0x34b4c=5486/s gdi32.dll+0x2c5a8=5486/s ucrtbase.dll+0x627fc=4738/s d3dx9_43.dll+0x33f80=3242/s d3dx9_43.dll+0x3646c=2494/s ucrtbase.dll+0x8922c=2244/s user32.dll+0x53ddc=1496/s kernelbase.dll+0x6c248=1496/s ucrtbase.dll+0x3ad0c=1496/s ucrtbase.dll+0x5a5d4=1247/s
+E 30 [iOS-xrem] via=aligned #31232 tracker=0x148549fd8 0x70cc0b0000-0x70cc0f0000
+E 30 [iOS-xrem] via=aligned #31296 tracker=0x148549fd8 0x70cc0f0000-0x70cc120000
+E 108 [thr-term] rev=ml435 deinit #42 tid=0x108
+E F4 [thr-term] rev=ml435 deinit #43 tid=0xf4
+E 30 [iOS-xrem] via=aligned #31360 tracker=0x148549fd8 0x70b95e0000-0x70b9730000
+[xp-api-top] 20:13:32.618 4096 samples: ucrtbase.dll+0x84200=424902/s ucrtbase.dll+0x61610=177063/s ucrtbase.dll+0x3bedc=75309/s ntdll.dll+0x281ac=55915/s ntdll.dll+0x27cc8=51885/s ucrtbase.dll+0x62e08=48862/s ucrtbase.dll+0x3ac4c=48359/s ucrtbase.dll+0x62508=17379/s ucrtbase.dll+0x8991c=14356/s user32.dll+0x59b90=11586/s ucrtbase.dll+0x87de4=11334/s kernel32.dll+0x26678=11082/s user32.dll+0x59898=10075/s user32.dll+0x59900=10075/s user32.dll+0x599d4=9067/s ntdll.dll+0x255f0=8564/s ntdll.dll+0x23c0c=7808/s win32u.dll+0x102f8=5037/s ucrtbase.dll+0x627fc=4030/s ucrtbase.dll+0x5a5d4=3778/s gdi32.dll+0x2c5a8=3526/s d3dx9_43.dll+0x33f80=2519/s d3dx9_43.dll+0x34b4c=2519/s d3dx9_43.dll+0x3646c=2267/s kernelbase.dll+0x6c248=2015/s ucrtbase.dll+0x3ad0c=2015/s user32.dll+0x53ddc=1511/s ucrtbase.dll+0x8922c=1511/s
+E FC [thr-term] rev=ml435 deinit #44 tid=0xfc
+E 10C [thr-term] rev=ml435 deinit #45 tid=0x10c
+E 30 [iOS-xrem] via=aligned #31424 tracker=0x148549fd8 0x70b59f0000-0x70b5b40000
+E 30 [iOS-xrem] via=aligned #31488 tracker=0x148549fd8 0x70cc0f0000-0x70cc130000
+[win-pos] #4480 hwnd=0x10046 after=0x0 flags=0000001c vis={189,-1,1219,649} surface=0x112215b00 rev=ml505 style=160a0000 visible=1 parent=0x10020
+[win-name] #4480 hwnd=0x10046 class='HwndWrapper[Forever-Launcher.exe;;878e5a25-86ec-4e1b-8ef7-9b9ff' text="Forever Launcher" rev=ml853
+[xp-api-top] 20:13:33.832 4096 samples: ucrtbase.dll+0x84200=315007/s ucrtbase.dll+0x61610=126380/s ucrtbase.dll+0x3bedc=53004/s ntdll.dll+0x281ac=44327/s ntdll.dll+0x27cc8=43196/s ucrtbase.dll+0x3ac4c=36216/s ucrtbase.dll+0x62e08=33953/s ucrtbase.dll+0x62508=16976/s kernel32.dll+0x26678=9620/s user32.dll+0x59898=8677/s ntdll.dll+0x23c0c=8488/s ucrtbase.dll+0x87de4=7922/s user32.dll+0x599d4=7734/s user32.dll+0x59900=7545/s ucrtbase.dll+0x8991c=7545/s ntdll.dll+0x255f0=7545/s user32.dll+0x59b90=6791/s d3dx9_43.dll+0x34b4c=4904/s gdi32.dll+0x2c5a8=4338/s win32u.dll+0x102f8=3584/s ucrtbase.dll+0x5a5d4=2829/s ucrtbase.dll+0x3ad0c=2264/s d3dx9_43.dll+0x3646c=2075/s ucrtbase.dll+0x627fc=2075/s d3dx9_43.dll+0x33f80=1886/s ucrtbase.dll+0x8922c=943/s ntdll.dll+0x67dcc=755/s user32.dll+0x949cc=566/s
+[freeze] alive t+271s beats=9 gaps=0 iter=1072 gen=1 threads=26 resident=2405MB dbg=DEBUGGED rev=ml525
+[20:13:39.867] [INFO] detach-wait: presents=0 running=1 elapsed=270s
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=12 threads=2 samples=400 buckets=2 span=0x17c0c [0x71fcb390fc..0x71fcb50d08] top: 0x71fcb390c0=50% 0x71fcb50d00=50%
+[swap] ml1077 stats: 28 MB file-backed now (peak 47), 3 extents, file used 0 of 2048 MB, backs 5 releases 2 unbacks 0 refused 0 | coverage classic: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 28 MB in use (peak 47), 5 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 4442 MB available
+[freeze] alive t+301s beats=10 gaps=0 iter=1191 gen=1 threads=26 resident=2405MB dbg=DEBUGGED rev=ml525
+[20:14:10.003] [INFO] detach-wait: presents=0 running=1 elapsed=300s
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=13 threads=2 samples=400 buckets=2 span=0x17c0c [0x71fcb390fc..0x71fcb50d08] top: 0x71fcb390c0=50% 0x71fcb50d00=50%
+[20:14:40.067] [INFO] detach-wait: presents=0 running=1 elapsed=330s
+[freeze] alive t+331s beats=11 gaps=0 iter=1310 gen=1 threads=26 resident=2405MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=14 threads=2 samples=400 buckets=2 span=0x17c0c [0x71fcb390fc..0x71fcb50d08] top: 0x71fcb390c0=50% 0x71fcb50d00=50%
+[window] 0x7048000000..0x7400000000 regions=3095 occupied=10608 MB of 15232 MB free=4655 MB maxhole=4554 MB@0x70d04e0000 rev=ml787 (periodic)
+[20:15:10.228] [INFO] detach-wait: presents=0 running=1 elapsed=361s
+[window] 0x122800000..0x7886000000 regions=81023 occupied=465208 MB of 489016 MB free=42335 MB maxhole=18528 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[freeze] alive t+361s beats=12 gaps=0 iter=1429 gen=1 threads=26 resident=2405MB dbg=DEBUGGED rev=ml525
+[swap] ml1077 stats: 28 MB file-backed now (peak 47), 3 extents, file used 0 of 2048 MB, backs 5 releases 2 unbacks 0 refused 0 | coverage classic: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 28 MB in use (peak 47), 5 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 4439 MB available
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=15 threads=2 samples=400 buckets=2 span=0x17c0c [0x71fcb390fc..0x71fcb50d08] top: 0x71fcb390c0=50% 0x71fcb50d00=50%
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[20:15:40.367] [INFO] detach-wait: presents=0 running=1 elapsed=391s
+[freeze] alive t+391s beats=13 gaps=0 iter=1548 gen=1 threads=26 resident=2405MB dbg=DEBUGGED rev=ml525
+[rip-profile] ml981 gen=16 threads=2 samples=400 buckets=2 span=0x17c0c [0x71fcb390fc..0x71fcb50d08] top: 0x71fcb390c0=50% 0x71fcb50d00=50%
+[rip-profile] ml1111 RUNNING in native callees=0 (0% of running) host pc top:
+[cpu-split] ml1123 gen=16 running samples=0: x64 JIT 0%, ARM64EC images 0%, native 0%
+[cpu-split] ml1123 image top (PE address/256):
+[cpu-split] ml1123 native top:
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f8609e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=0x0 lr=0x0 sp=0x0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x71fff30000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0x11ee7e9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x14809b1c8 user-sp=0x70c23fee60 user-cand=[ kernel32.dll+0x35ec0 libmono-2.0-x86_64.dll+0x2ab4b3 kernel32.dll+0x35ec0 libmono-2.0-x86_64.dll+0x2ab1ad libmono-2.0-x86_64.dll+0x3ae53d libmono-2.0-x86_64.dll+0x3ad74e libmono-2.0-x86_64.dll+0x2c090b libmono-2.0-x86_64.dll+0x3ad74e libmono-2.0-x86_64.dll+0x2bb165 libmono-2.0-x86_64.dll+0x3ad74e ]
+[thread-sample] ml876 b0 "Thread Pool Worker" teb=0x71fff70000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0x122bfe9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x14809b1c8 user-sp=0x70cecdfbc0 user-cand=[ libmono-2.0-x86_64.dll+0x313d01 libmono-2.0-x86_64.dll+0x2ab4b3 libmono-2.0-x86_64.dll+0x313d2c libmono-2.0-x86_64.dll+0x2ab1ad libmono-2.0-x86_64.dll+0x3ae53d libmono-2.0-x86_64.dll+0x313d73 libmono-2.0-x86_64.dll+0x2c090b libmono-2.0-x86_64.dll+0x313d73 libmono-2.0-x86_64.dll+0x2bb165 libmono-2.0-x86_64.dll+0x313d73 ]
+[thread-sample] ml876 b0 "" teb=0x71fff50000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x12157f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ libmono-2.0-x86_64.dll+0x20d470 ]
+[thread-sample] ml876 b2 "" teb=0x0 cpu=2% RUN pc=libsystem_kernel.dylib`poll+0x8 lr=Madeira`main_loop+0x111c sp=0x16f1d2a60 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=17 threads=2 samples=400 buckets=2 span=0x17c0c [0x71fcb390fc..0x71fcb50d08] top: 0x71fcb390c0=50% 0x71fcb50d00=50%
+[rip-profile] ml1111 RUNNING samples=0 (0% of all) guest top:
+[rip-profile] ml1111 RUNNING in native callees=0 (0% of running) host pc top:
+[cpu-split] ml1123 gen=17 running samples=0: x64 JIT 0%, ARM64EC images 0%, native 0%
+[cpu-split] ml1123 image top (PE address/256):
+[cpu-split] ml1123 native top:
+[20:16:10.527] [INFO] detach-wait: presents=0 running=1 elapsed=421s
+[freeze] alive t+421s beats=14 gaps=0 iter=1667 gen=1 threads=26 resident=2405MB dbg=DEBUGGED rev=ml525
+[window] 0x7048000000..0x7400000000 regions=3095 occupied=10608 MB of 15232 MB free=4655 MB maxhole=4554 MB@0x70d04e0000 rev=ml787 (periodic)
+[window] 0x122800000..0x7886000000 regions=81023 occupied=465208 MB of 489016 MB free=42335 MB maxhole=18528 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[footprint] rev=ml358 phys=2159 MB (peak 2230) internal=2183 MB compressed=0 MB external=214 MB reusable=7 MB (cycle=210)
+[swap] ml1077 stats: 28 MB file-backed now (peak 47), 3 extents, file used 0 of 2048 MB, backs 5 releases 2 unbacks 0 refused 0 | coverage classic: disk 0 MB of 2048 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 28 MB in use (peak 47), 5 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 4440 MB available
+[footprint] rev=ml358 phys=2159 MB (peak 2230) internal=2183 MB compressed=0 MB external=214 MB reusable=7 MB (cycle=211)
+[footprint] rev=ml358 phys=2159 MB (peak 2230) internal=2183 MB compressed=0 MB external=214 MB reusable=7 MB (cycle=212)
+[waiters]  tid=0028 addr=0x71fcc8e4f8 age=177s INF w0=00000018 w1=00000000
+[waiters]  tid=0114 addr=0x71fcc8eb8a age=162s INF w0=00010003 w1=00000000
+[footprint] rev=ml358 phys=2159 MB (peak 2230) internal=2183 MB compressed=0 MB external=214 MB reusable=7 MB (cycle=213)
+[waiters]  tid=0028 addr=0x71fcc8e4f8 age=179s INF w0=00000018 w1=00000000
+[waiters]  tid=0114 addr=0x71fcc8eb8a age=164s INF w0=00010003 w1=00000000
+[footprint] rev=ml358 phys=2159 MB (peak 2230) internal=2183 MB compressed=0 MB external=214 MB reusable=7 MB (cycle=214)
+[hwinput] keyboard focus: elsewhere (app inactive)
+[waiters]  tid=0028 addr=0x71fcc8e4f8 age=181s INF w0=00000018 w1=00000000
+[waiters]  tid=0114 addr=0x71fcc8eb8a age=166s INF w0=00010003 w1=00000000
+[footprint] rev=ml358 phys=2160 MB (peak 2230) internal=2183 MB compressed=0 MB external=215 MB reusable=7 MB (cycle=215)
+[20:16:21.186] [INFO] [session] length=433s partial=1 play=0s frames=0 stalls=0/0s peak=2232MB limit=8191MB thermal=nominal lpm=0 res=1408x648 cap=60 game=Forever-Launcher
+[xp] 20:16:21.541 +431.69 dt=301 cpu=49 (thr 49) P=0 E=49 run=181 pgw=0.0 GHz P=0.00 E=2.15 Minst=157 IPC=1.48 mJ=10 pin=0 rdKB=0 fpMB=2160
+[xp] 20:16:21.842 +431.99 dt=302 cpu=2 (thr 1) P=0 E=2 run=20 pgw=0.0 GHz P=0.00 E=2.07 Minst=2 IPC=0.69 mJ=0 pin=0 rdKB=0 fpMB=2160
+[xp] 20:16:22.120 +432.27 dt=278 cpu=2 (thr 2) P=0 E=2 run=120 pgw=0.0 GHz P=0.00 E=2.11 Minst=2 IPC=0.66 mJ=0 pin=0 rdKB=0 fpMB=2160
+[xp] 20:16:22.415 +432.56 dt=293 cpu=2 (thr 2) P=0 E=2 run=174 pgw=0.0 GHz P=0.00 E=2.05 Minst=3 IPC=0.68 mJ=0 pin=0 rdKB=0 fpMB=2159
+dt=302 cpu=2 (thr 1) P=0 E=2 run=20 pgw=0.0 GHz P=0.00 E=2.07 Minst=2 IPC=0.69 mJ=0 pin=0 rdKB=0 fpMB=2160
+[20:16:22.120] [xp] 20:16:22.120 +432.27 dt=278 cpu=2 (thr 2) P=0 E=2 run=120 pgw=0.0 GHz P=0.00 E=2.11 Minst=2 IPC=0.66 mJ=0 pin=0 rdKB=0 fpMB=2160
+[20:16:22.415] [xp] 20:16:22.415 +432.56 dt=293 cpu=2 (thr 2) P=0 E=2 run=174 pgw=0.0 GHz P=0.00 E=2.05 Minst=3 IPC=0.68 mJ=0 pin=0 rdKB=0 fpMB=2159

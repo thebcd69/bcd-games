@@ -57,6 +57,9 @@ src = (wine / P.FILE).read_text()
 if P.MARKER in src:
     print("note: the Wine tree is already patched; only the static checks of the patched file run")
     check("the patched tree has no reservation fixme left and the helper once", P.FIXME not in src and src.count(P.HELPER) == 1)
+    updated = P.patch(src)
+    check("the register-target patch can update an existing checkout and leaves the merge guard in place",
+          updated.count(P.MULTIPLE_NEW) == 1 and P.patch(updated) == updated)
     print("PASS: register(ps, c0) is honoured" if ok else "FAILED: vkd3d register-target")
     sys.exit(0 if ok else 1)
 check("the unpatched grammar has the four fixmes the patch replaces", src.count('hlsl_fixme(ctx, &@4, "Reservation shader target %s.", $4);') == 4)
@@ -86,6 +89,8 @@ with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-regtarget-") as tmp:
     check("a dropped reservation is cleared (each rule drops $$ when the target does not apply)",
           patched.count("if (!madeira_applies)\n                memset(&$$, 0, sizeof($$));") == 3
           and "if (!madeira_reservation_target_applies(ctx, $4, &@4))\n                    memset(&$$, 0, sizeof($$));" in patched)
+    check("a dropped register does not overwrite an earlier matching binding",
+          patched.count(P.MULTIPLE_NEW) == 1 and P.MULTIPLE_OLD not in patched)
     t.write_text(src.replace(P.R1_OLD, P.R1_OLD.replace("if (parse_reservation_index(ctx, $6, 0, &$$))",
                                                         "if (parse_reservation_index(ctx, $6, 0, &($$)))"), 1))
     r3 = subprocess.run([sys.executable, script, str(tree)], capture_output=True, text=True)

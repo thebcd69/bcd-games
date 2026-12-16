@@ -65,6 +65,7 @@ struct Entry { var desktop = true }
  var signedIn = true
  var inSession = false
  var achievementRevision: UInt64 = 0
+ var cloudAccessRevision: UInt64 = 0
  var gate = Gate()
  var resumeAfterSession = Set<Int>()
  var active: (id: Int, task: Task<Void, Never>)?
@@ -142,11 +143,13 @@ checks = r'''
   func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
   settle()
   let revision = account.achievementRevision
+  let cloudRevision = account.cloudAccessRevision
   guestRunning = true; library.current = UUID(); settle()
   precondition(live.store.windowsRunning && !live.inGame)
   live.resume(11); live.resume(22)
   precondition(account.inSession && account.started.isEmpty)
   precondition(account.achievementRevision == revision + 1)
+  precondition(account.cloudAccessRevision == cloudRevision + 1)
   precondition(SteamWorkshopModel.shared.stops > 0, "desktop session also pauses Workshop downloads")
   precondition(account.resumeAfterSession == Set([11, 22]))
   // The front end stays mounted and inGame stays false throughout this stop.
@@ -154,9 +157,11 @@ checks = r'''
   precondition(!live.inGame && !live.store.windowsRunning)
   precondition(!account.inSession && account.gate.open)
   precondition(account.achievementRevision == revision + 2)
+  precondition(account.cloudAccessRevision == cloudRevision + 2)
   precondition(account.started == [11, 22], "desktop stop releases queued jobs without foregrounding")
   library.sessionMessage = "another update"; settle()
   precondition(account.achievementRevision == revision + 2, "reconciliation cannot invalidate achievements twice")
+  precondition(account.cloudAccessRevision == cloudRevision + 2, "reconciliation cannot invalidate Steam Cloud twice")
   precondition(account.started == [11, 22], "reconciliation cannot restart jobs twice")
   guestRunning = true; library.current = UUID(); settle()
   live.resume(33)

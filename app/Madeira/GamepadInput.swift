@@ -409,9 +409,10 @@ final class GamepadInput: @unchecked Sendable {
     private func sample() {
         // madeira-bcd (round 604): "Player N: press a button on the controller" (BCDPlayersLive.swift); one static flag, -1, while nobody is choosing.
         if BCDPlayersLive.listening >= 0, let hit = BCDPlayersLive.pressed(in: profiles) { assignListened(hit) }
+        let touchSlot = BCDPlayersLive.touchSlot
         for i in profiles.indices {
             let pad = profiles[i]
-            let touchConnected = i == BCDPlayersLive.touchSlot && touchState.connected   // madeira-bcd (round 604): the touch controls play as the player chosen, Player 1 unless changed
+            let touchConnected = touchState.connected(to: i, touchSlot: touchSlot)
             let gyroConnected = i == 0 && BCDGyroLive.stickActive   // madeira-bcd (2026-10-25, round 603): gyro aim on the right stick (opt-in per game)
             let aimConnected = i == 0 && BCDAimStick.active   // night round 2026-11-11 (A5 S13): the aiming finger on the right stick (opt-in per game: aim-as = stick)
             // Player 1's pad went away mid-press: nothing feeds the driver now, so
@@ -491,7 +492,7 @@ final class GamepadInput: @unchecked Sendable {
                     }
                 }
             }
-            if active && touchConnected {
+            if active && i == touchSlot && touchConnected {
                 let physical = GamepadSample(buttons: state.buttons,
                     lt: state.left_trigger, rt: state.right_trigger,
                     lx: state.lx, ly: state.ly, rx: state.rx, ry: state.ry)

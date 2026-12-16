@@ -6,6 +6,9 @@
 // Portions copyright 2026 creeper4004: colour profiles and Settings > Appearance, from thebcd69/bcd-games pull request #27; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// BCD's interface: the shell around Home, Library and Downloads (docs/BCD-UI-ARCHITECTURE.md).
 /// Tabs across the top (LB/RB), the device's state on the right, the buttons' hints along
@@ -412,6 +415,20 @@ private enum BCDDuoTab: String, CaseIterable, Identifiable {
 }
 /// Only the bar moves. The content keeps its place in the SwiftUI tree, including
 /// the native Duo navigation stacks, and keeps its own reading and gesture directions.
+/// Issue #97 (iPhone Duo outer display portrait): when a vertical rail shares an edge with a wide
+/// vertical system status/dock strip (`sideInset >= 64` while `height > width`), dock the rail inside
+/// that strip below the system clock/status controls (with overflow scrolling if constrained) instead
+/// of placing a second column beside it. Every other device and orientation has `sideInset < 64` or
+/// `width >= height` and keeps its exact layout.
+private struct BCDArcadeStripMetrics: Equatable {
+    var width: CGFloat = 0
+    var height: CGFloat = 0
+    var leading: CGFloat = 0
+    var trailing: CGFloat = 0
+    var top: CGFloat = 0
+    var bottom: CGFloat = 0
+}
+
 private struct BCDArcadeNavigation<Content: View>: View {
     var shown = true
     let selected: BCDDuoTab
@@ -420,6 +437,7 @@ private struct BCDArcadeNavigation<Content: View>: View {
     @ViewBuilder let content: () -> Content
     @Environment(\.layoutDirection) private var direction
     @Environment(\.bcdLayout) private var layout
+    @State private var metrics = BCDArcadeStripMetrics()
 
     private var position: BCDInterfaceDesign.RailPosition { BCDInterfaceDesign.shared.railPosition }
     private var onRight: Bool { position != .left }
@@ -431,13 +449,85 @@ private struct BCDArcadeNavigation<Content: View>: View {
         return [.top, .bottom, leading ? .leading : .trailing]
     }
 
+    private var sideInset: CGFloat { leading ? metrics.leading : metrics.trailing }
+    private var dockInSystemStrip: Bool {
+        shown && !horizontal && metrics.height > metrics.width && sideInset >= 64
+    }
+
     var body: some View {
         let arrangement = horizontal ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        let sideEdge: Edge.Set = leading ? .leading : .trailing
         arrangement {
-            if shown && beforeContent { rail }
+            if shown && !dockInSystemStrip && beforeContent { rail }
             content()
-            if shown && !beforeContent { rail }
+            if shown && !dockInSystemStrip && !beforeContent { rail }
         }
+        .onGeometryChange(for: BCDArcadeStripMetrics.self) { proxy in
+            BCDArcadeStripMetrics(
+                width: proxy.size.width,
+                height: proxy.size.height,
+                leading: proxy.safeAreaInsets.leading,
+                trailing: proxy.safeAreaInsets.trailing,
+                top: proxy.safeAreaInsets.top,
+                bottom: proxy.safeAreaInsets.bottom
+            )
+        } action: { metrics = $0 }
+        .overlay(alignment: leading ? .topLeading : .topTrailing) {
+            if dockInSystemStrip {
+                ZStack(alignment: leading ? .topLeading : .topTrailing) {
+                    Color.clear.allowsHitTesting(false)
+                    duoDockedRail(stripWidth: sideInset, topInset: metrics.top, bottomInset: metrics.bottom)
+                }
+                .ignoresSafeArea(edges: [sideEdge, .top, .bottom])
+            }
+        }
+    }
+
+    private func duoDockedRail(stripWidth: CGFloat, topInset: CGFloat, bottomInset: CGFloat) -> some View {
+        // Reserve room for the Duo vertical system status controls (clock + battery/signal ring) at the top
+        // of the strip, and fall back to vertical scrolling if system controls or Live Activities reduce the
+        // remaining height below the natural pill height.
+        let statusBottom = Self.duoVerticalStatusBottom(stripWidth: stripWidth, leading: leading)
+        let systemClearance = max(172, topInset + 156, statusBottom)
+        let pillWidth = min(max(stripWidth - 22, 52), 58)
+        let buttons = VStack(spacing: 2) {
+            ForEach(BCDDuoTab.allCases) { item in button(item) }
+        }
+        .padding(.vertical, 8)
+        .frame(width: pillWidth)
+        return VStack(spacing: 0) {
+            Color.clear.frame(height: systemClearance).allowsHitTesting(false)
+            ViewThatFits(in: .vertical) {
+                buttons
+                ScrollView(.vertical, showsIndicators: false) {
+                    buttons
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            .frame(width: pillWidth)
+            .bcdArcadeGlass(in: RoundedRectangle(cornerRadius: 24).inset(by: 2), tint: BCDEdition.rail, interactive: false) {
+                RoundedRectangle(cornerRadius: 24).fill(BCDEdition.rail)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.bottom, max(bottomInset, 22))
+        .frame(width: stripWidth, alignment: .center)
+        .accessibilityElement(children: .contain)
+    }
+
+    private static func duoVerticalStatusBottom(stripWidth: CGFloat, leading: Bool) -> CGFloat {
+        #if os(iOS)
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive })
+            ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
+              let status = scene.statusBarManager?.statusBarFrame,
+              !status.isEmpty,
+              status.width <= stripWidth + 24 else { return 0 }
+        let onEdge = leading ? status.minX <= stripWidth + 8 : status.maxX >= (scene.coordinateSpace.bounds.width - stripWidth - 8)
+        return onEdge ? status.maxY + 14 : 0
+        #else
+        return 0
+        #endif
     }
 
     private var rail: some View {

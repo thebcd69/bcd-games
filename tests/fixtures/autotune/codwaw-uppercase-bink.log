@@ -1,0 +1,249 @@
+[20:54:58.860] [INFO] Checking entitlements...
+[20:54:58.861] [INFO] [build] v0.1.1009 (1009)
+[20:54:58.862] [INFO] [device] model=iPhone13,3 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=5715MB available=4070MB cores=6
+[20:54:58.862] [INFO] [device] address-map=[0x104fe4000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[20:54:58.863] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[20:54:58.878] [INFO] [device] settings: low-power=0 thermal=serious screen=1170x2532@3.0x max-fps=60 utc-offset=+00:00 free-disk=35GB stikdebug-url=0
+[20:54:58.882] [INFO] [device] gpu="Apple A14 GPU" family=apple7 argument-buffers=tier2 mesh=1 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[20:56:02.007] [INFO] [bcd-ui] play local
+[20:56:02.013] [INFO] Requesting JIT with Built-in StikJIT...
+[20:56:03.502] [INFO] [autotune] CoDWaW: no layer this start (kept 0, candidate [], layer 0 line(s), held back by the player's own keys [], launch file ok)
+[20:56:03.506] [INFO] [bcd] library launch CoDWaW.exe: avx=1 wine-vcrt=1 nvidia=0 game-config=1 metalfx=off lc=0
+[20:56:03.550] [INFO] Running full Wine sequence...
+[20:56:03.550] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x104fe4000,0x8000000000) 512GB available=4051MB low-power=0 thermal=serious
+[20:56:03.552] [INFO] [game-cfg] env.DXMT_D9_VB_RANGE=1 env.FEX_SMCCHECKS=full env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_FILE_TRACE=1 env.MADEIRA_FILE_TRACE_LIMIT=6000 env.MADEIRA_FRAME_STATS=1 env.MADEIRA_JAPANESE=1 env.MADEIRA_PAUSE_IN_BACKGROUND=1 env.MADEIRA_X86_FAULT_DUMP=1
+[20:56:03.553] [INFO] [launch-step] d3d9-x64 begin
+[20:56:03.747] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): only 32-bit programs show Direct3D 9 (CoDWaW.exe imports d3d9.dll) (Euro, 191 ms)
+[20:56:03.747] [INFO] [launch-step] game-setup begin
+[20:56:03.749] [INFO] [launch-route] library profile applied
+[20:56:03.757] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[20:56:03.757] [INFO] Allocating 896MB JIT pool via debugger...
+[20:56:03.757] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[20:56:03.758] [INFO] [jit-debugger] attached=1 at the pool request
+[20:56:03.758] [INFO] [jit-age] attach age=0s source=enable-jit method=builtin thermal=2
+[20:56:03.759] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[20:56:03.760] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 544MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[20:56:03.760] [INFO] [jit-pool] request A: size=544MB attempt=0 attach-age=0s source=enable-jit method=builtin
+[20:56:05.219] [INFO] [jit-pool] request A answered after 1458 ms
+[20:56:05.220] [INFO] RX pool at 0x148000000
+[20:56:05.231] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 570425344 bytes (partial)
+[20:56:05.232] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 570425344 bytes (partial)
+[20:56:05.239] [OK] JIT pool ready (debugger still attached).
+[20:56:05.240] [INFO] BRK suspension lasted 1.48s
+[20:56:05.243] [INFO] Detaching debugger...
+[20:56:05.248] [OK] Debugger detached.
+[20:56:05.249] [OK] [early-detach] rev=ml524 took 7 ms
+[20:56:05.251] [INFO] Starting wineserver...
+[20:56:05.289] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  1.542s rev=ml526
+[20:56:05.300] [wineserver] send_client_fd: fd=35 handle=0x3a2 msg_fd_unix=32 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/816d7b03ec7339de.cfg (read)
+[madeira-env] game MADEIRA_X86_FAULT_DUMP=1
+[madeira-env] game MADEIRA_FILE_TRACE=1
+[madeira-env] game FEX_SMCCHECKS=full
+[gpu-pause] Metal work waits while the app is not active (env.MADEIRA_PAUSE_IN_BACKGROUND = 1)
+[WineProc] PE probe: machine=0x14c (i386: WoW64)
+[WineProc] Target exe: C:\Euro\CoDWaW.exe (bundle=aarch64-windows)
+[WineProc] system32\wbem: 0/5 links
+[WineProc] Symlinked 153 DLLs from aarch64-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from arm64ec-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[wine-mono] ml1275 neither this build nor a download has Wine Mono -- a .NET Framework game then exits 0xffffffff with "Wine Mono is not installed"; Settings > .NET Framework downloads it
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\Euro\CoDWaW.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Euro) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Euro\
+[WineProc] FEX host feature probe: AFP=0,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=0,CSSC=0,MOPS=?,ECV=0,WFXT=0
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x122800000..0x7802000000 (486904 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[wow-window] session armed: a 32-bit process is expected
+[wow-window] B=0x7100000000: reserved exactly 4GB; guard BORROWED from the pre-existing PROT_NONE region at 0x7200000000
+[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard borrowed)
+[wow-window] adopted placeholder B=0x7100000000..0x7200000000 guard=borrowed
+[wow-window] reserved B=0x7100000000..0x7200000000 (slot 0) guard=borrowed
+[wow-window] main-process window reserved (i386 main image)
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x717ffe0000 size=0x10000 type=0x2000 prot=0x1 tid=0000 | req_hint=0x717ffe0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 LIMIT-VIOLATED base=0x717fde0000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x7fffffff limit=0x7fffffff  <== RESULT EXCEEDS THE REQUESTED LIMIT
+[valloc] ml959 # base=0x717ffc0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x717ffc0000 zero_bits=0x0 limit=0x0
+[wow-window] slot 0 B=0x7100000000 bound to peb=0x717ffd0000
+[20:56:05.722] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x717ffd0000 master=33 reply=38/39 wait=40/41 rev=ml586
+[Wine init_process] reply_pipe=39, sending init_first_thread...
+[20:56:05.722] [Wine init_process] reply_pipe=39, sending init_first_thread...
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=3487 MB + phys_footprint=608 MB = 4096 MB (hw.memsize says 5715 MB)
+ml992: clamping reported physical memory 5715 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Euro/CoDWaW.exe') = 0x0
+ml985: map_image_view size=0x4ac2000 base=0x7100400000 info_base=0x400000 map_addr=0 flags=0 charact=0x103 limits=0x7100110000..0x71ffff0000
+[main-exe] virtual_map_module = 0x40000003 Machine=0x14c chars=0x103
+[main-exe] load_main_exe = 0x40000003 Machine=0x14c chars=0x103
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x118000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x70ffef0000+0x110000 (ntdll.dll) → pool 0x148004000 used=0x11c000/0x22000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148004000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[file-trace] madeira-bcd on: every guest open / attribute query, 6000 lines (MADEIRA_FILE_TRACE)
+[nls-getptr] type=11 id=932 peb=0x717ffd0000
+[nls-extra] c_932.nls comes from nls/extra (MADEIRA_NLS_EXTRA=1)
+[nls-getptr] type=11 id=932 peb=0x717ffd0000
+[jit-pool] image 0x70ffe80000+0x70000 (wow64.dll) → pool 0x14811c000 used=0x190000/0x22000000 tramp+0x4000
+[copy-verify] wow64.dll: OK, 5 .text pages executable (copy @0x14811c000)
+ml992: clamping reported physical memory 5715 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[file-fail] ml665 #1 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\windows\system32\wow64cpu.dll
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"\\??\\C:\\windows\\system32\\wow64cpu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:wow:load_cpu_dll CPU backend wow64cpu.dll not available, falling back to the platform default xtajit.dll
+[window] 0x7048000000..0x7400000000 regions=138 occupied=12293 MB of 15232 MB free=2938 MB maxhole=2938 MB@0x7048000000 rev=ml787 (periodic)
+[data-align] libwow64fex.dll shifted +0x2000 so .data lands on a 16KB page
+[jit-pool] image 0x70ffab0000+0x3c4000 (libwow64fex.dll) → pool 0x148192000 used=0x55e000/0x22000000 tramp+0x4000
+[copy-verify] libwow64fex.dll: OK, 121 .text pages executable (copy @0x148192000)
+ml957: libwow64fex.dll backing 0x70ffab0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[jit-pool] image 0x70ff990000+0x120000 (ucrtbase.dll) → pool 0x14855c000 used=0x680000/0x22000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 39 .text pages executable (copy @0x14855c000)
+[jit-pool] image 0x70ff8f0000+0xa0000 (KERNEL32.dll) → pool 0x148680000 used=0x728000/0x22000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148680000)
+[jit-pool] image 0x70ff780000+0x170000 (kernelbase.dll) → pool 0x148728000 used=0x8a8000/0x22000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148728000)
+ml992: clamping reported physical memory 5715 MB -> 4096 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[jit-pool] image 0x70ff700000+0x80000 (wow64win.dll) → pool 0x1488a8000 used=0x92c000/0x22000000 tramp+0x4000
+[copy-verify] wow64win.dll: OK, 8 .text pages executable (copy @0x1488a8000)
+[jit-pool] image 0x70ff670000+0x90000 (win32u.dll) → pool 0x14892c000 used=0x9c0000/0x22000000 tramp+0x4000
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14892c000)
+[window] 0x122800000..0x7802000000 regions=69880 occupied=466141 MB of 486904 MB free=37178 MB maxhole=16416 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 0 MB in 0 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +0 MB, largest free gap 16384 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=627 MB (peak 627) internal=623 MB compressed=0 MB external=92 MB reusable=13 MB (cycle=1)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[bigres] tid=0024 #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x717ffd0000 total=256 MB
+E [wow64-ctor] madeira-bcd: Threads@0x148519ee8 max_load_factor=1 bucket_count=0 size=0 (1 = the static initialiser ran)
+[free-delay] #1 release of 0x7022120000+0x100000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x7022220000+0x200000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x7022420000+0x400000 held for 2000 ms (3 in flight)
+[free-delay] #4 release of 0x7022820000+0x800000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x7023020000+0xfd0000 held for 2000 ms (5 in flight)
+[free-delay] #6 release of 0x7023ff0000+0xfd0000 held for 2000 ms (6 in flight)
+[free-delay] #7 release of 0x7024fc0000+0xfd0000 held for 2000 ms (7 in flight)
+[free-delay] #8 release of 0x7025f90000+0xfd0000 held for 2000 ms (8 in flight)
+E [va-profile] ml787 deferred selector log (333 bytes):
+[va-profile] ml787 advertised-maxapp(NOT the task ceiling)=0x7fffffffff -- the usable ceiling is TASK_VM_INFO.max_address, which is far lower
+[va-profile] ml706 cand0 base=0x7c00000000 PROBE-OK got=0x7c00000000
+[va-profile] ml750 cand0 256MB-reserve OK got=0x7c00000000
+[va-profile] ml706 SELECTED base=0x7c00000000 end=0x7fffffffff
+E [va-profile] ml787 FEX host arena = [0x7c00000000, 0x7fffffffff]
+[unixlib] libwow64fex.dll (module 0x70ffab0000) -> 64-bit table (0x109023ef0)
+E [jit-pool] wow64 exec allocations restricted to RX [0x148000000, 0x16a000000) (WriteOffset=0x6eb8000000, SIZE=22000000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x169ffc000 size=0x4000 tail_resv=0x4000 head_used=0x9c0000/0x22000000
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Add image SMC interval: 7104EBB000 - 7104EBD09C
+D 24 Add image SMC interval: 7104EBE000 - 7104EC1490
+D 24 Load module CoDWaW.exe (codwaw.exe-2e0f3c0df843aacc): 7100400000
+D 24 Load module ntdll.dll (ntdll.dll-3903096a8230b168): 71FFF40000
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x168ffc000 size=0x1000000 tail_resv=0x1004000 head_used=0x9c0000/0x22000000
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14851a020 0x7100110000-0x7100113000
+E 24 [dep-off] DEP disabled for this process: a committed readable page becomes executable when the guest first branches into it
+D 24 Load module kernel32.dll (kernel32.dll-3a7c334be02d45b0): 717BED0000
+E 24 Failed to mprotect last page of code buffer.
+D 24 Load module kernelbase.dll (kernelbase.dll-1ba254728b555740): 717BC40000
+E 24 Failed to mprotect last page of code buffer.
+[nls-getptr] type=11 id=932 peb=0x717ffd0000
+[nls-getptr] type=11 id=932 peb=0x717ffd0000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+D 24 Load module ADVAPI32.DLL (advapi32.dll-e40424e11be3777b): 717BBF0000
+D 24 Load module sechost.dll (sechost.dll-b367444c065a4e04): 717BBC0000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"BINKW32.DLL" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library BINKW32.DLL (which is needed by L"C:\\Euro\\CoDWaW.exe") not found
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+D 24 Load module XINPUT1_3.DLL (xinput1_3.dll-1e627174617b92ba): 717A360000
+D 24 Load module hid.dll (hid.dll-c3acd77fc13b04cc): 717A340000
+[map-view] r630 #58 NtMapViewOfSection section=0x44 size=0x68000 req=0x0 got=0x7a2c0000 off=0x0 prot=0x20 status=40000003 tid=0024
+D 24 Load module setupapi.dll (setupapi.dll-eb8e8a5cf877d733): 717A2C0000
+[map-view] r630 #59 NtMapViewOfSection section=0x48 size=0x1b000 req=0x0 got=0x7a290000 off=0x0 prot=0x20 status=40000003 tid=0024
+D 24 Load module cfgmgr32.dll (cfgmgr32.dll-9e9ee325c41407e4): 717A290000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+[map-view] r630 #60 NtMapViewOfSection section=0x40 size=0x7000 req=0x0 got=0x7a270000 off=0x0 prot=0x20 status=40000003 tid=0024
+D 24 Load module PSAPI.DLL (psapi.dll-d7ed89fa3b30c6b0): 717A270000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+[map-view] r630 #61 NtMapViewOfSection section=0x40 size=0x5b000 req=0x0 got=0x7a200000 off=0x0 prot=0x20 status=40000003 tid=0024
+D 24 Load module DDRAW.DLL (ddraw.dll-edef63215aded022): 717A200000
+[vfree] ml842 # base=0x7c01101000 size=0xf000 type=0x4000 tid=0024
+[valloc] r624 wow64 #386 guest=0xb01101000 size=0xf000 type=0x1000 prot=0x4 tid=0024 req=0x7c01101000
+E 24 [iOS-xrem] via=protect tracker=0x14851a020 0x7104ec1000-0x7104ec2000
+0024:err:module:loader_init Importing dlls for L"C:\\Euro\\CoDWaW.exe" failed, status c0000135
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000135) syscalls=0 unix_calls=263
+[term-stack] no FEX state on this thread (cpuarea=0x0)
+[term-stack] 32-bit terminate eip=002c0000 esp=056cfbfc ebp=056cfce8 eax=0000002c ecx=00000003 edx=fff8f470 ebx=fff40000 esi=002d0920 edi=c0000135 (WoW64's saved registers at this system call; window 0x7100000000, teb32 7ffc2000, 42 modules)
+[term-stack] 32-bit sp+000: ret fff8e6bc ntdll.dll+0x4e6bc (an indirect call before it)
+[term-stack] 32-bit sp+004: ret fff6d18b ntdll.dll+0x2d18b (a direct call before it)
+[term-stack] 32-bit sp+0f0: ret fff8ff7e ntdll.dll+0x4ff7e (a direct call before it)
+[term-stack] 32-bit terminate: 256 of 256 stack dwords read, 3 return address(es)
+[term-code] 32-bit terminate: EIP 0x002c0000 (no module (an anonymous page)+0x0); EAX=0000002c ECX=00000003 EDX=fff8f470 ESI=002d0920 EDI=c0000135; 42 modules (MADEIRA_X86_FAULT_DUMP)
+[term-code] no return address of the program's image on the first 256 stack dwords
+[Wine ntdll/server] process_exit_wrapper(-1073741515)
+[WineProc] Wine exited with code -1073741515 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[xp] 20:56:06.340 +0.56 dt=283 cpu=103 (thr 2) Pms=103 Ems=0 run=106 pgw=11.4 ms Pclk=2.93 Eclk=1.30 Minst=1288 IPC=4.28 mJ=280 pin=6 rdKB=24748 fpMB=676
+[20:56:06.554] [INFO] [session] length=3s play=0s frames=0 stalls=0/0s peak=677MB limit=4095MB thermal=serious lpm=0 api=D3D9/DirectDraw/32 res=960x540 cap=60 game=CoDWaW
+[20:56:06.569] [INFO] [exit-report] status=0xc0000135
+[frontend] returned to library
+[xp] 20:56:06.652 +0.87 dt=311 cpu=202 (thr 199) Pms=76 Ems=126 run=195 pgw=0.3 ms Pclk=1.89 Eclk=1.61 Minst=912 IPC=2.64 mJ=88 pin=1 rdKB=16 fpMB=681
+[xp-names] m97193 uses 90% of a core; its stack, innermost first: libswiftCore.dylib`$sSayxSicig+0xc <- Madeira`$s7Madeira18AutoTuneLogScannerC12pairsPresent33_9A768130583BE6A4DE6FA8D1DEC25903LLySbSiF+0x1a8 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0x10e4 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5ErrorRzRi__r0_lF+0x718 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVF+0x8c <- Madeira`$s7Madeira18AutoTuneLogScannerC4scan_7signalsACSg10Foundation3URLV_SayAA0bC6SignalVGtFZ+0x2cc <- Madeira`$s7Madeira8AutoTuneO7analyse33_9361EE6511332B07C7FB8781177D38CELL_3end3logyAC6MarkerAELLV_AA0bC10SessionEndV10Foundation3URLVtFZ+0x4d0 <- Madeira`$s7Madeira8AutoTuneO12sessionEndedyyAA0bC10SessionEndVFZyyYbcfU_+0x108 <- Madeira`$sIegh_IeyBh_TR+0x30 <- libdispatch.dylib`<red
+[xp] 20:56:06.963 +1.16 dt=291 cpu=376 (thr 354) Pms=67 Ems=309 run=423 pgw=1.3 ms Pclk=2.95 Eclk=1.82 Minst=2015 IPC=2.64 mJ=213 pin=8 rdKB=112 fpMB=689
+[xp] 20:56:07.253 +1.47 dt=309 cpu=300 (thr 318) Pms=6 Ems=294 run=302 pgw=0.0 ms Pclk=2.73 Eclk=1.82 Minst=1473 IPC=2.67 mJ=55 pin=0 rdKB=0 fpMB=689
+[xp] 20:56:07.527 +1.75 dt=274 cpu=278 (thr 279) Pms=4 Ems=275 run=281 pgw=0.0 ms Pclk=2.78 Eclk=1.82 Minst=1389 IPC=2.72 mJ=51 pin=0 rdKB=0 fpMB=689
+[20:56:07.660] [INFO] [autotune] CoDWaW: crashed at stage 2 after 3 s; matched ; status stuck; next nothing; read bcd-log.txt (1880 lines)
+[xp] 20:56:07.786 +2.01 dt=259 cpu=147 (thr 147) Pms=5 Ems=142 run=148 pgw=0.0 ms Pclk=2.10 Eclk=1.82 Minst=711 IPC=2.64 mJ=27 pin=0 rdKB=0 fpMB=683
+[footprint] rev=ml358 phys=688 MB (peak 688) internal=682 MB compressed=0 MB external=95 MB reusable=12 MB (cycle=2)
+[20:56:08.320] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=688 MB (peak 688) internal=682 MB compressed=0 MB external=95 MB reusable=12 MB (cycle=3)
+[footprint] rev=ml358 phys=674 MB (peak 688) internal=659 MB compressed=8 MB external=95 MB reusable=12 MB (cycle=4)
+[footprint] rev=ml358 phys=674 MB (peak 688) internal=320 MB compressed=347 MB external=95 MB reusable=12 MB (cycle=5)
+[footprint] rev=ml358 phys=680 MB (peak 688) internal=321 MB compressed=347 MB external=96 MB reusable=12 MB (cycle=6)
+[xp-names] m96512 uses 65% of a core; its stack, innermost first: libsystem_kernel.dylib`mach_msg2_trap+0x8 <- libsystem_kernel.dylib`mach_msg2_internal+0x4c <- libsystem_kernel.dylib`mach_msg_overwrite+0x1a8 <- libsystem_kernel.dylib`mach_msg+0x18 <- CoreFoundation`<redacted>+0x88 <- CoreFoundation`<redacted>+0x254 <- CoreFoundation`<redacted>+0x158 <- GraphicsServices`GSEventRunModal+0x78 <- UIKitCore`UIApplicationMain+0x150 <- SwiftUI`<redacted>+0xa8 <- SwiftUI`<redacted>+0x88 <- SwiftUI`$s7SwiftUI3AppPAAE4mainyyFZ+0xac <- Madeira`$s7Madeira0A3AppV5$mainyyFZ+0x28 <- Madeira`main+0xc
+[footprint] rev=ml358 phys=681 MB (peak 688) internal=325 MB compressed=347 MB external=102 MB reusable=12 MB (cycle=8)
+[footprint] rev=ml358 phys=678 MB (peak 688) internal=325 MB compressed=347 MB external=102 MB reusable=12 MB (cycle=9)
+[footprint] rev=ml358 phys=678 MB (peak 688) internal=326 MB compressed=347 MB external=103 MB reusable=12 MB (cycle=10)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=8% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16ae1a220 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "com.apple.UIKit.inProcessAnimationManag" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_wait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x1c sp=0x16aea2c40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16afbaac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=1% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16b1e8c90 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b6489e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b762b40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b87aac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b046b40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=1% RUN pc=libswiftCore.dylib`<redacted>+0x0 lr=libswiftCore.dylib`<redacted>+0xac sp=0x16b15e4f0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[footprint] rev=ml358 phys=678 MB (peak 688) internal=326 MB compressed=347 MB external=103 MB reusable=12 MB (cycle=11)
+[thread-sample] ml876 b1 "" teb=0x0 cpu=2% RUN pc=libswiftCore.dylib`<redacted>+0x94 lr=libswiftCore.dylib`<redacted>+0xac sp=0x16b0464f0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=679 MB (peak 688) internal=327 MB compressed=346 MB external=105 MB reusable=12 MB (cycle=12)
+[xp] 20:56:29.470 +23.69 dt=290 cpu=112 (thr 112) Pms=45 Ems=67 run=128 pgw=4.9 ms Pclk=1.32 Eclk=1.42 Minst=256 IPC=1.66 mJ=28 pin=69 rdKB=1408 fpMB=680
+[xp] 20:56:29.764 +23.98 dt=295 cpu=42 (thr 42) Pms=0 Ems=42 run=46 pgw=0.0 ms Pclk=0.00 Eclk=0.92 Minst=47 IPC=1.21 mJ=1 pin=0 rdKB=0 fpMB=680
+[xp] 20:56:30.029 +24.25 dt=264 cpu=103 (thr 102) Pms=64 Ems=39 run=129 pgw=1.4 ms Pclk=1.55 Eclk=1.11 Minst=196 IPC=1.38 mJ=37 pin=2 rdKB=112 fpMB=686
+[footprint] rev=ml358 phys=686 MB (peak 688) internal=328 MB compressed=346 MB external=106 MB reusable=12 MB (cycle=13)
+[xp] 20:56:30.343 +24.56 dt=315 cpu=25 (thr 26) Pms=2 Ems=23 run=29 pgw=0.0 ms Pclk=1.08 Eclk=1.65 Minst=41 IPC=1.01 mJ=2 pin=0 rdKB=0 fpMB=686
+=0.0 ms Pclk=1.08 Eclk=1.65 Minst=41 IPC=1.01 mJ=2 pin=0 rdKB=0 fpMB=686
+[xp] 20:56:30.661 +24.86 dt=302 cpu=337 (thr 302) Pms=30 Ems=307 run=359 pgw=2.5 ms Pclk=1.55 Eclk=1.79 Minst=1423 IPC=2.39 mJ=64 pin=9 rdKB=416 fpMB=687
+[20:56:30.662] [xp] 20:56:30.661 +24.86 dt=302 cpu=337 (thr 302) Pms=30 Ems=307 run=359 pgw=2.5 ms Pclk=1.55 Eclk=1.79 Minst=1423 IPC=2.39 mJ=64 pin=9 rdKB=416 fpMB=687

@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": 101,
-  "generated": "2026-12-10",
+  "version": 102,
+  "generated": "2026-12-14",
   "rules": [
     {
       "id": "turing-complete",
@@ -12667,6 +12667,54 @@
       ],
       "notes": [
         "Round 1006 (0JM8E7): FEX_MULTIBLOCK = 0 avoids stale pre-decryption translation across the in-place XOR packer stub at +0xdd4a4eb."
+      ]
+    },
+    {
+      "id": "hades",
+      "title": "Hades",
+      "version": 1,
+      "match": {"steamAppIDs": [1145360], "steamFolders": ["hades"], "programs": [{"name": "hades.exe"}]},
+      "config": [
+        "# BCD's recommended settings for Hades.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.SDL_JOYSTICK_RAWINPUT = 0", "minBuild": 1013}
+      ],
+      "notes": [
+        "Hades (Steam 1145360, thebcd69/bcd-games#100 by TLin-Y, iPad Pro M5, iPadOS 27.2.1): SDL2's RAWINPUT driver skips XInput-only pads so the controller never registers in-game. env.SDL_JOYSTICK_RAWINPUT = 0 routes SDL2 through XInput and fixes controller input."
+      ]
+    },
+    {
+      "id": "ninja-gaiden-sigma-2",
+      "title": "NINJA GAIDEN Σ2",
+      "version": 1,
+      "match": {"steamAppIDs": [1580790], "programs": [{"name": "ninja gaiden sigma2.exe"}]},
+      "config": [
+        "# BCD's recommended settings for NINJA GAIDEN Σ2.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_D3D9_X64 = dxmt", "minBuild": 595},
+        {"line": "env.MADEIRA_OPTIN_DLLS = dxva2", "minBuild": 575}
+      ],
+      "notes": [
+        "NINJA GAIDEN Σ2 (Master Collection, Steam 1580790, thebcd69/bcd-games#101 by TLin-Y, iPad Pro M5, iPadOS 27.2.1): needs dxva2.dll to start (otherwise c0000135) and env.MADEIRA_D3D9_X64 = dxmt because the 64-bit game loads both d3d9 and d3d11, leaving Wine's OpenGL d3d9 which produced a black screen after the logo."
+      ]
+    },
+    {
+      "id": "warriors-orochi-3-ultimate",
+      "title": "WARRIORS OROCHI 3 Ultimate Definitive Edition",
+      "version": 1,
+      "match": {"steamAppIDs": [1879330]},
+      "config": [
+        "# BCD's recommended settings for WARRIORS OROCHI 3 Ultimate Definitive Edition.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        {"line": "env.MADEIRA_D3D9_X64 = dxmt", "minBuild": 595},
+        {"line": "env.MADEIRA_OPTIN_DLLS = dxva2", "minBuild": 575},
+        {"line": "env.MADEIRA_D3D11_LOCAL_SHARE = 1", "minBuild": 1013}
+      ],
+      "notes": [
+        "WARRIORS OROCHI 3 Ultimate Definitive Edition (Steam 1879330, thebcd69/bcd-games#102 by TLin-Y, iPad Pro M5, iPadOS 27.2.1): needs dxva2.dll to start (c0000135), env.MADEIRA_D3D9_X64 = dxmt for 64-bit D3D9Ex video decoding, and env.MADEIRA_D3D11_LOCAL_SHARE = 1 (build 1013+: auto-links d3d11-src.dll and shares locally on !mach_port) so D3D11 opens the shared video texture handle."
       ]
     },
     {

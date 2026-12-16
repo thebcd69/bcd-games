@@ -58,7 +58,7 @@ require('static var cloudQuitEnabled: Bool { cloudEnabled &&' in owned and 'if S
         and 'SteamOwnedLibrary.cloudEnabled ? SteamOwnedLibrary.shared.cloudUndecided.map(BCDLiveID.steam) : []' in store
         and 'SteamOwnedLibrary.cloudEnabled ? .cloud : nil' in front,
         "off: BCD's game page section, the library's note and the upload button are hidden")
-require(owned.count('Self.cloudEnabled else { throw CancellationError() }') == 3
+require('guard !inSession, Self.cloudEnabled else { throw CancellationError() }' in owned
         and 'guard Self.cloudEnabled, !cloudBusy.contains(appID)' in owned,
         'off: a running transfer stops between files and no choice is applied')
 turned_on = owned[owned.index('func cloudTurnedOn()'):owned.index('func cloudTurnedOff()')]
@@ -81,6 +81,32 @@ require('urls(for: .documentDirectory' in owned and '"Steam Cloud Backups"' in o
         'backups are in Documents (Files › Madeira › Steam Cloud Backups)')
 require('$0.kind == .cloudOnly' in owned[owned.index('func resolveCloud'):owned.index('private func download(')],
         "keeping this device's side leaves a missing save missing instead of uploading nothing")
+download = owned[owned.index('private func download('):owned.index('private func cloudFile(')]
+require(download.index('let revision = cloudAccessRevision') < download.index('try await cloudFile(appID, entry)')
+        < download.index('!inSession, cloudAccessRevision == revision else')
+        < download.index('SteamCloudTransfer.place(file'),
+        'a fetched save cannot replace a live game save after the session changes')
+require(download.index('account == Self.accountKey(SteamSignIn.accountName)') < download.index('recordBaseline(appID, settled:'),
+        'a stale transfer does not commit its baseline for another account')
+require('prefix-profile source=\\(user.how) candidates=\\(user.candidates)' in owned,
+        'when several profiles exist the save diagnostics record how the one in use was selected')
+compare_path = owned[owned.index('func checkCloud('):owned.index('func syncCloud(')]
+require(compare_path.index('let revision = cloudAccessRevision') < compare_path.index('await Task.detached')
+        < compare_path.index('guard isCurrent() else { return nil }', compare_path.index('await Task.detached'))
+        < compare_path.index('recordBaseline(appID'),
+        'a completed audit checks its session revision before planning transfers')
+require(download.index('changedSinceCheck') < download.index('SteamCloudTransfer.place(file'),
+        'a save that appeared or changed during download is not replaced')
+require(upload.index('guard sha == entry.localSHA') < upload.index('.cloudClientBeginFileUpload'),
+        'only the exact bytes seen in the comparison can be uploaded')
+sync = owned[owned.index('func syncCloud('):owned.index('func resolveCloud(')]
+require(sync.index('await download(') < sync.index('guard cloudAccessRevision == revision') < sync.index('await upload('),
+        'a mixed sync cannot upload a previous account or session plan after the download suspends')
+require(sync.index('await checkCloud(appID)') < sync.index('cloudAccessRevision == revision else') < sync.index('await download('),
+        'a stale comparison cannot start either transfer')
+require(upload.index('guard isCurrent() else', upload.index('SteamCloudTransfer.send('))
+        < upload.index('.cloudClientCommitFileUpload'),
+        'upload blocks that finish after access changed cannot commit the stale file')
 
 # ------------------------------------------------------------------ Swift
 main = r'''
@@ -206,6 +232,64 @@ let listed = SteamCloudFile(prefix: "%GameInstall%savedata/\(steamID)/", name: "
                             timestamp: 1, size: UInt64(bytes.count), persistState: 0)
 let both = try! SteamCloudAudit.run(listing: SteamCloudListing(files: [listed]), saveFiles: ufs, paths: paths)
 check(both.entries.count == 1 && both.entries[0].kind == .same, "  and once the cloud lists it under that name, the two are the same file")
+
+// T161QE: Steam's four equal saves were checked under the Unix profile,
+// while the game opened the separately registered Windows roaming profile.
+let unixSaves = paths.userFolder.appendingPathComponent("AppData/Roaming/Balatro/1", isDirectory: true)
+let wineSaves = drive.appendingPathComponent("users/wine-player/AppData/Roaming/Balatro/1", isDirectory: true)
+try! FileManager.default.createDirectory(at: unixSaves, withIntermediateDirectories: true)
+try! FileManager.default.createDirectory(at: wineSaves, withIntermediateDirectories: true)
+let unixFile = unixSaves.appendingPathComponent("profile.jkr")
+let wineFile = wineSaves.appendingPathComponent("profile.jkr")
+try! bytes.write(to: unixFile)
+try! Data("local progress".utf8).write(to: wineFile)
+let roamingCloud = SteamCloudFile(prefix: "%WinAppDataRoaming%Balatro/1/", name: "profile.jkr",
+                                 sha: SteamCloudAudit.sha1(of: unixFile)!, timestamp: 1, size: UInt64(bytes.count), persistState: 0)
+let listing = SteamCloudListing(files: [roamingCloud])
+let before = try! SteamCloudAudit.run(listing: listing, saveFiles: [], paths: paths)
+check(before.entries.first?.kind == .same, "old path compares the cloud file with the Unix profile")
+var registered = paths
+registered.scopeRoamingBaseline = true
+registered.registeredRoamingFolder = SteamCloudPaths.registryRoamingFolder(drive: drive, windowsPath: #"C:\users\WINE-player\AppData\Roaming"#)
+check(registered.registeredRoamingFolder != nil, "Wine's registered C: profile resolves case-insensitively within drive_c")
+check(SteamCloudPaths.registryRoamingFolder(drive: drive, windowsPath: #"C:\users\player\AppData\Roaming"#)?.path
+        == paths.folder(root: "WinAppDataRoaming")?.resolvingSymlinksInPath().path,
+      "an identical registry profile keeps its existing destination")
+check(registered.folder(root: "WinAppDataLocal") == paths.folder(root: "WinAppDataLocal"), "the selected roaming root leaves other roots intact")
+let legacyBaseline = [before.entries[0].key: SteamCloudPlan.hex(roamingCloud.sha)]
+let after = try! SteamCloudAudit.run(listing: listing, saveFiles: [], paths: registered)
+let conflicts = SteamCloudPlan.make(audit: after, baseline: legacyBaseline)
+check(after.entries.first?.kind == .differ && conflicts.conflicts.count == 1 && conflicts.upload.isEmpty && conflicts.download.isEmpty,
+      "a baseline from another profile cannot overwrite a different device or Steam save")
+var matchingProfiles = registered
+matchingProfiles.userFolder = drive.appendingPathComponent("users/wine-player", isDirectory: true)
+matchingProfiles.registeredRoamingFolder = nil
+let matchedRoots = try! SteamCloudAudit.run(listing: listing, saveFiles: [], paths: matchingProfiles)
+let matchingPlan = SteamCloudPlan.make(audit: matchedRoots, baseline: legacyBaseline)
+check(matchedRoots.entries.first?.key == after.entries.first?.key && matchingPlan.conflicts.count == 1 && matchingPlan.upload.isEmpty,
+      "a new Unix profile that now agrees with the registry still cannot reuse a different profile's legacy baseline")
+let alias = drive.appendingPathComponent("users/alias", isDirectory: true)
+try! FileManager.default.createSymbolicLink(at: alias, withDestinationURL: paths.userFolder)
+var linkedProfile = matchingProfiles
+linkedProfile.userFolder = alias
+let linkedBefore = try! SteamCloudAudit.run(listing: listing, saveFiles: [], paths: linkedProfile)
+let linkedBaseline = SteamCloudPlan.make(audit: linkedBefore, baseline: [:]).settled
+let beforeScope = linkedProfile.roamingBaselineScope
+try! FileManager.default.removeItem(at: alias)
+try! FileManager.default.createSymbolicLink(at: alias, withDestinationURL: matchingProfiles.userFolder)
+let linkedAfter = try! SteamCloudAudit.run(listing: listing, saveFiles: [], paths: linkedProfile)
+let linkedPlan = SteamCloudPlan.make(audit: linkedAfter, baseline: linkedBaseline)
+check(beforeScope != linkedProfile.roamingBaselineScope && linkedPlan.conflicts.count == 1 && linkedPlan.upload.isEmpty,
+      "a changed profile link cannot lend the previous profile's baseline to a different save")
+try! FileManager.default.removeItem(at: wineFile)
+let missing = try! SteamCloudAudit.run(listing: listing, saveFiles: [], paths: registered)
+check(SteamCloudPlan.make(audit: missing, baseline: legacyBaseline).download.count == 1 && (try! Data(contentsOf: unixFile)) == bytes,
+      "a missing save can be restored to the registered folder while the original copy stays in place")
+check(SteamCloudPaths.registryRoamingFolder(drive: drive, windowsPath: #"C:\users\..\AppData\Roaming"#) == nil,
+      "registry AppData cannot select a parent directory")
+check(SteamCloudPaths.registryRoamingFolder(drive: drive, windowsPath: #"D:\users\wine-player\AppData\Roaming"#) == nil,
+      "registry AppData cannot select another drive")
+
 // An external GameInstall folder must not follow a nested link outside its library.
 let externalRoot = tmp.appendingPathComponent("external")
 let externalInstall = externalRoot.appendingPathComponent("steamapps/common/External Game")

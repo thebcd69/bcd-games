@@ -521,6 +521,10 @@ import UniformTypeIdentifiers
             }
             // madeira-bcd (Porthole port, item 8): the game's own line `pad-auto` (BCDPadAuto.swift); off unless switched on.
             settings.append(Self.toggle("padauto", BCDPadAuto.title, BCDPadAuto.on(profile.get(BCDPadAuto.key)), note: BCDPadAuto.note))
+            // madeira-bcd (Issue #100): SDL2 games (e.g. Hades) skip XInput-only pads when SDL's RAWINPUT driver is on.
+            settings.append(Self.toggle("sdl-no-rawinput", "SDL2 controller fix (disable raw input)",
+                                        profile.get("env.SDL_JOYSTICK_RAWINPUT") == "0",
+                                        note: "For SDL2 games (such as Hades) that ignore XInput controllers while SDL's raw-input driver is on. Sets env.SDL_JOYSTICK_RAWINPUT = 0 for this game so SDL uses XInput instead. Off by default."))
         }
         settings += [
             BCDGameSetting(id: "hud", title: "Performance HUD", kind: .choice(BCDHUDLayout.allCases.map { BCDGameChoice(value: $0.rawValue, label: $0.title) }),
@@ -772,7 +776,7 @@ import UniformTypeIdentifiers
                                                            : "The entry chosen earlier is not in Steam's list for this install any more, so Steam's choice starts."))
             }
             settings.append(Self.toggle("smallpool", "Smaller JIT pool (512 MB)", dock.compactPool,
-                                        note: "Starts through BCD Dock get a 512 MB JIT pool instead of the usual one, for every Steam game, until BCD closes."))
+                                        note: "Starts through BCD Dock request 512 MB for every Steam game until BCD closes. An explicit JIT pool size in All Settings takes priority."))
             if DockOffline.enabled {
                 let custom = SteamGamesModel.shared.games.first { $0.id == appID }?.customExecutables ?? false
                 let state: String, why: String
@@ -1215,6 +1219,8 @@ import UniformTypeIdentifiers
             setLine(game, setting, value)
         case "padauto":
             setLine(game, BCDPadAuto.key, on ? "1" : "")
+        case "sdl-no-rawinput":
+            setLine(game, "env.SDL_JOYSTICK_RAWINPUT", on ? "0" : "")
         case BCDVTInterp.key:
             // madeira-bcd: Apple frame interpolation works on the picture the live present path holds, so choosing it switches that
             // path on for this game too (its own switch on this page then shows it); Off leaves that switch as it is.

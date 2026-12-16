@@ -122,7 +122,7 @@ with tempfile.TemporaryDirectory(prefix="madeira-ota-contracts-") as directory:
     packages = tmp / "packages"
     ota.package(fake, packages, 413)
     ipa, = packages.glob("*.ipa")
-    assert ipa.name == "Madeira-0.1.413-unsigned.ipa"
+    assert ipa.name == "BCD-0.1.413-unsigned.ipa"
     with zipfile.ZipFile(ipa) as archive:
         assert plistlib.loads(archive.read("Payload/Madeira.app/Info.plist"))["CFBundleIdentifier"] == ota.BUNDLE_ID
         assert all(name == "Payload/" or name.startswith("Payload/Madeira.app/") for name in archive.namelist())
@@ -133,7 +133,7 @@ with tempfile.TemporaryDirectory(prefix="madeira-ota-contracts-") as directory:
         data[field] = f'https://private.example.test/Madeira/{field}?token=a&quoted="b"'
     pages = tmp / "pages"
     ota.render(data, pages)
-    assert {p.name for p in pages.iterdir()} == {"manifest-0.1.413.plist", "kurulum-Madeira-0.1.413.html",
+    assert {p.name for p in pages.iterdir()} == {"manifest-0.1.413.plist", "kurulum-BCD-0.1.413.html",
                                                "kurulum-0.1.413.html"}
     manifest, = plist(pages / "manifest-0.1.413.plist")["items"]
     assert manifest["metadata"]["bundle-identifier"] == data["bundle_id"]
@@ -178,14 +178,21 @@ with tempfile.TemporaryDirectory(prefix="madeira-ota-contracts-") as directory:
     assert full["used"] == 348 and full["builds"] == 1
     assert set(full["delete"]) == set(objects) - {"Development.p12", "unrelated/keep.bin"}
     current = {"Development.p12": 25, "unrelated/keep.bin": 17,
-               "ota/Madeira-0.1.412.ipa": 100, "ota/Madeira2-0.1.412.ipa": 200,
+               "ota/BCD-0.1.412.ipa": 100, "ota/Madeira2-0.1.412.ipa": 200,
                "kurulum-0.1.412.html": 6}
     replace = ota.prune_plan(listing(current), 306, 1000, 10, "0.1.412")
     assert replace == dict(delete=[], used=554, limit=1000, builds=1)
     too_big = ota.prune_plan(listing(current), 1000, 500, 10, "0.1.412")
     assert too_big["used"] > too_big["limit"] and not too_big["delete"]
-    current.pop("ota/Madeira-0.1.412.ipa")
+    current.pop("ota/BCD-0.1.412.ipa")
     assert ota.prune_plan(listing(current), 0, 1000, 10, "0.1.413")["builds"] == 1
+    bcd_old = {"Development.p12": 25,
+               "ota/BCD-0.1.410.ipa": 100, "ota/manifest-0.1.410.plist": 6,
+               "kurulum-BCD-0.1.410.html": 4, "kurulum-0.1.410.html": 4,
+               "ota/BCD-0.1.411.ipa": 100, "kurulum-BCD-0.1.411.html": 4}
+    bcd_plan = ota.prune_plan(listing(bcd_old), 100, 1000, 2, "0.1.412")
+    assert set(bcd_plan["delete"]) == {"ota/BCD-0.1.410.ipa", "ota/manifest-0.1.410.plist",
+                                       "kurulum-BCD-0.1.410.html", "kurulum-0.1.410.html"}
     print("PASS: legacy pairs count as one build, and retrying a BCD upload still budgets any legacy IPA alongside it")
 
 subprocess.run(["bash", "-n", str(ROOT / "tools/sign-and-publish-ota.sh")], check=True)
@@ -193,7 +200,7 @@ workflow = (ROOT / ".github/workflows/build-ipa.yml").read_text()
 assert workflow.count("xcodebuild -project app/Madeira.xcodeproj") == 1
 assert workflow.count("run: bash tools/sign-and-publish-ota.sh") == 1
 assert "Madeira2" not in workflow
-assert "build-out/Madeira-0.1.${{ steps.bn.outputs.n }}-unsigned.ipa ${{ steps.bn.outputs.n }}\n" in workflow
+assert "build-out/BCD-0.1.${{ steps.bn.outputs.n }}-unsigned.ipa ${{ steps.bn.outputs.n }}\n" in workflow
 # madeira-bcd FORK-ONLY: the version is the fork's one build-number sequence
 # (docs/local-build/BUILD-NUMBER), read once before anything is built; GitHub's
 # run_number appears only in that step's notice.
@@ -246,7 +253,7 @@ if tool == 'aws':
     elif action == 'rm': stored(rest[0]).unlink()
 elif tool == 'ota-upload':
     source, endpoint, bucket_name, key = args
-    assert key == 'ota/Madeira-0.1.413.ipa'
+    assert key == 'ota/BCD-0.1.413.ipa'
     target = bucket / key
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
@@ -312,7 +319,7 @@ with tempfile.TemporaryDirectory(prefix='madeira-ota-flow-') as directory:
                        plistlib.dumps(dict(CFBundleIdentifier=identifier+'.MemoryHost')))
         return ipa
 
-    primary_input = make_input('Madeira-input.ipa', ota.BUNDLE_ID)
+    primary_input = make_input('BCD-input.ipa', ota.BUNDLE_ID)
     legacy_input = make_input('renamed-secondary.ipa', 'com.thebcd69.bcd2')
     refused = subprocess.run(['bash', str(script), str(primary_input), '413', str(legacy_input)],
                              capture_output=True, text=True)
@@ -351,9 +358,9 @@ with tempfile.TemporaryDirectory(prefix='madeira-ota-flow-') as directory:
         mailed = [call for call in calls if call[0]=='mail']
         if mode in ('success', 'primary-profile-id'):
             assert result.returncode == 0, result.stdout + result.stderr
-            assert mailed == [['mail', 'https://fixture.invalid/kurulum-Madeira-0.1.413.html?token=x&signature=y']]
+            assert mailed == [['mail', 'https://fixture.invalid/kurulum-BCD-0.1.413.html?token=x&signature=y']]
             ipa, = (bucket / 'ota').glob('*.ipa')
-            assert ipa.name == 'Madeira-0.1.413.ipa'
+            assert ipa.name == 'BCD-0.1.413.ipa'
             identifier = 'test' if mode == 'primary-profile-id' else ota.BUNDLE_ID
             with zipfile.ZipFile(ipa) as z:
                 signed_info = plistlib.loads(z.read('Payload/Madeira.app/Info.plist'))
@@ -364,8 +371,8 @@ with tempfile.TemporaryDirectory(prefix='madeira-ota-flow-') as directory:
                 assert z.read('Payload/Madeira.app/Madeira') == b'unchanged executable'
                 assert z.read('Payload/Madeira.app/embedded.mobileprovision') == b'fixture, not a provisioning profile'
             assert [call for call in calls if call[0] == 'verify'] == [['verify', identifier]]
-            assert (['ota-upload', 'ota/Madeira-0.1.413.ipa'] in calls) == (mode == 'primary-profile-id')
-            assert {p.name for p in bucket.glob('*.html')} == {'kurulum-Madeira-0.1.413.html', 'kurulum-0.1.413.html'}
+            assert (['ota-upload', 'ota/BCD-0.1.413.ipa'] in calls) == (mode == 'primary-profile-id')
+            assert {p.name for p in bucket.glob('*.html')} == {'kurulum-BCD-0.1.413.html', 'kurulum-0.1.413.html'}
             manifest, = (bucket / 'ota').glob('*.plist')
             assert plist(manifest)['items'][0]['metadata']['bundle-identifier'] == identifier
         else:

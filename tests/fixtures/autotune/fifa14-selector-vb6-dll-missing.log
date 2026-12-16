@@ -1,0 +1,201 @@
+[23:23:37.011] [INFO] Checking entitlements...
+[23:23:37.012] [INFO] [build] v0.1.1009 (1009)
+[23:23:37.013] [INFO] [device] model=iPhone14,5 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=3661MB available=2326MB cores=6
+[23:23:37.014] [INFO] [device] address-map=[0x100380000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[23:23:37.015] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[23:23:37.049] [INFO] [device] settings: low-power=0 thermal=serious screen=1170x2532@3.0x max-fps=60 utc-offset=+03:00 free-disk=9GB stikdebug-url=1
+[23:23:37.059] [INFO] [device] gpu="Apple A15 GPU" family=apple8 argument-buffers=tier2 mesh=1 bc=0 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[23:23:40.221] [INFO] Requesting JIT with StikDebug...
+[23:23:41.134] [INFO] [jit-loopback] after the shortcut: reachable after 0.0 s (vpn-interface=1, connected via utun4 <ip>)
+[23:23:41.136] [INFO] Opening StikDebug to enable JIT...
+[23:23:50.417] [INFO] [bcd-ui] play local
+[23:23:50.432] [INFO] [autotune] FIFA 14 MWM Selector: no layer this start (kept 0, candidate [], layer 0 line(s), held back by the player's own keys [], launch file ok)
+[23:23:50.434] [INFO] [bcd] library launch FIFA 14 MWM Selector.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[23:24:00.794] [INFO] Running full Wine sequence...
+[23:24:00.795] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100380000,0x8000000000) 512GB available=2307MB low-power=0 thermal=serious
+[23:24:00.819] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[23:24:00.820] [INFO] [launch-step] d3d9-x64 begin
+[23:24:05.833] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): not sure: the time limit (FIFA14MW, 5005 ms)
+[23:24:05.834] [INFO] [launch-step] game-setup begin
+[23:24:05.837] [INFO] [launch-route] library profile applied
+[23:24:05.856] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[23:24:06.263] [INFO] Allocating 896MB JIT pool via debugger...
+[23:24:06.264] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[23:24:06.266] [INFO] [jit-debugger] attached=1 at the pool request
+[23:24:06.266] [INFO] [jit-age] attach age=18s source=enable-jit method=stikdebug thermal=2
+[23:24:06.272] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[23:24:06.277] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[23:24:06.278] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=18s source=enable-jit method=stikdebug
+[23:24:09.762] [INFO] [jit-pool] request A answered after 3483 ms
+[23:24:09.763] [INFO] RX pool at 0x148000000
+[23:24:09.805] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[23:24:09.805] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[23:24:09.820] [OK] JIT pool ready (debugger still attached).
+[23:24:09.824] [INFO] BRK suspension lasted 3.56s
+[23:24:09.829] [INFO] Detaching debugger...
+[23:24:09.836] [OK] Debugger detached.
+[23:24:09.839] [OK] [early-detach] rev=ml524 took 10 ms
+[23:24:10.748] [INFO] [session] length=9s partial=1 play=0s frames=0 stalls=0/0s peak=720MB limit=2347MB thermal=serious lpm=0 res=1416x656 cap=60 game=FIFA 14 MWM Selector
+[23:24:10.921] [INFO] Starting wineserver...
+[23:24:11.019] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  5.169s rev=ml526
+[23:24:11.026] [wineserver] send_client_fd: fd=43 handle=0x3a2 msg_fd_unix=31 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/ed39568413276669.cfg (read)
+[WineProc] PE probe: machine=0x14c (i386: WoW64)
+[WineProc] Target exe: C:\oo\Games\FIFA14MW\FIFA 14 MWM Selector.exe (bundle=aarch64-windows)
+[WineProc] system32\wbem: 0/5 links
+[WineProc] Symlinked 153 DLLs from aarch64-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from arm64ec-windows -> sys32
+[hwinput] keyboard focus: program (app active)
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\oo\Games\FIFA14MW\FIFA 14 MWM Selector.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/oo/Games/FIFA14MW) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\oo\Games\FIFA14MW\
+[WineProc] FEX host feature probe: AFP=0,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=0,CSSC=0,MOPS=?,ECV=1,WFXT=0
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x7027000000..0x7827000000 (32768 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[wow-window] session armed: a 32-bit process is expected
+[wow-window] B=0x7100000000: reserved exactly 4GB; guard BORROWED from the pre-existing PROT_NONE region at 0x7200000000
+[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard borrowed)
+[wow-window] adopted placeholder B=0x7100000000..0x7200000000 guard=borrowed
+[wow-window] reserved B=0x7100000000..0x7200000000 (slot 0) guard=borrowed
+[wow-window] main-process window reserved (i386 main image)
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x717ffe0000 size=0x10000 type=0x2000 prot=0x1 tid=0000 | req_hint=0x717ffe0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 LIMIT-VIOLATED base=0x717fde0000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x7fffffff limit=0x7fffffff  <== RESULT EXCEEDS THE REQUESTED LIMIT
+[valloc] ml959 # base=0x717ffc0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x717ffc0000 zero_bits=0x0 limit=0x0
+[wow-window] slot 0 B=0x7100000000 bound to peb=0x717ffd0000
+[23:24:11.967] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x717ffd0000 master=41 reply=46/47 wait=48/49 rev=ml586
+[Wine init_process] reply_pipe=47, sending init_first_thread...
+[23:24:11.967] [Wine init_process] reply_pipe=47, sending init_first_thread...
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=1616 MB + phys_footprint=731 MB = 2348 MB (hw.memsize says 3661 MB)
+ml992: clamping reported physical memory 3661 MB -> 2348 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/oo/Games/FIFA14MW/FIFA 14 MWM Selector.exe') = 0x0
+[main-exe] virtual_map_module = 0x40000003 Machine=0x14c chars=0x10f
+[main-exe] load_main_exe = 0x40000003 Machine=0x14c chars=0x10f
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[fex-arena] ml799 RESERVED hardware high band 16GB base=0x7c00000000 size=0x400000000 -- held natively as PROT_NONE for the process lifetime and registered FEX_ONLY; generic placement cannot allocate here
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x118000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x70ffef0000+0x110000 (ntdll.dll) → pool 0x148004000 used=0x11c000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148004000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 292)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 292)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=437 peb=0x717ffd0000
+[jit-pool] image 0x70ffe80000+0x70000 (wow64.dll) → pool 0x14811c000 used=0x190000/0x27000000 tramp+0x4000
+[copy-verify] wow64.dll: OK, 5 .text pages executable (copy @0x14811c000)
+ml992: clamping reported physical memory 3661 MB -> 2348 MB (jetsam kills us at the limit regardless of installed RAM)
+[file-fail] ml665 #1 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\windows\system32\wow64cpu.dll
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"\\??\\C:\\windows\\system32\\wow64cpu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:wow:load_cpu_dll CPU backend wow64cpu.dll not available, falling back to the platform default xtajit.dll
+[data-align] libwow64fex.dll shifted +0x2000 so .data lands on a 16KB page
+[jit-pool] image 0x70ffab0000+0x3c4000 (libwow64fex.dll) → pool 0x148192000 used=0x55e000/0x27000000 tramp+0x4000
+[copy-verify] libwow64fex.dll: OK, 121 .text pages executable (copy @0x148192000)
+ml957: libwow64fex.dll backing 0x70ffab0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[window] 0x7048000000..0x7400000000 regions=139 occupied=12293 MB of 15232 MB free=2938 MB maxhole=2938 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x7027000000..0x7827000000 regions=152 occupied=12303 MB of 32768 MB free=37472 MB maxhole=17008 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=741 MB (peak 741) internal=143 MB compressed=595 MB external=83 MB reusable=12 MB (cycle=1)
+[jit-pool] image 0x70ff990000+0x120000 (ucrtbase.dll) → pool 0x14855c000 used=0x680000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 39 .text pages executable (copy @0x14855c000)
+[jit-pool] image 0x70ff8f0000+0xa0000 (KERNEL32.dll) → pool 0x148680000 used=0x728000/0x27000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148680000)
+[jit-pool] image 0x70ff780000+0x170000 (kernelbase.dll) → pool 0x148728000 used=0x8a8000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148728000)
+ml992: clamping reported physical memory 3661 MB -> 2348 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[jit-pool] image 0x70ff700000+0x80000 (wow64win.dll) → pool 0x1488a8000 used=0x92c000/0x27000000 tramp+0x4000
+[copy-verify] wow64win.dll: OK, 8 .text pages executable (copy @0x1488a8000)
+[jit-pool] image 0x70ff670000+0x90000 (win32u.dll) → pool 0x14892c000 used=0x9c0000/0x27000000 tramp+0x4000
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14892c000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[bigres] tid=0024 #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x717ffd0000 total=256 MB
+E [wow64-ctor] madeira-bcd: Threads@0x148519ee8 max_load_factor=1 bucket_count=0 size=0 (1 = the static initialiser ran)
+[free-delay] #1 release of 0x7027120000+0x100000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x7027220000+0x200000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x7027420000+0x400000 held for 2000 ms (3 in flight)
+[free-delay] #4 release of 0x7027820000+0x800000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x7028020000+0xfd0000 held for 2000 ms (5 in flight)
+E [va-profile] ml787 deferred selector log (333 bytes):
+[va-profile] ml787 advertised-maxapp(NOT the task ceiling)=0x7fffffffff -- the usable ceiling is TASK_VM_INFO.max_address, which is far lower
+[va-profile] ml706 cand0 base=0x7c00000000 PROBE-OK got=0x7c00000000
+[va-profile] ml750 cand0 256MB-reserve OK got=0x7c00000000
+[va-profile] ml706 SELECTED base=0x7c00000000 end=0x7fffffffff
+E [va-profile] ml787 FEX host arena = [0x7c00000000, 0x7fffffffff]
+[unixlib] libwow64fex.dll (module 0x70ffab0000) -> 64-bit table (0x1043bfef0)
+E [jit-pool] wow64 exec allocations restricted to RX [0x148000000, 0x16f000000) (WriteOffset=0x6eb8000000, SIZE=27000000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16effc000 size=0x4000 tail_resv=0x4000 head_used=0x9c0000/0x27000000
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module FIFA 14 MWM Selector.exe (fifa 14 mwm selector.exe-1a87ae9409d9cce9): 7100400000
+D 24 Load module ntdll.dll (ntdll.dll-3903096a8230b168): 71FFF40000
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16dffc000 size=0x1000000 tail_resv=0x1004000 head_used=0x9c0000/0x27000000
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14851a020 0x7100110000-0x7100113000
+E 24 Failed to mprotect last page of code buffer.
+E 24 [dep-off] DEP disabled for this process: a committed readable page becomes executable when the guest first branches into it
+D 24 Load module kernel32.dll (kernel32.dll-3a7c334be02d45b0): 717BED0000
+E 24 Failed to mprotect last page of code buffer.
+D 24 Load module kernelbase.dll (kernelbase.dll-1ba254728b555740): 717BC40000
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=437 peb=0x717ffd0000
+[vfree] ml842 # base=0x7c013a1000 size=0xf000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c05801000 size=0x3ff000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c013a1000 size=0xf000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c05801000 size=0x3ff000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c05801000 size=0x3ff000 type=0x4000 tid=0024
+[vfree] ml842 # base=0x7c013a1000 size=0xf000 type=0x4000 tid=0024
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"MSVBVM60.DLL" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library MSVBVM60.DLL (which is needed by L"C:\\oo\\Games\\FIFA14MW\\FIFA 14 MWM Selector.exe") not found
+0024:err:module:loader_init Importing dlls for L"C:\\oo\\Games\\FIFA14MW\\FIFA 14 MWM Selector.exe" failed, status c0000135
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000135) syscalls=0 unix_calls=146
+[term-stack] no FEX state on this thread (cpuarea=0x0)
+[term-stack] 32-bit terminate eip=002a0000 esp=00cdfbfc ebp=00cdfce8 eax=0000002c ecx=00000003 edx=fff8f470 ebx=fff40000 esi=002b09b0 edi=c0000135 (WoW64's saved registers at this system call; window 0x7100000000, teb32 7ffc2000, 4 modules)
+[term-stack] 32-bit sp+000: ret fff8e6bc ntdll.dll+0x4e6bc (an indirect call before it)
+[term-stack] 32-bit sp+004: ret fff6d18b ntdll.dll+0x2d18b (a direct call before it)
+[term-stack] 32-bit sp+0f0: ret fff8ff7e ntdll.dll+0x4ff7e (a direct call before it)
+[term-stack] 32-bit terminate: 256 of 256 stack dwords read, 3 return address(es)
+[Wine ntdll/server] process_exit_wrapper(-1073741515)
+[WineProc] Wine exited with code -1073741515 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[xp] 23:24:12.703 +0.59 dt=283 cpu=1 (thr 2) Pms=0 Ems=1 run=2 pgw=0.0 ms Pclk=1.60 Eclk=1.75 Minst=2 IPC=0.77 mJ=0 pin=0 rdKB=0 fpMB=766
+[23:24:12.792] [INFO] [session] length=12s play=0s frames=0 stalls=0/0s peak=772MB limit=2347MB thermal=serious lpm=0 res=1416x656 cap=60 game=FIFA 14 MWM Selector
+[23:24:12.800] [INFO] [exit-report] status=0xc0000135
+[frontend] returned to library
+[xp-names] m943525 uses 68% of a core; its stack, innermost first: libsystem_kernel.dylib`mach_msg2_trap+0x8 <- libsystem_kernel.dylib`mach_msg2_internal+0x4c <- IOKit`<redacted>+0x208 <- IOKit`IOConnectCallMethod+0xec <- IOGPU`IOGPUResourceCreate+0xf8 <- IOGPU`<redacted>+0x1a4 <- IOGPU`<redacted>+0x1a4 <- IOGPU`<redacted>+0x3c <- AGXMetalG14`<redacted>+0x1cc <- AGXMetalG14`<redacted>+0x2c <- AGXMetalG14`<redacted>+0x20 <- RenderBox`<redacted>+0x2c <- RenderBox`<redacted>+0xb0 <- RenderBox`<redacted>+0x154
+[xp-names] m944375 uses 67% of a core; its stack, innermost first: Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xe90 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xe88 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5ErrorRzRi__r0_lF+0x718 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVF+0x8c <- Madeira`$s7Madeira18AutoTuneLogScannerC4scan_7signalsACSg10Foundation3URLV_SayAA0bC6SignalVGtFZ+0x2cc <- Madeira`$s7Madeira8AutoTuneO7analyse33_9361EE6511332B07C7FB8781177D38CELL_3end3logyAC6MarkerAELLV_AA0bC10SessionEndV10Foundation3URLVtFZ+0x4d0 <- Madeira`$s7Madeira8AutoTuneO12sessionEndedyyAA0bC10SessionEndVFZyyYbcfU_+0x108 <- Madeira`$sIegh_IeyBh_TR+0x30 <- libdispatch.dylib`<redacted>+0x20 <- libdispatch.dylib`<redacted>+0x10
+[xp] 23:24:13.020 +0.88 dt=286 cpu=505 (thr 399) Pms=190 Ems=316 run=540 pgw=0.9 ms Pclk=1.60 Eclk=2.00 Minst=2422 IPC=2.59 mJ=187 pin=36 rdKB=716 fpMB=778
+[xp] 23:24:13.333 +1.22 dt=344 cpu=402 (thr 460) Pms=94 Ems=308 run=420 pgw=1.1 ms Pclk=1.60 Eclk=1.77 Minst=1935 IPC=2.78 mJ=121 pin=1 rdKB=64 fpMB=779
+[xp] 23:24:13.588 +1.48 dt=256 cpu=264 (thr 265) Pms=6 Ems=258 run=265 pgw=0.0 ms Pclk=1.60 Eclk=1.62 Minst=1184 IPC=2.78 mJ=41 pin=0 rdKB=0 fpMB=779
+[23:24:13.606] [INFO] [autotune] FIFA 14 MWM Selector: crashed at stage 2 after 12 s; matched ; status stuck; next nothing; tried retry: reverted; trial retry: 12 s at stage 2 (crashed) vs best 10 s at stage 2 (crashed) -> reverted; read bcd-log.txt (949 lines)
+[xp] 23:24:13.914 +1.81 dt=326 cpu=30 (thr 30) Pms=5 Ems=25 run=32 pgw=0.0 ms Pclk=1.78 Eclk=1.62 Minst=100 IPC=2.04 mJ=7 pin=0 rdKB=0 fpMB=778
+[xp] 23:24:14.192 +2.08 dt=272 cpu=64 (thr 59) Pms=3 Ems=61 run=105 pgw=0.0 ms Pclk=2.21 Eclk=0.95 Minst=77 IPC=1.21 mJ=4 pin=0 rdKB=8 fpMB=777
+[footprint] rev=ml358 phys=777 MB (peak 777) internal=150 MB compressed=620 MB external=91 MB reusable=17 MB (cycle=2)
+[xp-names] m944433 uses 81% of a core; its stack, innermost first: libsystem_kernel.dylib`__semwait_signal+0x8 <- libsystem_c.dylib`nanosleep+0xdc <- libsystem_c.dylib`usleep+0x44 <- Madeira`ios_pool_warmer_thread+0x27b0 <- libsystem_pthread.dylib`_pthread_start+0x88 <- libsystem_pthread.dylib`thread_start+0x8
+[23:24:14.549] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=726 MB (peak 777) internal=142 MB compressed=571 MB external=91 MB reusable=27 MB (cycle=3)
+[hwinput] keyboard focus: elsewhere (responder)
+[xp] 23:24:18.025 +5.92 dt=252 cpu=62 (thr 62) Pms=27 Ems=34 run=71 pgw=23.1 ms Pclk=1.81 Eclk=1.42 Minst=177 IPC=1.80 mJ=22 pin=163 rdKB=2636 fpMB=728
+[xp] 23:24:18.297 +6.19 dt=272 cpu=31 (thr 31) Pms=0 Ems=31 run=34 pgw=0.0 ms Pclk=1.81 Eclk=1.65 Minst=48 IPC=0.95 mJ=3 pin=0 rdKB=0 fpMB=728
+[footprint] rev=ml358 phys=722 MB (peak 777) internal=141 MB compressed=574 MB external=101 MB reusable=29 MB (cycle=4)
+[xp] 23:24:18.559 +6.45 dt=261 cpu=36 (thr 36) Pms=0 Ems=36 run=37 pgw=0.0 ms Pclk=0.00 Eclk=1.23 Minst=67 IPC=1.52 mJ=3 pin=0 rdKB=0 fpMB=722
+[xp] 23:24:18.853 +6.75 dt=295 cpu=100 (thr 100) Pms=34 Ems=66 run=118 pgw=1.6 ms Pclk=2.21 Eclk=1.25 Minst=191 IPC=1.21 mJ=29 pin=4 rdKB=80 fpMB=728
+[xp] 23:24:19.180 +7.07 dt=327 cpu=23 (thr 23) Pms=1 Ems=23 run=29 pgw=0.0 ms Pclk=2.21 Eclk=1.68 Minst=45 IPC=1.14 mJ=3 pin=0 rdKB=0 fpMB=728
+[23:24:19.181] [xp] 23:24:19.180 +7.07 dt=327 cpu=23 (thr 23) Pms=1 Ems=23 run=29 pgw=0.0 ms Pclk=2.21 Eclk=1.68 Minst=45 IPC=1.14 mJ=3 pin=0 rdKB=0 fpMB=728

@@ -1,0 +1,741 @@
+[04:41:58.434] [INFO] Checking entitlements...
+[04:41:58.434] [INFO] [build] v0.1.1009 (1009)
+[04:41:58.434] [INFO] [device] model=iPhone18,3 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=7672MB available=6102MB cores=6
+[04:41:58.435] [INFO] [device] address-map=[0x100754000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[04:41:58.435] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[04:41:58.454] [INFO] [device] settings: low-power=0 thermal=fair screen=1206x2622@3.0x max-fps=120 utc-offset=+05:30 free-disk=120GB stikdebug-url=0
+[04:41:58.456] [INFO] [device] gpu="Apple A19 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[04:42:00.192] [INFO] Requesting JIT with Built-in StikJIT...
+[04:42:04.072] [INFO] [autotune] GOALS: this session adds env.DOTNET_GCRegionRange = 400000000; env.DOTNET_EnableWriteXorExecute = 0 (trying dotnet-wx-off)
+[04:42:04.074] [INFO] [bcd] library launch GOALS.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[04:42:04.093] [INFO] [epic-launch] start app=79..74 signed-in=1 ovt=0 deployment=1 host=1 tree=1 services=0 desktop=0 arguments=epic held=0
+[04:42:04.112] [INFO] Running full Wine sequence...
+[04:42:04.112] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100754000,0x8000000000) 512GB available=6108MB low-power=0 thermal=fair
+[04:42:04.113] [INFO] [game-cfg] env.DOTNET_EnableWriteXorExecute=0 env.DOTNET_GCRegionRange=400000000 env.MADEIRA_EC_HOOK_TRACE=0
+[04:42:04.114] [INFO] [launch-step] d3d9-x64 begin
+[04:42:04.115] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): av_libglesv2.dll imports dxgi.dll (GOALS81lFT, remembered)
+[04:42:04.115] [INFO] [launch-step] game-setup begin
+[04:42:04.116] [INFO] [launch-route] library profile applied
+[04:42:04.116] [INFO] [msiexec64] Epic game: msiexec in system32 for this session
+[04:42:04.124] [INFO] Allocating 1152MB JIT pool (BRK will suspend process)...
+[04:42:04.125] [INFO] Allocating 1152MB JIT pool via debugger...
+[04:42:04.125] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[04:42:04.125] [INFO] [jit-debugger] attached=1 at the pool request
+[04:42:04.125] [INFO] [jit-age] attach age=2s source=enable-jit method=builtin thermal=1
+[04:42:04.126] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[04:42:04.127] [ERR] ml1036: no hole fits a 1152MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[04:42:04.127] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=2s source=enable-jit method=builtin
+[04:42:04.902] [INFO] [jit-pool] request A answered after 774 ms
+[04:42:04.902] [INFO] RX pool at 0x148000000
+[04:42:04.913] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[04:42:04.913] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[04:42:04.924] [INFO] BRK suspension lasted 0.80s
+[04:42:04.927] [INFO] Detaching debugger...
+[04:42:04.931] [OK] Debugger detached.
+[04:42:04.933] [OK] [early-detach] rev=ml524 took 7 ms
+[04:42:04.935] [INFO] Starting wineserver...
+[04:42:04.956] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.839s rev=ml526
+[04:42:04.963] [wineserver] send_client_fd: fd=42 handle=0x3a2 msg_fd_unix=39 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[madeira-env] game DOTNET_GCRegionRange=400000000
+[madeira-env] game DOTNET_EnableWriteXorExecute=0
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Program Files\Epic Games\GOALS81lFT\GOALS.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 370 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[msiexec64] system32\msiexec.exe -> i386 msiexec: linked
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[6] = -epicdeploymentid=642c47158a684c8c9d068e24ed86792a
+[WineProc] chdir(<container>/Documents/wine/drive_c/Program Files/Epic Games/GOALS81lFT) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Program Files\Epic Games\GOALS81lFT\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x11fdf8000..0x7807000000 (487026 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=45/46 wait=47/48 rev=ml586
+[04:42:05.239] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=45/46 wait=47/48 rev=ml586
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=5470 MB + phys_footprint=673 MB = 6144 MB (hw.memsize says 7672 MB)
+ml992: clamping reported physical memory 7672 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files/Epic Games/GOALS81lFT/GOALS.exe') = 0x0
+ml985: preferred base 0x140000000+0x94f000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x950000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x950000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x11fe00000+0x94f000 (singlefilehost.exe) → pool 0x148004000 used=0x954000/0x27000000 tramp+0x0
+[copy-verify] singlefilehost.exe: OK, 388 .text pages executable (copy @0x148004000)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[fex-arena] ml799 RESERVED hardware high band 16GB base=0x7c00000000 size=0x400000000 -- held natively as PROT_NONE for the process lifetime and registered FEX_ONLY; generic placement cannot allocate here
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x148954000 used=0xa8c000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x148954000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[x64-data-imp] ml1245 importer pe=0x11fe00000 IAT window 0x120411000+0xed8: 458 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11fe00000 IAT window 0x120411000+0xed8: 458 slot(s), 0 data import(s) bound
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+0024:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=-1)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+0024:err:module:loader_init loader_init: [iOS] early locale_init done (casemap wired before arm64ec module)
+0024:err:module:loader_init loader_init: calling load_arm64ec_module
+[jit-pool] image 0x71fe8a0000+0x422000 (libarm64ecfex.dll) → pool 0x148a8e000 used=0xeba000/0x27000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x148a8e000)
+[window] 0x7048000000..0x7400000000 regions=78 occupied=8215 MB of 15232 MB free=7016 MB maxhole=7016 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x148eb8000 used=0xfec000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x148eb8000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x148fec000 used=0x10b4000/0x27000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x148fec000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x1490b4000 used=0x13b4000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x1490b4000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000148E67B88 log=0000000148E66B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 7672 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 7672 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module GOALS.exe (goals.exe-ea8c9d8cbad7b742): 11FE00000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+0024:err:module:loader_init loader_init: load_arm64ec_module returned, calling update_load_config
+0024:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[x64-data-imp] ml1245 importer pe=0x11fe00000 IAT window 0x120411000+0xed8: 458 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11fe00000 IAT window 0x120411000+0xed8: 458 slot(s), 0 data import(s) bound
+[window] 0x11fdf8000..0x7807000000 regions=80087 occupied=462286 MB of 487026 MB free=41235 MB maxhole=16496 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=732 MB (peak 732) internal=727 MB compressed=0 MB external=85 MB reusable=3 MB (cycle=1)
+D 24 Load module ADVAPI32.dll (advapi32.dll-e40c14e1190b1df2): 71FE2B0000
+D 24 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FE230000
+D 24 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 71FE120000
+[x64-data-imp] ml1245 importer pe=0x11fe00000 IAT window 0x120411000+0xed8: 458 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11fe00000 IAT window 0x120411000+0xed8: 458 slot(s), 0 data import(s) bound
+D 24 Load module ole32.dll (ole32.dll-424c26e02d7b7d0d): 71FE000000
+[jit-pool] image 0x71fd9a0000+0x90000 (coml2.dll) → pool 0x149d18000 used=0x1dac000/0x27000000 tramp+0x4000
+[copy-verify] coml2.dll: OK, 1 .text pages executable (copy @0x149d18000)
+D 24 Load module coml2.dll (coml2.dll-735614df14a136bf): 71FD9A0000
+[jit-pool] image 0x71fd870000+0x130000 (oleaut32.dll) → pool 0x149dac000 used=0x1ee0000/0x27000000 tramp+0x4000
+[copy-verify] oleaut32.dll: OK, 24 .text pages executable (copy @0x149dac000)
+D 24 Load module OLEAUT32.dll (oleaut32.dll-ed3f8116102cb254): 71FD870000
+[jit-pool] image 0x71fcef0000+0x980000 (shell32.dll) → pool 0x149ee0000 used=0x2864000/0x27000000 tramp+0x4000
+[copy-verify] shell32.dll: OK, 34 .text pages executable (copy @0x149ee0000)
+D 24 Load module SHELL32.dll (shell32.dll-a220962968ad1278): 71FCEF0000
+[jit-pool] image 0x71fce40000+0xb0000 (shlwapi.dll) → pool 0x14a864000 used=0x2918000/0x27000000 tramp+0x4000
+[copy-verify] shlwapi.dll: OK, 8 .text pages executable (copy @0x14a864000)
+D 24 Load module shlwapi.dll (shlwapi.dll-ce1cdcc1d59e3a45): 71FCE40000
+[jit-pool] image 0x71fcdc0000+0x80000 (shcore.dll) → pool 0x14a918000 used=0x299c000/0x27000000 tramp+0x4000
+[copy-verify] shcore.dll: OK, 3 .text pages executable (copy @0x14a918000)
+D 24 Load module shcore.dll (shcore.dll-3f5429270fe01a6d): 71FCDC0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[jit-pool] image 0x71fcd20000+0xa0000 (imm32.dll) → pool 0x14a99c000 used=0x2a40000/0x27000000 tramp+0x4000
+[copy-verify] imm32.dll: OK, 5 .text pages executable (copy @0x14a99c000)
+D 24 Load module imm32.dll (imm32.dll-d32ec4d784d2a68d): 71FCD20000
+E 24 [iOS-xrem] via=section tracker=0x148e5dfd8 0x70284a0000-0x702d61e000
+E 24 [iOS-xrem] via=section tracker=0x148e5dfd8 0x70284a0000-0x702d61e000
+E 24 [iOS-xrem] via=section tracker=0x148e5dfd8 0x70284a0000-0x702d61e000
+E 24 [iOS-xrem] via=section tracker=0x148e5dfd8 0x70284a0000-0x702d61e000
+[alloc-fail] ml814 #1 status=c0000017 hint=0xc0670000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0670000+0x10000
+[nt-fail] #1 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc0670000 zb=0x0 hits=1 rev=ajan5-rockstar
+[alloc-fail] ml814 #2 status=c0000017 hint=0xc0680000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0680000+0x10000
+[nt-fail] #2 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc0680000 zb=0x0 hits=2 rev=ajan5-rockstar
+[alloc-fail] ml814 #3 status=c0000017 hint=0xc0690000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0690000+0x10000
+[nt-fail] #3 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc0690000 zb=0x0 hits=3 rev=ajan5-rockstar
+[alloc-fail] ml814 #4 status=c0000017 hint=0xc06a0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc06a0000+0x10000
+[nt-fail] #4 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc06a0000 zb=0x0 hits=4 rev=ajan5-rockstar
+[alloc-fail] ml814 #5 status=c0000017 hint=0xc06b0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc06b0000+0x10000
+[alloc-fail] ml814 #6 status=c0000017 hint=0xc06c0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc06c0000+0x10000
+[alloc-fail] ml814 #7 status=c0000017 hint=0xc06d0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc06d0000+0x10000
+[alloc-fail] ml814 #8 status=c0000017 hint=0xc06e0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc06e0000+0x10000
+[nt-fail] #5 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc06e0000 zb=0x0 hits=8 rev=ajan5-rockstar
+[alloc-fail] ml814 #9 status=c0000017 hint=0xc06f0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc06f0000+0x10000
+[alloc-fail] ml814 #10 status=c0000017 hint=0xc0700000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0700000+0x10000
+[alloc-fail] ml814 #11 status=c0000017 hint=0xc0710000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0710000+0x10000
+[alloc-fail] ml814 #12 status=c0000017 hint=0xc0720000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0720000+0x10000
+[alloc-fail] ml814 #13 status=c0000017 hint=0xc0730000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0730000+0x10000
+[alloc-fail] ml814 #14 status=c0000017 hint=0xc0740000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0740000+0x10000
+[alloc-fail] ml814 #15 status=c0000017 hint=0xc0750000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0750000+0x10000
+[alloc-fail] ml814 #16 status=c0000017 hint=0xc0760000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0760000+0x10000
+[nt-fail] #6 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc0760000 zb=0x0 hits=16 rev=ajan5-rockstar
+[alloc-fail] ml814 #17 status=c0000017 hint=0xc0770000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0770000+0x10000
+[alloc-fail] ml814 #18 status=c0000017 hint=0xc0780000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0780000+0x10000
+[alloc-fail] ml814 #19 status=c0000017 hint=0xc0790000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0790000+0x10000
+[alloc-fail] ml814 #20 status=c0000017 hint=0xc07a0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc07a0000+0x10000
+[alloc-fail] ml814 #21 status=c0000017 hint=0xc07b0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc07b0000+0x10000
+[alloc-fail] ml814 #22 status=c0000017 hint=0xc07c0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc07c0000+0x10000
+[alloc-fail] ml814 #23 status=c0000017 hint=0xc07d0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc07d0000+0x10000
+[alloc-fail] ml814 #24 status=c0000017 hint=0xc07e0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc07e0000+0x10000
+[alloc-fail] ml814 #25 status=c0000017 hint=0xc07f0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc07f0000+0x10000
+[alloc-fail] ml814 #26 status=c0000017 hint=0xc0800000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0800000+0x10000
+[alloc-fail] ml814 #27 status=c0000017 hint=0xc0810000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0810000+0x10000
+[alloc-fail] ml814 #28 status=c0000017 hint=0xc0820000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0820000+0x10000
+[alloc-fail] ml814 #29 status=c0000017 hint=0xc0830000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0830000+0x10000
+[alloc-fail] ml814 #30 status=c0000017 hint=0xc0840000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0840000+0x10000
+[alloc-fail] ml814 #31 status=c0000017 hint=0xc0850000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0850000+0x10000
+[alloc-fail] ml814 #32 status=c0000017 hint=0xc0860000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0860000+0x10000
+[alloc-fail] ml814 #33 status=c0000017 hint=0xc0870000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0870000+0x10000
+[alloc-fail] ml814 #34 status=c0000017 hint=0xc0880000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0880000+0x10000
+[alloc-fail] ml814 #35 status=c0000017 hint=0xc0890000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0890000+0x10000
+[alloc-fail] ml814 #36 status=c0000017 hint=0xc08a0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc08a0000+0x10000
+[alloc-fail] ml814 #37 status=c0000017 hint=0xc08b0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc08b0000+0x10000
+[alloc-fail] ml814 #38 status=c0000017 hint=0xc08c0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc08c0000+0x10000
+[alloc-fail] ml814 #39 status=c0000017 hint=0xc08d0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc08d0000+0x10000
+[alloc-fail] ml814 #40 status=c0000017 hint=0xc08e0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc08e0000+0x10000
+[alloc-fail] ml814 #41 status=c0000017 hint=0xc08f0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc08f0000+0x10000
+[alloc-fail] ml814 #42 status=c0000017 hint=0xc0900000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0900000+0x10000
+[alloc-fail] ml814 #43 status=c0000017 hint=0xc0910000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0910000+0x10000
+[alloc-fail] ml814 #44 status=c0000017 hint=0xc0920000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0920000+0x10000
+[alloc-fail] ml814 #45 status=c0000017 hint=0xc0930000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0930000+0x10000
+[alloc-fail] ml814 #46 status=c0000017 hint=0xc0940000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0940000+0x10000
+[alloc-fail] ml814 #47 status=c0000017 hint=0xc0950000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0950000+0x10000
+[alloc-fail] ml814 #48 status=c0000017 hint=0xc0960000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0960000+0x10000
+[alloc-fail] ml814 #49 status=c0000017 hint=0xc0970000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0970000+0x10000
+[alloc-fail] ml814 #50 status=c0000017 hint=0xc0980000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0980000+0x10000
+[alloc-fail] ml814 #51 status=c0000017 hint=0xc0990000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0990000+0x10000
+[alloc-fail] ml814 #52 status=c0000017 hint=0xc09a0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc09a0000+0x10000
+[alloc-fail] ml814 #53 status=c0000017 hint=0xc09b0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc09b0000+0x10000
+[alloc-fail] ml814 #54 status=c0000017 hint=0xc09c0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc09c0000+0x10000
+[alloc-fail] ml814 #55 status=c0000017 hint=0xc09d0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc09d0000+0x10000
+[alloc-fail] ml814 #56 status=c0000017 hint=0xc09e0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc09e0000+0x10000
+[alloc-fail] ml814 #57 status=c0000017 hint=0xc09f0000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc09f0000+0x10000
+[alloc-fail] ml814 #58 status=c0000017 hint=0xc0a00000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0a00000+0x10000
+[alloc-fail] ml814 #59 status=c0000017 hint=0xc0a10000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0a10000+0x10000
+[alloc-fail] ml814 #60 status=c0000017 hint=0xc0a20000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0a20000+0x10000
+[alloc-fail] ml814 #61 status=c0000017 hint=0xc0a30000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0a30000+0x10000
+[alloc-fail] ml814 #62 status=c0000017 hint=0xc0a40000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0a40000+0x10000
+[alloc-fail] ml814 #63 status=c0000017 hint=0xc0a50000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0a50000+0x10000
+[alloc-fail] ml814 #64 status=c0000017 hint=0xc0a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0a60000+0x10000
+[alloc-fail] ml814 #128 status=c0000017 hint=0xc0e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc0e60000+0x10000
+[alloc-fail] ml814 #192 status=c0000017 hint=0xc1260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc1260000+0x10000
+[alloc-fail] ml814 #256 status=c0000017 hint=0xc1660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc1660000+0x10000
+[alloc-fail] ml814 #320 status=c0000017 hint=0xc1a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc1a60000+0x10000
+[alloc-fail] ml814 #384 status=c0000017 hint=0xc1e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc1e60000+0x10000
+[alloc-fail] ml814 #448 status=c0000017 hint=0xc2260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc2260000+0x10000
+[alloc-fail] ml814 #512 status=c0000017 hint=0xc2660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc2660000+0x10000
+[nt-fail] #11 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc2660000 zb=0x0 hits=512 rev=ajan5-rockstar
+[alloc-fail] ml814 #576 status=c0000017 hint=0xc2a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc2a60000+0x10000
+[alloc-fail] ml814 #640 status=c0000017 hint=0xc2e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc2e60000+0x10000
+[alloc-fail] ml814 #704 status=c0000017 hint=0xc3260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc3260000+0x10000
+[alloc-fail] ml814 #768 status=c0000017 hint=0xc3660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc3660000+0x10000
+[alloc-fail] ml814 #832 status=c0000017 hint=0xc3a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc3a60000+0x10000
+[alloc-fail] ml814 #896 status=c0000017 hint=0xc3e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc3e60000+0x10000
+[alloc-fail] ml814 #960 status=c0000017 hint=0xc4260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc4260000+0x10000
+[alloc-fail] ml814 #1024 status=c0000017 hint=0xc4660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc4660000+0x10000
+[nt-fail] #12 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc4660000 zb=0x0 hits=1024 rev=ajan5-rockstar
+[alloc-fail] ml814 #1088 status=c0000017 hint=0xc4a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc4a60000+0x10000
+[alloc-fail] ml814 #1152 status=c0000017 hint=0xc4e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc4e60000+0x10000
+[alloc-fail] ml814 #1216 status=c0000017 hint=0xc5260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc5260000+0x10000
+[alloc-fail] ml814 #1280 status=c0000017 hint=0xc5660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc5660000+0x10000
+[alloc-fail] ml814 #1344 status=c0000017 hint=0xc5a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc5a60000+0x10000
+[alloc-fail] ml814 #1408 status=c0000017 hint=0xc5e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc5e60000+0x10000
+[alloc-fail] ml814 #1472 status=c0000017 hint=0xc6260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc6260000+0x10000
+[alloc-fail] ml814 #1536 status=c0000017 hint=0xc6660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc6660000+0x10000
+[alloc-fail] ml814 #1600 status=c0000017 hint=0xc6a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc6a60000+0x10000
+[alloc-fail] ml814 #1664 status=c0000017 hint=0xc6e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc6e60000+0x10000
+[alloc-fail] ml814 #1728 status=c0000017 hint=0xc7260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc7260000+0x10000
+[alloc-fail] ml814 #1792 status=c0000017 hint=0xc7660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc7660000+0x10000
+[alloc-fail] ml814 #1856 status=c0000017 hint=0xc7a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc7a60000+0x10000
+[alloc-fail] ml814 #1920 status=c0000017 hint=0xc7e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc7e60000+0x10000
+[alloc-fail] ml814 #1984 status=c0000017 hint=0xc8260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc8260000+0x10000
+[alloc-fail] ml814 #2048 status=c0000017 hint=0xc8660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc8660000+0x10000
+[nt-fail] #13 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xc8660000 zb=0x0 hits=2048 rev=ajan5-rockstar
+[alloc-fail] ml814 #2112 status=c0000017 hint=0xc8a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc8a60000+0x10000
+[alloc-fail] ml814 #2176 status=c0000017 hint=0xc8e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc8e60000+0x10000
+[alloc-fail] ml814 #2240 status=c0000017 hint=0xc9260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc9260000+0x10000
+[alloc-fail] ml814 #2304 status=c0000017 hint=0xc9660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc9660000+0x10000
+[alloc-fail] ml814 #2368 status=c0000017 hint=0xc9a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc9a60000+0x10000
+[alloc-fail] ml814 #2432 status=c0000017 hint=0xc9e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xc9e60000+0x10000
+[alloc-fail] ml814 #2496 status=c0000017 hint=0xca260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xca260000+0x10000
+[alloc-fail] ml814 #2560 status=c0000017 hint=0xca660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xca660000+0x10000
+[alloc-fail] ml814 #2624 status=c0000017 hint=0xcaa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcaa60000+0x10000
+[alloc-fail] ml814 #2688 status=c0000017 hint=0xcae60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcae60000+0x10000
+[alloc-fail] ml814 #2752 status=c0000017 hint=0xcb260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcb260000+0x10000
+[alloc-fail] ml814 #2816 status=c0000017 hint=0xcb660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcb660000+0x10000
+[alloc-fail] ml814 #2880 status=c0000017 hint=0xcba60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcba60000+0x10000
+[alloc-fail] ml814 #2944 status=c0000017 hint=0xcbe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcbe60000+0x10000
+[alloc-fail] ml814 #3008 status=c0000017 hint=0xcc260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcc260000+0x10000
+[alloc-fail] ml814 #3072 status=c0000017 hint=0xcc660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcc660000+0x10000
+[alloc-fail] ml814 #3136 status=c0000017 hint=0xcca60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcca60000+0x10000
+[alloc-fail] ml814 #3200 status=c0000017 hint=0xcce60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcce60000+0x10000
+[alloc-fail] ml814 #3264 status=c0000017 hint=0xcd260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcd260000+0x10000
+[alloc-fail] ml814 #3328 status=c0000017 hint=0xcd660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcd660000+0x10000
+[alloc-fail] ml814 #3392 status=c0000017 hint=0xcda60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcda60000+0x10000
+[alloc-fail] ml814 #3456 status=c0000017 hint=0xcde60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcde60000+0x10000
+[alloc-fail] ml814 #3520 status=c0000017 hint=0xce260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xce260000+0x10000
+[alloc-fail] ml814 #3584 status=c0000017 hint=0xce660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xce660000+0x10000
+[alloc-fail] ml814 #3648 status=c0000017 hint=0xcea60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcea60000+0x10000
+[alloc-fail] ml814 #3712 status=c0000017 hint=0xcee60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcee60000+0x10000
+[alloc-fail] ml814 #3776 status=c0000017 hint=0xcf260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcf260000+0x10000
+[alloc-fail] ml814 #3840 status=c0000017 hint=0xcf660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcf660000+0x10000
+[alloc-fail] ml814 #3904 status=c0000017 hint=0xcfa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcfa60000+0x10000
+[alloc-fail] ml814 #3968 status=c0000017 hint=0xcfe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xcfe60000+0x10000
+[alloc-fail] ml814 #4032 status=c0000017 hint=0xd0260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd0260000+0x10000
+[alloc-fail] ml814 #4096 status=c0000017 hint=0xd0660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd0660000+0x10000
+[nt-fail] #14 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xd0660000 zb=0x0 hits=4096 rev=ajan5-rockstar
+[alloc-fail] ml814 #4160 status=c0000017 hint=0xd0a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd0a60000+0x10000
+[alloc-fail] ml814 #4224 status=c0000017 hint=0xd0e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd0e60000+0x10000
+[alloc-fail] ml814 #4288 status=c0000017 hint=0xd1260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd1260000+0x10000
+[alloc-fail] ml814 #4352 status=c0000017 hint=0xd1660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd1660000+0x10000
+[alloc-fail] ml814 #4416 status=c0000017 hint=0xd1a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd1a60000+0x10000
+[alloc-fail] ml814 #4480 status=c0000017 hint=0xd1e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd1e60000+0x10000
+[alloc-fail] ml814 #4544 status=c0000017 hint=0xd2260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd2260000+0x10000
+[alloc-fail] ml814 #4608 status=c0000017 hint=0xd2660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd2660000+0x10000
+[alloc-fail] ml814 #4672 status=c0000017 hint=0xd2a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd2a60000+0x10000
+[alloc-fail] ml814 #4736 status=c0000017 hint=0xd2e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd2e60000+0x10000
+[alloc-fail] ml814 #4800 status=c0000017 hint=0xd3260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd3260000+0x10000
+[alloc-fail] ml814 #4864 status=c0000017 hint=0xd3660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd3660000+0x10000
+[alloc-fail] ml814 #4928 status=c0000017 hint=0xd3a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd3a60000+0x10000
+[alloc-fail] ml814 #4992 status=c0000017 hint=0xd3e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd3e60000+0x10000
+[alloc-fail] ml814 #5056 status=c0000017 hint=0xd4260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd4260000+0x10000
+[alloc-fail] ml814 #5120 status=c0000017 hint=0xd4660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd4660000+0x10000
+[alloc-fail] ml814 #5184 status=c0000017 hint=0xd4a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd4a60000+0x10000
+[alloc-fail] ml814 #5248 status=c0000017 hint=0xd4e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd4e60000+0x10000
+[alloc-fail] ml814 #5312 status=c0000017 hint=0xd5260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd5260000+0x10000
+[alloc-fail] ml814 #5376 status=c0000017 hint=0xd5660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd5660000+0x10000
+[alloc-fail] ml814 #5440 status=c0000017 hint=0xd5a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd5a60000+0x10000
+[alloc-fail] ml814 #5504 status=c0000017 hint=0xd5e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd5e60000+0x10000
+[alloc-fail] ml814 #5568 status=c0000017 hint=0xd6260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd6260000+0x10000
+[alloc-fail] ml814 #5632 status=c0000017 hint=0xd6660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd6660000+0x10000
+[alloc-fail] ml814 #5696 status=c0000017 hint=0xd6a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd6a60000+0x10000
+[alloc-fail] ml814 #5760 status=c0000017 hint=0xd6e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd6e60000+0x10000
+[alloc-fail] ml814 #5824 status=c0000017 hint=0xd7260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd7260000+0x10000
+[alloc-fail] ml814 #5888 status=c0000017 hint=0xd7660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd7660000+0x10000
+[alloc-fail] ml814 #5952 status=c0000017 hint=0xd7a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd7a60000+0x10000
+[alloc-fail] ml814 #6016 status=c0000017 hint=0xd7e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd7e60000+0x10000
+[alloc-fail] ml814 #6080 status=c0000017 hint=0xd8260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd8260000+0x10000
+[alloc-fail] ml814 #6144 status=c0000017 hint=0xd8660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd8660000+0x10000
+[alloc-fail] ml814 #6208 status=c0000017 hint=0xd8a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd8a60000+0x10000
+[alloc-fail] ml814 #6272 status=c0000017 hint=0xd8e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd8e60000+0x10000
+[alloc-fail] ml814 #6336 status=c0000017 hint=0xd9260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd9260000+0x10000
+[alloc-fail] ml814 #6400 status=c0000017 hint=0xd9660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd9660000+0x10000
+[alloc-fail] ml814 #6464 status=c0000017 hint=0xd9a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd9a60000+0x10000
+[alloc-fail] ml814 #6528 status=c0000017 hint=0xd9e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xd9e60000+0x10000
+[alloc-fail] ml814 #6592 status=c0000017 hint=0xda260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xda260000+0x10000
+[alloc-fail] ml814 #6656 status=c0000017 hint=0xda660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xda660000+0x10000
+[alloc-fail] ml814 #6720 status=c0000017 hint=0xdaa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdaa60000+0x10000
+[alloc-fail] ml814 #6784 status=c0000017 hint=0xdae60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdae60000+0x10000
+[alloc-fail] ml814 #6848 status=c0000017 hint=0xdb260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdb260000+0x10000
+[alloc-fail] ml814 #6912 status=c0000017 hint=0xdb660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdb660000+0x10000
+[alloc-fail] ml814 #6976 status=c0000017 hint=0xdba60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdba60000+0x10000
+[alloc-fail] ml814 #7040 status=c0000017 hint=0xdbe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdbe60000+0x10000
+[alloc-fail] ml814 #7104 status=c0000017 hint=0xdc260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdc260000+0x10000
+[alloc-fail] ml814 #7168 status=c0000017 hint=0xdc660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdc660000+0x10000
+[alloc-fail] ml814 #7232 status=c0000017 hint=0xdca60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdca60000+0x10000
+[alloc-fail] ml814 #7296 status=c0000017 hint=0xdce60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdce60000+0x10000
+[alloc-fail] ml814 #7360 status=c0000017 hint=0xdd260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdd260000+0x10000
+[alloc-fail] ml814 #7424 status=c0000017 hint=0xdd660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdd660000+0x10000
+[alloc-fail] ml814 #7488 status=c0000017 hint=0xdda60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdda60000+0x10000
+[alloc-fail] ml814 #7552 status=c0000017 hint=0xdde60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdde60000+0x10000
+[alloc-fail] ml814 #7616 status=c0000017 hint=0xde260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xde260000+0x10000
+[alloc-fail] ml814 #7680 status=c0000017 hint=0xde660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xde660000+0x10000
+[alloc-fail] ml814 #7744 status=c0000017 hint=0xdea60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdea60000+0x10000
+[alloc-fail] ml814 #7808 status=c0000017 hint=0xdee60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdee60000+0x10000
+[alloc-fail] ml814 #7872 status=c0000017 hint=0xdf260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdf260000+0x10000
+[alloc-fail] ml814 #7936 status=c0000017 hint=0xdf660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdf660000+0x10000
+[alloc-fail] ml814 #8000 status=c0000017 hint=0xdfa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdfa60000+0x10000
+[alloc-fail] ml814 #8064 status=c0000017 hint=0xdfe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xdfe60000+0x10000
+[alloc-fail] ml814 #8128 status=c0000017 hint=0xe0260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe0260000+0x10000
+[alloc-fail] ml814 #8192 status=c0000017 hint=0xe0660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe0660000+0x10000
+[nt-fail] #15 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0xe0660000 zb=0x0 hits=8192 rev=ajan5-rockstar
+[alloc-fail] ml814 #8256 status=c0000017 hint=0xe0a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe0a60000+0x10000
+[alloc-fail] ml814 #8320 status=c0000017 hint=0xe0e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe0e60000+0x10000
+[alloc-fail] ml814 #8384 status=c0000017 hint=0xe1260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe1260000+0x10000
+[alloc-fail] ml814 #8448 status=c0000017 hint=0xe1660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe1660000+0x10000
+[alloc-fail] ml814 #8512 status=c0000017 hint=0xe1a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe1a60000+0x10000
+[alloc-fail] ml814 #8576 status=c0000017 hint=0xe1e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe1e60000+0x10000
+[alloc-fail] ml814 #8640 status=c0000017 hint=0xe2260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe2260000+0x10000
+[alloc-fail] ml814 #8704 status=c0000017 hint=0xe2660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe2660000+0x10000
+[alloc-fail] ml814 #8768 status=c0000017 hint=0xe2a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe2a60000+0x10000
+[alloc-fail] ml814 #8832 status=c0000017 hint=0xe2e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe2e60000+0x10000
+[alloc-fail] ml814 #8896 status=c0000017 hint=0xe3260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe3260000+0x10000
+[alloc-fail] ml814 #8960 status=c0000017 hint=0xe3660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe3660000+0x10000
+[alloc-fail] ml814 #9024 status=c0000017 hint=0xe3a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe3a60000+0x10000
+[alloc-fail] ml814 #9088 status=c0000017 hint=0xe3e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe3e60000+0x10000
+[alloc-fail] ml814 #9920 status=c0000017 hint=0xe7260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe7260000+0x10000
+[alloc-fail] ml814 #9984 status=c0000017 hint=0xe7660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe7660000+0x10000
+[alloc-fail] ml814 #10048 status=c0000017 hint=0xe7a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe7a60000+0x10000
+[alloc-fail] ml814 #10112 status=c0000017 hint=0xe7e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe7e60000+0x10000
+[alloc-fail] ml814 #10176 status=c0000017 hint=0xe8260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe8260000+0x10000
+[alloc-fail] ml814 #10240 status=c0000017 hint=0xe8660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe8660000+0x10000
+[alloc-fail] ml814 #10304 status=c0000017 hint=0xe8a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe8a60000+0x10000
+[alloc-fail] ml814 #10368 status=c0000017 hint=0xe8e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe8e60000+0x10000
+[alloc-fail] ml814 #10432 status=c0000017 hint=0xe9260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe9260000+0x10000
+[alloc-fail] ml814 #10496 status=c0000017 hint=0xe9660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe9660000+0x10000
+[alloc-fail] ml814 #10560 status=c0000017 hint=0xe9a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe9a60000+0x10000
+[alloc-fail] ml814 #10624 status=c0000017 hint=0xe9e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xe9e60000+0x10000
+[alloc-fail] ml814 #10688 status=c0000017 hint=0xea260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xea260000+0x10000
+[alloc-fail] ml814 #10752 status=c0000017 hint=0xea660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xea660000+0x10000
+[alloc-fail] ml814 #10816 status=c0000017 hint=0xeaa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeaa60000+0x10000
+[alloc-fail] ml814 #10880 status=c0000017 hint=0xeae60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeae60000+0x10000
+[alloc-fail] ml814 #10944 status=c0000017 hint=0xeb260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeb260000+0x10000
+[alloc-fail] ml814 #11008 status=c0000017 hint=0xeb660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeb660000+0x10000
+[alloc-fail] ml814 #11072 status=c0000017 hint=0xeba60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeba60000+0x10000
+[alloc-fail] ml814 #11136 status=c0000017 hint=0xebe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xebe60000+0x10000
+[alloc-fail] ml814 #11200 status=c0000017 hint=0xec260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xec260000+0x10000
+[alloc-fail] ml814 #11264 status=c0000017 hint=0xec660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xec660000+0x10000
+[alloc-fail] ml814 #11328 status=c0000017 hint=0xeca60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeca60000+0x10000
+[alloc-fail] ml814 #11392 status=c0000017 hint=0xece60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xece60000+0x10000
+[alloc-fail] ml814 #11456 status=c0000017 hint=0xed260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xed260000+0x10000
+[alloc-fail] ml814 #11520 status=c0000017 hint=0xed660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xed660000+0x10000
+[alloc-fail] ml814 #11584 status=c0000017 hint=0xeda60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeda60000+0x10000
+[alloc-fail] ml814 #11648 status=c0000017 hint=0xede60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xede60000+0x10000
+[alloc-fail] ml814 #11712 status=c0000017 hint=0xee260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xee260000+0x10000
+[alloc-fail] ml814 #11776 status=c0000017 hint=0xee660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xee660000+0x10000
+[alloc-fail] ml814 #11840 status=c0000017 hint=0xeea60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeea60000+0x10000
+[alloc-fail] ml814 #11904 status=c0000017 hint=0xeee60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xeee60000+0x10000
+[alloc-fail] ml814 #11968 status=c0000017 hint=0xef260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xef260000+0x10000
+[alloc-fail] ml814 #12032 status=c0000017 hint=0xef660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xef660000+0x10000
+[alloc-fail] ml814 #12096 status=c0000017 hint=0xefa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xefa60000+0x10000
+[alloc-fail] ml814 #12160 status=c0000017 hint=0xefe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xefe60000+0x10000
+[alloc-fail] ml814 #12224 status=c0000017 hint=0xf0260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf0260000+0x10000
+[alloc-fail] ml814 #12288 status=c0000017 hint=0xf0660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf0660000+0x10000
+[alloc-fail] ml814 #12352 status=c0000017 hint=0xf0a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf0a60000+0x10000
+[alloc-fail] ml814 #12416 status=c0000017 hint=0xf0e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf0e60000+0x10000
+[alloc-fail] ml814 #12480 status=c0000017 hint=0xf1260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf1260000+0x10000
+[alloc-fail] ml814 #12544 status=c0000017 hint=0xf1660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf1660000+0x10000
+[alloc-fail] ml814 #12608 status=c0000017 hint=0xf1a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf1a60000+0x10000
+[alloc-fail] ml814 #12672 status=c0000017 hint=0xf1e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf1e60000+0x10000
+[alloc-fail] ml814 #12736 status=c0000017 hint=0xf2260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf2260000+0x10000
+[alloc-fail] ml814 #12800 status=c0000017 hint=0xf2660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf2660000+0x10000
+[alloc-fail] ml814 #12864 status=c0000017 hint=0xf2a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf2a60000+0x10000
+[alloc-fail] ml814 #12928 status=c0000017 hint=0xf2e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf2e60000+0x10000
+[alloc-fail] ml814 #12992 status=c0000017 hint=0xf3260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf3260000+0x10000
+[alloc-fail] ml814 #13056 status=c0000017 hint=0xf3660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf3660000+0x10000
+[alloc-fail] ml814 #13120 status=c0000017 hint=0xf3a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf3a60000+0x10000
+[alloc-fail] ml814 #13184 status=c0000017 hint=0xf3e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf3e60000+0x10000
+[alloc-fail] ml814 #13248 status=c0000017 hint=0xf4260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf4260000+0x10000
+[alloc-fail] ml814 #13312 status=c0000017 hint=0xf4660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf4660000+0x10000
+[alloc-fail] ml814 #13376 status=c0000017 hint=0xf4a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf4a60000+0x10000
+[alloc-fail] ml814 #13440 status=c0000017 hint=0xf4e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf4e60000+0x10000
+[alloc-fail] ml814 #13504 status=c0000017 hint=0xf5260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf5260000+0x10000
+[alloc-fail] ml814 #13568 status=c0000017 hint=0xf5660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf5660000+0x10000
+[alloc-fail] ml814 #13632 status=c0000017 hint=0xf5a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf5a60000+0x10000
+[alloc-fail] ml814 #13696 status=c0000017 hint=0xf5e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf5e60000+0x10000
+[alloc-fail] ml814 #13760 status=c0000017 hint=0xf6260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf6260000+0x10000
+[alloc-fail] ml814 #13824 status=c0000017 hint=0xf6660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf6660000+0x10000
+[alloc-fail] ml814 #13888 status=c0000017 hint=0xf6a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf6a60000+0x10000
+[alloc-fail] ml814 #13952 status=c0000017 hint=0xf6e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf6e60000+0x10000
+[alloc-fail] ml814 #14016 status=c0000017 hint=0xf7260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf7260000+0x10000
+[alloc-fail] ml814 #14080 status=c0000017 hint=0xf7660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf7660000+0x10000
+[alloc-fail] ml814 #14144 status=c0000017 hint=0xf7a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf7a60000+0x10000
+[alloc-fail] ml814 #14208 status=c0000017 hint=0xf7e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf7e60000+0x10000
+[alloc-fail] ml814 #14272 status=c0000017 hint=0xf8260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf8260000+0x10000
+[alloc-fail] ml814 #14336 status=c0000017 hint=0xf8660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf8660000+0x10000
+[alloc-fail] ml814 #14400 status=c0000017 hint=0xf8a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf8a60000+0x10000
+[alloc-fail] ml814 #14464 status=c0000017 hint=0xf8e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf8e60000+0x10000
+[alloc-fail] ml814 #14528 status=c0000017 hint=0xf9260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf9260000+0x10000
+[alloc-fail] ml814 #14592 status=c0000017 hint=0xf9660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf9660000+0x10000
+[alloc-fail] ml814 #14656 status=c0000017 hint=0xf9a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf9a60000+0x10000
+[alloc-fail] ml814 #14720 status=c0000017 hint=0xf9e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xf9e60000+0x10000
+[alloc-fail] ml814 #14784 status=c0000017 hint=0xfa260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfa260000+0x10000
+[alloc-fail] ml814 #14848 status=c0000017 hint=0xfa660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfa660000+0x10000
+[alloc-fail] ml814 #14912 status=c0000017 hint=0xfaa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfaa60000+0x10000
+[alloc-fail] ml814 #14976 status=c0000017 hint=0xfae60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfae60000+0x10000
+[alloc-fail] ml814 #15040 status=c0000017 hint=0xfb260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfb260000+0x10000
+[alloc-fail] ml814 #15104 status=c0000017 hint=0xfb660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfb660000+0x10000
+[alloc-fail] ml814 #15168 status=c0000017 hint=0xfba60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfba60000+0x10000
+[alloc-fail] ml814 #15232 status=c0000017 hint=0xfbe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfbe60000+0x10000
+[alloc-fail] ml814 #15296 status=c0000017 hint=0xfc260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfc260000+0x10000
+[alloc-fail] ml814 #15360 status=c0000017 hint=0xfc660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfc660000+0x10000
+[alloc-fail] ml814 #15424 status=c0000017 hint=0xfca60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfca60000+0x10000
+[alloc-fail] ml814 #15488 status=c0000017 hint=0xfce60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfce60000+0x10000
+[alloc-fail] ml814 #15552 status=c0000017 hint=0xfd260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfd260000+0x10000
+[alloc-fail] ml814 #15616 status=c0000017 hint=0xfd660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfd660000+0x10000
+[alloc-fail] ml814 #15680 status=c0000017 hint=0xfda60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfda60000+0x10000
+[alloc-fail] ml814 #15744 status=c0000017 hint=0xfde60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfde60000+0x10000
+[alloc-fail] ml814 #15808 status=c0000017 hint=0xfe260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfe260000+0x10000
+[alloc-fail] ml814 #15872 status=c0000017 hint=0xfe660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfe660000+0x10000
+[alloc-fail] ml814 #15936 status=c0000017 hint=0xfea60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfea60000+0x10000
+[alloc-fail] ml814 #16000 status=c0000017 hint=0xfee60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xfee60000+0x10000
+[alloc-fail] ml814 #16064 status=c0000017 hint=0xff260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xff260000+0x10000
+[alloc-fail] ml814 #16128 status=c0000017 hint=0xff660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xff660000+0x10000
+[alloc-fail] ml814 #16192 status=c0000017 hint=0xffa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xffa60000+0x10000
+[alloc-fail] ml814 #16256 status=c0000017 hint=0xffe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0xffe60000+0x10000
+[alloc-fail] ml814 #16320 status=c0000017 hint=0x100260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0x100260000+0x10000
+[alloc-fail] ml814 #16384 status=c0000017 hint=0x100660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=1 at 0x100660000+0x10000
+[nt-fail] #16 NtAllocateVirtualMemory status=c0000017 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0x100660000 zb=0x0 hits=16384 rev=ajan5-rockstar
+[alloc-fail] ml814 #16448 status=c0000018 hint=0x100a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x100a60000+0x10000
+[alloc-fail] ml814 #16512 status=c0000018 hint=0x100e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x100e60000+0x10000
+[nt-fail] #25 NtAllocateVirtualMemory status=c0000018 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0x100f50000 zb=0x0 hits=128 rev=ajan5-rockstar
+[alloc-fail] ml814 #16576 status=c0000018 hint=0x101260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x101260000+0x10000
+[alloc-fail] ml814 #16640 status=c0000018 hint=0x101660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x101660000+0x10000
+[nt-fail] #26 NtAllocateVirtualMemory status=c0000018 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0x101750000 zb=0x0 hits=256 rev=ajan5-rockstar
+[alloc-fail] ml814 #16704 status=c0000018 hint=0x101a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x101a60000+0x10000
+[alloc-fail] ml814 #16768 status=c0000018 hint=0x101e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x101e60000+0x10000
+[alloc-fail] ml814 #16832 status=c0000018 hint=0x102260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x102260000+0x10000
+[alloc-fail] ml814 #16896 status=c0000018 hint=0x102660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x102660000+0x10000
+[nt-fail] #27 NtAllocateVirtualMemory status=c0000018 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0x102750000 zb=0x0 hits=512 rev=ajan5-rockstar
+[alloc-fail] ml814 #16960 status=c0000018 hint=0x102a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x102a60000+0x10000
+[alloc-fail] ml814 #17024 status=c0000018 hint=0x102e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x102e60000+0x10000
+[alloc-fail] ml814 #17088 status=c0000018 hint=0x103260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x103260000+0x10000
+[alloc-fail] ml814 #17152 status=c0000018 hint=0x103660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x103660000+0x10000
+[alloc-fail] ml814 #17216 status=c0000018 hint=0x103a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x103a60000+0x10000
+[alloc-fail] ml814 #17280 status=c0000018 hint=0x103e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x103e60000+0x10000
+[alloc-fail] ml814 #17344 status=c0000018 hint=0x104260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x104260000+0x10000
+[alloc-fail] ml814 #17408 status=c0000018 hint=0x104660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x104660000+0x10000
+[nt-fail] #28 NtAllocateVirtualMemory status=c0000018 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0x104750000 zb=0x0 hits=1024 rev=ajan5-rockstar
+[alloc-fail] ml814 #17472 status=c0000018 hint=0x104a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x104a60000+0x10000
+[alloc-fail] ml814 #17536 status=c0000018 hint=0x104e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x104e60000+0x10000
+[alloc-fail] ml814 #17600 status=c0000018 hint=0x105260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x105260000+0x10000
+[alloc-fail] ml814 #17664 status=c0000018 hint=0x105660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x105660000+0x10000
+[alloc-fail] ml814 #17728 status=c0000018 hint=0x105a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x105a60000+0x10000
+[alloc-fail] ml814 #17792 status=c0000018 hint=0x105e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x105e60000+0x10000
+[alloc-fail] ml814 #17856 status=c0000018 hint=0x106260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x106260000+0x10000
+[alloc-fail] ml814 #17920 status=c0000018 hint=0x106660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x106660000+0x10000
+[alloc-fail] ml814 #17984 status=c0000018 hint=0x106a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x106a60000+0x10000
+[alloc-fail] ml814 #18048 status=c0000018 hint=0x106e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x106e60000+0x10000
+[alloc-fail] ml814 #18112 status=c0000018 hint=0x107260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x107260000+0x10000
+[alloc-fail] ml814 #18176 status=c0000018 hint=0x107660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x107660000+0x10000
+[alloc-fail] ml814 #18240 status=c0000018 hint=0x107a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x107a60000+0x10000
+[alloc-fail] ml814 #18304 status=c0000018 hint=0x107e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x107e60000+0x10000
+[alloc-fail] ml814 #18368 status=c0000018 hint=0x108260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x108260000+0x10000
+[alloc-fail] ml814 #18432 status=c0000018 hint=0x108660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x108660000+0x10000
+[nt-fail] #29 NtAllocateVirtualMemory status=c0000018 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0x108750000 zb=0x0 hits=2048 rev=ajan5-rockstar
+[alloc-fail] ml814 #18496 status=c0000018 hint=0x108a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x108a60000+0x10000
+[alloc-fail] ml814 #18560 status=c0000018 hint=0x108e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x108e60000+0x10000
+[alloc-fail] ml814 #18624 status=c0000018 hint=0x109260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x109260000+0x10000
+[alloc-fail] ml814 #18688 status=c0000018 hint=0x109660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x109660000+0x10000
+[alloc-fail] ml814 #18752 status=c0000018 hint=0x109a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x109a60000+0x10000
+[alloc-fail] ml814 #18816 status=c0000018 hint=0x109e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x109e60000+0x10000
+[alloc-fail] ml814 #18880 status=c0000018 hint=0x10a260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10a260000+0x10000
+[alloc-fail] ml814 #18944 status=c0000018 hint=0x10a660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10a660000+0x10000
+[alloc-fail] ml814 #19008 status=c0000018 hint=0x10aa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10aa60000+0x10000
+[alloc-fail] ml814 #19072 status=c0000018 hint=0x10ae60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10ae60000+0x10000
+[alloc-fail] ml814 #19136 status=c0000018 hint=0x10b260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10b260000+0x10000
+[alloc-fail] ml814 #19200 status=c0000018 hint=0x10b660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10b660000+0x10000
+[alloc-fail] ml814 #19264 status=c0000018 hint=0x10ba60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10ba60000+0x10000
+[alloc-fail] ml814 #19328 status=c0000018 hint=0x10be60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10be60000+0x10000
+[alloc-fail] ml814 #19392 status=c0000018 hint=0x10c260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10c260000+0x10000
+[alloc-fail] ml814 #19456 status=c0000018 hint=0x10c660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10c660000+0x10000
+[alloc-fail] ml814 #19520 status=c0000018 hint=0x10ca60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10ca60000+0x10000
+[alloc-fail] ml814 #19584 status=c0000018 hint=0x10ce60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10ce60000+0x10000
+[alloc-fail] ml814 #19648 status=c0000018 hint=0x10d260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10d260000+0x10000
+[alloc-fail] ml814 #19712 status=c0000018 hint=0x10d660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10d660000+0x10000
+[alloc-fail] ml814 #19776 status=c0000018 hint=0x10da60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10da60000+0x10000
+[alloc-fail] ml814 #19840 status=c0000018 hint=0x10de60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10de60000+0x10000
+[alloc-fail] ml814 #19904 status=c0000018 hint=0x10e260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10e260000+0x10000
+[alloc-fail] ml814 #19968 status=c0000018 hint=0x10e660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10e660000+0x10000
+[alloc-fail] ml814 #20032 status=c0000018 hint=0x10ea60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10ea60000+0x10000
+[alloc-fail] ml814 #20096 status=c0000018 hint=0x10ee60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10ee60000+0x10000
+[alloc-fail] ml814 #20160 status=c0000018 hint=0x10f260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10f260000+0x10000
+[alloc-fail] ml814 #20224 status=c0000018 hint=0x10f660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10f660000+0x10000
+[alloc-fail] ml814 #20288 status=c0000018 hint=0x10fa60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10fa60000+0x10000
+[alloc-fail] ml814 #20352 status=c0000018 hint=0x10fe60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x10fe60000+0x10000
+[alloc-fail] ml814 #20416 status=c0000018 hint=0x110260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x110260000+0x10000
+[alloc-fail] ml814 #20480 status=c0000018 hint=0x110660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x110660000+0x10000
+[nt-fail] #30 NtAllocateVirtualMemory status=c0000018 proc=goals.exe tid=0024 size=0x10000 type=0x2000 prot=0x1 hint=0x110750000 zb=0x0 hits=4096 rev=ajan5-rockstar
+[alloc-fail] ml814 #20544 status=c0000018 hint=0x110a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x110a60000+0x10000
+[alloc-fail] ml814 #20608 status=c0000018 hint=0x110e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x110e60000+0x10000
+[alloc-fail] ml814 #20672 status=c0000018 hint=0x111260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x111260000+0x10000
+[alloc-fail] ml814 #20736 status=c0000018 hint=0x111660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x111660000+0x10000
+[alloc-fail] ml814 #20800 status=c0000018 hint=0x111a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x111a60000+0x10000
+[alloc-fail] ml814 #20864 status=c0000018 hint=0x111e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x111e60000+0x10000
+[alloc-fail] ml814 #20928 status=c0000018 hint=0x112260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x112260000+0x10000
+[alloc-fail] ml814 #20992 status=c0000018 hint=0x112660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x112660000+0x10000
+[alloc-fail] ml814 #21056 status=c0000018 hint=0x112a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x112a60000+0x10000
+[alloc-fail] ml814 #21120 status=c0000018 hint=0x112e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x112e60000+0x10000
+[alloc-fail] ml814 #21184 status=c0000018 hint=0x113260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x113260000+0x10000
+[alloc-fail] ml814 #21248 status=c0000018 hint=0x113660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x113660000+0x10000
+[alloc-fail] ml814 #21312 status=c0000018 hint=0x113a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x113a60000+0x10000
+[alloc-fail] ml814 #21376 status=c0000018 hint=0x113e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x113e60000+0x10000
+[alloc-fail] ml814 #21440 status=c0000018 hint=0x114260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x114260000+0x10000
+[alloc-fail] ml814 #21504 status=c0000018 hint=0x114660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x114660000+0x10000
+[alloc-fail] ml814 #21568 status=c0000018 hint=0x114a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x114a60000+0x10000
+[alloc-fail] ml814 #21632 status=c0000018 hint=0x114e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x114e60000+0x10000
+[alloc-fail] ml814 #21696 status=c0000018 hint=0x115260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x115260000+0x10000
+[alloc-fail] ml814 #21760 status=c0000018 hint=0x115660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x115660000+0x10000
+[alloc-fail] ml814 #21824 status=c0000018 hint=0x115a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x115a60000+0x10000
+[alloc-fail] ml814 #21888 status=c0000018 hint=0x115e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x115e60000+0x10000
+[alloc-fail] ml814 #21952 status=c0000018 hint=0x116260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x116260000+0x10000
+[alloc-fail] ml814 #22016 status=c0000018 hint=0x116660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x116660000+0x10000
+[alloc-fail] ml814 #22080 status=c0000018 hint=0x116a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x116a60000+0x10000
+[alloc-fail] ml814 #22144 status=c0000018 hint=0x116e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x116e60000+0x10000
+[alloc-fail] ml814 #22208 status=c0000018 hint=0x117260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x117260000+0x10000
+[alloc-fail] ml814 #22272 status=c0000018 hint=0x117660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x117660000+0x10000
+[alloc-fail] ml814 #22336 status=c0000018 hint=0x117a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x117a60000+0x10000
+[alloc-fail] ml814 #22400 status=c0000018 hint=0x117e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x117e60000+0x10000
+[alloc-fail] ml814 #22464 status=c0000018 hint=0x118260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x118260000+0x10000
+[alloc-fail] ml814 #22528 status=c0000018 hint=0x118660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x118660000+0x10000
+[alloc-fail] ml814 #22592 status=c0000018 hint=0x118a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x118a60000+0x10000
+[alloc-fail] ml814 #22656 status=c0000018 hint=0x118e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x118e60000+0x10000
+[alloc-fail] ml814 #22720 status=c0000018 hint=0x119260000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x119260000+0x10000
+[alloc-fail] ml814 #22784 status=c0000018 hint=0x119660000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x119660000+0x10000
+[alloc-fail] ml814 #22848 status=c0000018 hint=0x119a60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x119a60000+0x10000
+[alloc-fail] ml814 #22912 status=c0000018 hint=0x119e60000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x119e60000+0x10000
+[alloc-fail] ml814 #22976 status=c0000018 hint=0x11a270000 size=0x10000 type=0x2000 protect=0x1 tid=0024 | STAGE=fixed-map err=3 at 0x11a270000+0x10000
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x10000 type=0x2000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x7028cd0000 size=0x10000 type=0x1000 protect=0x40
+[jit-pool] anon RWX 0x7028cd0000 size=0x10000 → used=0x2a50000/0x27000000 NEW off=0x2a40000 tid=0024 peb=0x71ffff0000 rev=ml625
+[alias-prot] ml638 #1 0x7028cd0000+0x10000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x7028cd0000,0x7028ce0000)
+E 24 [iOS-xrem] via=aligned #1 tracker=0x148e5dfd8 0x70294f0000-0x7029500000
+[jumbo#1] +0ms tid=16fc1f000 wtid=0024 peb=0x71ffff0000 nrip=0x1200719c8 grip=0x0 size=0x400000000 (16384 MB) hint=0x0 -> 0x73ffff0000 st=0x0 | granted=16384 MB ok=1 fail=0
+[store-noalias] #1 rev=ml348 addr=0x1203c0d50 insn=0x3d800001 pc=0x16e004fa0 NO pool/anon alias | region 0x11fe00000+0x614000 prot=1 max=3 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fffe0000 stack=(0x7027010000,0x7027810000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml372 teb cand1=0x71fffe0000 stack=(0x7027010000,0x7027810000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71fe3a0000 (pc=0x16e004fa0 x18=0x71fffe0000 registry=0x71fffe0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #1 p0=WRITE p1=0x1203c0d50 hostpc=0x16e004fa0 hinsn=0x3d800001 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=1 base=0x16dffc000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=1 rip=0x12001d437 pc=0x16e004fa0 addr=0x1203c0d50 kr=2(PROTECTION_FAILURE) entryprot=1 nowprot=1 region=0x11fe00000+0x614000 [first] rev=ml555
+[mach_exc] UNHANDLED #1 pc=0x16e004fa0 addr=0x1203c0d50 x18=0x71fffe0000 type=1 lr=0x16effc274 sp=0x71fe3a0000 x16=0x1489ad9a4 x17=0x71fe39ff20
+[guest-code] rev=ml333 pool_rip=0x148221437 (PE 0x12001d437): 49 8b d2 eb 23 48 8d 15 ad 3d 3a 00 eb 1a 48 8d
+[ec-fault-regs] x8=0x1203c0d40 x9=0x73 x10=0x16e004e10 x11=0x0 x0=0x1203c0d50 x2=0x83 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[rwx-fault] rev=ajan5-mhs3 #1 guest rip=0x1203ccfd3 (block entry 0x12001d437) rva 0x5ccfd3, section #0 '.text' rva 0x1000+0x60e54c chars 0x60000020 (R-X CODE) | host region 0x11fe00000+0x614000 prot=r-- max=rw- | Wine vprot of the 4 KB pages of host page 0x1203cc000: 25 25 25 25 (this page 25) | trap: armed (a guest store here faults) | pool copy: 0x1485d0fd3 | 32 bytes at rip, loaded image: 66 0f 7f 09 66 0f 7f 51 10 66 0f 7f 59 20 66 0f 7f 61 30 f3 0f 6f 4a 40 f3 0f 6f 52 50 f3 0f 6f | pool copy: 66 0f 7f 09 66 0f 7f 51 10 66 0f 7f 59 20 66 0f 7f 61 30 f3 0f 6f 4a 40 f3 0f 6f 52 50 f3 0f 6f | image and pool copy equal
+[fault-full] x0=1203c0d50 x1=1203c1160 x2=83 x3=fffffffffffffff0
+[fault-host] 16e004ea0: 3d800001 8b020006 3c9f00c2 f84086e6 a94a2f8a 8a06116b 8b0b014a a940294b
+[fault-host] 16e004ec0: cb06014a b400006a f945b38b f9000f86 d65f0160 8b020023 eb01001f 9a839003
+[fault-host] 16e004ee0: eb03001f 54000ac3 d2801206 f2a40b26 f2c00026 994000c6 d503201f 71000cdf
+[fault-host] 16e004f00: 540001e3 f1400849 aa0203f8 540012c9 f1460049 aa0203f8 54001288 d293c386
+[fault-host] 16e004f20: f2a40b26 f2c00026 194000c6 121f00c9 7100013f 540011c1 14000090 f120005f
+[fault-host] 16e004f40: 54000109 d293c386 f2a40b26 f2c00026 194000c6 121f00c9 7100013f 540010a1
+[mach_exc] insn_stream PC-12..PC+8: 3dc00422 3dc00823 3dc00c24 [3d800001] 3d800402 3d800803 3d800c04
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x702784f920 *(gs_cached+0x58)=0x702784f920
+[x86_live] RAX=0x1203c0d40 RCX=0x1203c0d50 RDX=0x1203c1160 RBX=0x1203c0d40 RSP=0x702780f008 RBP=0x5 RSI=0x1203c0d40 RDI=0x1205a6e10
+[x86_live]  R8=0x83  R9=0xfffffffffffffff0 R10=0x11fe00000 R11=0x702780efe0 R12=0x0 R13=0x0 R14=0x1203c0d40 R15=0x70280b8df0
+[x86_live] State.RIP=0x12001d437 callret_sp=0x7c01001000
+[store-noalias] #2 rev=ml348 addr=0x1203c0d50 insn=0x3d800001 pc=0x16e004fa0 NO pool/anon alias | region 0x11fe00000+0x614000 prot=1 max=3 (prot without W = exec-downgraded page that never got dual-mapped)
+[mach-deliver] rev=ml372 teb cand0=0x71fffe0000 stack=(0x7027010000,0x7027810000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml372 teb cand1=0x71fffe0000 stack=(0x7027010000,0x7027810000] does NOT contain sp=0x71fe3a0000
+[mach-deliver] rev=ml378 no TEB owns sp=0x71fe3a0000 (pc=0x16e004fa0 x18=0x71fffe0000 registry=0x71fffe0000) -> BEST-EFFORT delivery on guest stack
+[av-detail] ml613 #2 p0=WRITE p1=0x1203c0d50 hostpc=0x16e004fa0 hinsn=0x3d800001 rcx=0x0 r8=0x0 [rcx+8]=<unreadable>0x0 p1_is_rcx8=0 | carve=idx=1 base=0x16dffc000 size=0x1000000 state=live p1_in_carve=0 regs=0 rev=ml613
+[fault_rip] cnt=2 rip=0x12001d437 pc=0x16e004fa0 addr=0x1203c0d50 kr=2(PROTECTION_FAILURE) entryprot=1 nowprot=1 region=0x11fe00000+0x614000 rev=ml555
+[mach_exc] UNHANDLED #2 pc=0x16e004fa0 addr=0x1203c0d50 x18=0x71fffe0000 type=1 lr=0x16effc274 sp=0x71fe3a0000 x16=0x1489ad9a4 x17=0x71fe39ff20
+[guest-code] rev=ml333 pool_rip=0x148221437 (PE 0x12001d437): 49 8b d2 eb 23 48 8d 15 ad 3d 3a 00 eb 1a 48 8d
+[ec-fault-regs] x8=0x1203c0d40 x9=0x73 x10=0x16e004e10 x11=0x0 x0=0x1203c0d50 x2=0x83 | teb=0x71fffe0000 peb=0x71ffff0000 peb->EcCodeBitMap=0x71fecd0000
+[fault-full] x0=1203c0d50 x1=1203c1160 x2=83 x3=fffffffffffffff0
+[fault-host] 16e004f00: 540001e3 f1400849 aa0203f8 540012c9 f1460049 aa0203f8 54001288 d293c386
+[fault-host] 16e004f20: f2a40b26 f2c00026 194000c6 121f00c9 7100013f 540011c1 14000090 f120005f
+[fault-host] 16e004f40: 54000109 d293c386 f2a40b26 f2c00026 194000c6 121f00c9 7100013f 540010a1
+[fault-host] 16e004f60: 3dc00020 8b020026 3cdf00c5 f102005f 540003a9 92400c03 d1004063 cb030000
+[fault-host] 16e004f80: cb030021 8b030042 f102005f 540002c9 3dc00021 3dc00422 3dc00823 3dc00c24
+[fault-host] 16e004fa0: 3d800001 3d800402 3d800803 3d800c04 00000000 00000000 00000000 00000000
+[mach_exc] insn_stream PC-12..PC+8: 3dc00422 3dc00823 3dc00c24 [3d800001] 3d800402 3d800803 3d800c04
+[mach_exc] sym pc=?`?+0x0 lr=?`?+0x0
+[x86_seg] State.gs_cached=0x71fffe0000 TEB=0x71fffe0000 TEB[0x58]=0x702784f920 *(gs_cached+0x58)=0x702784f920
+[x86_live] RAX=0x1203c0d40 RCX=0x1203c0d50 RDX=0x1203c1160 RBX=0x1203c0d40 RSP=0x702780f008 RBP=0x5 RSI=0x1203c0d40 RDI=0x1205a6e10
+[x86_live]  R8=0x83  R9=0xfffffffffffffff0 R10=0x11fe00000 R11=0x702780efe0 R12=0x0 R13=0x0 R14=0x1203c0d40 R15=0x70280b8df0
+[x86_live] State.RIP=0x12001d437 callret_sp=0x7c01001000
+0024:err:seh:bus_handler [bus-rgn] si_code=1 addr=0x1203c0d50 pc=0x16e004fa0 pc_in_pool=1 readable=1
+0024:err:seh:bus_handler [bus-rgn]   region=0x11fe00000+0x614000 prot=1 max=3 share_mode=6 user_tag=0
+0024:err:seh:bus_handler [bus-rgn]   OWNER extpager=0 resident=389 swapped=0 dirtied=389 reusable=0 refcnt=6 shadow=0  purgeable=not-purgeable(0x0) rev=ml560
+0024:err:seh:bus_handler [bus-rgn]   VERDICT <== ANONYMOUS AND RESIDENT — none of the standard stories fit rev=ml560
+0024:err:seh:bus_handler [bus-rgn]   PROVENANCE NO file mapping covers this address (anonymous — EOF/backing story does NOT apply) rev=ml561
+0024:err:seh:bus_handler [bus-rgn]   PAGE-CENSUS 16KB pages from 0x11fe00000: [..............................................................................................]  ('.'=materialises 'X'=fails; fault is at +0x5c0d50) rev=ml561
+[fault-rgn] addr=0x1203c0d50 page=0x1203c0000 vprot prev/this/next=25/25/25 region=unknown/foreign
+[fault-rgn]   IN WINE VIEW base=0x11fe00000 size=0x94f000 protect=0x180002d off=0x5c0d50 end=0x12074f000
+0024:err:seh:bus_handler [wr-strip] #1 addr=0x1203c0d50 pc=0x16e004fa0 esr=0x9200004f write=1 wine_want=5 host_prot=1 (not a strip) (seen=1 healed=0) rev=ml552
+ml998: [wr-strip-declined] 0x1203c0d50 vprot=0x25 { COMMITTED READ EXEC  } unix_prot=5
+ml998: [wr-strip-declined]   view 0x11fe00000+0x94f000 protect=0x180002d { SEC_IMAGE WRITECOPY  } page_off=0x5c0000
+ml998: [wr-strip-declined]   neighbours prev=0x25 this=0x25 next=0x25
+[bus-data-av] ml1048 NON-IMAGE target addr=0x1203c0d50 pc=0x16e004fa0 esr=9200004f (fsc=0f wnr=1) | region=0x11fe00000+0x614000 prot=1 max=3 share_mode=6 user_tag=0 resident=389 dirtied=389 ref=6 shadow_depth=0 ext_pager=0
+[exc-disp] raise tid=0024 code=c0000005 flags=0 addr=0x16e004fa0 pc=16e004fa0 nparams=2 p0=1 p1=1203c0d50
+0024:err:seh:prepare_exception_arm64ec [guest-rip] 0x16e004fa0 -> Wine has NO VIEW of this address (AllocationBase=0, Type=0) -- it is a foreign/JIT-pool mapping, so no protection verdict is meaningful
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 RIP=0x16e004fa0 RX from -32, 64 of 64 bytes: 21 00 03 cb 42 00 03 8b 5f 00 02 f1 c9 02 00 54 21 00 c0 3d 22 04 c0 3d 23 08 c0 3d 24 0c c0 3d 01 00 80 3d 02 04 80 3d 03 08 80 3d 04 0c 80 3d 21 10 c0 3d 22 14 c0 3d 23 18 c0 3d 24 1c c0 3d
+0024:err:seh:prepare_exception_arm64ec [guest-bytes] ml631 #1 no RW alias for 0x16e004fa0 (not an anon-JIT page)
+D 24 Exception: Code: C0000005 Address: 16E004FA0 AV WRITE of 1203C0D50
+D 24 Handled self-modifying code: pc: 16E004FA0 fault: 1203C0D50
+E 24 Unhandled JIT SIGBUS: PC: 0x16e004fa0 Instruction: 0x3d800001
+0024:err:seh:call_seh_handlers [exc] ml811 code=e06d7363 addr=00000001490CC110 flags=1 nparams=4 tid=0024 hit=1
+0024:err:seh:call_seh_handlers [exc] ml811 code=e06d7363 addr=00000001490CC110 flags=1 nparams=4 tid=0024 hit=2
+0024:err:seh:call_seh_handlers [exc] ml811 code=e06d7363 addr=00000001490CC110 flags=1 nparams=4 tid=0024 hit=3
+0024:err:seh:call_seh_handlers [exc] ml811 code=e06d7363 addr=00000001490CC110 flags=1 nparams=4 tid=0024 hit=4
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "................................)ers."
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "Failed to load System.Private.CoreLib.dll (error code 0x800701E7)"
+Failed to load System.Private.CoreLib.dll (error code 0x800701E7)
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "...................................l."
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "....... address."
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "......................7amicd."
+0024:err:eventlog:ReportEventW L"Message: Failed to load System.Private.CoreLib.dll (error code 0x800701E7)\n"
+E 24 [fex-term] rev=r652 ProcessTerm handle=0x0 ctx=0x7c004f0080 ctx[0]=0x148ca4870 tracker=true: the memory hooks stop using the emulator's tracker
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x80008089) syscalls=0 unix_calls=810
+[term-stack] rip=148f491d4 stack=[71fe360000..71fe3a0000]
+[term-stack] g0-7: 148f9b000 0 148baa098 80008089 702780fe28 702780fe50 0 7028087fc0
+[term-stack] g8-15: ffffffffffffffff 8 94f000 10 702784fe80 148f491bc 702784fe80 148f99000
+[unwind] term ml661 begin rip=148f491d4 rsp=702780fe28 window=[702780fe28..702800fe28) max=32
+[unwind] term ml661 #00 pc=148f491d4 rsp=702780fe28  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+140: CALL 1203c397f  singlefilehost.exe+0x5c397f
+[term-stack] ml660 sp+148:   ? 120418528  singlefilehost.exe+0x618528
+[term-stack] ml660 sp+150: CALL 1203c3999  singlefilehost.exe+0x5c3999
+[vfree] ml842 # base=0x7c09c10000 size=0x0 type=0x8000 tid=0024
+[span-census] FREE #3 0x7c09c10000+0x1000000 tid=0024 live=1 rev=ml435
+[vfree] ml842 # base=0x7c0d010000 size=0x0 type=0x8000 tid=0024
+[span-census] FREE #4 0x7c0d010000+0x1000000 tid=0024 live=0 rev=ml435
+[vfree] ml842 # base=0x16effc000 size=0x0 type=0x8000 tid=0024
+[jit-pool] tail FREE rx=0x16effc000 size=0x4000 -> free-list rev=ml438
+[vfree] ml842 # base=0x7c00471000 size=0xf000 type=0x4000 tid=0024
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x80008089) syscalls=0 unix_calls=816
+[unwind] term ml661 begin rip=1489d22fc rsp=702780fdb8 window=[702780fdb8..702800fdb8) max=32
+[unwind] term ml661 #00 pc=1489d22fc rsp=702780fdb8  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+000:   ? 120597f80  singlefilehost.exe+0x797f80
+[term-stack] ml660 sp+050:   ? 120597f80  singlefilehost.exe+0x797f80
+[term-stack] ml660 sp+1e0:   ? 120597f80  singlefilehost.exe+0x797f80
+[term-stack] ml660 sp+1f0:   ? 120597fd0  singlefilehost.exe+0x797fd0
+[term-stack] ml660 sp+200:   ? 120597fd0  singlefilehost.exe+0x797fd0
+[term-stack] used greg=0x148a36000, scanned 512 qwords, 5 code-like
+0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(-2147450743)
+[Wine ntdll/server] process_exit_wrapper(-2147450743)
+[WineProc] Wine exited with code -2147450743 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[04:42:05.611] [INFO] [session] length=1s play=0s frames=0 stalls=0/0s peak=794MB limit=6143MB thermal=fair lpm=0 res=1408x648 cap=60 game=GOALS
+[frontend] returned to library
+[04:42:05.702] [INFO] [bcd-host] no report
+[04:42:05.703] [INFO] [epic-launch] the host was not the first program of this start (env.BCD_EPIC_HOST_START is off); the game ran with Epic's public arguments only
+[xp-names] m1350458 uses 68% of a core; its stack, innermost first: libsystem_c.dylib`memmem+0x80 <- libsystem_c.dylib`memmem+0x9c <- Madeira`$s7Madeira12BCDEpicAuditO6search_7needlesShySSGSo12NSFileHandleC_SayAC6NeedleVGtFZySWXEfU0_SvSgSWXEfU_+0x1b0 <- Madeira`$s7Madeira12BCDEpicAuditO6search_7needlesShySSGSo12NSFileHandleC_SayAC6NeedleVGtFZySWXEfU0_SvSgSWXEfU_TA+0x6c <- libswiftCore.dylib`$sSa15withUnsafeBytesyqd__qd__SWKXEKlF+0x114 <- Madeira`$s7Madeira12BCDEpicAuditO6search_7needlesShySSGSo12NSFileHandleC_SayAC6NeedleVGtFZySWXEfU0_+0x3e0 <- Madeira`$s7Madeira12BCDEpicAuditO6search_7needlesShySSGSo12NSFileHandleC_SayAC6NeedleVGtFZySWXEfU0_TA+0x28 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5ErrorRzRi__r0_lF+0x718 <- Madeira`$s7Madeira12BCDEpicAuditO6search_7needlesShySSGSo12NSFileHandleC_SayAC6NeedleVGtFZ+0x308 <- Madeira`$s7Madeira12BCDEpicAuditO3run5roots7needles7seconds12maxFileBytes0H4HitsAC6ResultVSayAC4RootVG_SayAC6NeedleVGSds5Int64VSitFZ+0x13fc <- Madeira`$s7Madeira7BCDEpicC12se
+[xp-names] m1350625 uses 96% of a core; its stack, innermost first: libswiftCore.dylib`swift_getAssociatedConformanceWitness+0x30 <- libswiftCore.dylib`<redacted>+0x6c <- libswiftCore.dylib`<redacted>+0x3dc <- libswiftCore.dylib`$ss16IndexingIteratorV4next7ElementQzSgyF+0x26c <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWFySRys6UInt64VGXEfU0_+0x190 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWFySRys6UInt64VGXEfU0_TA+0x20 <- Madeira`$ss12_ArrayBufferV010withUnsafeB7Pointeryqd__qd__SRyxGqd_0_YKXEqd_0_YKs5ErrorRd_0_r0_lF+0x1e4 <- Madeira`$sSa23withUnsafeBufferPointeryqd__qd__SRyxGqd_0_YKXEqd_0_YKs5ErrorRd_0_r0_lF+0x70 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0xb58 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q
+[xp] 04:42:05.964 +0.65 dt=324 cpu=697 (thr 633) Pms=101 Ems=596 run=758 pgw=0.0 ms Pclk=3.82 Eclk=2.43 Minst=6433 IPC=3.51 mJ=580 pin=0 rdKB=0 fpMB=836
+[xp] 04:42:06.290 +1.00 dt=354 cpu=560 (thr 624) Pms=5 Ems=556 run=615 pgw=0.0 ms Pclk=3.02 Eclk=2.42 Minst=4626 IPC=3.41 mJ=192 pin=0 rdKB=0 fpMB=836
+[04:42:06.515] [INFO] [autotune] GOALS: crashed at stage 2 after 1 s; matched ; status stuck; next nothing; tried dotnet-wx-off: kept; trial dotnet-wx-off: 1 s at stage 2 (crashed) vs best 1 s at stage 2 (crashed) -> kept; kept env.DOTNET_GCRegionRange = 400000000, env.DOTNET_EnableWriteXorExecute = 0; read bcd-log.txt (3073 lines)
+[xp] 04:42:06.614 +1.33 dt=325 cpu=248 (thr 249) Pms=36 Ems=212 run=282 pgw=0.0 ms Pclk=4.01 Eclk=2.42 Minst=2452 IPC=3.72 mJ=194 pin=3 rdKB=0 fpMB=829
+[xp] 04:42:06.928 +1.64 dt=313 cpu=29 (thr 29) Pms=3 Ems=26 run=40 pgw=0.0 ms Pclk=1.89 Eclk=1.52 Minst=55 IPC=1.21 mJ=5 pin=0 rdKB=0 fpMB=826
+[xp] 04:42:07.243 +1.96 dt=316 cpu=20 (thr 20) Pms=0 Ems=20 run=22 pgw=0.0 ms Pclk=0.00 Eclk=1.04 Minst=29 IPC=1.37 mJ=1 pin=0 rdKB=0 fpMB=826
+[footprint] rev=ml358 phys=830 MB (peak 830) internal=801 MB compressed=0 MB external=110 MB reusable=3 MB (cycle=2)
+[xp] 04:42:07.560 +2.27 dt=316 cpu=170 (thr 170) Pms=118 Ems=52 run=171 pgw=0.0 ms Pclk=3.41 Eclk=1.54 Minst=1330 IPC=2.76 mJ=295 pin=0 rdKB=0 fpMB=830
+[04:42:07.724] [INFO] Detaching debugger...
+[footprint] rev=ml358 phys=808 MB (peak 830) internal=801 MB compressed=0 MB external=110 MB reusable=3 MB (cycle=3)
+[footprint] rev=ml358 phys=808 MB (peak 830) internal=801 MB compressed=0 MB external=110 MB reusable=3 MB (cycle=4)
+[04:42:12.806] [INFO] [steam-cloud] sync games=0 automatic=1
+[footprint] rev=ml358 phys=836 MB (peak 836) internal=805 MB compressed=0 MB external=117 MB reusable=3 MB (cycle=5)
+[xp] 04:42:13.786 +8.50 dt=322 cpu=28 (thr 28) Pms=0 Ems=28 run=38 pgw=0.0 ms Pclk=0.00 Eclk=1.20 Minst=41 IPC=1.21 mJ=2 pin=0 rdKB=0 fpMB=841
+[xp] 04:42:14.099 +8.81 dt=314 cpu=18 (thr 18) Pms=0 Ems=18 run=22 pgw=0.0 ms Pclk=0.00 Eclk=1.12 Minst=29 IPC=1.43 mJ=1 pin=0 rdKB=0 fpMB=841
+[xp] 04:42:14.354 +9.07 dt=255 cpu=18 (thr 18) Pms=0 Ems=18 run=22 pgw=0.0 ms Pclk=0.00 Eclk=1.21 Minst=37 IPC=1.66 mJ=2 pin=0 rdKB=0 fpMB=820
+[xp] 04:42:14.616 +9.33 dt=261 cpu=65 (thr 65) Pms=11 Ems=54 run=90 pgw=1.3 ms Pclk=1.68 Eclk=1.48 Minst=168 IPC=1.71 mJ=12 pin=5 rdKB=64 fpMB=820
+[xp] 04:42:14.886 +9.60 dt=270 cpu=35 (thr 34) Pms=28 Ems=6 run=52 pgw=0.0 ms Pclk=2.42 Eclk=1.87 Minst=117 IPC=1.47 mJ=22 pin=0 rdKB=0 fpMB=844
+[04:42:14.887] [xp] 04:42:14.886 +9.60 dt=270 cpu=35 (thr 34) Pms=28 Ems=6 run=52 pgw=0.0 ms Pclk=2.42 Eclk=1.87 Minst=117 IPC=1.47 mJ=22 pin=0 rdKB=0 fpMB=844

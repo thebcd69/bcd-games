@@ -258,7 +258,9 @@ How well a game runs varies a lot; many games do not start yet.
 
 BCD's packages carry no Microsoft software. The Visual C++ runtime most games need is
 downloaded from Microsoft inside the app, after you accept Microsoft's license terms, and
-kept unchanged on your device. Wine Mono comes from WineHQ the same way.
+kept unchanged on your device. Wine Mono comes from WineHQ the same way. Optional aspect
+ratio mods are not bundled either: when you install one for a game, BCD downloads it on
+demand from its pinned catalog entry and verifies its SHA-256 checksum.
 
 ## Building
 
@@ -305,12 +307,13 @@ layouts, the Amazon Games store and more, listed file by file in THIRD-PARTY-NOT
 [creeper4004](https://github.com/creeper4004), [iqui27](https://github.com/iqui27), [Taala2](https://github.com/Taala2),
 [pauloec](https://github.com/pauloec), [rbarton124](https://github.com/rbarton124), [bogsen](https://github.com/bogsen),
 [RageMC](https://github.com/RageMC), [noralstat](https://github.com/noralstat), [sky9662](https://github.com/sky9662),
+[Ascension1634](https://github.com/Ascension1634), [Axoled-Student](https://github.com/Axoled-Student),
 [netheritenee](https://www.reddit.com/user/netheritenee) and [SeeTheBridges](https://github.com/SeeTheBridges).
 
 **The projects underneath:** [Wine](https://www.winehq.org), [FEX-Emu](https://github.com/FEX-Emu/FEX),
 [DXMT](https://github.com/3Shain/dxmt) by Feifan He (3Shain) with the Direct3D 9 frontend by
 David Acevedo (dacevedo12), rpmalloc by Mattias Jansson, StikDebug, StikJIT, idevice,
-FreeType, and every library listed in THIRD-PARTY-NOTICES.md. Thank you to everyone who
+FreeType, [SteamAnyAspectRatioMods](https://github.com/TLin-Y/SteamAnyAspectRatioMods) by TLin-Y (and the mod authors credited in its catalog), and every library listed in THIRD-PARTY-NOTICES.md. Thank you to everyone who
 works on them.
 
 **BCD** by thebcd69, with the AltStore and SideStore source, live logs over Wi-Fi and the LiveContainer 3.8.14 helper fix by **le0-VV** ([le0-VV](https://github.com/le0-VV)).

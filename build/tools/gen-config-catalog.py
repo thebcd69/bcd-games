@@ -1974,6 +1974,9 @@ OVERLAY = {
                         "swapchain has the window's size; a game that rebuilds its swapchain on that would do so every frame. Off: such a "
                         "result is success when the swapchain matches the window, and a real resize is still reported. 1: MoltenVK's "
                         "result as it is. Only for a game with vulkan = moltenvk."},
+    "env.MADEIRA_D3DX9_EFFECT_COMPILER": {"category": "Wine libraries", "title": "Compile Direct3D 9 effects through ID3DXEffectCompiler",
+                "kind": "bool", "default": "0", "sources": ["tools/patch-wine-d3dx9-effect-compiler.py"],
+                "note": "Default off. Compiles effects for 32-bit games through Wine's fx_2_0 compiler. The initial target is the Mini Ninjas effect compiler failure."},
     # madeira-bcd (night round 2026-11-11, S.T.A.L.K.E.R. G11 S3): read by vkd3d-utils only in the build (tools/patch-wine-vkd3d-hlsl-fail-dump.py).
     "env.MADEIRA_HLSL_FAIL_DUMP": {"category": "Wine libraries", "title": "Write the source of a shader the HLSL compiler refused into the log",
                 "kind": "bool", "default": "0", "sources": ["tools/patch-wine-vkd3d-hlsl-fail-dump.py"],
@@ -2355,6 +2358,10 @@ OVERLAY = {
                         "the Dock host finished, nothing of the game runs, the grace time passed), and BCD says it closed by "
                         "itself before it showed a picture. A game that drew frames, lived longer, or that a launcher starts "
                         "again is not touched. 0: such a session stays open on the empty desktop, as before.",
+                "sources": ["app/Madeira/Library.swift", "app/Madeira/DockGameEnd.swift"]},
+    "env.MADEIRA_DOCK_END_AFTER_CLEAN_EXIT": {"category": "Steam & Dock", "title": "Return to the library after a confirmed clean Dock exit",
+                "kind": "bool", "default": "0",
+                "note": "Experimental. Requires game frames, a clean game and Dock host exit, and no remaining game process after the grace period.",
                 "sources": ["app/Madeira/Library.swift", "app/Madeira/DockGameEnd.swift"]},
     "env.MADEIRA_DOCK_GAME_END_GRACE": {"category": "Steam & Dock", "title": "Seconds to wait before ending a Dock session after the game crashed",
                 "kind": "int", "default": "10",
@@ -3600,6 +3607,19 @@ OVERLAY = {
                         "tables of Direct3D 11, DXGI, XAudio2 and every COM object hold such addresses): without it every such call "
                         "walks the whole alias table and finds nothing, up to half of a Direct3D 11 render thread's time. The result "
                         "of every call is the same. Only with the lean exit on. Read when a program starts."},
+    # PR #95 (Ascension1634, build 1013): Persona 5 Royal FEX overlays (opt-in, default off).
+    "env.MADEIRA_FEX_APPLE_FEATURES": {"category": "x86 emulation (FEX)", "title": "64-bit JIT: Apple core features (CSSC, FRINTTS, RPRES)",
+                "kind": "bool", "default": "0", "sources": ["tools/patch-fex-ios-apple-features.py"],
+                "note": "Default off (build 1013). 1: lets FEX's ARM64EC JIT use CSSC, FRINTTS and RPRES when confirmed by the app's "
+                        "sysctl probe (FEX_MADEIRA_HOSTPROBE). Off leaves all three disabled as before. Read when a program starts."},
+    "env.MADEIRA_FEX_SMC_HOST_GRANULE": {"category": "x86 emulation (FEX)", "title": "Self-modifying code trap per 16 KB host page (64-bit)",
+                "kind": "bool", "default": "0", "sources": ["tools/patch-fex-ios-smc-host-granule.py"],
+                "note": "Default off (build 1013). 1: arms, lifts and invalidates FEX's SMC write trap per 16 KB iOS host page so a "
+                        "writable 4 KB neighbour does not leave the trap off (fixes Persona 5 Royal protector c000001d). Read when a program starts."},
+    "env.MADEIRA_FEX_PARK_RIP": {"category": "x86 emulation (FEX)", "title": "Park endless spin-loop threads in background (64-bit)",
+                "kind": "text", "default": "", "sources": ["tools/patch-fex-ios-spin-park.py"],
+                "note": "Default empty (build 1013). Comma-separated hex guest addresses (up to 8): threads starting at a listed "
+                        "address move themselves to Darwin PRIO_DARWIN_BG so protector busy-wait loops stay on efficiency cores."},
     # ajan61 (round 623): read by the ARM64EC emulator (FEXCore Core.cpp, tools/patch-fex-ios-mono-bp-unlocked-miss.py); auto-tune's rule
     # mono-backpatch-lock-leak adds it after a session whose thread waited for a lock it owned.
     "env.MADEIRA_MONO_BP_UNLOCKED_MISS": {"category": "x86 emulation (FEX)", "title": "Mono write helper: store an alias miss without the lock",

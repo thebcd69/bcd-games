@@ -958,8 +958,7 @@ struct AutoTuneEngineChecks {
                    "only the two window rules carry the failure mark, both with listUpgrade")
 
             // (c) A failure no setting changes: the retry is not spent, and the advice does not promise a build.
-            // Round 632: the CEG result 55 rule is fixedIn 632 now (the Dock starts Valve's service first and asks again), so the noFix example is
-            // another Dock rule: a start whose first online start found no install folder (a failure no BCD build is known to change).
+            // An online start with no install folder cannot be recovered by a game setting.
             let ceg = "dock-offline-fallback-no-install-dir", mina = "metal-texture-double-release"
             var c = AutoTuneEngine.advance(AutoTuneState(), report: report("exited-early", stage: 2, matched: [ceg], dock: true), rules: rules,
                                            userKeys: [], fingerprint: "c1", log: nil)
@@ -973,14 +972,17 @@ struct AutoTuneEngineChecks {
             expect(c.status == "known" && c.known == mina && c.candidate == nil, "Mina the Hollower: the open release bug wins over the swap rule")
             expect(rules.first { $0.id == ceg }?.session == "dock" && rules.first { $0.id == ceg }?.lines == [] && rules.first { $0.id == mina }?.priority == 2,
                    "that rule is a Dock rule; the release rule runs before every swap rule")
-            // Round 632: Steam's CEG result 55 and "nothing to prepare" are fixed in code (the Dock patches of build 632): known at once, no retry,
-            // the advice names the build.
-            for cegFixed in ["dock-ceg-result-55", "dock-ceg-no-job"] {
-                let f = AutoTuneEngine.advance(AutoTuneState(), report: report("exited-early", stage: 2, matched: [cegFixed], dock: true), rules: rules,
+            let noJob = "dock-ceg-no-job"
+            let fixed = AutoTuneEngine.advance(AutoTuneState(), report: report("exited-early", stage: 2, matched: [noJob], dock: true), rules: rules,
                                                userKeys: [], fingerprint: "c632", log: nil)
-                expect(f.status == "known" && f.known == cegFixed && f.knownFixedIn == 632 && f.knownNoFix != true && f.candidate == nil && !f.retried && f.tried.isEmpty
-                       && f.knownAdvice.contains("Fixed in build 632"), "\(cegFixed): known at once, no retry, fixed in build 632 (\(f.knownAdvice))")
-                expect(rules.first { $0.id == cegFixed }?.session == "dock" && rules.first { $0.id == cegFixed }?.lines == [], "\(cegFixed) is a Dock rule with no line")
+            expect(fixed.known == noJob && fixed.knownFixedIn == 632 && fixed.knownAdvice.contains("Fixed in build 632"),
+                   "the missing job case retains the build 632 repair")
+            for failed in ["dock-ceg-result-55", "dock-ceg-job-55-after-retries"] {
+                let state = AutoTuneEngine.advance(AutoTuneState(), report: report("exited-early", stage: 2, matched: [failed], dock: true), rules: rules,
+                                                   userKeys: [], fingerprint: "c55", log: nil)
+                expect(state.status == "known" && state.known == failed && state.knownFixedIn == nil && state.knownNoFix == true
+                       && state.candidate == nil && !state.retried && state.tried.isEmpty && !state.knownAdvice.contains("Fixed in build"),
+                       "\(failed) records that Valve's verdict can persist after the service starts")
             }
             let oldKnown = AutoTuneEngine.advance(AutoTuneState(), report: report("crashed", stage: 2, matched: ["metal-layer-format"]), rules: rules,
                                                   userKeys: [], fingerprint: "c3", log: nil)
@@ -991,7 +993,7 @@ struct AutoTuneEngineChecks {
             } else { expect(false, "the noFix state encodes") }
             let cegLines = "[dock-launch] app 42700\n[dock-report] ceg-job-result=55\n[dock-report] ceg-result=55\n[dock-report] launch-host-result=49\n[dock-report] probe-result=49\n"
             expect(!session(head + cegLines + exitLine("0xc0000135")).matched.contains("dock-ceg-result-55"),
-                   "a build 579 log of the same failure (the session never ended itself) keeps the fixedIn rule's words")
+                   "a build 579 log without an automatic end remains outside the verdict rule")
             expect(session(head + cegLines + "[dock-game-end] the host reported the launch failed (code 49) and no game process runs\n" + exitLine("0xc0000135")).matched.contains("dock-ceg-result-55"),
                    "from build 580, which ends the session, the CEG rule matches")
             expect(!session(head + cegLines.replacingOccurrences(of: "ceg-result=55", with: "ceg-result=0") + "[dock-game-end] x\n" + exitLine("0xc0000135")).matched.contains("dock-ceg-result-55"),
@@ -1399,6 +1401,16 @@ struct AutoTuneEngineChecks {
                                                   fingerprint: "p", log: nil)
             expect(withRoom.candidate == ["swap-mode = 2", "swap-min-mb = 1"],
                    "the storage test is about the swap file's size, which the player's own number settles: no 'no room' answer")
+            let explicitCoverage = "env.MADEIRA_SWAP_COVERAGE"
+            expect(next([explicitCoverage]).candidate == ["swap-mb = 3072", "swap-min-mb = 1"]
+                   && next([explicitCoverage, "swap-mb"]).candidate == ["swap-min-mb = 1"],
+                   "a user-selected swap coverage keeps the useful size and minimum changes without the ignored mode")
+            let listedCoverage = AutoTuneEngine.advance(AutoTuneState(retried: true, fingerprint: "p"),
+                                                        report: kill, rules: rules, userKeys: [],
+                                                        fingerprint: "p", log: nil,
+                                                        listValues: [explicitCoverage: "wide"])
+            expect(listedCoverage.candidate == ["swap-mb = 3072", "swap-min-mb = 1"],
+                   "a game listed with explicit coverage does not get an ineffective coverage trial")
             // (b) T3 S2: the block-compressed textures as a share of the limit.
             func census(_ kb: Int) -> String {
                 "[device] model=iPhone19,4 idiom=phone os=iOS ram=11570MB available=8172MB cores=6\n"

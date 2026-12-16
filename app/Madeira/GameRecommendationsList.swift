@@ -518,6 +518,10 @@ struct RecommendationsPolicy {
         "MADEIRA_SWP_LSE2",   // build 632 (Unity Mono games that die of a refused misaligned swap, upstream Madeira ml2190): the swap is completed on LSE2 devices; 0 or 1 (checked below)
         "MADEIRA_ALIAS_HONOR_PROT",   // build 632 (Stardew Valley and other .NET games, upstream Madeira 0db1b82): executable aliases keep their write protection; 0 or 1 (checked below)
         "MADEIRA_DIRCACHE",   // build 632 (Wine fork commit 11f6aa3a9; Source-engine rows): case-insensitive lookups answered from cached directory listings, off unless 1; 0 or 1 (checked below)
+        "SDL_JOYSTICK_RAWINPUT",   // build 1013 (Issue #100, Hades): 0 disables SDL2 RAWINPUT so XInput-only pads are picked up; 0 only (checked below)
+        "MADEIRA_FEX_APPLE_FEATURES",   // build 1013 (PR #95, Ascension1634): opt-in CSSC/FRINTTS/RPRES from sysctl probe; 0 or 1 (checked below)
+        "MADEIRA_FEX_SMC_HOST_GRANULE",   // build 1013 (PR #95, Ascension1634; Persona 5 Royal): opt-in 16 KB host-page SMC trap; 0 or 1 (checked below)
+        "MADEIRA_FEX_PARK_RIP",   // build 1013 (PR #95, Ascension1634; Persona 5 Royal): opt-in background-park hex RIP list (checked below)
         "MADEIRA_APC_DEFER_ISSUER",   // build 660 (Wine fork commit 7f9dbec02f1, upstream Madeira's 243c626d56f behind a switch): the completion of a synchronous request stays with the thread that issued it, off unless 1; 0 or 1 (checked below)
         "MADEIRA_D3D9_DIRECT_MAP",   // build 632 (dxmt 880241a, TF2 42.8 -> 83.7 fps upstream): a 64-bit Direct3D 9 game locks its dynamic buffers in place, off unless 1; 0 or 1 (checked below)
         "MADEIRA_D3D9_FORCE_MT",     // build 1006 (Grim Dawn WBK361): keep D3DCREATE_MULTITHREADED on native D3D9 device, off unless 1; 0 or 1 (checked below)
@@ -601,7 +605,7 @@ struct RecommendationsPolicy {
                 // icuuc-optin.dll and icuin-optin.dll, from build 708).
                 let names = value.lowercased().split(whereSeparator: { ",; ".contains($0) })
                 guard !names.isEmpty, names.allSatisfy({ ["dxva2", "evr", "xpsprint", "sfc", "sfc_os", "tbs", "twinapi.appcore", "setupapi"].contains($0)
-                        || ["mfasfsrcsnk", "wmvdecod", "wmadmod"].contains($0) || ["oledlg", "fwpuclnt", "sensapi", "ddraw"].contains($0) || $0 == "dxdiagn"
+                        || ["mfasfsrcsnk", "wmvdecod", "wmadmod", "msmpeg2vdec", "msauddecmft"].contains($0) || ["oledlg", "fwpuclnt", "sensapi", "ddraw"].contains($0) || $0 == "dxdiagn"
                         || ["msi", "mspatcha", "odbccp32", "sxs", "rstrtmgr"].contains($0) || ["glu32", "tdh", "gamingtcui", "qwave"].contains($0)
                         || ["msvcp_win", "bluetoothapis", "gameinput", "ntdsapi", "mfplay", "avicap32", "coremessaging", "combase"].contains($0) || $0 == "dxcompiler" || $0 == "mscms" || ["icuuc", "icuin"].contains($0)
                         || $0 == "kernelbase" || $0 == "dcomp" || $0 == "msvproc" || $0 == "xinputuap" || $0 == "httpapi" || $0 == "dbgcore" || $0 == "sapi" || $0 == "windows.gaming.ui.gamebar" }) else {
@@ -1218,6 +1222,20 @@ struct RecommendationsPolicy {
                 // The .NET runtime's own switch; only turning it off is ever listed.
                 guard value == "0" else {
                     throw RecommendationsError.policy("\(path): DOTNET_EnableWriteXorExecute may only be 0")
+                }
+            case "SDL_JOYSTICK_RAWINPUT":
+                // SDL2's own switch (Issue #100): 0 disables RAWINPUT so SDL uses XInput on BCD.
+                guard value == "0" else {
+                    throw RecommendationsError.policy("\(path): SDL_JOYSTICK_RAWINPUT may only be 0")
+                }
+            case "MADEIRA_FEX_APPLE_FEATURES", "MADEIRA_FEX_SMC_HOST_GRANULE":
+                guard value == "0" || value == "1" else {
+                    throw RecommendationsError.policy("\(path): \(name) is 0 or 1")
+                }
+            case "MADEIRA_FEX_PARK_RIP":
+                let parts = value.split(whereSeparator: { $0 == "," || $0 == ";" }).map(String.init)
+                guard (1...8).contains(parts.count), parts.allSatisfy({ $0.range(of: #"^(0[xX])?[0-9A-Fa-f]{1,16}$"#, options: .regularExpression) != nil }) else {
+                    throw RecommendationsError.policy("\(path): MADEIRA_FEX_PARK_RIP takes 1 to 8 hex addresses")
                 }
             case "DOTNET_GCRegionRange":
                 // The .NET runtime's own switch (hexadecimal bytes, with or without 0x; .NET 7 and later): the address range

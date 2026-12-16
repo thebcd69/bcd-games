@@ -1,0 +1,255 @@
+[22:15:39.193] [INFO] Checking entitlements...
+[22:15:39.194] [INFO] [build] v0.1.1012 (1012)
+[22:15:39.194] [INFO] [device] model=iPhone16,1 idiom=phone os=iOS Version 27.0.1 (Build 24A446) ram=7681MB available=6117MB cores=6
+[22:15:39.194] [INFO] [device] address-map=[0x1048bc000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[22:15:39.195] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[22:15:39.206] [INFO] [device] settings: low-power=0 thermal=nominal screen=1179x2556@3.0x max-fps=120 utc-offset=+02:00 free-disk=31GB stikdebug-url=0
+[22:15:39.209] [INFO] [device] gpu="Apple A17 Pro GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[22:15:41.195] [INFO] [steam-cloud] sync games=0 automatic=1
+[22:15:41.880] [INFO] Requesting JIT with Built-in StikJIT...
+[22:15:53.404] [INFO] [bcd-ui] play local
+[22:15:53.412] [INFO] [autotune] Forza Motorsport: auto-tune is off for this game: no layer this start
+[22:15:53.414] [INFO] [bcd] library launch forzamotorsportapex.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[22:15:53.545] [INFO] Running full Wine sequence...
+[22:15:53.545] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x1048bc000,0x8000000000) 512GB available=6091MB low-power=0 thermal=nominal
+[22:15:53.546] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_OPTIN_DLLS=msvcp_win env.WINEDEBUG=+loaddll,+module env.WINEDLLOVERRIDES=msvcp140_app,vcruntime140_app,concrt140_app,vccorlib140_app=n,b
+[22:15:53.546] [INFO] [launch-step] d3d9-x64 begin
+[22:15:53.547] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D12
+[22:15:53.547] [INFO] [launch-step] game-setup begin
+[22:15:53.547] [INFO] [launch-route] library profile applied
+[22:15:53.554] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[22:15:53.554] [INFO] Allocating 896MB JIT pool via debugger...
+[22:15:53.554] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[22:15:53.555] [INFO] [jit-debugger] attached=1 at the pool request
+[22:15:53.555] [INFO] [jit-age] attach age=10s source=enable-jit method=builtin thermal=0
+[22:15:53.555] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[22:15:53.557] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 560MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[22:15:53.557] [INFO] [jit-pool] request A: size=560MB attempt=0 attach-age=10s source=enable-jit method=builtin
+[22:15:54.408] [INFO] [jit-pool] request A answered after 850 ms
+[22:15:54.408] [INFO] RX pool at 0x148000000
+[22:15:54.417] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 587202560 bytes (partial)
+[22:15:54.417] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 587202560 bytes (partial)
+[22:15:54.424] [OK] JIT pool ready (debugger still attached).
+[22:15:54.426] [INFO] BRK suspension lasted 0.87s
+[22:15:54.428] [INFO] Detaching debugger...
+[22:15:54.432] [OK] Debugger detached.
+[22:15:54.434] [OK] [early-detach] rev=ml524 took 6 ms
+[22:15:54.439] [INFO] Starting wineserver...
+[22:15:54.468] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.916s rev=ml526
+[22:15:54.471] [wineserver] send_client_fd: fd=44 handle=0x3a2 msg_fd_unix=41 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/c09501acc78e11ef.cfg (read)
+[madeira-env] game MADEIRA_OPTIN_DLLS=msvcp_win
+[madeira-env] game WINEDLLOVERRIDES=msvcp140_app,vcruntime140_app,concrt140_app,vccorlib140_app=n,b
+[madeira-env] game WINEDEBUG=+loaddll,+module
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Documents\Forza Motorsport 6 Apex Premium Edition\forzamotorsportapex.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 370 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] MADEIRA_OPTIN_DLLS: msvcp_win.dll -> msvcp_win-optin.dll (Wine's msvcp_win.dll for this game)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\Documents\Forza Motorsport 6 Apex Premium Edition\forzamotorsportapex.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Documents/Forza Motorsport 6 Apex Premium Edition) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Documents\Forza Motorsport 6 Apex Premium Edition\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=0,MOPS=?,ECV=1,WFXT=0
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x12e520000..0x7803000000 (486730 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[22:15:54.780] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=42 reply=47/48 wait=49/50 rev=ml586
+[22:15:54.780] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=42 reply=47/48 wait=49/50 rev=ml586
+[Wine init_process] reply_pipe=48, sending init_first_thread...
+[22:15:54.780] [Wine init_process] reply_pipe=48, sending init_first_thread...
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=5519 MB + phys_footprint=624 MB = 6144 MB (hw.memsize says 7681 MB)
+ml992: clamping reported physical memory 7681 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Documents/Forza Motorsport 6 Apex Premium Edition/forzamotorsportapex.exe') = 0x0
+ml985: map_image_view size=0x59bf000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x100010000..0x73fffeffff
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x59c4000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[window] 0x7048000000..0x7400000000 regions=66 occupied=8193 MB of 15232 MB free=7038 MB maxhole=7038 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x140000000+0x59be600 (forza_uap_release_final.exe) → pool 0x148005000 used=0x59c9000/0x23000000 tramp+0x0
+[copy-verify] forza_uap_release_final.exe: OK, 1493 .text pages executable (copy @0x148005000)
+[window] 0x12e520000..0x7803000000 regions=71820 occupied=462022 MB of 486730 MB free=24708 MB maxhole=16432 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=804 MB (peak 804) internal=800 MB compressed=0 MB external=86 MB reusable=10 MB (cycle=1)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[fex-arena] ml799 RESERVED hardware high band 16GB base=0x7c00000000 size=0x400000000 -- held natively as PROT_NONE for the process lifetime and registered FEX_ONLY; generic placement cannot allocate here
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x14d9c8000 used=0x5b00000/0x23000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x14d9c8000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 290)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x7038000320 insn=0xb9432100
+0024:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=-1)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+0024:err:module:loader_init loader_init: [iOS] early locale_init done (casemap wired before arm64ec module)
+0024:err:module:loader_init loader_init: calling load_arm64ec_module
+[jit-pool] image 0x71fe8a0000+0x422000 (libarm64ecfex.dll) → pool 0x14db02000 used=0x5f2e000/0x23000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x14db02000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x14df2c000 used=0x6060000/0x23000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x14df2c000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x14e060000 used=0x6128000/0x23000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14e060000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x14e128000 used=0x6428000/0x23000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x14e128000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000014DEDBB88 log=000000014DEDAB50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 7681 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+ml992: clamping reported physical memory 7681 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+0024:warn:module:LdrGetProcedureAddress "__wine_set_unix_env" (ordinal 0) not found in L"C:\\windows\\system32\\ntdll.dll"
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module forzamotorsportapex.exe (forzamotorsportapex.exe-5148d7a1648cf984): 140000000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+0024:err:module:loader_init loader_init: load_arm64ec_module returned, calling update_load_config
+0024:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\vccorlib140_app.DLL" is for arch 14c, continuing search
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\vccorlib140_app.DLL" is for arch 14c, continuing search
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"vccorlib140_app.DLL" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Loading library vccorlib140_app.DLL (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\forzamotorsportapex.exe") failed (error c000007b).
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\VCRUNTIME140_APP.dll" is for arch 14c, continuing search
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\VCRUNTIME140_APP.dll" is for arch 14c, continuing search
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"VCRUNTIME140_APP.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Loading library VCRUNTIME140_APP.dll (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\forzamotorsportapex.exe") failed (error c000007b).
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x1454a0000+0x1000: 473 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x1454a0000+0x1000: 474 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x1454a0000+0x143c: 597 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x1454a0000+0x143c: 598 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x1454a1000+0x43c: 124 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x1454a1000+0x43c: 125 slot(s), 0 data import(s) bound
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\CONCRT140_APP.dll" is for arch 14c, continuing search
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\CONCRT140_APP.dll" is for arch 14c, continuing search
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"CONCRT140_APP.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Loading library CONCRT140_APP.dll (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\forzamotorsportapex.exe") failed (error c000007b).
+[valloc] ml959 # base=0x7c00580000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c00580000 zero_bits=0x0 limit=0x0
+D 24 Load module combase.dll (combase.dll-87add9b7d0a5b955): 71FE2B0000
+D 24 Load module advapi32.dll (advapi32.dll-e40c14e1190b1df2): 71FE200000
+D 24 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FE180000
+D 24 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 71FE070000
+[valloc] ml959 # base=0x7c00590000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c00590000 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x7024080000 size=0x100000 type=0x2000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x7024080000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7024080000 zero_bits=0x0 limit=0x0
+0024:err:module:load_dll [dll-missing] rev=ml336 #4 L"MSVCP140_APP.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Loading library MSVCP140_APP.dll (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\commonEventLoggingLibrary_release.dll") failed (error c000007b).
+0024:err:module:load_dll [dll-missing] rev=ml336 #5 L"VCRUNTIME140_APP.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Loading library VCRUNTIME140_APP.dll (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\commonEventLoggingLibrary_release.dll") failed (error c000007b).
+0024:err:module:load_dll [dll-missing] rev=ml336 #6 L"commonEventLoggingLibrary_release.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library commonEventLoggingLibrary_release.dll (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\forzamotorsportapex.exe") not found
+[valloc] ml959 # base=0x7c005a0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c005a0000 zero_bits=0x0 limit=0x0
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\MSVCP140_APP.dll" is for arch 14c, continuing search
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\MSVCP140_APP.dll" is for arch 14c, continuing search
+0024:err:module:load_dll [dll-missing] rev=ml336 #7 L"MSVCP140_APP.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Loading library MSVCP140_APP.dll (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\forzamotorsportapex.exe") failed (error c000007b).
+[copy-verify] bcrypt.dll: OK, 4 .text pages executable (copy @0x14ef24000)
+[copy-verify] bink2winrt_x64.uni10.dll: OK, 13 .text pages executable (copy @0x14efb9000)
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\vccorlib140_app.DLL" is for arch 14c, continuing search
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\vccorlib140_app.DLL" is for arch 14c, continuing search
+0024:err:module:load_dll [dll-missing] rev=ml336 #8 L"vccorlib140_app.DLL" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Loading library vccorlib140_app.DLL (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\bink2winrt_x64.uni10.dll") failed (error c000007b).
+[copy-verify] xaudio2_9.dll: OK, 9 .text pages executable (copy @0x14f010000)
+[copy-verify] mfplat.dll: OK, 14 .text pages executable (copy @0x14f0d4000)
+[copy-verify] propsys.dll: OK, 3 .text pages executable (copy @0x14f1a8000)
+[copy-verify] oleaut32.dll: OK, 24 .text pages executable (copy @0x14f24c000)
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\VCRUNTIME140_APP.dll" is for arch 14c, continuing search
+0024:trace:module:open_dll_file L"\\??\\C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\VCRUNTIME140_APP.dll" is for arch 14c, continuing search
+0024:err:module:load_dll [dll-missing] rev=ml336 #9 L"VCRUNTIME140_APP.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Loading library VCRUNTIME140_APP.dll (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\bink2winrt_x64.uni10.dll") failed (error c000007b).
+0024:err:module:load_dll [dll-missing] rev=ml336 #10 L"bink2winrt_x64.uni10.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:import_dll Library bink2winrt_x64.uni10.dll (which is needed by L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\forzamotorsportapex.exe") not found
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71FD1F0000
+[jit-pool] image 0x71fd190000+0x26000 (d3d12.dll) → pool 0x14f61d000 used=0x7649000/0x23000000 tramp+0x0
+D 24 Load module d3d12.dll (d3d12.dll-d627a8a154518b0b): 71FD190000
+[jit-pool] image 0x71fd0e0000+0xb0000 (msvcp_win.dll) → pool 0x14f648000 used=0x76fc000/0x23000000 tramp+0x4000
+D 24 Load module msvcp_win.dll (msvcp_win.dll-16c1899e3fd3fe40): 71FD0E0000
+[jit-pool] bump-probe off=0x76fc000 size=0x134000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x71fcfb0000+0x130000 (msvcp140.dll) → pool 0x14f6fc000 used=0x7830000/0x23000000 tramp+0x4000
+D 24 Load module msvcp140.dll (msvcp140.dll-fd8e26e91ed9d4a2): 71FCFB0000
+[jit-pool] image 0x71fcf30000+0x80000 (vcruntime140.dll) → pool 0x14f830000 used=0x78b4000/0x23000000 tramp+0x4000
+[x18-tramp] .text 0x14f840000: 19 patched -- 12 via dest reg, 7 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+D 24 Load module vcruntime140.dll (vcruntime140.dll-3d8a8f46733c0f4e): 71FCF30000
+[jit-pool] image 0x71fce90000+0xa0000 (mmdevapi.dll) → pool 0x14f8b4000 used=0x7958000/0x23000000 tramp+0x4000
+[x18-tramp] .text 0x14f8c4000: 31 patched -- 24 via dest reg, 7 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+D 24 Load module MMDevAPI.DLL (mmdevapi.dll-57db4935cb1d4a81): 71FCE90000
+[jit-pool] image 0x71fce00000+0x90000 (version.dll) → pool 0x14f958000 used=0x79ec000/0x23000000 tramp+0x4000
+[x18-tramp] .text 0x14f968000: 40 patched -- 33 via dest reg, 7 via x18, 0 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+[valloc] ml959 # base=0x7c005b0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7c005b0000 zero_bits=0x0 limit=0x0
+D 24 Load module version.dll (version.dll-f3f7d5759bd2c065): 71FCE00000
+0024:err:module:loader_init Importing dlls for L"C:\\Documents\\Forza Motorsport 6 Apex Premium Edition\\forzamotorsportapex.exe" failed, status c0000135
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000135) syscalls=0 unix_calls=1288
+[term-stack] rip=0 stack=[71fe360000..71fe3a0000]
+[term-stack] g0-7: 0 0 0 0 0 0 0 0
+[term-stack] g8-15: 0 0 0 0 0 0 0 0
+[unwind] term ml661 begin rip=0 rsp=0 window=[0..800000) max=32
+[unwind] term ml661 #00 pc=0 rsp=0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] no readable stack candidate produced hits
+[Wine ntdll/server] process_exit_wrapper(-1073741515)
+[WineProc] Wine exited with code -1073741515 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[xp] 22:15:55.510 +0.60 dt=309 cpu=11 (thr 11) Pms=0 Ems=11 run=11 pgw=0.0 ms Pclk=1.76 Eclk=0.76 Minst=8 IPC=0.93 mJ=1 pin=0 rdKB=0 fpMB=870
+[22:15:55.547] [INFO] [session] length=2s play=0s frames=0 stalls=0/0s peak=871MB limit=6143MB thermal=nominal lpm=0 api=D3D12/64 res=1424x656 cap=60 game=Forza Motorsport
+[22:15:55.556] [INFO] [exit-report] status=0xc0000135
+[frontend] returned to library
+[xp-names] m89185 uses 87% of a core; its stack, innermost first: libswiftCore.dylib`swift_getCanonicalPrespecializedGenericMetadata+0x238 <- libswiftCore.dylib`<redacted>+0x28 <- libswiftCore.dylib`<redacted>+0x28 <- libswiftCore.dylib`$sSTsSQ7ElementRpzrlE8containsySbABF+0x64 <- Madeira`$s7Madeira22GameRecommendationListV5match11windowsPath10steamAppID10fileExists10programsInAA0bC0VSgSS_SiSgSbSSXESaySSGSScSgtFSbAC4RuleVXEfU_+0x26c <- Madeira`$s7Madeira22GameRecommendationListV5match11windowsPath10steamAppID10fileExists10programsInAA0bC0VSgSS_SiSgSbSSXESaySSGSScSgtFSbAC4RuleVXEfU_TA+0x24 <- libswiftCore.dylib`$sSTsE5first5where7ElementQzSgSbADKXE_tKF+0x32c <- Madeira`$s7Madeira22GameRecommendationListV5match11windowsPath10steamAppID10fileExists10programsInAA0bC0VSgSS_SiSgSbSSXESaySSGSScSgtF+0x1440 <- Madeira`$s7Madeira19GameRecommendationsO5match11windowsPath10steamAppID10fileExists10programsInAA0B14RecommendationVSgSS_SiSgSbSSXESaySSGSScSgtFZ+0xb0 <- Madeira`$s7Madeira12BCDLiveStoreC9steamGame33_DD80E6E8A5
+[xp] 22:15:55.795 +0.88 dt=274 cpu=305 (thr 291) Pms=232 Ems=73 run=308 pgw=0.0 ms Pclk=3.38 Eclk=1.73 Minst=3612 IPC=3.96 mJ=791 pin=3 rdKB=88 fpMB=913
+[xp] 22:15:56.108 +1.20 dt=322 cpu=148 (thr 158) Pms=120 Ems=28 run=158 pgw=0.0 ms Pclk=3.75 Eclk=1.99 Minst=2220 IPC=4.40 mJ=542 pin=0 rdKB=0 fpMB=914
+[xp] 22:15:56.402 +1.50 dt=295 cpu=25 (thr 25) Pms=0 Ems=25 run=27 pgw=0.0 ms Pclk=0.00 Eclk=0.90 Minst=33 IPC=1.50 mJ=1 pin=0 rdKB=0 fpMB=914
+[xp] 22:15:56.702 +1.80 dt=300 cpu=19 (thr 20) Pms=0 Ems=19 run=21 pgw=0.0 ms Pclk=0.00 Eclk=0.83 Minst=29 IPC=1.81 mJ=1 pin=0 rdKB=0 fpMB=914
+[footprint] rev=ml358 phys=916 MB (peak 916) internal=876 MB compressed=0 MB external=110 MB reusable=9 MB (cycle=2)
+[xp] 22:15:57.016 +2.11 dt=314 cpu=147 (thr 146) Pms=101 Ems=46 run=146 pgw=0.0 ms Pclk=2.84 Eclk=1.08 Minst=837 IPC=2.49 mJ=169 pin=0 rdKB=0 fpMB=882
+[22:15:57.238] [INFO] Detaching debugger...
+[freeze] alive t+648s beats=1 gaps=1 iter=18 gen=1 threads=21 resident=242MB dbg=DEBUGGED rev=ml525
+[freeze] GAP #2  28.3s (wall 28.3s) — started t+647.6s, ended t+675.9s; threads=25 resident=94MB dbg=DEBUGGED gen=1 cause=unexplained-FREEZE rev=ml525
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% RUN pc=Madeira`ff_tx_dcstI_init_int32_c+0x875c lr=Madeira`$sSo7NSTimerCIeghg_ABIeyBhy_TR+0x2c sp=0x16b542290 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b656b30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16ba2aa30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16bf149e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16c0bab40 NATIVE (no FEX state) sp-cand=[ ]
+[footprint] rev=ml358 phys=775 MB (peak 916) internal=168 MB compressed=563 MB external=85 MB reusable=0 MB (cycle=3)
+[22:27:10.649] [INFO] [debug-run] asked about the log of Forza Motorsport
+[thread-sample] ml876 b2 "" teb=0x0 cpu=9% RUN pc=libsystem_platform.dylib`_platform_memcmp+0x110 lr=libswiftCore.dylib`<redacted>+0xe68 sp=0x16b5410f0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b2 "" teb=0x0 cpu=0% RUN pc=libswiftCore.dylib`<redacted>+0x94 lr=libswiftCore.dylib`<redacted>+0xac sp=0x16bce64f0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=0% RUN pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b76cba0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b3 "" teb=0x0 cpu=0% RUN pc=libswiftCore.dylib`<redacted>+0x98 lr=libswiftCore.dylib`<redacted>+0xac sp=0x16bab64f0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+678s beats=2 gaps=2 iter=26 gen=1 threads=25 resident=262MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml358 phys=873 MB (peak 916) internal=312 MB compressed=554 MB external=87 MB reusable=0 MB (cycle=4)
+[footprint] rev=ml358 phys=873 MB (peak 916) internal=312 MB compressed=554 MB external=87 MB reusable=0 MB (cycle=5)
+[footprint] rev=ml358 phys=872 MB (peak 916) internal=312 MB compressed=554 MB external=88 MB reusable=0 MB (cycle=6)
+[footprint] rev=ml358 phys=910 MB (peak 916) internal=321 MB compressed=551 MB external=99 MB reusable=0 MB (cycle=7)
+[xp] 22:27:19.658 +684.76 dt=327 cpu=44 (thr 44) Pms=0 Ems=44 run=50 pgw=0.0 ms Pclk=0.00 Eclk=1.63 Minst=58 IPC=0.81 mJ=5 pin=0 rdKB=0 fpMB=878
+[xp] 22:27:19.959 +685.06 dt=301 cpu=71 (thr 71) Pms=35 Ems=36 run=96 pgw=2.8 ms Pclk=1.90 Eclk=1.45 Minst=180 IPC=1.51 mJ=24 pin=18 rdKB=324 fpMB=913
+[xp] 22:27:20.262 +685.36 dt=301 cpu=45 (thr 45) Pms=11 Ems=34 run=55 pgw=0.0 ms Pclk=2.24 Eclk=1.29 Minst=95 IPC=1.40 mJ=11 pin=0 rdKB=64 fpMB=913
+[xp-names] m99962 uses 96% of a core; its stack, innermost first: libswiftCore.dylib`swift_getTupleTypeMetadata2+0x4c <- libswiftCore.dylib`<redacted>+0x17c <- libswiftCore.dylib`<redacted>+0x17c <- libswiftCore.dylib`$ss16IndexingIteratorV4next7ElementQzSgyF+0x26c <- Madeira`$s7Madeira13LogUploadCoreO12mayNeedScrubySbSWFZ+0x2d0 <- Madeira`$s7Madeira13LogUploadCoreO4pack_2to7comment7trailer4head4keep8progressSi3raw_Si6packedt10Foundation3URLV_AOSSSgSaySSGAQSbSWcSgySdcSgtKFZ4emitL_yySWF+0x3c <- Madeira`$s7Madeira13LogUploadCoreO4pack_2to7comment7trailer4head4keep8progressSi3raw_Si6packedt10Foundation3URLV_AOSSSgSaySSGAQSbSWcSgySdcSgtKFZ8emitLineL_yySWF+0x104 <- Madeira`$s7Madeira13LogUploadCoreO4pack_2to7comment7trailer4head4keep8progressSi3raw_Si6packedt10Foundation3URLV_AOSSSgSaySSGAQSbSWcSgySdcSgtKFZySWXEfU1_+0x4d4 <- Madeira`$s7Madeira13LogUploadCoreO4pack_2to7comment7trailer4head4keep8progressSi3raw_Si6packedt10Foundation3URLV_AOSSSgSaySSGAQSbSWcSgySdcSgtKFZySWXEfU1_TA+0x28 <- Madeira`$s10Foundation4Data
+[xp] 22:27:20.561 +685.65 dt=290 cpu=316 (thr 292) Pms=9 Ems=306 run=321 pgw=4.1 ms Pclk=2.60 Eclk=2.10 Minst=2260 IPC=3.38 mJ=126 pin=16 rdKB=1728 fpMB=917
+[22:27:20.562] [xp] 22:27:20.561 +685.65 dt=290 cpu=316 (thr 292) Pms=9 Ems=306 run=321 pgw=4.1 ms Pclk=2.60 Eclk=2.10 Minst=2260 IPC=3.38 mJ=126 pin=16 rdKB=1728 fpMB=917
+[22:27:20.853] [xp] 22:27:20.852 +685.96 dt=303 cpu=361 (thr 383) Pms=67 Ems=295 run=375 pgw=16.9 ms Pclk=3.65 Eclk=2.11 Minst=2822 IPC=3.27 mJ=331 pin=226 rdKB=6216 fpMB=927

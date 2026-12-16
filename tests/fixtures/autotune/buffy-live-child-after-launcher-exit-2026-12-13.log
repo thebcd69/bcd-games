@@ -1,0 +1,449 @@
+[02:32:54.864] [INFO] Checking entitlements...
+[02:32:54.865] [INFO] [build] v0.1.1005 (1005)
+[02:32:54.865] [INFO] [device] model=iPhone19,2 idiom=phone os=iOS Version 27.2 (Build 24B119) ram=11630MB available=6118MB cores=6
+[02:32:54.865] [INFO] [device] address-map=[0x100054000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[02:32:54.866] [INFO] [device] signing: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 profile=none appid-match=0 wildcard=0 lc=1
+[02:32:54.873] [INFO] [device] settings: low-power=0 thermal=nominal screen=1206x2622@3.0x max-fps=120 utc-offset=+01:00 free-disk=5GB stikdebug-url=1
+[02:32:54.876] [INFO] [device] gpu="Apple A20 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[02:33:35.539] [INFO] [bcd-ui] play local
+[02:33:35.550] [INFO] [autotune] Buffy1: this session adds swap-mb = 2560; swap-mode = 2; swap-min-mb = 1 (trying swap-12gb-memory-kill-sure)
+[02:33:35.552] [INFO] [bcd] library launch Buffy.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=2.0 lc=1
+[02:33:35.611] [INFO] Running full Wine sequence...
+[02:33:35.611] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100054000,0x8000000000) 512GB available=6099MB low-power=0 thermal=nominal
+[02:33:35.612] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 gpu-card=nvidia metalfx-upscale=2 swap-mb=2560 swap-min-mb=1 swap-mode=2
+[02:33:35.612] [INFO] [launch-step] d3d9-x64 begin
+[02:33:35.612] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D12/D3D9/OpenGL/Vulkan
+[02:33:35.612] [INFO] [launch-step] game-setup begin
+[02:33:35.613] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[02:33:35.618] [INFO] Allocating 1024MB JIT pool (BRK will suspend process)...
+[02:33:36.025] [INFO] Allocating 1024MB JIT pool via debugger...
+[02:33:36.027] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[02:33:36.029] [INFO] [jit-debugger] attached=1 at the pool request
+[02:33:36.030] [INFO] [jit-age] attach age=43s source=at-start method=stikdebug thermal=0
+[02:33:36.032] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[02:33:36.037] [ERR] ml1036: no hole fits a 1024MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[02:33:36.037] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=43s source=at-start method=stikdebug
+[02:33:36.720] [INFO] [jit-pool] request A answered after 682 ms
+[02:33:36.720] [INFO] RX pool at 0x148000000
+[02:33:36.728] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[02:33:36.728] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[02:33:36.734] [OK] JIT pool ready (debugger still attached).
+[02:33:36.734] [INFO] BRK suspension lasted 0.71s
+[02:33:36.735] [INFO] Detaching debugger...
+[02:33:36.741] [OK] Debugger detached.
+[02:33:36.743] [OK] [early-detach] rev=ml524 took 8 ms
+[02:33:36.744] [INFO] Starting wineserver...
+[02:33:36.762] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  1.152s rev=ml526
+[02:33:36.770] [wineserver] send_client_fd: fd=44 handle=0x3a2 msg_fd_unix=41 proc=0020 tid=0000
+[game-cfg] <container>/Documents/Data/Application/<uuid>/Library/Application Support/GameConfigs/autotune-launch.cfg (read)
+[game-cfg]   swap-mb = 2560
+[game-cfg]   swap-mode = 2
+[game-cfg]   swap-min-mb = 1
+[game-cfg]   metalfx-upscale = 2
+[game-cfg]   gpu-card = nvidia
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\Buffy 1\Buffy.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 370 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[x86-tools] system32: 26 of 26 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] vulkan=kosmickrisp: Vulkan is on for this session (MADEIRA_VULKAN_LIBRARY=<container>/Documents/Applications/com.thebcd69.bcd.app/gl/libvulkan_kosmickrisp.dylib; 4 Vulkan DLL links in system32 + sysx64 for x64 programs)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] MFC mfc140.dll linked (MADEIRA_MFC=0 leaves it out)
+[WineProc] MFC mfc140u.dll linked (MADEIRA_MFC=0 leaves it out)
+[WineProc] Symlinked 12 MS VC++ Runtime DLLs over arm64ec builtins (skipped 2 for native EC SEH)
+[WineProc] argv[1] = C:\Buffy 1\Buffy.exe
+[WineProc] chdir(<container>/Documents/Data/Application/<uuid>/Documents/wine/drive_c/Buffy 1) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Buffy 1\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x123000000..0x7817000000 (487232 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[swap] ml1077 backed 0x71ffe00000+0x200000 (whole reservation, ml1257) (file off 0 MB): 2 MB in 1 extents, peak 2 MB, 0 refused
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=42 reply=48/49 wait=50/51 rev=ml586
+[02:33:37.009] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=42 reply=48/49 wait=50/51 rev=ml586
+[02:33:37.009] [Wine init_process] reply_pipe=49, sending init_first_thread...
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=5468 MB + phys_footprint=675 MB = 6144 MB (hw.memsize says 11630 MB)
+ml992: clamping reported physical memory 11630 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/Buffy 1/Buffy.exe') = 0x0
+ml985: preferred base 0x140000000+0x9e9000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x9ec000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x9f0000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x123000000+0x9e9000 (Buffy.exe) → pool 0x148007000 used=0x9f7000/0x27000000 tramp+0x0
+[copy-verify] Buffy.exe: OK, 417 .text pages executable (copy @0x148007000)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x1489f4000 used=0xb2c000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x1489f4000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 294)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 294)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 294)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[x64-data-imp] ml1245 importer pe=0x123000000 IAT window 0x12388ce78+0x15a8: 662 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x123000000 IAT window 0x12388ce78+0x15a8: 662 slot(s), 0 data import(s) bound
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+[window] 0x7048000000..0x7400000000 regions=78 occupied=8215 MB of 15232 MB free=7016 MB maxhole=7016 MB@0x7048000000 rev=ml787 (periodic)
+[jit-pool] image 0x71fe8a0000+0x422000 (libarm64ecfex.dll) → pool 0x148b2e000 used=0xf5a000/0x27000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x148b2e000)
+[jit-pool] image 0x71fe770000+0x130000 (ucrtbase.dll) → pool 0x148f58000 used=0x108c000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x148f58000)
+[jit-pool] image 0x71fe6b0000+0xc0000 (kernel32.dll) → pool 0x14908c000 used=0x1154000/0x27000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x14908c000)
+[jit-pool] image 0x71fe3c0000+0x2f0000 (kernelbase.dll) → pool 0x149154000 used=0x1454000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x149154000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000148F07B88 log=0000000148F06B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+ml992: clamping reported physical memory 11630 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[swap] ml1077 backed 0x7027970000+0x100000 (whole reservation, ml1257) (file off 2 MB): 3 MB in 2 extents, peak 3 MB, 0 refused
+ml992: clamping reported physical memory 11630 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[swap] ml1077 backed 0x7027de0000+0x24c000 (whole reservation, ml1257) (file off 3 MB): 5 MB in 3 extents, peak 5 MB, 0 refused
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module Buffy.exe (buffy.exe-711cca8b4f405edd): 123000000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[window] 0x123000000..0x7817000000 regions=80072 occupied=462240 MB of 487232 MB free=41744 MB maxhole=16752 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 10 MB in 5 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +12 MB, largest free gap 16372 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=716 MB (peak 716) internal=711 MB compressed=0 MB external=145 MB reusable=24 MB (cycle=1)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=437 peb=0x71ffff0000
+D 24 Load module d3d12.dll (d3d12.dll-d66308a140220ea7): 71FDEF0000
+D 24 Load module winemetal.dll (winemetal.dll-5dde309614d342ae): 71FDEC0000
+[x64-data-imp] ml1245 importer pe=0x123000000 IAT window 0x12388ce78+0x188: 41 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x123000000 IAT window 0x12388ce78+0x188: 41 slot(s), 0 data import(s) bound
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71FDD80000
+D 24 Load module GDI32.dll (gdi32.dll-c5970f8a59a953f3): 71FDC90000
+[x64-data-imp] ml1245 importer pe=0x123000000 IAT window 0x12388ce78+0x188: 41 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x123000000 IAT window 0x12388ce78+0x188: 41 slot(s), 0 data import(s) bound
+[swap] ml1077 backed 0x7028080000+0x100000 (whole reservation, ml1257) (file off 5 MB): 6 MB in 4 extents, peak 6 MB, 0 refused
+[copy-verify] rpcrt4.dll: OK, 19 .text pages executable (copy @0x14a878000)
+[copy-verify] cryptbase.dll: OK, 1 .text pages executable (copy @0x14a96c000)
+[copy-verify] coml2.dll: OK, 1 .text pages executable (copy @0x14a9f0000)
+[copy-verify] mfplat.dll: OK, 14 .text pages executable (copy @0x14aa84000)
+E 24 [iOS-xrem] via=aligned #1 tracker=0x148efdfd8 0x7c004f1000-0x7c00500000
+[copy-verify] imm32.dll: OK, 5 .text pages executable (copy @0x14be60000)
+[swap] ml1077 backed 0x7028300000+0x180000 (whole reservation, ml1257) (file off 6 MB): 7 MB in 5 extents, peak 7 MB, 0 refused
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[unixlib] opengl32 (GL-absent stub table) (module 0x71fd210000) -> 64-bit table (0x10eb965b0)
+E 24 [iOS-xrem] via=section tracker=0x148efdfd8 0x71fb800000-0x71fb8b0000
+[image-reload] unmapped image 0x71fb800000+0xb0000: 1 pool copy marked
+[swap] ml1077 backed 0x7028530000+0x110000 (whole reservation, ml1257) (file off 7 MB): 8 MB in 6 extents, peak 8 MB, 0 refused
+[guest-log] file <container>/Documents/Data/Application/<uuid>/Documents/wine/drive_c/Buffy 1/logs/buffy.log
+[guest-log] #1 tid=0024 [    0.019] GPU 1: NVIDIA GeForce RTX 3060 (primary)
+[guest-log] #2 tid=0024 [    0.020]   [graphics]
+[guest-log] #3 tid=0024 [    0.020]   movie_display = "fit"
+E 24 [iOS-xrem] via=aligned #2 tracker=0x148efdfd8 0x7028670000-0x7028680000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[win-pos] #1 hwnd=0x2002a after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #1 hwnd=0x2002a class='OleMainThreadWndClass' text="" rev=ml853
+[win-pos] #2 hwnd=0x2002a after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #2 hwnd=0x2002a class='OleMainThreadWndClass' text="" rev=ml853
+E 24 [iOS-xrem] via=aligned #3 tracker=0x148efdfd8 0x7028670000-0x7028680000
+[win-pos] #3 hwnd=0x20030 after=0x0 flags=0000003c vis={0,0,1280,720} surface=0x10e5bd730 rev=ml505 style=84000000 visible=0 parent=0x10024
+[win-name] #3 hwnd=0x20030 class='Buffy' text="" rev=ml853
+[win-pos] #4 hwnd=0x10034 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x10e5bd730 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #4 hwnd=0x10034 class='IME' text="" rev=ml853
+[win-pos] #5 hwnd=0x10034 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x10e5bd730 rev=ml505 style=8c000000 visible=0 parent=0x10024
+[win-name] #5 hwnd=0x10034 class='IME' text="Default IME" rev=ml853
+[win-pos] #6 hwnd=0x20030 after=0x0 flags=00000018 vis={0,0,1280,720} surface=0x10e5bd730 rev=ml505 style=84000000 visible=0 parent=0x10024
+[win-name] #6 hwnd=0x20030 class='Buffy' text="Buffy the Vampire Slayer" rev=ml853
+E 24 [iOS-xrem] via=section tracker=0x148efdfd8 0x70297e0000-0x7029800000
+E 24 [iOS-xrem] via=section tracker=0x148efdfd8 0x70297f0000-0x7029810000
+[win-name] #7 hwnd=0x20030 class='Buffy' text="Buffy the Vampire Slayer" rev=ml853
+[winios] game window hwnd=0x20030 not drawn (covers the guest desktop)
+002c:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=002c status=00000001 caller=00000001490B2474
+E 2C [thr-term] rev=ml435 deinit #1 tid=0x2c
+0024:fixme:combase:RoGetActivationFactory (L"Windows.Gaming.Input.RawGameController", {<uuid>}, 0000000123925E58): semi-stub
+[jumbo] cand guard slot=0x7400000000 -> 0x7100000000 size=0x100000000 st=0xc0000018
+[jumbo] cand guard slot=0x7800000000 -> 0x7500000000 size=0x100000000 st=0x0
+[jumbo] hinted reserve 0x100000000 size=0x100000000 failed (0xc0000018) — offset-preserving retry -> 0x7500000000 (0x0)
+[jumbo#1] +0ms tid=17031f000 wtid=0024 peb=0x71ffff0000 nrip=0x71fe444f00 grip=0x0 size=0x100000000 (4096 MB) hint=0x100000000 -> 0x7500000000 st=0x0 | granted=4096 MB ok=1 fail=0
+[jumbo#2] +0ms tid=17031f000 wtid=0024 peb=0x71ffff0000 nrip=0x12318bf9e grip=0x0 size=0x80000000 (2048 MB) hint=0x7500000000 -> 0x7500000000 st=0x0 | granted=6144 MB ok=2 fail=0
+[jumbo#3] +0ms tid=17031f000 wtid=0024 peb=0x71ffff0000 nrip=0x12318bfbe grip=0x0 size=0x6b000000 (1712 MB) hint=0x7585000000 -> 0x7585000000 st=0x0 | granted=7856 MB ok=3 fail=0
+E 44 [thr-term] rev=ml435 deinit #2 tid=0x44
+[xp-names] m7628094 "wine-x18-exc"
+[xp] 02:33:37.585 +0.53 dt=262 cpu=275 (thr 102) P=272 E=3 run=277 pgw=0.3 GHz P=4.83 E=2.11 Minst=6426 IPC=4.87 mJ=1640 pin=4752 rdKB=88 fpMB=943
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x16dffc000 size=0x1000000 -> free-list rev=ml438
+D 48 Load module winevulkan.dll (winevulkan.dll-0379cb76e6bc5e48): 71F9860000
+[xp] 02:33:37.910 +0.86 dt=325 cpu=331 (thr 328) P=330 E=1 run=329 pgw=0.0 GHz P=4.87 E=1.49 Minst=7599 IPC=4.73 mJ=1924 pin=259 rdKB=4 fpMB=992
+[winios-vk] Vulkan library <container>/Documents/Applications/com.thebcd69.bcd.app/gl/libvulkan_kosmickrisp.dylib loaded
+[winios] game window hwnd=0x20030 presents through Metal; its GDI surface is not drawn
+[guest-log] #4 tid=0048 [    0.693] vulkan: GPU 0: Apple A20 Pro GPU (integrated)
+[guest-log] #5 tid=0048 [    0.694] vulkan: Apple A20 Pro GPU, Vulkan 1.4.363, driver 06802063
+E 64 [thr-term] rev=ml435 deinit #3 tid=0x64
+[free-delay] #1 release of 0x7037e80000+0x130000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x70ee1d0000+0x130000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x70ee300000+0x130000 held for 2000 ms (3 in flight)
+[free-delay] #4 release of 0x70ee650000+0x130000 held for 2000 ms (4 in flight)
+[xp] 02:33:38.231 +1.18 dt=320 cpu=332 (thr 76) P=316 E=15 run=361 pgw=0.0 GHz P=4.78 E=2.40 Minst=5827 IPC=3.77 mJ=1690 pin=3673 rdKB=1156 fpMB=4258
+[free-delay] #5 release of 0x70ee780000+0x130000 held for 2000 ms (5 in flight)
+[free-delay] #6 release of 0x70ee8b0000+0x130000 held for 2000 ms (6 in flight)
+[free-delay] #7 release of 0x70ee9e0000+0x130000 held for 2000 ms (7 in flight)
+[free-delay] #8 release of 0x70eeb10000+0x130000 held for 2000 ms (8 in flight)
+[02:33:38.292] [INFO] Game is presenting (#1, splash) — early detach in 20s
+[xp] 02:33:38.493 +1.44 dt=262 cpu=54 (thr 54) P=51 E=3 run=62 pgw=0.0 GHz P=2.91 E=1.44 Minst=805 IPC=5.24 mJ=90 pin=761 rdKB=0 fpMB=4256
+[launch-view] dismissed reason=present logs=0
+[xp] 02:33:38.770 +1.72 dt=277 cpu=89 (thr 89) P=43 E=46 run=102 pgw=0.0 GHz P=1.85 E=1.89 Minst=651 IPC=3.93 mJ=39 pin=685 rdKB=0 fpMB=4271
+[xp] 02:33:39.025 +1.97 dt=254 cpu=83 (thr 82) P=0 E=83 run=101 pgw=0.0 GHz P=0.00 E=1.29 Minst=331 IPC=3.10 mJ=9 pin=532 rdKB=0 fpMB=4254
+[footprint] rev=ml358 phys=4261 MB (peak 4261) internal=1074 MB compressed=0 MB external=367 MB reusable=25 MB (cycle=2)
+[swap] ml1077 stats: 4100 MB file-backed now (peak 4129), 60 extents, file used 4100 of 131072 MB, backs 61 releases 1 unbacks 0 refused 0 | coverage broad: disk 9 MB of 2560 cap, reservations 61, holes 46, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 180 MB (peak 180), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1077 backed 0x70f2090000+0x130000 (whole reservation, ml1257) (file off 4102 MB): 4103 MB in 63 extents, peak 4129 MB, 0 refused
+[footprint] rev=ml1060 fast phys=4260 MB compressed=0 MB internal=1074 MB
+[footprint] rev=ml358 phys=4282 MB (peak 4282) internal=1082 MB compressed=0 MB external=401 MB reusable=24 MB (cycle=3)
+[guest-log] #6 tid=0060 [    3.799] hitch:   vulkan: waited for the GPU 0 ms (frame slot) and 0 ms (0 submits that waited), queue submit 0 ms, acquire 0 ms, queue present 0 ms, slot reset 0 ms | 1 draws (their time is in game and other without XBE_PERF), 0 ring flushes
+[ios_audio] ml2303 slot=0 first audible buffer 3.24 s after create_stream (peak 0.029; endpoint running, mute=0, paused=0, held=0, halt=0)
+[footprint] rev=ml1060 fast phys=4282 MB compressed=0 MB internal=1082 MB
+[swap] ml1077 backed 0x70f1e30000+0x130000 (whole reservation, ml1257) (file off 4100 MB): 4125 MB in 81 extents, peak 4133 MB, 0 refused
+[footprint] rev=ml358 phys=4300 MB (peak 4300) internal=1118 MB compressed=0 MB external=353 MB reusable=27 MB (cycle=4)
+[footprint] rev=ml1060 fast phys=4307 MB compressed=0 MB internal=1125 MB
+[footprint] rev=ml1060 fast phys=4324 MB compressed=0 MB internal=1142 MB
+[footprint] rev=ml358 phys=4321 MB (peak 4321) internal=1139 MB compressed=0 MB external=329 MB reusable=30 MB (cycle=5)
+[footprint] rev=ml358 phys=4323 MB (peak 4323) internal=1139 MB compressed=0 MB external=330 MB reusable=30 MB (cycle=6)
+[ios_audio] ml1230 pacing stream=0x10a214f00 lead 60 ms: client wrote 9.98 s of audio in 10.01 s (99.7%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[xp-api-top] 02:33:50.323 4096 samples: ucrtbase.dll+0x87fa8=354149/s ucrtbase.dll+0x8bb08=344874/s kernel32.dll+0x26678=77061/s ntdll.dll+0x68788=31633/s ntdll.dll+0x68bc8=31395/s ucrtbase.dll+0x5a5d4=24498/s ucrtbase.dll+0x627fc=23784/s ntdll.dll+0x6886c=16411/s ntdll.dll+0x680ec=15936/s ucrtbase.dll+0x34108=8325/s ntdll.dll+0x71aac=7373/s ucrtbase.dll+0x61610=6422/s ucrtbase.dll+0x34148=6184/s ucrtbase.dll+0x62f68=4519/s ucrtbase.dll+0x5e5b4=3806/s ucrtbase.dll+0x88db4=3092/s ucrtbase.dll+0x60ccc=2141/s kernelbase.dll+0x23d98=1665/s ucrtbase.dll+0x62508=1665/s xaudio2_9.dll+0x1505c=951/s kernel32.dll+0x23d1c=951/s winevulkan.dll+0x1a768=714/s xinput1_4.dll+0x10b80=714/s kernelbase.dll+0x68958=714/s kernelbase.dll+0x6d470=714/s ucrtbase.dll+0x62e08=714/s winevulkan.dll+0x1755c=476/s winevulkan.dll+0x17830=476/s
+[xp-api-top] 02:33:51.603 4096 samples: ucrtbase.dll+0x87fa8=365789/s ucrtbase.dll+0x8bb08=353232/s kernel32.dll+0x26678=82445/s ntdll.dll+0x68bc8=36958/s ntdll.dll+0x68788=29614/s ucrtbase.dll+0x627fc=18242/s ntdll.dll+0x6886c=18005/s ntdll.dll+0x680ec=15399/s ucrtbase.dll+0x34108=6633/s ntdll.dll+0x71aac=5686/s ucrtbase.dll+0x34148=5449/s ucrtbase.dll+0x61610=4738/s ucrtbase.dll+0x62f68=4738/s ucrtbase.dll+0x5e5b4=4027/s ucrtbase.dll+0x60ccc=2369/s ucrtbase.dll+0x88db4=2369/s ucrtbase.dll+0x5a5d4=2132/s kernelbase.dll+0x23d98=1658/s kernelbase.dll+0x68958=1421/s kernel32.dll+0x23d1c=948/s ucrtbase.dll+0x60b38=948/s winevulkan.dll+0x186ec=711/s xinput1_4.dll+0x10b80=711/s win32u.dll+0x12144=711/s kernelbase.dll+0x6d470=711/s xaudio2_9.dll+0x1505c=474/s winevulkan.dll+0x1755c=474/s winevulkan.dll+0x18fe0=474/s
+[xp-api-top] 02:33:52.847 4096 samples: ucrtbase.dll+0x8bb08=366716/s ucrtbase.dll+0x87fa8=362416/s kernel32.dll+0x26678=81944/s ntdll.dll+0x68bc8=38941/s ntdll.dll+0x68788=25802/s ucrtbase.dll+0x627fc=21023/s ntdll.dll+0x6886c=16723/s ntdll.dll+0x680ec=15290/s ucrtbase.dll+0x34148=7645/s ucrtbase.dll+0x34108=5973/s ntdll.dll+0x71aac=5495/s ucrtbase.dll+0x5e5b4=3584/s ucrtbase.dll+0x62f68=3584/s ucrtbase.dll+0x88db4=3345/s ucrtbase.dll+0x5a5d4=2867/s ucrtbase.dll+0x61610=2867/s kernelbase.dll+0x23d98=1911/s ucrtbase.dll+0x60ccc=1911/s winevulkan.dll+0x1a768=1195/s kernel32.dll+0x23d1c=1195/s kernelbase.dll+0x68958=956/s ucrtbase.dll+0x60b38=956/s xaudio2_9.dll+0x1505c=717/s winevulkan.dll+0x176a4=717/s winevulkan.dll+0x18fe0=717/s xinput1_4.dll+0x10b80=478/s win32u.dll+0x12144=478/s kernelbase.dll+0x6d470=478/s
+[xp-api-top] 02:33:54.092 4096 samples: ucrtbase.dll+0x8bb08=361470/s ucrtbase.dll+0x87fa8=355099/s kernel32.dll+0x26678=80694/s ntdll.dll+0x68788=35156/s ntdll.dll+0x68bc8=31853/s ucrtbase.dll+0x627fc=20999/s ntdll.dll+0x680ec=17224/s ntdll.dll+0x6886c=16280/s ucrtbase.dll+0x34108=5191/s ucrtbase.dll+0x34148=5191/s ntdll.dll+0x71aac=4955/s ucrtbase.dll+0x62f68=4483/s ucrtbase.dll+0x61610=4011/s ucrtbase.dll+0x5e5b4=3775/s ucrtbase.dll+0x88db4=2831/s ucrtbase.dll+0x5a5d4=2359/s kernelbase.dll+0x23d98=1652/s ucrtbase.dll+0x60ccc=1652/s ucrtbase.dll+0x60b38=1416/s kernelbase.dll+0x68958=944/s xaudio2_9.dll+0x1505c=708/s winevulkan.dll+0x176a4=708/s winevulkan.dll+0x18fe0=708/s winevulkan.dll+0x1a768=708/s xinput1_4.dll+0x11240=708/s kernel32.dll+0x23d1c=708/s winevulkan.dll+0x18d64=472/s xinput1_4.dll+0x10b80=472/s
+[xp-api-top] 02:33:55.246 4096 samples: ucrtbase.dll+0x8bb08=364874/s ucrtbase.dll+0x87fa8=363447/s kernel32.dll+0x26678=82061/s ntdll.dll+0x68788=32111/s ntdll.dll+0x68bc8=29257/s ntdll.dll+0x6886c=19029/s ucrtbase.dll+0x627fc=18553/s ntdll.dll+0x680ec=15223/s ucrtbase.dll+0x34148=6184/s ntdll.dll+0x71aac=5946/s ucrtbase.dll+0x34108=5709/s ucrtbase.dll+0x88db4=4281/s ucrtbase.dll+0x62f68=4044/s ucrtbase.dll+0x61610=3806/s ucrtbase.dll+0x5e5b4=3568/s ucrtbase.dll+0x5a5d4=2854/s ucrtbase.dll+0x60ccc=2379/s kernelbase.dll+0x23d98=1665/s kernel32.dll+0x23d1c=1189/s ucrtbase.dll+0x60b38=951/s xaudio2_9.dll+0x1505c=714/s win32u.dll+0x12144=714/s kernelbase.dll+0x68958=714/s winevulkan.dll+0x17830=476/s winevulkan.dll+0x1a768=476/s xinput1_4.dll+0x11240=476/s winevulkan.dll+0x16cc4=238/s winevulkan.dll+0x176a4=238/s
+[xp-api-top] 02:33:56.459 4096 samples: ucrtbase.dll+0x8bb08=358091/s ucrtbase.dll+0x87fa8=354423/s kernel32.dll+0x26678=77029/s ntdll.dll+0x68788=36451/s ntdll.dll+0x68bc8=30949/s ntdll.dll+0x680ec=17882/s ntdll.dll+0x6886c=13526/s ucrtbase.dll+0x627fc=8482/s ntdll.dll+0x71aac=4814/s ucrtbase.dll+0x61610=4127/s ucrtbase.dll+0x34148=3897/s ucrtbase.dll+0x34108=3668/s ucrtbase.dll+0x5e5b4=3668/s ucrtbase.dll+0x5a5d4=2522/s ucrtbase.dll+0x88db4=2522/s ucrtbase.dll+0x62f68=2063/s kernelbase.dll+0x23d98=1834/s ucrtbase.dll+0x60b38=1376/s ucrtbase.dll+0x60ccc=1376/s kernelbase.dll+0x68958=1146/s kernel32.dll+0x23d1c=1146/s win32u.dll+0x12144=917/s xaudio2_9.dll+0x1505c=688/s winevulkan.dll+0x1a768=688/s xinput1_4.dll+0x11240=688/s kernelbase.dll+0x6d470=688/s winevulkan.dll+0x16cc4=459/s winevulkan.dll+0x18d64=459/s
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16fda9440 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% RUN pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16fe30c30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1705d89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[ios_audio] ml1230 pacing stream=0x10a214f00 lead 60 ms: client wrote 9.98 s of audio in 10.01 s (99.7%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[02:33:58.312] [OK] Early detach: game presenting and settled
+[02:34:00.316] [INFO] Detaching debugger...
+[rip-profile] ml981 gen=1 threads=1 samples=200 buckets=1 span=0x0 [0x71fe444770..0x71fe444770] top: 0x71fe444740=100%
+[cpu-split] ml1123 gen=1 running samples=0: x64 JIT 0%, ARM64EC images 0%, native 0%
+[cpu-split] ml1123 image top (PE address/256):
+[cpu-split] ml1123 native top:
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=37 resident=1440MB dbg=DEBUGGED rev=ml525
+[ios_audio] ml1230 pacing stream=0x10a214f00 lead 60 ms: client wrote 10.01 s of audio in 10.00 s (100.1%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[ios_audio] ml1230 pacing stream=0x10a214f00 lead 60 ms: client wrote 10.03 s of audio in 10.01 s (100.2%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1705d89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=2 threads=2 samples=247 buckets=18 span=0x70fe44476e [0x100000002..0x71fe444770] top: 0x71fe444740=80% 0x123074540=8% 0x14ddda600=2% 0x123165700=2% 0x12315da40=0% 0x1233cb940=0% 0x123541b00=0% 0x1233d3700=0%
+[cpu-split] ml1123 gen=2 running samples=41: x64 JIT 63%, ARM64EC images 26%, native 9%
+[cpu-split] ml1123 image top (PE address/256): 0x71fe802500=2 0x71fe7fdc00=2 0x71fe9bc200=1 0x71fe9bc300=1 0x71fe9bc500=1 0x71ffcf7f00=1 0x71fe7fdd00=1 0x71fe7d2b00=1 0x71fe7f8000=1
+[cpu-split] ml1123 native top: libsystem_kernel.dylib`swtch_pri+0x4=2 ?`?+0=1 libvulkan_kosmickrisp_real.dylib`?+0=1
+[ios_audio] ml1230 pacing stream=0x10a214f00 lead 60 ms: client wrote 9.98 s of audio in 10.01 s (99.7%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[file-census] r624 52s: case-sensitive=1 full-path-tries=311 full-path-hits=153 component-lookups=592 shortcut-hits=329 misses=202 scans=263 entries-scanned=26706 us-in-lookup=51600 (0% of the window) slowest=0.306 ms ...D-FB9A697C2C1A/Documents/wine/dosdevices/c:/windows/system32
+[window] 0x7048000000..0x7400000000 regions=393 occupied=8877 MB of 15232 MB free=6418 MB maxhole=3956 MB@0x7102168000 rev=ml787 (periodic)
+[fex-arena] r669 fill (periodic): 701 MB in 195 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +848 MB, largest free gap 15536 MB
+[swap] ml1077 stats: 4060 MB file-backed now (peak 4133), 27 extents, file used 4060 of 131072 MB, backs 140 releases 113 unbacks 0 refused 0 | coverage broad: disk 124 MB of 2560 cap, reservations 140, holes 120, disk-full refusals 0 | ml1258 churn: 1 sizes, 720 blocks left anonymous | committed data in the file 134 MB (peak 213), 0 MB kept in memory by swap-mb, 0 MB committed past it
+E 74 [thr-term] rev=ml435 deinit #4 tid=0x74
+[freeze] alive t+60s beats=2 gaps=0 iter=238 gen=1 threads=38 resident=1518MB dbg=DEBUGGED rev=ml525
+[ios_audio] ml1230 pacing stream=0x10a214f00 lead 60 ms: client wrote 10.03 s of audio in 10.00 s (100.3%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+E 78 [thr-term] rev=ml435 deinit #5 tid=0x78
+E 68 [thr-term] rev=ml435 deinit #6 tid=0x68
+0048:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Buffy 1\\Buffy.exe" cmdline=L"\"C:\\Buffy 1\\Buffy.exe\" --relaunched"
+[phase] spawn:L"C:\\Buffy 1\\Buffy.exe" t+ 68.067s rev=ml526
+0048:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Buffy 1\\Buffy.exe\" --relaunched" (fd=199, unixdir=202, dup_unixdir=222) cwd=L"C:\\Buffy 1\\"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/Data/Application/<uuid>/Documents/wine/dosdevices/c:/Buffy 1/Buffy.exe') = 0x0
+[nls-getptr] type=11 id=1252 peb=0x125620000
+[nls-getptr] type=11 id=437 peb=0x125620000
+0080:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000014EE13B88 log=000000014EE12B50) -- band selection has not run yet
+[nls-getptr] type=11 id=20127 peb=0x125620000
+E 80 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 80 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #5 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x125620000
+[nls-getptr] type=11 id=437 peb=0x125620000
+D 80 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): 71F8740000
+[copy-verify] mfreadwrite.dll: OK, 4 .text pages executable (copy @0x150cc0000)
+[unixlib] opengl32 (GL-absent stub table) (module 0x71f7bd0000) -> 64-bit table (0x10eb965b0)
+[image-reload] unmapped image 0x71f61c0000+0xb0000: 1 pool copy marked
+[winios] game window hwnd=0x2005c not drawn (covers the guest desktop)
+008c:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=008c status=00000001 caller=000000014EFBE474
+[win-name] #40 hwnd=0x10074 class='Message' text="" rev=ml853
+[win-pos] #41 hwnd=0x10078 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #41 hwnd=0x10078 class='__wine_xinput_devnotify' text="" rev=ml853
+[win-pos] #42 hwnd=0x10078 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #42 hwnd=0x10078 class='__wine_xinput_devnotify' text="" rev=ml853
+0080:fixme:combase:RoGetActivationFactory (L"Windows.Gaming.Input.RawGameController", {<uuid>}, 0000007049525E58): semi-stub
+[jit-pool] image 0x71f4690000+0xa0000 (windows.gaming.input.dll) → pool 0x153954000 used=0xb9f8000/0x27000000 tramp+0x4000
+D 80 Load module windows.gaming.input.dll (windows.gaming.input.dll-3f9af7d1c8d9a43b): 71F4690000
+[jit-pool] image 0x71f45e0000+0xb0000 (dinput8.dll) → pool 0x1539f8000 used=0xbaac000/0x27000000 tramp+0x4000
+D 80 Load module dinput8.dll (dinput8.dll-fa63f814948e9838): 71F45E0000
+[jit-pool] image 0x71f4460000+0x180000 (comctl32.dll) → pool 0x153aac000 used=0xbc30000/0x27000000 tramp+0x4000
+D 80 Load module comctl32.dll (comctl32.dll-8c564d137baf4ee2): 71F4460000
+[win-pos] #43 hwnd=0x1007c after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #43 hwnd=0x1007c class='__wine_gaming_input_devnotify' text="" rev=ml853
+[win-pos] #44 hwnd=0x1007c after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10026
+[win-name] #44 hwnd=0x1007c class='__wine_gaming_input_devnotify' text="" rev=ml853
+[jumbo] cand guard slot=0x7400000000 -> 0x7100000000 size=0x100000000 st=0xc0000018
+[jumbo] cand guard slot=0x7800000000 -> 0x7500000000 size=0x100000000 st=0xc0000018
+[swap] ml1077 backed 0x7900000000+0x100000000 (whole reservation, ml1257) (file off 4075 MB): 8171 MB in 34 extents, peak 8171 MB, 0 refused
+[jumbo] cand guard slot=0x7c00000000 -> 0x7900000000 size=0x100000000 st=0x0
+[jumbo] hinted reserve 0x100000000 size=0x100000000 failed (0xc0000018) — offset-preserving retry -> 0x7900000000 (0x0)
+[jumbo#4] +66616ms tid=170a73000 wtid=0080 peb=0x125620000 nrip=0x71f8d74f00 grip=0x0 size=0x100000000 (4096 MB) hint=0x100000000 -> 0x7900000000 st=0x0 | granted=11952 MB ok=4 fail=0
+[swap] ml1077 backed 0x7900000000+0x80000000 (whole reservation, ml1257) (file off 4075 MB): 6123 MB in 34 extents, peak 8171 MB, 0 refused
+[jumbo#5] +1ms tid=170a73000 wtid=0080 peb=0x125620000 nrip=0x7048d8bf9e grip=0x0 size=0x80000000 (2048 MB) hint=0x7900000000 -> 0x7900000000 st=0x0 | granted=14000 MB ok=5 fail=0
+[swap] ml1077 backed 0x7985000000+0x6b000000 (whole reservation, ml1257) (file off 6123 MB): 7835 MB in 35 extents, peak 8171 MB, 0 refused
+[jumbo#6] +0ms tid=170a73000 wtid=0080 peb=0x125620000 nrip=0x7048d8bfbe grip=0x0 size=0x6b000000 (1712 MB) hint=0x7985000000 -> 0x7985000000 st=0x0 | granted=15712 MB ok=6 fail=0
+[swap] ml1077 backed 0x79f5000000+0xb000000 (whole reservation, ml1257) (file off 7835 MB): 8011 MB in 36 extents, peak 8171 MB, 0 refused
+E A4 [thr-term] rev=ml435 deinit #2 tid=0xa4
+[exec-alloc] NtAllocateVirtualMemoryEx #6 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x15dff8000 size=0x8000000 tail_resv=0x11008000 head_used=0xbc30000/0x27000000
+[jit-pool] tail FREE rx=0x16dffc000 size=0x1000000 -> free-list rev=ml438
+[jit-pool] image 0x71f4190000+0x90000 (vulkan-1.dll) → pool 0x153c30000 used=0xbcc4000/0x27000000 tramp+0x4000
+D A8 Load module vulkan-1.dll (vulkan-1.dll-2c110868f9ca23c0): 71F4190000
+[jit-pool] image 0x71f40e0000+0xb0000 (winevulkan.dll) → pool 0x153cc4000 used=0xbd78000/0x27000000 tramp+0x4000
+D A8 Load module winevulkan.dll (winevulkan.dll-0379cb76e6bc5e48): 71F40E0000
+[winios] game window hwnd=0x2005c presents through Metal; its GDI surface is not drawn
+[win-pos] #45 hwnd=0x2005c after=0x0 flags=8000181f vis={0,0,2560,1440} surface=0x10e5bd730 rev=ml505 style=84000000 visible=0 parent=0x10024
+[win-name] #45 hwnd=0x2005c class='Buffy' text="Buffy the Vampire Slayer" rev=ml853
+[jit-pool] image 0x71f4040000+0xa0000 (mmdevapi.dll) → pool 0x153d78000 used=0xbe1c000/0x27000000 tramp+0x4000
+D BC Load module mmdevapi.dll (mmdevapi.dll-57db4935cb1d4a81): 71F4040000
+E C8 [thr-term] rev=ml435 deinit #3 tid=0xc8
+[win-pos] #46 hwnd=0x2005c after=0x0 flags=80001967 vis={0,0,2560,1440} surface=0x104b89500 rev=ml505 style=94000000 visible=1 parent=0x10024
+[win-name] #46 hwnd=0x2005c class='Buffy' text="Buffy the Vampire Slayer" rev=ml853
+0048:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=946740
+[term-stack] rip=71fe810060 stack=[71f99e0000..71f9a20000]
+[term-stack] g0-7: 1 0 148c4a098 702815e180 703c00f478 0 12377ab30 140
+[term-stack] g8-15: 0 0 30a0 12591f968 19 11 703c00f500 703c00f540
+[unwind] term ml661 begin rip=71fe810060 rsp=703c00f478 window=[703c00f478..703c80f478) max=32
+[unwind] term ml661 #00 pc=71fe810060 rsp=703c00f478  ucrtbase.dll+0xa0060
+[unwind] term ml662 #00 nv: rbx=702815e180 rbp=0 rsi=12377ab30 rdi=140 r12=19 r13=11 r14=703c00f500 r15=703c00f540
+[unwind] term ml662   rbx=702815e180: 22004300 3a005c00 42007500 66006600 79002000 31005c00 42007500 66006600
+[unwind] term ml662   rsi=12377ab30: 42756666 79007769 64657363 7265656e 00736372 65656e5f 68756400 7363656e
+[unwind] term ml661 #01 pc=123175028 rsp=703c00f480  Buffy.exe+0x175028
+[unwind] term ml661 #02 pc=1231b118d rsp=703c00f810  Buffy.exe+0x1b118d
+[unwind] term ml661 #03 pc=71fb3a8f1f rsp=703c00f890  Buffy.dll+0x1418f1f
+[unwind] term ml661 #04 pc=71fb3a92bc rsp=703c00f8d0  Buffy.dll+0x14192bc
+[term-stack] ml660 sp+df0:   ? 1236f7a18  Buffy.exe+0x6f7a18
+[term-stack] used greg=0x702815e180, scanned 512 qwords, 1 code-like
+E D0 [thr-term] rev=ml435 deinit #4 tid=0xd0
+[jit-pool] tail FREE rx=0x16effc000 size=0x4000 -> free-list rev=ml438
+0048:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x0) syscalls=0 unix_calls=950773
+[term-stack] rip=71fe810060 stack=[71f99e0000..71f9a20000]
+[unwind] term ml661 #18 pc=1231a3d9b rsp=703c00ff70  Buffy.exe+0x1a3d9b
+[unwind] term ml662 #18 nv: rbx=0 rbp=703c00ffd0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0
+[unwind] term ml661 #19 pc=1490bdb0c rsp=703c00ffb0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+df0:   ? 1236f7a18  Buffy.exe+0x6f7a18
+0048:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0)
+[srv-kill] kill_process pid=0020 violent=0 threads: 0048 rev=ml586
+E 88 [thr-term] rev=ml435 deinit #5 tid=0x88
+0050:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc000010a) syscalls=0 unix_calls=959199
+[unwind] term ml661 begin rip=7c004e1320 rsp=71f99dfbf8 window=[71f99dfbf8..71fa1dfbf8) max=32
+[unwind] term ml661 #00 pc=7c004e1320 rsp=71f99dfbf8  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+038:   ? 12335e680  Buffy.exe+0x35e680
+[term-stack] ml660 sp+0d8:   ? 71fe4410f0  kernelbase.dll+0x810f0
+[term-stack] ml660 sp+2b8:   ? 1231a2a70  Buffy.exe+0x1a2a70
+[term-stack] ml660 sp+328:   ? 1231a2a70  Buffy.exe+0x1a2a70
+[term-stack] ml660 sp+338:   ? 1231a2a70  Buffy.exe+0x1a2a70
+[term-stack] ml660 sp+358:   ? 1231a2a70  Buffy.exe+0x1a2a70
+[term-stack] ml660 sp+3d8:   ? 71f9e50090  xinput1_4.dll+0x20090
+[term-stack] used cpuarea-rsp=0x71f99dfbf8, scanned 512 qwords, 7 code-like
+0050:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(-1073741558)
+[Wine ntdll/server] process_exit_wrapper(-1073741558)
+E CC [thr-term] rev=ml435 deinit #6 tid=0xcc
+E A8 [iOS-xrem] via=aligned #448 tracker=0x14ee09fd8 0x7902940000-0x7902ad0000
+[mem-burst] rev=624 +1157 MB in 14702 ms phys=2990 internal=1592 compressed=0 other=1398 | guest commits since the last sample: n=7461, 3713 MB, biggest 48 MB tid=0080 | swap backed=283 MB | pool head=190 MB tail=272 MB
+[mem-gpu] r652 Metal currentAllocatedSize=1410 MB at this burst (other=1398 MB above; -1 = not readable)
+E A8 [iOS-xrem] via=aligned #512 tracker=0x14ee09fd8 0x7900f11000-0x7900f12000
+E A8 [iOS-xrem] via=aligned #576 tracker=0x14ee09fd8 0x7900fde000-0x7900fdf000
+E A8 [iOS-xrem] via=aligned #640 tracker=0x14ee09fd8 0x7900ebb000-0x7900ebc000
+E A8 [iOS-xrem] via=aligned #704 tracker=0x14ee09fd8 0x7901df4000-0x7901df8000
+E A8 [iOS-xrem] via=aligned #768 tracker=0x14ee09fd8 0x79020c9000-0x79020cd000
+E B8 [thr-term] rev=ml435 deinit #7 tid=0xb8
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1705d89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[02:34:49.110] [INFO] [session-end] main program exited code=0; 1 process(es) of its own still run (buffy.exe); the session goes on
+[rip-profile] ml981 gen=3 threads=4 samples=460 buckets=6 span=0x70db0e6457 [0x12335e319..0x71fe444770] top: 0x71fe444740=43% 0x71f8d74740=43% 0x12335e300=6% 0x7048f5e300=6% 0x123364d40=0% 0x7048f64d40=0%
+[ios_audio] ml1230 pacing stream=0x105b7fd00 lead 60 ms: client wrote 9.98 s of audio in 10.00 s (99.8%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[file-census] r624 21s: case-sensitive=1 full-path-tries=518 full-path-hits=411 component-lookups=453 shortcut-hits=249 misses=194 scans=204 entries-scanned=8657 us-in-lookup=35712 (0% of the window) slowest=0.299 ms ...D-FB9A697C2C1A/Documents/wine/dosdevices/c:/windows/system32
+[ios_audio] ml1230 pacing stream=0x105b7fd00 lead 60 ms: client wrote 9.98 s of audio in 10.00 s (99.8%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[freeze] alive t+90s beats=3 gaps=0 iter=357 gen=1 threads=50 resident=2239MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1705d89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[ios_audio] ml1230 pacing stream=0x105b7fd00 lead 60 ms: client wrote 10.01 s of audio in 10.01 s (100.0%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[rip-profile] ml981 gen=4 threads=3 samples=491 buckets=21 span=0x70f9856dc8 [0x104bed9a8..0x71fe444770] top: 0x71fe444740=40% 0x71f8d74740=40% 0x153ce6600=10% 0x7048c74540=3% 0x7049141a80=0% 0x7048fd3700=0% 0x7048fcb980=0% 0x153ce6b00=0%
+[cpu-split] ml1123 gen=4 running samples=39: x64 JIT 28%, ARM64EC images 53%, native 17%
+[cpu-split] ml1123 image top (PE address/256): 0x71f92ec200=4 0x71f92ec000=3 0x71f92ec300=3 0x71f9132500=2 0x71f9102b00=1 0x71ffd4df00=1 0x71f9130d00=1 0x71ffd38700=1 0x71f9006600=1 0x71f9131100=1 0x71f912dd00=1 0x71f910e200=1 0x71f912dc00=1
+[cpu-split] ml1123 native top: libsystem_kernel.dylib`getxattr+0x18=2 libsystem_c.dylib`__sfvwrite+0x37c=1 IOKit`?+0=1 ?`?+0=1 IOGPU`<redacted>+0x48=1 libsystem_kernel.dylib`swtch_pri+0x4=1
+[ios_audio] ml1230 pacing stream=0x105b7fd00 lead 60 ms: client wrote 10.03 s of audio in 10.01 s (100.2%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[mem-burst] rev=624 +562 MB in 250 ms phys=3681 internal=1619 compressed=0 other=2062 | guest commits since the last sample: n=3, 0 MB, biggest 0 MB tid=00a8 | swap backed=300 MB | pool head=190 MB tail=272 MB
+[mem-gpu] r652 Metal currentAllocatedSize=2088 MB at this burst (other=2062 MB above; -1 = not readable)
+[ios_audio] ml1230 pacing stream=0x105b7fd00 lead 60 ms: client wrote 10.02 s of audio in 10.01 s (100.1%) over 235 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[window] 0x7048000000..0x7400000000 regions=1149 occupied=11104 MB of 15232 MB free=4191 MB maxhole=3612 MB@0x7112288000 rev=ml787 (periodic)
+[window] 0x123000000..0x7817000000 regions=81903 occupied=470367 MB of 487232 MB free=25424 MB maxhole=8560 MB@0x7600000000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 1246 MB in 374 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +1680 MB, largest free gap 14704 MB
+[swap] ml1077 stats: 8158 MB file-backed now (peak 8171), 76 extents, file used 8158 of 131072 MB, backs 190 releases 114 unbacks 0 refused 0 | coverage broad: disk 310 MB of 2560 cap, reservations 190, holes 410, disk-full refusals 0 | ml1258 churn: 1 sizes, 720 blocks left anonymous | committed data in the file 300 MB (peak 301), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[xp-names] m7628093 uses 54% of a core; its stack, innermost first: libsystem_kernel.dylib`__semwait_signal+0x8 <- libsystem_c.dylib`nanosleep+0xdc <- libsystem_c.dylib`usleep+0x44 <- Madeira`ios_pool_warmer_thread+0x27b0 <- libsystem_pthread.dylib`_pthread_start+0x74 <- libsystem_pthread.dylib`thread_start+0x8
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1705d89e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "LivePro:disk$1" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__psynch_cvwait+0x8 lr=libsystem_pthread.dylib`<redacted>+0x3d4 sp=0x7030866e00 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "LivePro:disk$2" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__psynch_cvwait+0x8 lr=libsystem_pthread.dylib`<redacted>+0x3d4 sp=0x70308fee00 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "LivePro:disk$3" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__psynch_cvwait+0x8 lr=libsystem_pthread.dylib`<redacted>+0x3d4 sp=0x70309dae00 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=0x0 lr=0x0 sp=0x0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "guest 2C" teb=0x7093c30000 cpu=0% wait pc=libsystem_kernel.dylib`__select+0x8 lr=Madeira`NtDelayExecution+0x368 sp=0x7031c2fb00 NATIVE (no FEX state) sp-cand=[ Buffy.exe+0x1a3d60 ] last-syscall id=0x34 pc=0x14e95b748 user-sp=0x709d04fa30 user-cand=[ Buffy.exe+0x1ab78c Buffy.exe+0xc7e90 Buffy.exe+0xc8090 Buffy.dll+0x141341d Buffy.exe+0xc7e90 Buffy.exe+0xc7e90 Buffy.dll+0x14134f8 Buffy.exe+0xc7e90 Buffy.dll+0x171a70 Buffy.dll+0x1413f0b ]
+[freeze] alive t+121s beats=4 gaps=0 iter=476 gen=1 threads=50 resident=2236MB dbg=DEBUGGED rev=ml525
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=5 threads=3 samples=599 buckets=22 span=0x70aa768d88 [0x153cdb9e8..0x71fe444770] top: 0x71fe444740=33% 0x71f8d74740=33% 0x153ce7740=25% 0x7048d4cdc0=2% 0x7048f5e240=1% 0x7048d22e80=0% 0x7048f5e280=0% 0x7048f64d40=0%
+[rip-profile] ml1111 RUNNING samples=44 (7% of all) guest top: 0x7048d4cdc0=27% 0x7048f5e240=18% 0x7048d22e80=6% 0x7048f5e280=6% 0x7048f64d40=4% 0x7048d4da40=4% 0x7048d53240=4% 0x153cdb9c0=2% 0x7048db5f00=2% 0x153cdcd40=2%
+[rip-profile] ml1111 RUNNING in native callees=44 (100% of running) host pc top: 0x15e42d800=6% 0x15e1fed80=6% 0x15e1fee80=4% 0x14eb56300=4% 0x15e1feec0=4% 0x15e44be80=4% 0x15e44bd80=4% 0x15e226100=4% 0x14e929380=2% 0x15f27eb80=2%
+[cpu-split] ml1123 gen=5 running samples=44: x64 JIT 79%, ARM64EC images 18%, native 2%
+[cpu-split] ml1123 image top (PE address/256): 0x71f92ec300=2 0x71ffcf9300=1 0x71f91e5700=1 0x71ffd4df00=1 0x71f92ec000=1 0x71f92ec500=1 0x71f9102c00=1
+[cpu-split] ml1123 native top: libobjcMsgSend.dylib`objc_msgSendSuper2+0=1
+[footprint] rev=ml358 phys=3680 MB (peak 4323) internal=1617 MB compressed=0 MB external=577 MB reusable=41 MB (cycle=63)
+[footprint] rev=ml358 phys=3680 MB (peak 4323) internal=1617 MB compressed=0 MB external=577 MB reusable=41 MB (cycle=64)
+[ios_audio] ml1230 pacing stream=0x105b7fd00 lead 60 ms: client wrote 9.99 s of audio in 10.00 s (99.9%) over 234 wakes; device short 0.0 ms in 0 of 469 passes (largest pass 1024 frames); ring 2304..4800 frames; worst late wake 0.0 ms; clamped 0 samples
+[footprint] rev=ml358 phys=3680 MB (peak 4323) internal=1617 MB compressed=0 MB external=577 MB reusable=41 MB (cycle=65)
+[xp-api-top] 02:35:47.448 4096 samples: ucrtbase.dll+0x61610=644640/s ucrtbase.dll+0x627fc=104325/s ucrtbase.dll+0x62508=63908/s ntdll.dll+0x71aac=30565/s ntdll.dll+0x6784c=26776/s ntdll.dll+0x67dcc=22987/s ucrtbase.dll+0x87fa8=21724/s ucrtbase.dll+0x62e08=18187/s ucrtbase.dll+0x8bb08=17430/s ntdll.dll+0x680ec=9851/s ucrtbase.dll+0x34108=9094/s ntdll.dll+0x6886c=7831/s ucrtbase.dll+0x34148=7073/s ucrtbase.dll+0x3cc08=7073/s winevulkan.dll+0x186ec=5557/s winevulkan.dll+0x17754=4799/s winevulkan.dll+0x179e8=4294/s ucrtbase.dll+0x86aac=3789/s kernel32.dll+0x26678=3284/s winevulkan.dll+0x176a4=2273/s kernelbase.dll+0x23d98=1768/s ucrtbase.dll+0x8b19c=1516/s ntdll.dll+0x68bc8=1516/s winevulkan.dll+0x1a8f0=1263/s ntdll.dll+0x68788=1263/s winevulkan.dll+0x17830=1010/s winevulkan.dll+0x1a768=1010/s winevulkan.dll+0x1aa34=1010/s
+[mem-burst] rev=624 +781 MB in 252 ms phys=4461 internal=1617 compressed=0 other=2844 | guest commits since the last sample: n=1, 0 MB, biggest 0 MB tid=00a8 | swap backed=300 MB | pool head=190 MB tail=272 MB
+[mem-gpu] r652 Metal currentAllocatedSize=2839 MB at this burst (other=2844 MB above; -1 = not readable)
+[footprint] rev=ml1060 fast phys=4461 MB compressed=0 MB internal=1617 MB
+[guest-log] #57 tid=00a8 [   64.638] hitch:   vulkan: waited for the GPU 50 ms (frame slot) and 0 ms (0 submits that waited), queue submit 0 ms, acquire 0 ms, queue present 0 ms, slot reset 0 ms | 751 draws (their time is in game and other without XBE_PERF), 0 ring flushes
+[xp-api-top] 02:35:48.659 4096 samples: ucrtbase.dll+0x61610=1702073/s ucrtbase.dll+0x627fc=277009/s ucrtbase.dll+0x62508=138817/s ntdll.dll+0x71aac=100674/s ntdll.dll+0x67dcc=50649/s ntdll.dll+0x6784c=48774/s ucrtbase.dll+0x62e08=35642/s kernelbase.dll+0x23d98=29389/s ntdll.dll+0x680ec=17508/s ntdll.dll+0x6886c=17508/s kernelbase.dll+0x6a524=14382/s kernelbase.dll+0x6c248=14382/s ucrtbase.dll+0x34108=13131/s winevulkan.dll+0x17754=12506/s ucrtbase.dll+0x3cc08=12506/s winevulkan.dll+0x186ec=10005/s ucrtbase.dll+0x34148=9380/s winevulkan.dll+0x179e8=8129/s ucrtbase.dll+0x8b9d4=6878/s winevulkan.dll+0x1aa34=6253/s kernel32.dll+0x26678=6253/s ntdll.dll+0x68bc8=5002/s winevulkan.dll+0x1a768=3127/s kernelbase.dll+0x68958=3127/s winevulkan.dll+0x16cc4=2501/s winevulkan.dll+0x195b8=2501/s winevulkan.dll+0x176a4=1876/s ucrtbase.dll+0x86aac=1876/s
+[footprint] rev=ml358 phys=4444 MB (peak 4444) internal=1617 MB compressed=0 MB external=577 MB reusable=41 MB (cycle=66)
+[guest-log] #58 tid=00a8 [   65.669] hitch:   vulkan: waited for the GPU 50 ms (frame slot) and 0 ms (0 submits that waited), queue submit 0 ms, acquire 0 ms, queue present 0 ms, slot reset 0 ms | 735 draws (their time is in game and other without XBE_PERF), 0 ring flushes
+[xp-api-top] 02:35:49.950 4096 samples: ucrtbase.dll+0x61610=1496362/s ucrtbase.dll+0x627fc=241044/s ucrtbase.dll+0x62508=152052/s ntdll.dll+0x71aac=101368/s ntdll.dll+0x6784c=74258/s ntdll.dll+0x67dcc=58935/s ucrtbase.dll+0x62e08=40665/s ntdll.dll+0x680ec=30646/s kernelbase.dll+0x23d98=25342/s ntdll.dll+0x6886c=18270/s ucrtbase.dll+0x34108=15323/s ucrtbase.dll+0x34148=15323/s ucrtbase.dll+0x3cc08=14144/s kernel32.dll+0x26678=13555/s winevulkan.dll+0x17754=11787/s kernelbase.dll+0x6a524=11787/s kernelbase.dll+0x6c248=11198/s winevulkan.dll+0x179e8=10608/s ucrtbase.dll+0x8b9d4=10019/s ucrtbase.dll+0x86aac=9430/s winevulkan.dll+0x186ec=8251/s ucrtbase.dll+0x8b19c=6483/s ntdll.dll+0x68788=5894/s winevulkan.dll+0x176a4=4715/s winevulkan.dll+0x1aa34=4715/s winevulkan.dll+0x1a768=3536/s ntdll.dll+0x68bc8=3536/s winevulkan.dll+0x2361c=2357/s
+[guest-log] #59 tid=00a8 [   66.677] hitch:   vulkan: waited for the GPU 52 ms (frame slot) and 0 ms (0 submits that waited), queue submit 0 ms, acquire 0 ms, queue present 0 ms, slot reset 0 ms | 705 draws (their time is in game and other without XBE_PERF), 0 ring flushes
+[waiters]  tid=0028 addr=0x702810dbd8 age=75s INF w0=00000005 w1=00000000
+[footprint] rev=ml358 phys=4444 MB (peak 4444) internal=1617 MB compressed=0 MB external=577 MB reusable=41 MB (cycle=67)
+[xp-api-top] 02:35:51.138 4096 samples: ucrtbase.dll+0x61610=1597102/s ucrtbase.dll+0x627fc=254628/s ucrtbase.dll+0x62508=161981/s ntdll.dll+0x71aac=69933/s ntdll.dll+0x6784c=62760/s ntdll.dll+0x67dcc=57381/s ucrtbase.dll+0x62e08=31679/s ntdll.dll+0x6886c=20920/s ucrtbase.dll+0x3cc08=20322/s ntdll.dll+0x680ec=19725/s winevulkan.dll+0x179e8=16736/s ucrtbase.dll+0x34108=15541/s kernelbase.dll+0x23d98=14345/s ucrtbase.dll+0x34148=14345/s winevulkan.dll+0x17754=11954/s winevulkan.dll+0x186ec=11954/s kernel32.dll+0x26678=9563/s kernelbase.dll+0x6a524=7173/s kernelbase.dll+0x6c248=7173/s ucrtbase.dll+0x8b9d4=6575/s winevulkan.dll+0x1a8f0=4782/s winevulkan.dll+0x1aa34=4782/s winevulkan.dll+0x195b8=3586/s ucrtbase.dll+0x8b19c=3586/s ucrtbase.dll+0x86aac=2989/s ntdll.dll+0x68788=2989/s ntdll.dll+0x68bc8=2989/s winevulkan.dll+0x176a4=2391/s
+[guest-log] #60 tid=00a8 [   67.693] hitch:   vulkan: waited for the GPU 48 ms (frame slot) and 0 ms (0 submits that waited), queue submit 0 ms, acquire 0 ms, queue present 0 ms, slot reset 0 ms | 740 draws (their time is in game and other without XBE_PERF), 0 ring flushes
+[xp-api-top] 02:35:52.364 4096 samples: ucrtbase.dll+0x61610=1693971/s ucrtbase.dll+0x627fc=259612/s ucrtbase.dll+0x62508=106205/s ntdll.dll+0x71aac=70213/s ntdll.dll+0x6784c=48972/s ntdll.dll+0x67dcc=46022/s ucrtbase.dll+0x62e08=33042/s ntdll.dll+0x680ec=17701/s ucrtbase.dll+0x3cc08=15931/s ucrtbase.dll+0x34108=11801/s ucrtbase.dll+0x34148=10621/s ntdll.dll+0x6886c=10621/s winevulkan.dll+0x186ec=10030/s winevulkan.dll+0x179e8=7080/s kernelbase.dll+0x23d98=7080/s kernel32.dll+0x26678=7080/s winevulkan.dll+0x17754=6490/s ucrtbase.dll+0x8b9d4=5900/s ntdll.dll+0x68788=4720/s ntdll.dll+0x68bc8=4720/s winevulkan.dll+0x176a4=4130/s kernelbase.dll+0x6a524=4130/s kernelbase.dll+0x6c248=3540/s ucrtbase.dll+0x8b19c=3540/s winevulkan.dll+0x1a768=2950/s winevulkan.dll+0x1a8f0=2950/s winevulkan.dll+0x16cc4=2360/s winevulkan.dll+0x195b8=1770/s
+[guest-log] #61 tid=00a8 [   68.704] hitch:   vulkan: waited for the GPU 55 ms (frame slot) and 0 ms (0 submits that waited), queue submit 0 ms, acquire 3 ms, queue present 0 ms, slot reset 0 ms | 0 draws (their time is in game and other without XBE_PERF), 0 ring flushes
+[waiters]  tid=0028 addr=0x702810dbd8 age=77s INF w0=00000005 w1=00000000
+[footprint] rev=ml358 phys=4444 MB (peak 4444) internal=1617 MB compressed=0 MB external=577 MB reusable=41 MB (cycle=68)
+[xp] 02:35:53.305 +136.25 dt=321 cpu=144 (thr 143) P=0 E=144 run=208 pgw=0.0 GHz P=0.00 E=0.85 Minst=275 IPC=2.25 mJ=11 pin=0 rdKB=0 fpMB=4444
+[guest-log] #62 tid=00a8 [   69.430] menu: display.render_percent = "250"
+[xp] 02:35:53.631 +136.58 dt=326 cpu=127 (thr 127) P=0 E=127 run=183 pgw=0.0 GHz P=0.00 E=0.94 Minst=273 IPC=2.27 mJ=11 pin=0 rdKB=0 fpMB=4442
+[xp-api-top] 02:35:53.631 4096 samples: ucrtbase.dll+0x87fa8=403577/s ucrtbase.dll+0x8bb08=397355/s ucrtbase.dll+0x627fc=22001/s kernel32.dll+0x26678=12667/s ucrtbase.dll+0x34148=7778/s ntdll.dll+0x71aac=6445/s ucrtbase.dll+0x34108=6223/s ntdll.dll+0x68788=6000/s ucrtbase.dll+0x61610=5556/s ucrtbase.dll+0x88db4=4889/s ucrtbase.dll+0x62f68=4445/s ntdll.dll+0x680ec=4445/s ucrtbase.dll+0x5e5b4=4000/s ntdll.dll+0x6886c=4000/s ntdll.dll+0x68bc8=4000/s ucrtbase.dll+0x5a5d4=2445/s ucrtbase.dll+0x60b38=2222/s kernelbase.dll+0x23d98=2000/s ucrtbase.dll+0x60ccc=2000/s kernelbase.dll+0x68958=1111/s winevulkan.dll+0x1a768=667/s kernel32.dll+0x23d1c=667/s xaudio2_9.dll+0x1505c=444/s winevulkan.dll+0x17830=444/s winevulkan.dll+0x186ec=444/s winevulkan.dll+0x1aa34=444/s kernelbase.dll+0x2b7c0=444/s winevulkan.dll+0x16cc4=222/s
+[xp] 02:35:53.908 +136.86 dt=276 cpu=103 (thr 103) P=0 E=103 run=142 pgw=0.0 GHz P=0.00 E=0.87 Minst=210 IPC=2.35 mJ=8 pin=0 rdKB=0 fpMB=4442
+[xp] 02:35:54.174 +137.12 dt=266 cpu=129 (thr 129) P=28 E=100 run=187 pgw=0.0 GHz P=1.93 E=1.31 Minst=568 IPC=3.05 mJ=33 pin=0 rdKB=0 fpMB=4444
+[02:35:53.908] [xp] 02:35:53.908 +136.86 dt=276 cpu=103 (thr 103) P=0 E=103 run=142 pgw=0.0 GHz P=0.00 E=0.87 Minst=210 IPC=2.35 mJ=8 pin=0 rdKB=0 fpMB=4442
+[02:35:54.174] [xp] 02:35:54.174 +137.12 dt=266 cpu=129 (thr 129) P=28 E=100 run=187 pgw=0.0 GHz P=1.93 E=1.31 Minst=568 IPC=3.05 mJ=33 pin=0 rdKB=0 fpMB=4444

@@ -125,7 +125,7 @@ bcd_branch = content[bcd_at:content.index("BCDLiveFrontEnd(", bcd_at) + 400]
 check(session_at < bcd_at and "LibraryView" not in content and "FrontendChoice" not in content and "developerBody" not in content,
       "ContentView: a session first, otherwise BCD's interface; no classic library, interface choice or developer interface is left")
 check("BCDLiveFrontEnd(play: launchLibraryEntry, enableJIT: enableJIT,\n"
-      "                                startDock: { startDock($0, compactPool: $1) }, waitForCloud: cloudWait)" in bcd_branch,
+      "                                startDock: startDockFromSettings, waitForCloud: cloudWait)" in bcd_branch,
       "ContentView: BCD's interface gets Play, Enable JIT and the Dock start")
 check("sessionBody" in content[session_at:bcd_at], "a game's session replaces BCD's interface")
 check("BCDFrontEnd(store: live.store, focus: focus)" in front and "settingsOverride" not in front

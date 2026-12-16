@@ -273,6 +273,7 @@ check('the rule stands before "standard" (the last rule), after it only the roun
       + ['silent-hill-f', 'battlefield-3', 'beholder', 'operation-lovecraft-fallen-doll-demo', 'queens-domain-demo', 'sunset-overdrive',
          'warriors-abyss', 'guns-of-eschaton-demo', 'resident-evil-7-teaser', 'blood-omen-legacy-of-kain', 'danganronpa-v3-killing-harmony',
          'hitman-absolution', 'sheepy-a-short-adventure', 'persona-5-strikers', 'kunitsu-gami']   # round 1006: the new rows
+      + ['hades', 'ninja-gaiden-sigma-2', 'warriors-orochi-3-ultimate']   # batch 1013: issues #100, #101, #102
       + ['standard'])
 pol = (root / 'app/Madeira/GameRecommendationsList.swift').read_text()
 check('the list policy knows the name', pol.count('"%s"' % NAME) == 2)

@@ -202,6 +202,16 @@ NEW1006 = {
     'kunitsu-gami': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'exe-window-mb = 240', 'env.MADEIRA_X64_IMAGE_NOCOPY = 1', 'env.FEX_MULTIBLOCK = 0', 'env.MADEIRA_SPAWN_BLOCK = CrashReport'],
                      [(0, 1000000000), (575, 1000000000), (576, 1000000000), (630, 1000000000), (598, 1000000000)],
                      {'steamFolders': ['kunitsu-gami'], 'programs': [{'name': 'kunitsugami.exe'}]}, [], []),
+    # Batch 1013 (Issues #100, #101, #102 by TLin-Y):
+    'hades': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.SDL_JOYSTICK_RAWINPUT = 0'],
+              [(0, 1000000000), (1013, 1000000000)],
+              {'steamAppIDs': [1145360], 'steamFolders': ['hades'], 'programs': [{'name': 'hades.exe'}]}, [], []),
+    'ninja-gaiden-sigma-2': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_D3D9_X64 = dxmt', 'env.MADEIRA_OPTIN_DLLS = dxva2'],
+                             [(0, 1000000000), (595, 1000000000), (575, 1000000000)],
+                             {'steamAppIDs': [1580790], 'programs': [{'name': 'ninja gaiden sigma2.exe'}]}, [], []),
+    'warriors-orochi-3-ultimate': (1, ['env.MADEIRA_EC_HOOK_TRACE = 0', 'env.MADEIRA_D3D9_X64 = dxmt', 'env.MADEIRA_OPTIN_DLLS = dxva2', 'env.MADEIRA_D3D11_LOCAL_SHARE = 1'],
+                                   [(0, 1000000000), (595, 1000000000), (575, 1000000000), (1013, 1000000000)],
+                                   {'steamAppIDs': [1879330]}, [], []),
 }
 for _id, (_ver, _lines, _builds, _match, _small, _sbuilds) in NEW1006.items():
     _p = presets[_id]
@@ -2561,7 +2571,13 @@ bcd_page = (app / 'BCDGamePageLive.swift').read_text()
 assert 'change(game) { entry in _ = GameRecommendations.reset(&entry) }' in bcd_page
 assert 'if let rec = GameRecommendations.recommendation(for: entry) {' in bcd_page
 launch = block(content, '    private func launchLibraryEntry(_ entry: LibraryEntry) {', '\n    }\n')
-assert launch.index('if GameRecommendations.prepare(&entry, new: isNew) { library.save(entry) }') < launch.index('BCDLaunch.applyLibrary(entry, sessionLog: false)')
+prepare = 'if GameRecommendations.prepare(&entry, new: isNew) { library.save(entry) }'
+assert launch.index(prepare) < launch.index('startLibraryEntry(entry)')
+assert launch.index(prepare) < launch.index('profile: entry')
+start_library = block(content, '    private func startLibraryEntry(_ entry: LibraryEntry) {', '\n    }\n')
+assert 'BCDLaunch.applyLibrary(entry, sessionLog: false)' in start_library
+start_dock = block(content, '    private func startDock(', '\n    }\n')
+assert 'BCDLaunch.applyLibrary(profile, sessionLog: false)' in start_dock
 for name in ('GameRecommendations.swift', 'GameRecommendationsApply.swift'):
     assert project.count(f'/* {name} in Sources */') == 2, name   # PBXBuildFile and the Sources phase
     assert project.count(f'/* {name} */') == 3, name              # fileRef, PBXFileReference and the group

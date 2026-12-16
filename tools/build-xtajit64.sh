@@ -55,16 +55,19 @@ fi
 # what reproduces the committed module, and on the macOS runner it aborts the
 # configure. Name it outright.
 # Always (re)configure: a cached tree from before the ASM flag would keep it.
+# FEX_MTUNE (optional, default empty): optional -mtune=<core> scheduling on top of TUNE_CPU=cortex-a78.
+FEX_MTUNE="${FEX_MTUNE:-}"
+TUNE_FLAGS="${FEX_MTUNE:+ -mtune=$FEX_MTUNE}"
 {
     cmake -S "$R/FEX" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_TOOLCHAIN_FILE="$R/FEX/Data/CMake/toolchain_mingw.cmake" \
         -DMINGW_TRIPLE=arm64ec-w64-mingw32 -DTUNE_CPU=cortex-a78 \
         -DFEX_IOS_HOST_BUILD=ON \
-        -DCMAKE_C_FLAGS=-DFEX_IOS_HOST=1 -DCMAKE_CXX_FLAGS=-DFEX_IOS_HOST=1 \
+        -DCMAKE_C_FLAGS="-DFEX_IOS_HOST=1$TUNE_FLAGS" -DCMAKE_CXX_FLAGS="-DFEX_IOS_HOST=1$TUNE_FLAGS" \
         -DCMAKE_ASM_FLAGS=-DFEX_IOS_HOST=1 \
         -DENABLE_LTO=OFF -DENABLE_FEX_ALLOCATOR=ON -DENABLE_JEMALLOC_GLIBC_ALLOC=ON \
         -DBUILD_FEXCONFIG=OFF -DENABLE_CCACHE=OFF -DBUILD_TESTING=OFF -DBUILD_THUNKS=OFF \
-        -DENABLE_ASSERTIONS=OFF > "$B.cfg.log" 2>&1 \
+        -DENABLE_ASSERTIONS=OFF -DCMAKE_DISABLE_FIND_PACKAGE_fmt=ON > "$B.cfg.log" 2>&1 \
         || { tail -30 "$B.cfg.log"; exit 1; }
 }
 
@@ -263,6 +266,16 @@ python3 "$R/tools/patch-fex-ios-repne-bit-ops.py" "$R/FEX" || echo "::warning::t
 # suspend doorbell test (the callee's own entry point, or ExitFunctionEC, tested it on the way): two instructions fewer per call return. Default off:
 # every entry point is emitted as before. Last, so its anchors are the other overlays' output.
 python3 "$R/tools/patch-fex-ios-callret-lean.py" "$R/FEX" || echo "::warning::the lean call return was not applied (FEX anchor changed); xtajit64.dll is built without it"
+# Opt-in, whichever pin (thebcd69/bcd-games#95, Ascension1634; Persona 5 Royal): MADEIRA_FEX_SMC_HOST_GRANULE=1 arms, lifts and invalidates
+# the SMC write trap per 16 KB host page so a 4 KB neighbour left writable no longer turns the trap off.
+python3 "$R/tools/patch-fex-ios-smc-host-granule.py" "$R/FEX" || echo "::warning::the SMC host-granule opt-in was not applied (FEX anchor changed); xtajit64.dll is built without it"
+# Opt-in, whichever pin (thebcd69/bcd-games#95, Ascension1634): MADEIRA_FEX_APPLE_FEATURES=1 lets the JIT use CSSC, FRINTTS and RPRES when confirmed by sysctl probe.
+python3 "$R/tools/patch-fex-ios-apple-features.py" "$R/FEX" || echo "::warning::the Apple host-feature overlay was not applied (FEX anchor changed); xtajit64.dll is built without it"
+# Opt-in, whichever pin (thebcd69/bcd-games#95, Ascension1634): MADEIRA_FEX_PARK_RIP=<hex>,... puts endless spin threads starting at those addresses into Darwin background state.
+python3 "$R/tools/patch-fex-ios-spin-park.py" "$R/FEX" || echo "::warning::the spin-park overlay was not applied (FEX anchor changed); xtajit64.dll is built without it"
+# Whichever pin (thebcd69/bcd-games#112, Football Manager 27): flush/dirty callbacks skip self-deadlocking CodeInvalidationMutex re-entry when this thread already holds it shared (CompileCode -> NtFlushInstructionCache after nested SEH clears InSyscallCallback), and anchor #memmove$exit_thunk so #memmove cannot jump to ImageBase+0 ("MZ").
+python3 "$R/tools/patch-fex-ios-flush-selfshared.py" "$R/FEX" || echo "::warning::the flush self-shared guard was not applied (FEX anchor changed); xtajit64.dll is built without it"
+python3 "$R/tools/patch-fex-ios-memmove-exit-thunk.py" "$R/FEX" || echo "::warning::the #memmove exit-thunk anchor was not applied (FEX anchor changed); xtajit64.dll is built without it"
 # Opt-in, whichever pin (round 670; the owner's yes of 2026-11-18 to the engine review's I10): MADEIRA_FEX_EC_EXIT_POOL=1 installs
 # ExitFunctionECJitPool, the lean JIT exit with a per-thread hint for targets that are already pool addresses (method tables of an
 # image's pool copy), which ExitFunctionECJit walks the whole alias table for. Last, after every overlay that touches Module.cpp.

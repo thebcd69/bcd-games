@@ -686,6 +686,7 @@ private extension URL {
         let copy = items.map { (from: $0.from.resolvingSymlinksInPath(), to: $0.to) }
         if entry.steamAppID != nil, let source = copy.first?.from {
             try BCDModsLive.enabledModsPreventMove(source)
+            try BCDAspectRatioModsLive.installedModsPreventMove(source)
         }
 
         moving = entry.id; progress = 0

@@ -199,13 +199,13 @@ require('.exe' not in rules, 'rules key nothing on program names')
 
 # ------------------------------------------------------------------ static: Dock from the library
 start = block(content, 'private func startDock(_ game: DockGame, compactPool: Bool')
-require('BCDLiveFrontEnd(play: launchLibraryEntry, enableJIT: enableJIT,\n                                startDock: { startDock($0, compactPool: $1) }, waitForCloud: cloudWait)' in content,
+require('BCDLiveFrontEnd(play: launchLibraryEntry, enableJIT: enableJIT,\n                                startDock: startDockFromSettings, waitForCloud: cloudWait)' in content,
         "ContentView hands Dock's start to BCD's interface")
 held = start.index('LibraryModel.sessionsThisRun > 0, MadeiraConfig.flag("MADEIRA_ONE_SESSION_PER_RUN")')
 require(held < start.index('MadeiraDock.writeHandoff('), 'a held Dock start writes no sign-in transfer')
 require('else { library.begin(.dockSession(title: game.name, width: width, height: height), remember: false, dock: game) }' in start
         and start.index('library.begin(') < start.index('runWineFullSequence('),
-        'a Dock start from Settings is an unsaved library session')
+        'a Dock start with no saved configuration uses a temporary library session')
 # A Steam game started from its Game details page (SteamGames.swift) is its own library entry: its
 # display, overlay and control settings apply, and its profile never replaces Dock's environment
 # (LibraryEntry.configureLaunch returns before MADEIRA_EXE for a Steam game; check-steam-games.py).

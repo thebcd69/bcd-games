@@ -139,9 +139,12 @@ spec = importlib.util.spec_from_file_location('autotune_rules', root / 'build/to
 atr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(atr)
 rule = {r['id']: r for r in atr.RULES}.get('nettle-cbc-unaligned-abort')
-check('auto-tune says "known" (a fix in code, no line) from build 591 for the nettle assert, for encrypt and decrypt',
+check('auto-tune describes the build 591 guard on earlier captures for encrypt and decrypt',
       rule and rule['lines'] == [] and rule['fixedIn'] == 591 and rule['priority'] == 1 and
-      rule['all'] == [{'has': ['Assertion failed: (!(length % block_size))', 'nettle_cbc_']}])
+      rule.get('maxBuild') == 590 and rule['all'] == [{'has': ['Assertion failed: (!(length % block_size))', 'nettle_cbc_']}])
+later = {r['id']: r for r in atr.RULES}.get('nettle-cbc-unaligned-after-guard')
+check('a later assertion in a failed session requires new evidence', later and later.get('minBuild') == 591
+      and later.get('noFix') and later.get('fixedIn') is None)
 fx = root / 'tests/fixtures/autotune/plague-tale-innocence-2026-10-22'
 check('the fixture is the tester\'s log (the assert line) and its expect says known',
       'Assertion failed: (!(length % block_size)), function nettle_cbc_decrypt' in fx.with_suffix('.log').read_text() and

@@ -463,6 +463,21 @@ watch = function(winios, 'static void *winios_freeze_watch(void *arg) {')
 check('the freeze watcher drives the heartbeat once per loop, after measuring its own sleep',
       watch.count('winios_main_heartbeat(now, slept, t0);') == 1 and
       watch.index('double slept = now - last;') < watch.index('winios_main_heartbeat(now, slept, t0);'))
+gap = function(winios, 'static int winios_gap_is_background(')
+if compiler:
+    ok, out = build_and_run('freeze_lifecycle', '#include <assert.h>\n' + gap + r'''
+int main(void) {
+    assert(winios_gap_is_background(58.0, 252.0, 57.5, 0.0, 1));
+    assert(winios_gap_is_background(260.0, 450.0, 57.5, 0.0, 1));
+    assert(winios_gap_is_background(260.0, 450.0, 57.5, 449.9, 0));
+    assert(!winios_gap_is_background(260.0, 450.0, 57.5, 250.0, 0));
+    assert(!winios_gap_is_background(260.0, 450.0, 57.5, 261.0, 0));
+    assert(!winios_gap_is_background(260.0, 450.0, 449.0, 250.0, 1));
+    assert(!winios_gap_is_background(260.0, 450.0, 0.0, 0.0, 0));
+    return 0;
+}
+''', ASAN)
+    check('successive gaps within one background interval are distinct from foreground stalls', ok)
 main_body = heartbeat[heartbeat.index('dispatch_async(dispatch_get_main_queue(), ^{') + len('dispatch_async(dispatch_get_main_queue(), ^{'):]
 main_body = main_body[:main_body.index('        });')]
 c_heartbeat = heartbeat.replace(main_body, '').replace('dispatch_async(dispatch_get_main_queue(), ^{        });',

@@ -224,6 +224,9 @@ typedef struct { WORD NumberOfSections; WORD Characteristics; } FILEHDR;
 typedef struct { WORD Magic; } OPTHDR;
 typedef struct { FILEHDR FileHeader; OPTHDR OptionalHeader; } IMAGE_NT_HEADERS;
 typedef struct { DWORD VirtualAddress; DWORD SizeOfRawData; struct { DWORD VirtualSize; } Misc; DWORD Characteristics; } IMAGE_SECTION_HEADER;
+/* bcd.cfg oversize-reserve-sparse (tests/host/check-oversize-sparse.py): off here, so the request goes on to the paths below it */
+static int ios_osp_on( void ) { return 0; }
+static NTSTATUS ios_osp_place( void **ret, SIZE_T *size_ptr, SIZE_T want ) { (void)ret; (void)size_ptr; (void)want; return 0xc0000017u; }
 @FUNCS@
 /* ------------------------------------------------------------------ scenarios */
 static ULONG_PTR A_base, B_base, C_base; static SIZE_T A_size = 16ULL << 30, B_size = 64ULL << 30, C_size = 32ULL << 30, C_real;
@@ -358,6 +361,25 @@ static void cyberpunk_spread(const char *mode)
            (unsigned long)earlier, (unsigned long)anchor, (unsigned long)later, (unsigned long)s3,
            !!find_view((void *)0x7400000000ULL, 0), !!find_view((void *)0x7500000000ULL, 0));
 }
+static void cyberpunk_36ykea(void)
+{
+    void *earlier = (void *)0x7400000000ULL, *overlap = (void *)0x7500000000ULL;
+    void *anchor = NULL;
+    const SIZE_T real = 4ULL << 30;
+    SIZE_T amount = B_size;
+    map_512(0x703c000000ULL);
+    addv((ULONG_PTR)earlier, real, cur_peb);
+    ios_oversize[0].base = (ULONG_PTR)earlier;
+    ios_oversize[0].real = real;
+    ios_oversize[0].size = A_size;
+    ios_oversize[0].peb = cur_peb;
+    ios_oversize_n = 1;
+    addv((ULONG_PTR)overlap, real, cur_peb);
+    if (ios_vres_place(&anchor, &amount, PAGE_READONLY, B_size, real, real)) abort();
+    void *replacement = ios_oversize_spread(overlap, real, MEM_RESERVE, PAGE_READONLY, cur_peb);
+    printf("first=%lx anchor=%lx replacement=%lx old=%d new=%d\n", (unsigned long)earlier, (unsigned long)anchor,
+           (unsigned long)replacement, !!find_view(overlap, 0), !!find_view(replacement, 0));
+}
 static void notes(void)
 {
     int i;
@@ -430,6 +452,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "plain")) { plain(argv[2], strtoull(argv[3], NULL, 16), atoi(argv[4])); return 0; }
     if (!strcmp(argv[1], "twice")) { twice(); return 0; }
     if (!strcmp(argv[1], "spread")) { cyberpunk_spread(argv[2]); return 0; }
+    if (!strcmp(argv[1], "36ykea")) { cyberpunk_36ykea(); return 0; }
     if (!strcmp(argv[1], "notes")) { notes(); return 0; }
     if (!strcmp(argv[1], "none")) { none(); return 0; }
     if (!strcmp(argv[1], "steer")) { steer(); return 0; }
@@ -483,6 +506,10 @@ with tempfile.TemporaryDirectory() as tmp:
         check('Cyberpunk PAGE_READONLY spread',
               r.returncode == 0 and 'st=0 first=703c000000 anchor=7b00000000' in r.stdout
               and 'later=7500000000 nominal=800000000 old=0 replacement=1' in r.stdout,
+              r.stdout + r.stderr[-1500:])
+        r = run(['36ykea'], cyberpunk + 'oversize-reserve-spread = 1\n')
+        check('Cyberpunk 36YKEA: the 32 GiB request can move past the 16 GiB range and remain below the virtual anchor',
+              r.returncode == 0 and 'first=7400000000 anchor=7b00000000 replacement=7800000000 old=0 new=1' in r.stdout,
               r.stdout + r.stderr[-1500:])
         for cfg, want in ((None, 'virt=0 scan=0'), (old, 'virt=0 scan=0'), ('oversize-reserve-virtual = 1\n', 'virt=0 scan=0'), (new, 'virt=1 scan=0'),
                           ('oversize-scan = 1\n', 'virt=0 scan=68719476736'), ('oversize-scan = 1\noversize-scan-mb = 70656\n', 'virt=0 scan=74088185856'),

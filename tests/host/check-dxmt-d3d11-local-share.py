@@ -69,7 +69,32 @@ unflagged = get[max(get.find("if (!(this->desc.MiscFlags & (D3D11_RESOURCE_MISC_
 check("off: a texture without a shared flag answers GetSharedHandle with NULL and S_OK before anything is shared",
       in_order(unflagged, "if (!(this->desc.MiscFlags & (D3D11_RESOURCE_MISC_SHARED | D3D11_RESOURCE_MISC_SHARED_KEYEDMUTEX))) {",
                "if (!LocalShareEnabled()) {", "*pSharedHandle = NULL;", "return S_OK;", "ShareLocally();"))
-check("ShareLocally is called in two places only, both behind the switch", s.count("ShareLocally();") == 2)
+check("ShareLocally is called only behind the switch (2 places pristine, 3 after patch-dxmt-d11-local-share-nomach)",
+      s.count("ShareLocally();") in (2, 3))
+if s.count("ShareLocally();") == 3:
+    nomach = cut(s, "if (!mach_port) {", "SharedResourceData runtimeData;", "the !mach_port branch")
+    check("Issue #102 (!mach_port): ShareLocally is gated on LocalShareEnabled() and !SHARED_NTHANDLE",
+          in_order(nomach, "const bool local_share = LocalShareEnabled() && !(finalDesc.MiscFlags & D3D11_RESOURCE_MISC_SHARED_NTHANDLE);",
+                   "if (local_share)", "tex->ShareLocally();"))
+else:
+    # Verify patch-dxmt-d11-local-share-nomach.py applies cleanly and idempotently on a temp copy
+    with tempfile.TemporaryDirectory() as pt:
+        p_dxmt = pathlib.Path(pt) / "dxmt/src/d3d11"
+        p_dxmt.mkdir(parents=True)
+        shutil.copy2(src, p_dxmt / "d3d11_texture_device.cpp")
+        r1 = subprocess.run([sys.executable, str(R / "tools/patch-dxmt-d11-local-share-nomach.py")], cwd=pt, capture_output=True, text=True)
+        snap = (p_dxmt / "d3d11_texture_device.cpp").read_text()
+        r2 = subprocess.run([sys.executable, str(R / "tools/patch-dxmt-d11-local-share-nomach.py")], cwd=pt, capture_output=True, text=True)
+        check("Issue #102: patch-dxmt-d11-local-share-nomach.py applies cleanly and idempotently",
+              r1.returncode == 0 and r2.returncode == 0 and (p_dxmt / "d3d11_texture_device.cpp").read_text() == snap
+              and snap.count("ShareLocally();") == 3 and "[local-share-nomach]" in snap, r1.stderr + r2.stderr)
+bridge = (R / "app/Madeira/WineProcessBridge.m").read_text()
+check("Issue #102: WineProcessBridge auto-links d3d11-src.dll when MADEIRA_D3D11_LOCAL_SHARE=1 unless MADEIRA_D3D11_SRC is set",
+      'getenv("MADEIRA_D3D11_LOCAL_SHARE")' in bridge and "localShareSrc = true;" in bridge
+      and "(d3d11Src && d3d11Src[0] == '1') || halfBC || localShareSrc" in bridge)
+d3d11_sh = (R / "tools/build-d3d11-dll.sh").read_text()
+check("Issue #102: d3d11-src.dll includes patch-dxmt-d11-local-share-nomach.py",
+      "patch-dxmt-d11-local-share-nomach.py" in d3d11_sh and "[local-share-nomach]" in d3d11_sh)
 reg = cut(s, "if (!WMTBootstrapRegister(runtimeData.mach_port_name, mach_port)) {", "runtimeData.dimension = tag::dimension;", "the mach port registration")
 check("off: a mach port that cannot be registered fails the creation with E_FAIL as before",
       in_order(reg, "if (!LocalShareEnabled()) {", 'ERR("DeviceTexture: Failed to register mach port for shared texture");',

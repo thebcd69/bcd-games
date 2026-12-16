@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sign the IPA with the owner's certificate and put it in the owner's PRIVATE
-# Backblaze B2 bucket for over-the-air install (tap, iOS asks "Install Madeira?").
+# Backblaze B2 bucket for over-the-air install (tap, iOS asks "Install BCD?").
 #
 # Requires the secrets below. The app uses the supplied certificate and profile.
 #
@@ -35,7 +35,7 @@
 # in place (iOS hands it only to an app whose bundle id is its signed App ID); off
 # by default, so CI and every other caller sign exactly as before.
 #
-# Usage: tools/sign-and-publish-ota.sh <Madeira unsigned.ipa> <build number>
+# Usage: tools/sign-and-publish-ota.sh <BCD unsigned.ipa> <build number>
 set -euo pipefail
 
 [ "$#" -eq 2 ] || { echo "::error::OTA: expected one BCD IPA and its build number"; exit 1; }
@@ -122,7 +122,7 @@ prepare_bundle() {  # prepare_bundle <bundle> <profile-derived id>
   cp "$W/profile.mobileprovision" "$1/embedded.mobileprovision"
 }
 resign_ipa() {  # resign_ipa <unsigned.ipa>
-  local input="$1" root="$W/Madeira/x" app ex old fw f
+  local input="$1" root="$W/BCD/x" app ex old fw f
   mkdir -p "$root"
   ditto -x -k "$input" "$root"
   # A Mac can give built files extended attributes (com.apple.provenance on the
@@ -151,10 +151,10 @@ resign_ipa() {  # resign_ipa <unsigned.ipa>
   sign "$app" "$W/ent.plist"
   APP_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")"
   codesign --verify --deep --strict "$app"
-  (cd "$root" && ditto -c -k --norsrc --noextattr --noqtn --noacl --keepParent Payload "$W/Madeira-$VERSION.ipa")
+  (cd "$root" && ditto -c -k --norsrc --noextattr --noqtn --noacl --keepParent Payload "$W/BCD-$VERSION.ipa")
 }
 resign_ipa "$IPA_IN"
-IPA_NAME="Madeira-$VERSION.ipa"
+IPA_NAME="BCD-$VERSION.ipa"
 
 # --- render private pages/manifests before reserving storage -------------------
 B="s3://$B2_SIGN_BUCKET/ota"
@@ -163,7 +163,7 @@ presign() { aws s3 presign "$1" --expires-in "$TTL" --endpoint-url "$EP"; }
 python3 "$OTA_HELPER" init "$W/publication.json" "$VERSION" "$BUILD"
 OTA_IPA_URL="$(presign "$B/$IPA_NAME")" \
 OTA_MANIFEST_URL="$(presign "$B/manifest-$VERSION.plist")" \
-OTA_PAGE_URL="$(presign "s3://$B2_SIGN_BUCKET/kurulum-Madeira-$VERSION.html")" \
+OTA_PAGE_URL="$(presign "s3://$B2_SIGN_BUCKET/kurulum-BCD-$VERSION.html")" \
 OTA_BUNDLE_ID="$APP_ID" \
   python3 "$OTA_HELPER" links "$W/publication.json"
 python3 "$OTA_HELPER" render "$W/publication.json" "$W/pages"
@@ -231,7 +231,7 @@ prune 0
 if [ "${LIMIT:-0}" -gt 0 ]; then
   echo "::notice::OTA: bucket holds $BUILDS builds, $(python3 -c "import sys; print(f'{int(sys.argv[1])/1e9:.2f}')" "$USED") GB of the $BUDGET_GB GB budget"
 fi
-echo "::notice::OTA: Madeira $VERSION signed and published to the private $STORE bucket"
+echo "::notice::OTA: BCD $VERSION signed and published to the private $STORE bucket"
 
 # --- one email after the entire publication is ready --------------------------
 if [ -n "${OTA_MAIL_USER:-}" ] && [ -n "${OTA_MAIL_APP_PASSWORD:-}" ] && [ -n "${OTA_MAIL_TO:-}" ]; then

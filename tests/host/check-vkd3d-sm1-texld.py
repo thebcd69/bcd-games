@@ -50,9 +50,11 @@ else:
               r0.returncode == 0 and r1.returncode == 0 and r2.returncode == 0 and r3.returncode == 0
               and "already in" in r2.stdout and "already in" in r3.stdout and dst.read_text() == once,
               r0.stderr + r1.stderr + r2.stderr + r3.stderr)
-        check("retries only ps_1_1..ps_1_3 failures with E7002 + \"texld\" as ps_2_0 and preserves failure otherwise",
+        check("retries the known SM1 texld failures as ps_2_0 and preserves failure otherwise",
               'hlsl_info->profile = "ps_2_0";' in once
-              and 'strstr(*messages, "E7002")' in once
+              and 'profile[5] < \'1\' || profile[5] > \'4\'' in once
+              and 'E7008: Invalid source parameter count 2 for instruction' in once
+              and 'profile[5] == \'4\' ? "E7008" : "E7002"' in once
               and 'strstr(*messages, "\\"texld\\"")' in once
               and once.index("madeira_hlsl_fail_dump(&compile_info") < once.index("madeira_hlsl_sm1_texld_fallback(&compile_info"))
 

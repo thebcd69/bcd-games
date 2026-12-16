@@ -103,8 +103,7 @@ enum BCDLaunch {
             if folder.standardizedFileURL.path != LibraryEntry.hostDrive.standardizedFileURL.path,
                let need = StikJITHelper.fixedBaseWindowMB(in: folder) {
                 StikJITHelper.exeWindowAutoMB = need.mb
-                LogStore.shared.log("[exe-window] \(need.exe) is a fixed-base image ending \(need.mb)MB above 0x140000000: "
-                    + "the executable window is widened to \(need.mb)MB for this session (exe-window-auto; exe-window-mb in the game's file overrides)")
+                LogStore.shared.log("[exe-window] \(need.exe) is a fixed-base image ending \(need.mb)MB above 0x140000000 (exe-window-auto measurement)")
             }
         }
         // Round 677 (the owner's decision, agent S1 S1-S8): Wine's wintypes.dll for a program that imports the WinRT buffer API set.

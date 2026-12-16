@@ -11,7 +11,12 @@ struct BCDModsView: View {
     @EnvironmentObject private var focus: BCDFocus
     @Environment(\.horizontalSizeClass) private var horizontal
     @Environment(\.verticalSizeClass) private var vertical
+    @Environment(\.openURL) private var openURL
     @State private var items: [BCDModListing] = []
+    @State private var aspectRatio: BCDAspectRatioDisplayInfo?
+    @State private var aspectBusy = false
+    @State private var aspectConfirm = false
+    @State private var aspectRemoval = false
     @State private var workshop: BCDWorkshopRoute?
     @State private var picking = false
     @State private var preparing = false
@@ -22,6 +27,7 @@ struct BCDModsView: View {
     @State private var removal: BCDModListing?
     private static let layer = "mods."
     private var backend: BCDModsBackend? { BCDModsSource.backend }
+    private var aspectBackend: BCDAspectRatioBackend? { BCDAspectRatioSource.backend }
     private var canImport: Bool { backend?.supportsLocalMods(game) == true }
     private var layout: BCDLayout { BCDLayout.of(horizontal: horizontal, vertical: vertical) }
 
@@ -45,6 +51,9 @@ struct BCDModsView: View {
                                     workshop = .game(Int(steam.appID))
                                 }
                             }
+                        }
+                        if let ar = aspectRatio {
+                            aspectRatioPanel(ar)
                         }
                         panel("Local mods") {
                             if canImport {
@@ -77,7 +86,7 @@ struct BCDModsView: View {
                 }
             }
         }
-        .bcdEdgeBack(when: { !picking && draft == nil && removal == nil && workshop == nil }, perform: close)
+        .bcdEdgeBack(when: { !picking && draft == nil && removal == nil && workshop == nil && !aspectBusy && !aspectRemoval && !aspectConfirm }, perform: close)
         .background { BCDBackdrop().ignoresSafeArea() }
         .coordinateSpace(name: BCDFocus.space).environment(\.bcdLayout, layout)
         .foregroundStyle(BCDStyle.text).preferredColorScheme(BCDEdition.colorScheme)
@@ -95,6 +104,18 @@ struct BCDModsView: View {
             Button("Remove \(item.name)", role: .destructive) { removal = nil; perform { try $0.remove(game, id: item.id) } }
             Button("Cancel", role: .cancel) { removal = nil }
         } message: { _ in Text("BCD removes the original imported files. Changed or added files are kept.") }
+        .confirmationDialog("Install aspect ratio mod?", isPresented: $aspectConfirm) {
+            Button("Install anyway") { aspectConfirm = false; installAspectRatio() }
+            Button("Cancel", role: .cancel) { aspectConfirm = false }
+        } message: {
+            Text(aspectRiskDialogMessage)
+        }
+        .confirmationDialog("Remove aspect ratio mod?", isPresented: $aspectRemoval) {
+            Button("Remove mod", role: .destructive) { aspectRemoval = false; removeAspectRatio() }
+            Button("Cancel", role: .cancel) { aspectRemoval = false }
+        } message: {
+            Text("BCD removes the mod files, restores any .bak backups, and reverts only the WINEDLLOVERRIDES entries this mod added.")
+        }
         .onAppear {
             focus.openLayer(Self.layer)
             focus.setHandlers([(BCDHint(button: .a, title: "Select"), {}), (BCDHint(button: .b, title: "Back"), close)])
@@ -210,6 +231,7 @@ struct BCDModsView: View {
     }
 
     private func refresh() {
+        aspectRatio = aspectBackend?.info(for: game)
         guard canImport, let backend else { return }
         do { items = try backend.list(game) }
         catch { notice = error.localizedDescription }
@@ -221,5 +243,164 @@ struct BCDModsView: View {
         do { try change(backend) }
         catch { notice = error.localizedDescription }
         refresh()
+    }
+
+    @ViewBuilder private func aspectRatioPanel(_ ar: BCDAspectRatioDisplayInfo) -> some View {
+        panel("Aspect Ratio Mod") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(ar.name).font(.headline)
+                if !ar.credits.isEmpty {
+                    let names = ar.credits.map(\.name).joined(separator: ", ")
+                    Text("By \(names) · Downloaded on demand (SHA-256 verified)")
+                        .font(.footnote).foregroundStyle(BCDStyle.textSoft)
+                }
+                aspectStatusText(ar)
+                if !ar.dllOverrides.isEmpty {
+                    Text("WINEDLLOVERRIDES: \(ar.dllOverrides.map { "\($0)=n,b" }.joined(separator: ", "))")
+                        .font(.footnote).foregroundStyle(BCDStyle.textSoft)
+                }
+                if ar.isGraphicsProxy {
+                    Text("Experimental on iOS: overrides \(ar.graphicsProxyDLLs.joined(separator: ", ")) and may conflict with DXMT. Remove it if the game shows a black screen or crashes.")
+                        .font(.footnote).foregroundStyle(.orange)
+                }
+                if ar.isOfflineOnly || ar.hasLauncherReplacement {
+                    Text("Offline play only: \(ar.hasLauncherReplacement ? "replaces the game launcher and disables anti-cheat" : "modifies protected game files"). Do not use online.")
+                        .font(.footnote).foregroundStyle(.orange)
+                }
+                if ar.replacesOriginalFiles {
+                    Text("Replaces original game files and keeps a .bak backup for clean removal.")
+                        .font(.footnote).foregroundStyle(BCDStyle.textSoft)
+                }
+                if ar.isManual || ar.isAuthorDownload {
+                    Text("This mod is hosted externally or requires manual setup.")
+                        .font(.callout).foregroundStyle(BCDStyle.textSoft)
+                    if let url = ar.externalPageURL {
+                        action("Open mod page", id: "aspect.page", symbol: "safari") { openURL(url) }
+                    }
+                } else if aspectBusy {
+                    ProgressView("Applying aspect ratio mod…")
+                } else {
+                    HStack(spacing: 10) {
+                        if !ar.isInstalled {
+                            action("Install & Apply", id: "aspect.install", symbol: "aspectratio") {
+                                if ar.requiresRiskConfirmation { aspectConfirm = true }
+                                else { installAspectRatio() }
+                            }
+                            if case .needsAttention = ar.presence {
+                                action("Remove", id: "aspect.remove", symbol: "trash") { aspectRemoval = true }
+                            }
+                        } else {
+                            if ar.resolutionNeedsSync, let target = ar.targetResolution {
+                                action("Sync \(target.replacingOccurrences(of: "x", with: "×"))", id: "aspect.sync", symbol: "arrow.triangle.2.circlepath") {
+                                    syncAspectRatio()
+                                }
+                            }
+                            action("Remove", id: "aspect.remove", symbol: "trash") { aspectRemoval = true }
+                        }
+                    }
+                }
+                let shownLinks: [BCDAspectRatioSupportLink] = Array(ar.credits.flatMap(\.displayLinks).prefix(3))
+                if !shownLinks.isEmpty {
+                    aspectCreditLinks(shownLinks)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func aspectCreditLinks(_ links: [BCDAspectRatioSupportLink]) -> some View {
+        HStack(spacing: 12) {
+            ForEach(links, id: \.url) { link in
+                if let url = URL(string: link.url) {
+                    Link(destination: url) {
+                        Label(link.label, systemImage: "arrow.up.right.square")
+                            .font(.footnote)
+                    }
+                    .foregroundStyle(BCDStyle.violet)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func aspectStatusText(_ ar: BCDAspectRatioDisplayInfo) -> some View {
+        switch ar.presence {
+        case .notInstalled:
+            if ar.supportsResolutionSync, let target = ar.targetResolution {
+                Text("Not installed · Will match this game's display size (\(target.replacingOccurrences(of: "x", with: " × "))).")
+                    .font(.callout).foregroundStyle(BCDStyle.textSoft)
+            } else {
+                Text("Not installed · Optional screen-fit patch from the SteamAnyAspectRatioMods catalog.")
+                    .font(.callout).foregroundStyle(BCDStyle.textSoft)
+            }
+        case .installed(let applied):
+            if let applied {
+                let pretty = applied.replacingOccurrences(of: "x", with: " × ")
+                if ar.resolutionNeedsSync, let target = ar.targetResolution {
+                    Text("Installed · INI set to \(pretty) (game resolution is now \(target.replacingOccurrences(of: "x", with: " × "))).")
+                        .font(.callout).foregroundStyle(BCDStyle.textSoft)
+                } else {
+                    Text("Installed · INI set to \(pretty).")
+                        .font(.callout).foregroundStyle(BCDStyle.textSoft)
+                }
+            } else {
+                Text("Installed.")
+                    .font(.callout).foregroundStyle(BCDStyle.textSoft)
+            }
+        case .needsAttention(let message):
+            Text(message)
+                .font(.callout).foregroundStyle(.orange)
+        }
+    }
+
+    private var aspectRiskDialogMessage: String {
+        guard let ar = aspectRatio else { return "" }
+        var parts: [String] = []
+        if ar.isGraphicsProxy {
+            parts.append("This mod overrides \(ar.graphicsProxyDLLs.joined(separator: ", ")), which can conflict with DXMT on iOS.")
+        }
+        if ar.isOfflineOnly || ar.hasLauncherReplacement {
+            parts.append("This mod is for offline play only and disables anti-cheat or replaces the launcher.")
+        }
+        parts.append("You can remove it cleanly from this screen at any time.")
+        return parts.joined(separator: " ")
+    }
+
+    private func installAspectRatio() {
+        guard let aspectBackend, !aspectBusy else { return }
+        notice = nil
+        aspectBusy = true
+        Task { @MainActor in
+            defer { aspectBusy = false }
+            do {
+                aspectRatio = try await aspectBackend.install(for: game)
+                notice = "Aspect ratio mod installed."
+            } catch {
+                notice = error.localizedDescription
+                aspectRatio = aspectBackend.info(for: game)
+            }
+        }
+    }
+
+    private func syncAspectRatio() {
+        guard let aspectBackend, !aspectBusy else { return }
+        notice = nil
+        do {
+            aspectRatio = try aspectBackend.syncResolution(for: game)
+            notice = "Mod resolution synchronized."
+        } catch {
+            notice = error.localizedDescription
+            aspectRatio = aspectBackend.info(for: game)
+        }
+    }
+
+    private func removeAspectRatio() {
+        guard let aspectBackend, !aspectBusy else { return }
+        notice = nil
+        do {
+            aspectRatio = try aspectBackend.remove(for: game)
+            notice = "Aspect ratio mod removed."
+        } catch {
+            notice = error.localizedDescription
+            aspectRatio = aspectBackend.info(for: game)
+        }
     }
 }

@@ -69,7 +69,7 @@ struct DockProcessTable: Equatable {
     var complete = true
 }
 
-/// What the host's report says (MadeiraDock.Report), as three questions.
+/// What the host's report says (MadeiraDock.Report).
 struct DockHostState: Equatable {
     /// `launch-game-running=1`: Valve's client saw the game run.
     var gameRan: Bool
@@ -77,6 +77,8 @@ struct DockHostState: Equatable {
     var gameOver: Bool
     /// `probe-result` is in the report: the host finished (it logged off Steam and exited).
     var finished: Bool
+    /// The host reported a clean finish (probe-result=0).
+    var finishedCleanly = false
 }
 
 enum DockGameEndRules {
@@ -114,6 +116,8 @@ enum DockGameEndRules {
         case end(status: UInt32, file: String, lived: Double)
         /// The game quit normally and the Dock host crashed during shutdown.
         case cleanExitAfterHostCrash(file: String, lived: Double)
+        /// The game quit normally after drawing and the Dock host finished.
+        case renderedCleanExit(file: String, lived: Double)
     }
 
     /// Valve's shared folder beside the client's own ("C:\Program Files (x86)\Common Files\Steam\", where its service
@@ -131,7 +135,8 @@ enum DockGameEndRules {
     /// host reported the game over); every other condition below stays.
     /// `rendered` (round 625): frames of the game reached the screen in this session; false lets a short clean exit end it too.
     static func verdict(_ table: DockProcessTable, places: SteamLaunchScene.Places, grace: Double,
-                        anyStatus: Bool = false, rendered: Bool = true, host: () -> DockHostState) -> Verdict {
+                        anyStatus: Bool = false, rendered: Bool = true, closeRenderedCleanExit: Bool = false,
+                        host: () -> DockHostState) -> Verdict {
         var running = 0
         var last: DockProcess?
         var lastCrashed: DockProcess?
@@ -177,7 +182,10 @@ enum DockGameEndRules {
         // madeira-bcd 2026-11-29 (43K3DK): a clean game exit can leave the desktop open when the Dock host crashes.
         let cleanExitAfterHostCrash = !ordinaryEnd && rendered && last.status == 0 && last.lived >= shortExitSeconds
             && running == 0 && hostCrashedAfterGame(table, gameEndedAgo: last.endedAgo, grace: grace)
-        guard ordinaryEnd || cleanExitAfterHostCrash else { return .none }
+        // H9Z9PX: Wandering Sword and its wrapper returned 0 after rendering. With the trial enabled,
+        // consider ending only after the complete process table and the host agree the game is gone.
+        let renderedCleanExit = closeRenderedCleanExit && !ordinaryEnd && rendered && last.status == 0
+        guard ordinaryEnd || cleanExitAfterHostCrash || renderedCleanExit else { return .none }
         func wait(_ why: String) -> Verdict { .wait(status: last.status, file: last.fileName, why: why) }
         if !table.complete { return wait("table-incomplete") }
         if table.untracked > 0 { return wait("untracked-process") }
@@ -187,8 +195,13 @@ enum DockGameEndRules {
         if !state.gameRan { return wait("host-never-saw-the-game-run") }
         if !state.gameOver { return wait("host-still-counts-the-game") }
         if cleanExitAfterHostCrash {
-            if state.finished { return .none }
-            return .cleanExitAfterHostCrash(file: last.fileName, lived: last.lived)
+            if !state.finished { return .cleanExitAfterHostCrash(file: last.fileName, lived: last.lived) }
+            if !renderedCleanExit { return .none }
+        }
+        if renderedCleanExit {
+            if !state.finished { return wait("host-not-finished") }
+            guard state.finishedCleanly else { return .none }
+            return .renderedCleanExit(file: last.fileName, lived: last.lived)
         }
         if !state.finished && !hostCrashed(table) { return wait("host-not-finished") }
         return .end(status: last.status, file: last.fileName, lived: last.lived)

@@ -5211,11 +5211,13 @@ static void *ios_mach_exception_thread( void *arg )
                             __darwin_arm_thread_state64_set_pc_fptr(
                                 state, (void *)(uintptr_t)(fault_pc + 4));
                             {
-                                static volatile int lse_count;
-                                int n = __sync_add_and_fetch(&lse_count, 1);
-                                if (n <= 8 || (n % 256) == 0)
+                                static unsigned lse_count;
+                                unsigned n = __atomic_add_fetch(&lse_count, 1, __ATOMIC_RELAXED);
+                                /* BCD (2026-12-15): keep early samples at the previous cadence.
+                                 * A long stall can execute this path hundreds of millions of times. */
+                                if (n && (n <= 8 || (n <= 65536 && n % 256 == 0) || (n & (n - 1)) == 0))
                                     dprintf(STDERR_FILENO,
-                                            "[mach_exc] UNALIGNED-LSE madeira-bcd #%d %s pc=0x%llx addr=0x%llx "
+                                            "[mach_exc] UNALIGNED-LSE madeira-bcd #%u %s pc=0x%llx addr=0x%llx "
                                             "size=%u old=0x%llx new=0x%llx\n",
                                             n, o3 ? "SWP" : (const char *[]){"LDADD","LDCLR","LDEOR","LDSET",
                                                                               "LDSMAX","LDSMIN","LDUMAX","LDUMIN"}[opc],

@@ -70,13 +70,18 @@ struct TouchGamepadState {
     /// visible touch control (GamepadInput.reserveSessionSlot). Layout changes
     /// and lifecycle clearing release holds but keep the reservation.
     var reserved = false
-    var connected: Bool { reserved || (!allowed.isEmpty && (acceptingInput || suspendedConnection)) }
+    private var controlsConnected: Bool { !allowed.isEmpty && (acceptingInput || suspendedConnection) }
+    var connected: Bool { reserved || controlsConnected }
+
+    func connected(to slot: Int, touchSlot: Int) -> Bool {
+        (slot == 0 && reserved) || (slot == touchSlot && controlsConnected)
+    }
 
     mutating func configure(_ controls: Set<UUID>, acceptingInput: Bool = true) {
         // Menus temporarily suppress controls, not the controller identity.
         // Preserve an already exposed pad, without connecting one early while
         // the session is still launching. Hiding/removing all controls disconnects.
-        suspendedConnection = connected && !controls.isEmpty && !acceptingInput
+        suspendedConnection = controlsConnected && !controls.isEmpty && !acceptingInput
         self.acceptingInput = acceptingInput
         allowed = controls
         // Layout changes invalidate all in-flight gestures, including remaps

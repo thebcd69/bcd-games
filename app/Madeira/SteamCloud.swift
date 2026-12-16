@@ -107,6 +107,44 @@ struct SteamCloudPaths: Sendable {
     /// their existing behaviour; GameInstall saves must stay inside this library.
     var externalLibraryRoot: URL? = nil
     var externalLibraryID: String? = nil
+    /// An explicit registry AppData path for a game that uses a different
+    /// Windows profile than the Unix user running BCD.
+    var registeredRoamingFolder: URL? = nil
+    var scopeRoamingBaseline = false
+
+    static func registryRoamingFolder(drive: URL, windowsPath: String) -> URL? {
+        let parts = windowsPath.split(separator: "\\", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 5, parts[0].lowercased() == "c:", parts[1].lowercased() == "users",
+              parts[3].lowercased() == "appdata", parts[4].lowercased() == "roaming" else { return nil }
+        let profile = parts[2]
+        guard !profile.isEmpty, profile != ".", profile != "..",
+              profile.rangeOfCharacter(from: CharacterSet(charactersIn: "/:%")) == nil,
+              profile.caseInsensitiveCompare("Public") != .orderedSame else { return nil }
+        let users = drive.resolvingSymlinksInPath().appendingPathComponent("users", isDirectory: true)
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: users.path),
+              let name = names.first(where: { $0.caseInsensitiveCompare(profile) == .orderedSame }) else { return nil }
+        let roaming = users.appendingPathComponent(name + "/AppData/Roaming", isDirectory: true)
+        let safePath = roaming.resolvingSymlinksInPath().path
+        var isDirectory: ObjCBool = false
+        guard safePath == roaming.standardizedFileURL.path,
+              FileManager.default.fileExists(atPath: safePath, isDirectory: &isDirectory), isDirectory.boolValue else { return nil }
+        return roaming
+    }
+
+    /// Baselines from the previous location cannot justify overwriting either copy.
+    func baselineScope(for base: URL) -> String? {
+        guard scopeRoamingBaseline, base == folder(root: "WinAppDataRoaming") else { return nil }
+        return roamingBaselineScope
+    }
+
+    var roamingBaselineScope: String? {
+        guard scopeRoamingBaseline, let base = folder(root: "WinAppDataRoaming") else { return nil }
+        let root = drive.resolvingSymlinksInPath().standardizedFileURL.path + "/"
+        let path = base.resolvingSymlinksInPath().standardizedFileURL.path
+        let identity = path.hasPrefix(root) ? "prefix/" + String(path.dropFirst(root.count)) : path
+        let hash = SHA256.hash(data: Data(identity.utf8)).map { String(format: "%02x", $0) }.joined()
+        return "roaming-\(hash)"
+    }
 
     /// The Windows user folder games write to. A prefix can hold several
     /// folders under users (the template's, earlier builds'); Wine names the
@@ -138,7 +176,7 @@ struct SteamCloudPaths: Sendable {
         case "winmydocuments": return userFolder.appendingPathComponent("Documents", isDirectory: true)
         case "winappdatalocal": return userFolder.appendingPathComponent("AppData/Local", isDirectory: true)
         case "winappdatalocallow": return userFolder.appendingPathComponent("AppData/LocalLow", isDirectory: true)
-        case "winappdataroaming": return userFolder.appendingPathComponent("AppData/Roaming", isDirectory: true)
+        case "winappdataroaming": return registeredRoamingFolder ?? userFolder.appendingPathComponent("AppData/Roaming", isDirectory: true)
         case "winsavedgames": return userFolder.appendingPathComponent("Saved Games", isDirectory: true)
         default: return nil
         }
@@ -203,6 +241,10 @@ struct SteamCloudPaths: Sendable {
                 url = exact
             }
         }
+        if base == registeredRoamingFolder {
+            let resolved = url.resolvingSymlinksInPath().path
+            guard resolved == base.path || resolved.hasPrefix(base.path + "/") else { throw ExternalStorageError.unsafePath }
+        }
         return url
     }
 
@@ -236,10 +278,11 @@ struct SteamCloudEntry: Identifiable, Equatable, Sendable {
     var localTime: UInt64 = 0
     var cloudSHA = Data()
     var localSHA = Data()
+    var baselineScope: String? = nil
 
     var id: String { path }
     /// Baseline key: one spelling per file.
-    var key: String { path.lowercased() }
+    var key: String { baselineScope.map { "\($0):\(path.lowercased())" } ?? path.lowercased() }
     /// The file name without its folders, for display.
     var name: String { path.split(separator: "/").last.map(String.init) ?? path }
 }
@@ -291,7 +334,8 @@ struct SteamCloudAudit: Equatable, Sendable {
             guard let place = paths.location(cloudPath: file.path) else { audit.unmapped.append(file.path); continue }
             let url = try paths.resolve(base: place.base, parts: place.parts)
             known.insert(key(url))
-            var entry = SteamCloudEntry(path: file.path, kind: .cloudOnly, cloudSize: file.size, cloudTime: file.timestamp, cloudSHA: file.sha)
+            var entry = SteamCloudEntry(path: file.path, kind: .cloudOnly, cloudSize: file.size, cloudTime: file.timestamp, cloudSHA: file.sha,
+                                        baselineScope: paths.baselineScope(for: place.base))
             if let local = attributes(url) {
                 entry.localSize = local.size; entry.localTime = local.time
                 entry.localSHA = sha1(of: url) ?? Data()
@@ -300,7 +344,7 @@ struct SteamCloudAudit: Equatable, Sendable {
             audit.entries.append(entry)
         }
         // Local files the game's save patterns cover that the cloud does not list.
-        var folders: [(label: String, url: URL, pattern: String, recursive: Bool)] = []
+        var folders: [(label: String, url: URL, pattern: String, recursive: Bool, baselineScope: String?)] = []
         for save in saveFiles where save.platforms.isEmpty || save.platforms.contains("windows") {
             guard let place = paths.location(cloudPath: "%\(save.root)%" + (save.path.isEmpty ? "x" : save.path + "/x")) else { continue }
             let folder = try paths.resolve(base: place.base, parts: Array(place.parts.dropLast()))
@@ -313,9 +357,9 @@ struct SteamCloudAudit: Equatable, Sendable {
             // an upload named with the placeholder itself.
             let folderPath = save.path.isEmpty ? "" : (paths.components(save.path)?.joined(separator: "/") ?? save.path) + "/"
             let label = "%\(SteamCloudPaths.canonical(root: save.root))%" + folderPath
-            folders.append((label, folder, save.pattern.isEmpty ? "*" : save.pattern, save.recursive))
+            folders.append((label, folder, save.pattern.isEmpty ? "*" : save.pattern, save.recursive, paths.baselineScope(for: place.base)))
         }
-        folders.append(("", paths.remoteFolder, "*", true))
+        folders.append(("", paths.remoteFolder, "*", true, nil))
         var seen = Set<String>()
         for folder in folders {
             let options: FileManager.DirectoryEnumerationOptions = folder.recursive ? [] : [.skipsSubdirectoryDescendants]
@@ -334,7 +378,7 @@ struct SteamCloudAudit: Equatable, Sendable {
                 let relative = url.resolvingSymlinksInPath().path.dropFirst(base.count).drop { $0 == "/" }
                 audit.entries.append(SteamCloudEntry(path: folder.label + String(relative), kind: .localOnly,
                                                      localSize: local.size, localTime: local.time,
-                                                     localSHA: sha1(of: url) ?? Data()))
+                                                     localSHA: sha1(of: url) ?? Data(), baselineScope: folder.baselineScope))
             }
         }
         return audit
@@ -932,6 +976,7 @@ struct SteamCloudState: Equatable, Sendable {
     var pendingUp: [SteamCloudEntry] = []
     var pendingDown: [SteamCloudEntry] = []
     var phase: Phase = .checking
+    var checkID: UUID?
     var audit = SteamCloudAudit()
     var checked: Date?
     /// The last download: how many files arrived, and how many replaced files were backed up.

@@ -1,0 +1,164 @@
+[17:07:25.614] [INFO] Checking entitlements...
+[17:07:25.615] [INFO] [build] v0.1.1009 (1009)
+[17:07:25.615] [INFO] [device] model=iPad14,8 idiom=pad os=iPadOS Version 27.2.1 (Build 24B156) ram=7643MB available=8166MB cores=8
+[17:07:25.616] [INFO] [device] address-map=[0x104d84000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[17:07:25.616] [INFO] [device] signing: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[17:07:25.638] [INFO] [device] settings: low-power=0 thermal=nominal screen=1640x2360@2.0x max-fps=60 utc-offset=+01:00 free-disk=143GB stikdebug-url=0
+[17:07:25.641] [INFO] [device] gpu="Apple M2 GPU" family=apple8 argument-buffers=tier2 mesh=1 bc=1 atomics64=0 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[17:07:35.158] [INFO] [bcd-ui] play local
+[17:07:35.170] [INFO] [bcd] library launch SkyrimTogether.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[17:07:35.297] [INFO] [exe-window] SkyrimTogether.exe is a fixed-base image ending 1040MB above 0x140000000: the executable window is widened to 1040MB for this session (exe-window-auto; exe-window-mb in the game's file overrides)
+[17:07:35.315] [INFO] Running full Wine sequence...
+[17:07:35.315] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x104d84000,0x8000000000) 512GB available=8150MB low-power=0 thermal=nominal
+[17:07:35.316] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 env.MADEIRA_OPTIN_DLLS=wmadmod env.WINEDLLOVERRIDES=xaudio2_7,x3daudio1_7,xapofx1_5=n,b
+[17:07:35.317] [INFO] [launch-step] d3d9-x64 begin
+[17:07:35.318] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D11/D3D12
+[17:07:35.318] [INFO] [launch-step] game-setup begin
+[17:07:35.319] [INFO] [launch-route] library profile applied
+[17:07:35.327] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[17:07:35.328] [INFO] Allocating 896MB JIT pool via debugger...
+[17:07:35.328] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[17:07:35.329] [INFO] [jit-debugger] attached=1 at the pool request
+[17:07:35.329] [INFO] [jit-age] attach age=11s source=at-start method=builtin thermal=0
+[17:07:35.329] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[17:07:35.330] [ERR] [exe-window] could not widen the executable window to 960MB (kr=3): something holds the range above it; the window stays 128MB. A game whose program needs more than that stops with c0000018: quit BCD and open it again for a new memory layout
+[17:07:35.331] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 544MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[17:07:35.331] [INFO] [jit-pool] request A: size=544MB attempt=0 attach-age=11s source=at-start method=builtin
+[17:07:36.341] [INFO] [jit-pool] request A answered after 1009 ms
+[17:07:36.343] [INFO] RX pool at 0x148000000
+[17:07:36.364] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 570425344 bytes (partial)
+[17:07:36.364] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 570425344 bytes (partial)
+[17:07:36.371] [OK] JIT pool ready (debugger still attached).
+[17:07:36.372] [INFO] BRK suspension lasted 1.04s
+[17:07:36.374] [INFO] Detaching debugger...
+[17:07:36.380] [OK] Debugger detached.
+[17:07:36.382] [OK] [early-detach] rev=ml524 took 8 ms
+[17:07:36.411] [INFO] Starting wineserver...
+[17:07:36.443] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  1.127s rev=ml526
+[17:07:36.455] [wineserver] send_client_fd: fd=42 handle=0x3a2 msg_fd_unix=39 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/a19fa3e34a84093e.cfg (read)
+[madeira-env] game WINEDLLOVERRIDES=xaudio2_7,x3daudio1_7,xapofx1_5=n,b
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\tes_marie\The Elder Scrolls V. Skyrim. Anniversary Edition  (2011-2021)\Skyrim Special Edition\Data\SkyrimTogetherReborn\SkyrimTogether.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 370 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[wine-mono] ml1275 neither this build nor a download has Wine Mono -- a .NET Framework game then exits 0xffffffff with "Wine Mono is not installed"; Settings > .NET Framework downloads it
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] MADEIRA_OPTIN_DLLS: wmadmod.dll -> wmadmod-optin.dll (Wine's wmadmod.dll for this game)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[3] = C:\tes_marie\The Elder Scrolls V. Skyrim. Anniversary Edition  (2011-2021)\Skyrim Special Edition\SkyrimSE.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/tes_marie/The Elder Scrolls V. Skyrim. Anniversary Edition  (2011-2021)/Skyrim Special Edition/Data/SkyrimTogetherReborn) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\tes_marie\The Elder Scrolls V. Skyrim. Anniversary Edition  (2011-2021)\Skyrim Special Edition\Data\SkyrimTogetherReborn\
+[WineProc] FEX host feature probe: AFP=0,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=0,CSSC=0,MOPS=?,ECV=1,WFXT=0
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xc00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xd00000000 (48-56GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xe00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[layerkit-range] rev=ml898 post-limit: 128 x 256MB tag-51 chunks before kr=0; span 0x129c00000..0x7802000000 (486788 MB) -- guest views must stay OUT of this
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71ffe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x71fffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x71fffe0000 zero_bits=0x0 limit=0x0
+[17:07:36.862] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=45/46 wait=47/48 rev=ml586
+[17:07:36.862] [fdtrace] pipes tid=0000 peb=0x71ffff0000 master=40 reply=45/46 wait=47/48 rev=ml586
+[Wine init_process] reply_pipe=46, sending init_first_thread...
+[17:07:36.862] [Wine init_process] reply_pipe=46, sending init_first_thread...
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7590 MB + phys_footprint=601 MB = 8192 MB (hw.memsize says 7643 MB)
+ml993: REJECTED 8192 MB -- larger than hw.memsize (7643 MB), so it is a sentinel, not a limit
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/tes_marie/The Elder Scrolls V. Skyrim. Anniversary Edition  (2011-2021)/Skyrim Special Edition/Data/SkyrimTogetherReborn/SkyrimTogether.exe') = 0x0
+ml985: map_image_view size=0x409cf000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0 charact=0x23 limits=0x100010000..0x73fffeffff
+ml985: preferred base 0x140000000+0x409cf000 REFUSED status=0xc0000018 image_flags=0 charact=0x23 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x409d0000 rev=ajan5-motor
+[x64-image] L"\\??\\C:\\tes_marie\\The Elder Scrolls V. Skyrim. Anniversary Edition  (2011-2021)\\Skyrim Special Edition\\Data\\SkyrimTogetherReborn\\SkyrimTogether.exe" 0x7038010000+0x409cf000: the JIT pool of 544 MB cannot hold the 1033 MB copy: running it from the loaded image (NOCOPY fallback; MADEIRA_X64_IMAGE_NOCOPY_AUTO=0 turns it off)
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[x64-image] #1 0x7038010000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #2 0x7078110000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #3 0x7078154000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #4 0x7078154000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #5 0x7078154000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #6 0x707856c000+0x4000 prot=rwx -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying rw- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #7 0x707856c000+0x468000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[x64-image] #8 0x707856f000+0x465000 prot=r-x -- pure-x64 image page, EXEC has no host meaning here (the emulator runs it at the PE VA); applying r-- (MADEIRA_X64_IMAGE_NOCOPY)
+[valloc] ml959 # base=0x70789e0000 size=0x3000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x138000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x71ffcd0000+0x130000 (ntdll.dll) → pool 0x148004000 used=0x13c000/0x22000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x148004000)
+[set-ctx] ml946 distinct#1 tid=0024 req pc=0x71ffd32dac sp=0x70791f0000 flags=00400007 status=00000000 | frame pc=0x71ffd32dac sp=0x70791f0000 | is_ec(frame.pc)=1 ec_cur=1
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 291)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[valloc] ml959 # base=0x7022030000 size=0x10000 type=0x2000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x7022030000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7022030000 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x7022040000 size=0xa000 type=0x3000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[vfree] ml842 # base=0x70789e0000 size=0x0 type=0x8000 tid=0024
+wine: failed to create main module for L"C:\\tes_marie\\The Elder Scrolls V. Skyrim. Anniversary Edition  (2011-2021)\\Skyrim Special Edition\\Data\\SkyrimTogetherReborn\\SkyrimTogether.exe", status c0000018
+0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0xc0000018) syscalls=0 unix_calls=1
+[term-stack] no FEX state on this thread (cpuarea=0x11e980000)
+[Wine ntdll/server] process_exit_wrapper(-1073741800)
+[WineProc] Wine exited with code -1073741800 (caught by longjmp)
+[WineProc] stopping wineserver...
+[WineProc] Wine process thread finished cleanly
+[window] 0x7048000000..0x7400000000 regions=90 occupied=9124 MB of 15232 MB free=6235 MB maxhole=6234 MB@0x70791f0000 rev=ml787 (periodic)
+[window] 0x129c00000..0x7802000000 regions=69797 occupied=463087 MB of 486788 MB free=40117 MB maxhole=16416 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[fex-arena] r669 fill (periodic): 0 MB in 0 views of the 16384 MB arena (0 MB of them in 0 unity-va views), highest end +0 MB, largest free gap 16384 MB
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=609 MB (peak 609) internal=604 MB compressed=0 MB external=84 MB reusable=4 MB (cycle=1)
+[17:07:37.318] [INFO] [session] length=2s play=0s frames=0 stalls=0/0s peak=609MB limit=8191MB thermal=nominal lpm=0 api=D3D11/D3D12/64 res=1152x800 cap=60 game=Skyrim Together Reborn
+[17:07:37.327] [INFO] [exit-report] status=0xc0000018
+[frontend] returned to library
+[xp-names] m46513 uses 53% of a core; its stack, innermost first: CoreFoundation`<redacted>+0x0 <- CoreFoundation`<redacted>+0xd4 <- CoreFoundation`<redacted>+0xa4 <- CoreFoundation`<redacted>+0x9c <- CoreFoundation`CFPreferencesCopyAppValue+0x5c <- Foundation`<redacted>+0xa4 <- Foundation`<redacted>+0x30 <- CoreFoundation`CFLocaleCopyPreferredLanguages+0x1c <- CoreNLP`<redacted>+0x74 <- CoreNLP`<redacted>+0x80 <- CoreNLP`<redacted>+0x74 <- CoreNLP`NLTokenizerCreate+0x94 <- CoreNLP`NLStringTokenizerCreate+0x180 <- DataDetectorsCore`<redacted>+0x6c
+[xp-names] m46532 uses 57% of a core; its stack, innermost first: libswiftCore.dylib`<redacted>+0x4 <- libswiftCore.dylib`$ss16IndexingIteratorV4next7ElementQzSgyF+0x234 <- Madeira`$s7Madeira18AutoTuneLogScannerC4line33_9A768130583BE6A4DE6FA8D1DEC25903LLyySWF+0x1098 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_+0x31c <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVFySWXEfU_TA+0x20 <- Madeira`$s10Foundation4DataV15withUnsafeBytesyq_q_SWxYKXExYKs5ErrorRzRi__r0_lF+0x718 <- Madeira`$s7Madeira18AutoTuneLogScannerC4feedyy10Foundation4DataVF+0x8c <- Madeira`$s7Madeira18AutoTuneLogScannerC4scan_7signalsACSg10Foundation3URLV_SayAA0bC6SignalVGtFZ+0x2cc <- Madeira`$s7Madeira8AutoTuneO7analyse33_9361EE6511332B07C7FB8781177D38CELL_3end3logyAC6MarkerAELLV_AA0bC10SessionEndV10Foundation3URLVtFZ+0x4d0 <- Madeira`$s7Madeira8AutoTuneO12sessionEndedyyAA0bC10SessionEndVFZyyYbcfU_+0x108 <- Madeira`$sIegh_IeyBh_TR+0x30 <- libdispatch.dylib`<redacted>+0x20 <- libdispatch.dylib`<red
+[xp] 17:07:37.510 +0.55 dt=292 cpu=385 (thr 344) Pms=172 Ems=212 run=405 pgw=4.3 ms Pclk=2.96 Eclk=2.38 Minst=3031 IPC=2.98 mJ=552 pin=89 rdKB=2324 fpMB=630
+[17:07:37.707] [INFO] [autotune] Skyrim Together Reborn: crashed at stage 2 after 2 s; matched exe-too-large-for-fixed-window,exe-window-widened-below-intruder; status known; next nothing; read bcd-log.txt (515 lines; exe-too-large-for-fixed-window from line 428, exe-window-widened-below-intruder from line 60)
+[xp] 17:07:37.816 +0.88 dt=331 cpu=222 (thr 259) Pms=23 Ems=200 run=230 pgw=0.0 ms Pclk=3.19 Eclk=2.42 Minst=1764 IPC=3.18 mJ=187 pin=0 rdKB=0 fpMB=628
+[xp] 17:07:38.115 +1.18 dt=299 cpu=16 (thr 16) Pms=5 Ems=11 run=17 pgw=0.0 ms Pclk=1.22 Eclk=1.12 Minst=30 IPC=1.62 mJ=3 pin=1 rdKB=0 fpMB=628
+[xp] 17:07:38.379 +1.44 dt=263 cpu=15 (thr 15) Pms=1 Ems=14 run=15 pgw=0.0 ms Pclk=1.15 Eclk=1.29 Minst=26 IPC=1.39 mJ=2 pin=0 rdKB=0 fpMB=628
+[xp] 17:07:38.683 +1.74 dt=304 cpu=20 (thr 19) Pms=4 Ems=16 run=22 pgw=0.0 ms Pclk=1.18 Eclk=0.66 Minst=28 IPC=1.87 mJ=2 pin=0 rdKB=0 fpMB=619
+[17:07:38.971] [INFO] Detaching debugger...
+[xp] 17:07:38.989 +2.05 dt=306 cpu=23 (thr 23) Pms=4 Ems=18 run=24 pgw=0.0 ms Pclk=1.32 Eclk=0.71 Minst=41 IPC=2.17 mJ=3 pin=1 rdKB=0 fpMB=619
+[footprint] rev=ml358 phys=619 MB (peak 619) internal=612 MB compressed=0 MB external=89 MB reusable=3 MB (cycle=2)
+[footprint] rev=ml358 phys=619 MB (peak 619) internal=612 MB compressed=0 MB external=89 MB reusable=3 MB (cycle=3)
+[footprint] rev=ml358 phys=615 MB (peak 619) internal=608 MB compressed=0 MB external=89 MB reusable=6 MB (cycle=4)
+[footprint] rev=ml358 phys=615 MB (peak 619) internal=608 MB compressed=0 MB external=89 MB reusable=6 MB (cycle=5)
+[footprint] rev=ml358 phys=615 MB (peak 619) internal=608 MB compressed=0 MB external=89 MB reusable=6 MB (cycle=6)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=3% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b07a220 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% RUN pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b4d6b30 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b9c09e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[freeze] alive t+30s beats=1 gaps=0 iter=118 gen=1 threads=13 resident=706MB dbg=DEBUGGED rev=ml525
+[footprint] rev=ml358 phys=616 MB (peak 624) internal=608 MB compressed=0 MB external=90 MB reusable=6 MB (cycle=18)
+[footprint] rev=ml358 phys=616 MB (peak 624) internal=608 MB compressed=0 MB external=90 MB reusable=6 MB (cycle=19)
+[footprint] rev=ml358 phys=616 MB (peak 624) internal=608 MB compressed=0 MB external=90 MB reusable=6 MB (cycle=20)
+[footprint] rev=ml358 phys=616 MB (peak 624) internal=608 MB compressed=0 MB external=90 MB reusable=6 MB (cycle=21)
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16b8aaf00 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16b934cb0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16b9c09e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-stale-heal" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16ba4ef20 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x16b5eeb30 NATIVE (no FEX state) sp-cand=[ ]
+[footprint] rev=ml358 phys=624 MB (peak 624) internal=608 MB compressed=0 MB external=90 MB reusable=6 MB (cycle=22)
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=2: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=622 MB (peak 624) internal=615 MB compressed=0 MB external=102 MB reusable=7 MB (cycle=23)
+[xp] 17:08:21.500 +44.56 dt=326 cpu=15 (thr 15) Pms=4 Ems=11 run=17 pgw=1.2 ms Pclk=1.29 Eclk=1.12 Minst=33 IPC=1.89 mJ=3 pin=2 rdKB=96 fpMB=622
+[xp] 17:08:21.823 +44.89 dt=323 cpu=20 (thr 20) Pms=0 Ems=20 run=21 pgw=0.0 ms Pclk=0.00 Eclk=1.14 Minst=32 IPC=1.38 mJ=2 pin=0 rdKB=0 fpMB=622
+[xp] 17:08:22.140 +45.20 dt=317 cpu=43 (thr 43) Pms=3 Ems=40 run=46 pgw=0.0 ms Pclk=1.01 Eclk=1.38 Minst=63 IPC=1.07 mJ=5 pin=0 rdKB=0 fpMB=622
+[xp] 17:08:22.466 +45.53 dt=327 cpu=79 (thr 79) Pms=46 Ems=33 run=89 pgw=0.0 ms Pclk=1.82 Eclk=1.60 Minst=214 IPC=1.56 mJ=35 pin=6 rdKB=0 fpMB=631
+[17:08:22.468] [xp] 17:08:22.466 +45.53 dt=327 cpu=79 (thr 79) Pms=46 Ems=33 run=89 pgw=0.0 ms Pclk=1.82 Eclk=1.60 Minst=214 IPC=1.56 mJ=35 pin=6 rdKB=0 fpMB=631
+[17:08:22.786] [xp] 17:08:22.786 +45.85 dt=319 cpu=163 (thr 163) Pms=30 Ems=133 run=175 pgw=0.0 ms Pclk=1.50 Eclk=2.21 Minst=794 IPC=2.34 mJ=72 pin=6 rdKB=0 fpMB=632

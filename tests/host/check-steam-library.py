@@ -730,6 +730,7 @@ func le(_ v: UInt32) -> [UInt8] { [UInt8(v & 0xff), UInt8(v >> 8 & 0xff), UInt8(
     var codeRequests: [(app: UInt32, depot: UInt32, gid: UInt64)] = []
     var authRequests: [(depot: UInt32, host: String, app: UInt32)] = []
     var picsAppRequests: [[UInt32]] = []
+    var picsRequestsBeforeFailure: Int?
     var connects = 0
     /// Beta codes Steam accepts: code -> (branch, hex key) entries; private
     /// depot sections by "branch hexkey"; the branch each request code named.
@@ -814,6 +815,10 @@ func le(_ v: UInt32) -> [UInt8] { [UInt8(v & 0xff), UInt8(v >> 8 & 0xff), UInt8(
         return message(out.data)
     }
     func sendAndWaitPICS(eMsg: EMsg, body: Data, timeout: TimeInterval) async throws -> [SteamMessageCodec.IncomingMessage] {
+        if let remaining = picsRequestsBeforeFailure {
+            if remaining == 0 { throw SteamError.connectionTimeout }
+            picsRequestsBeforeFailure = remaining - 1
+        }
         var out = ProtobufEncoder()
         let packages = try ids(body, field: 1, sub: 1), apps = try ids(body, field: 2, sub: 1)
         if !apps.isEmpty { picsAppRequests.append(apps) }
@@ -1357,6 +1362,25 @@ func packageBuffer(apps: [UInt32], depots: [UInt32]) -> Data {
     require(session.picsAppRequests.flatMap { $0 }.sorted() == [9500, 9501, 9503], "product info was asked for every app of the packages")
     let licensedDepots = try await fetcher.ownedDepotIDs()
     require(licensedDepots == [9502, 9504], "depot ids of the licenses")
+
+    let largeSession = ScriptedSession()
+    largeSession.licenses = Array(1...52)
+    largeSession.packageBuffers = [1: packageBuffer(apps: [9500], depots: [])]
+    largeSession.appInfo = session.appInfo
+    largeSession.picsRequestsBeforeFailure = 1
+    let largeFetcher = SteamLibraryFetcher(session: largeSession)
+    do {
+        _ = try await largeFetcher.fetchOwnedApps()
+        require(false, "a timed-out second package response does not return an incomplete library")
+    } catch {
+        require(error as? SteamError == .connectionTimeout, "the original Steam timeout reaches the caller")
+    }
+    let prefix = "[steam-library] fetch-failed phase=package-info items=52 elapsed-ms="
+    require(loggedEvents.contains(where: { $0.hasPrefix(prefix) && Int($0.dropFirst(prefix.count)) != nil }),
+            "a bulk library timeout logs its stage, item count and elapsed time")
+    largeSession.picsRequestsBeforeFailure = nil
+    let retryApps = try await largeFetcher.fetchOwnedApps()
+    require(retryApps.map(\.appID) == [9500], "a later library refresh can finish after the timeout")
 }
 
 @MainActor func install(_ fx: [String: Any], phase: String) async throws {

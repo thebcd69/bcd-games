@@ -3015,7 +3015,18 @@ static void *wine_process_thread(void *arg) {
                     else
                         halfBC = true;
                 }
-                if ((d3d11Src && d3d11Src[0] == '1') || halfBC) {
+                /* Issue #102 (WARRIORS OROCHI 3 Ultimate): upstream's committed arm64ec d3d11.dll lacks MADEIRA_D3D11_LOCAL_SHARE;
+                 * d3d11-src.dll carries it (including the !mach_port path). Auto-link d3d11-src.dll when MADEIRA_D3D11_LOCAL_SHARE=1
+                 * unless the game set MADEIRA_D3D11_SRC explicitly. */
+                const char *localShareEnv = getenv("MADEIRA_D3D11_LOCAL_SHARE");
+                bool localShareSrc = false;
+                if (localShareEnv && strcmp(localShareEnv, "1") == 0) {
+                    if (d3d11Src)
+                        dprintf(STDERR_FILENO, "[WineProc] MADEIRA_D3D11_LOCAL_SHARE=1 with the game's MADEIRA_D3D11_SRC=%s: that value decides\n", d3d11Src);
+                    else
+                        localShareSrc = true;
+                }
+                if ((d3d11Src && d3d11Src[0] == '1') || halfBC || localShareSrc) {
                     NSString *ecDir = [bundlePath stringByAppendingPathComponent:@"arm64ec-windows"];
                     NSString *srcDll = [ecDir stringByAppendingPathComponent:@"d3d11-src.dll"];
                     if ([fm fileExistsAtPath:srcDll]) {
@@ -3030,11 +3041,16 @@ static void *wine_process_thread(void *arg) {
                         if (halfBC)
                             dprintf(STDERR_FILENO, "[WineProc] MADEIRA_MIP_CLAMP_AUTO=2 on a GPU without BC sampling: d3d11.dll -> d3d11-src.dll (DXMT source build with BCD's Direct3D 11 patches; %s)\n",
                                     use_arm64ec ? "system32 + sysx64" : "sysx64 only");
+                        else if (localShareSrc)
+                            dprintf(STDERR_FILENO, "[WineProc] MADEIRA_D3D11_LOCAL_SHARE=1: d3d11.dll -> d3d11-src.dll (DXMT source build with in-process shared handles; %s)\n",
+                                    use_arm64ec ? "system32 + sysx64" : "sysx64 only");
                         else
                             dprintf(STDERR_FILENO, "[WineProc] MADEIRA_D3D11_SRC=1: d3d11.dll -> d3d11-src.dll (DXMT source build with BCD's Direct3D 11 patches; %s)\n",
                                     use_arm64ec ? "system32 + sysx64" : "sysx64 only");
                     } else if (halfBC) {
                         dprintf(STDERR_FILENO, "[WineProc] MADEIRA_MIP_CLAMP_AUTO=2 but this build has no d3d11-src.dll -- the committed d3d11.dll is kept (it reads 2 as 1)\n");
+                    } else if (localShareSrc) {
+                        dprintf(STDERR_FILENO, "[WineProc] MADEIRA_D3D11_LOCAL_SHARE=1 but this build has no d3d11-src.dll -- upstream's d3d11.dll stays\n");
                     } else {
                         dprintf(STDERR_FILENO, "[WineProc] MADEIRA_D3D11_SRC=1 but this build has no d3d11-src.dll -- upstream's d3d11.dll stays\n");
                     }
@@ -3428,7 +3444,11 @@ static void *wine_process_thread(void *arg) {
                     [wanted addObject:@"opengl32"];
                     dprintf(STDERR_FILENO, "[WineProc] gl-backend: the opt-in opengl32 is added to MADEIRA_OPTIN_DLLS\n");
                 }
-                if (([wanted containsObject:@"wmadmod"] || [wanted containsObject:@"wmvdecod"] || [wanted containsObject:@"mfasfsrcsnk"]) && !getenv("MADEIRA_WG_64BIT")) setenv("MADEIRA_WG_64BIT", "1", 0);
+                /* madeira-bcd (2026-12-10): msmpeg2vdec and msauddecmft (Windows' H.264 and AAC decoder MFTs, Unreal's Electra player) run on
+                 * the same unix side (winegstreamer_h264_ios.c), so they turn it on too */
+                if (([wanted containsObject:@"wmadmod"] || [wanted containsObject:@"wmvdecod"] || [wanted containsObject:@"mfasfsrcsnk"]
+                     || [wanted containsObject:@"msmpeg2vdec"] || [wanted containsObject:@"msauddecmft"]) && !getenv("MADEIRA_WG_64BIT"))
+                    setenv("MADEIRA_WG_64BIT", "1", 0);
                 NSString *ecDir = [bundlePath stringByAppendingPathComponent:@"arm64ec-windows"];
                 NSString *sapiSource = [ecDir stringByAppendingPathComponent:@"sapi-optin.dll"];
                 BOOL wantSAPI = [wanted containsObject:@"sapi"];

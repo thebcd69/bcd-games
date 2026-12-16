@@ -735,6 +735,9 @@ enum StikJITHelper {
         // exe there needs, used when the game's file names no exe-window-mb of its own.
         let explicitWindowMB = Int((MadeiraConfig.gameValue("exe-window-mb") ?? "").trimmingCharacters(in: .whitespaces))
         let windowFromAuto = explicitWindowMB == nil && exeWindowAuto > 128
+        if windowFromAuto && exeWindowAuto > 960 {
+            LogStore.shared.log("[exe-window] measured \(exeWindowAuto)MB; exe-window-auto can reserve at most 960MB")
+        }
         if windowHeld, reservePlan == nil,
            let mb = explicitWindowMB ?? (windowFromAuto ? min(exeWindowAuto, 960) : nil),
            mb > Int(exeWinSize >> 20), mb <= 1024 {

@@ -1822,11 +1822,15 @@ final class LibraryModel: ObservableObject {
                           : DockGameEndRules.grace(MadeiraConfig.get("env.MADEIRA_DOCK_GAME_END_GRACE"))
         // Round 625 (N-S18): frames reached the screen in this session (the starting screen's own test); with
         // env.MADEIRA_DOCK_SHORT_EXIT_END = 0 the session is treated as rendered, so a short clean exit is left as before.
-        let rendered = !MadeiraConfig.flag("MADEIRA_DOCK_SHORT_EXIT_END") || madeira_get_present_count() >= launchPresent + 3
-        let verdict = DockGameEndRules.verdict(table, places: .standard, grace: grace, anyStatus: asked, rendered: rendered) {
+        let drewFrames = madeira_get_present_count() >= launchPresent + 3
+        let rendered = !MadeiraConfig.flag("MADEIRA_DOCK_SHORT_EXIT_END") || drewFrames
+        let closeRenderedCleanExit = drewFrames && MadeiraConfig.flag("MADEIRA_DOCK_END_AFTER_CLEAN_EXIT", fallback: false)
+        let verdict = DockGameEndRules.verdict(table, places: .standard, grace: grace, anyStatus: asked, rendered: rendered,
+                                               closeRenderedCleanExit: closeRenderedCleanExit) {
             let report = MainActor.assumeIsolated { MadeiraDock.pollReport() }
             return DockHostState(gameRan: report.fields["launch-game-running"] == "1",
-                                 gameOver: report.fields["launch-game-ended"] == "1", finished: report.result != nil)
+                                 gameOver: report.fields["launch-game-ended"] == "1", finished: report.result != nil,
+                                 finishedCleanly: report.result == 0)
         }
         switch verdict {
         case .none:
@@ -1861,6 +1865,10 @@ final class LibraryModel: ObservableObject {
         case .cleanExitAfterHostCrash(let file, let lived):
             endedByDockGame = true
             LogStore.shared.log("[dock-clean-end] \(file) quit normally after \(Int(lived)) s and the Dock host crashed during shutdown. Ending the session.")
+            DispatchQueue.global(qos: .userInitiated).async { _ = wine_session_dock_game_quit(0) }
+        case .renderedCleanExit(let file, let lived):
+            endedByDockGame = true
+            LogStore.shared.log("[dock-clean-end] \(file) quit normally after \(Int(lived)) s and the Dock host finished. Ending the session.")
             DispatchQueue.global(qos: .userInitiated).async { _ = wine_session_dock_game_quit(0) }
         }
     }

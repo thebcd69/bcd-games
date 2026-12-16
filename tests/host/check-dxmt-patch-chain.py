@@ -74,6 +74,10 @@ with tempfile.TemporaryDirectory() as tmp:
                                    "madeira_gt_walk(0,", "madeira_gt_walk(1,", "madeira_gt_walk(2,",
                                    "madeira_gt_note_texture(ret)", "madeira_gt_end_encoder(params->handle)"))
              and wm.count("madeira_gt_note_pso(params->ret_pso") == 3),
+            ("local buffer failures name allocation or unavailable CPU mapping before the original update",
+             wm.count("[wmt-buffer] local allocation failed") == 1
+             and wm.count("[wmt-buffer] local update unavailable") == 1
+             and wm.index("[wmt-buffer] local update unavailable") < wm.index("memcpy(contents + params->offset,")),
             ("MADEIRA_RP_LOAD and MADEIRA_BORDER experiments", "madeira_rp_load_on()" in wm and "madeira_note_border_sampler(info, sampler_desc)" in wm),
             # build 452: two scripts each added a case 8 to the MadeiraCtl switch
             ("every MadeiraCtl op (_madeira_ctl case value) is used once", len(ctl_ops) == len(set(ctl_ops))),

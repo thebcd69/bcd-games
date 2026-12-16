@@ -293,7 +293,7 @@ kb = bridge.find("upstream's d3d11.dll stays", ka)
 blk = bridge[ka:kb] if ka > 0 and kb > ka else ""
 check('if (bcd_mip_clamp_auto_level2(getenv("MADEIRA_MIP_CLAMP_AUTO"))) {\n                    if (d3d11Src)' in blk
       and "else if (bcd_gpu_samples_bc())" in blk and "else\n                        halfBC = true;" in blk
-      and blk.count("halfBC = true") == 1 and "if ((d3d11Src && d3d11Src[0] == '1') || halfBC) {" in blk,
+      and blk.count("halfBC = true") == 1 and "if ((d3d11Src && d3d11Src[0] == '1') || halfBC || localShareSrc) {" in blk,
       "d3d11-src.dll for value 2 only without the game's own MADEIRA_D3D11_SRC and only on a GPU that cannot sample BC")
 check("MADEIRA_MIP_CLAMP_AUTO=2 on a GPU without BC sampling: d3d11.dll -> d3d11-src.dll" in blk
       and "MADEIRA_MIP_CLAMP_AUTO=2 on a GPU that samples BC textures: the committed d3d11.dll is kept" in blk

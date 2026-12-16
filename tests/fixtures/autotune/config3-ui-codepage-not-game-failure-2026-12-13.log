@@ -1,0 +1,338 @@
+[13:02:24.001] [INFO] Checking entitlements...
+[13:02:24.001] [INFO] [build] v0.1.1009 (1009)
+[13:02:24.002] [INFO] [device] model=iPad16,5 idiom=pad os=iPadOS Version 27.2.1 (Build 24B156) ram=7374MB available=8163MB cores=9
+[13:02:24.002] [INFO] [device] address-map=[0x1006b8000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[13:02:24.002] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[13:02:24.011] [INFO] [device] settings: low-power=0 thermal=nominal screen=2064x2752@2.0x max-fps=120 utc-offset=+07:00 free-disk=45GB stikdebug-url=0
+[13:02:24.014] [INFO] [device] gpu="Apple M4 GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[13:03:28.687] [INFO] [bg-download] continued-processing running
+[13:03:57.975] [INFO] [readiness] The Legend of Heroes: Trails in the Sky the 3rd: 11 program files read; nothing missing
+[13:05:50.058] [INFO] Requesting JIT with Built-in StikJIT...
+[13:05:53.960] [INFO] [bcd-ui] play local
+[13:05:53.968] [INFO] [bcd] library launch Config3_DX9.exe: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[13:05:54.007] [INFO] Running full Wine sequence...
+[13:05:54.007] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x1006b8000,0x8000000000) 512GB available=8131MB low-power=0 thermal=nominal
+[13:05:54.008] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[13:05:54.009] [INFO] [launch-step] d3d9-x64 begin
+[13:05:54.239] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): only 32-bit programs show Direct3D 9 (ed6_win3_DX9.exe imports d3d9.dll) (Trails in the Sky the 3rd, 229 ms)
+[13:05:54.240] [INFO] [launch-step] game-setup begin
+[13:05:54.245] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[13:05:54.246] [INFO] Allocating 896MB JIT pool via debugger...
+[13:05:54.246] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[13:05:54.246] [INFO] [jit-debugger] attached=1 at the pool request
+[13:05:54.246] [INFO] [jit-age] attach age=2s source=enable-jit method=builtin thermal=0
+[13:05:54.247] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[13:05:54.248] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 624MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[13:05:54.248] [INFO] [jit-pool] request A: size=624MB attempt=0 attach-age=2s source=enable-jit method=builtin
+[13:05:54.963] [INFO] [jit-pool] request A answered after 715 ms
+[13:05:54.963] [INFO] RX pool at 0x148000000
+[13:05:54.971] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 654311424 bytes (partial)
+[13:05:54.971] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 654311424 bytes (partial)
+[13:05:54.977] [OK] JIT pool ready (debugger still attached).
+[13:05:54.978] [INFO] BRK suspension lasted 0.73s
+[13:05:54.979] [INFO] Detaching debugger...
+[13:05:54.983] [OK] Debugger detached.
+[13:05:54.985] [OK] [early-detach] rev=ml524 took 5 ms
+[13:05:54.986] [INFO] Starting wineserver...
+[13:05:55.008] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  0.770s rev=ml526
+[13:05:55.015] [wineserver] send_client_fd: fd=44 handle=0x3a2 msg_fd_unix=41 proc=0020 tid=0000
+[game-cfg] <container>/Library/Application Support/GameConfigs/4f7470014a353c44.cfg (read)
+[WineProc] PE probe: machine=0x14c (i386: WoW64)
+[WineProc] Target exe: C:\Program Files (x86)\Steam\steamapps\common\Trails in the Sky the 3rd\Config3_DX9.exe (bundle=aarch64-windows)
+[WineProc] system32\wbem: 0/5 links
+[WineProc] Symlinked 153 DLLs from aarch64-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from arm64ec-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[WineProc] winsxs: 10/10 x86 assemblies seeded, 0 skipped
+[WineProc] wine.inf system folders: 0 made, 4 already there, 0 failed
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] kernel32.dll -> kernel32-usd.dll (GetTickCount reads KUSER_SHARED_DATA directly; MADEIRA_USD_DIRECT=0 keeps the shipped one)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\Program Files (x86)\Steam\steamapps\common\Trails in the Sky the 3rd\Config3_DX9.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/Program Files (x86)/Steam/steamapps/common/Trails in the Sky the 3rd) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\Program Files (x86)\Steam\steamapps\common\Trails in the Sky the 3rd\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=0,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[wow-window] session armed: a 32-bit process is expected
+[wow-window] B=0x7100000000: reserved exactly 4GB; guard BORROWED from the pre-existing PROT_NONE region at 0x7200000000
+[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard borrowed)
+[wow-window] adopted placeholder B=0x7100000000..0x7200000000 guard=borrowed
+[wow-window] reserved B=0x7100000000..0x7200000000 (slot 0) guard=borrowed
+[wow-window] main-process window reserved (i386 main image)
+[valloc] ml959 # base=0x7038000000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0x717ffe0000 size=0x10000 type=0x2000 prot=0x1 tid=0000 | req_hint=0x717ffe0000 zero_bits=0x0 limit=0x0
+[valloc] ml959 LIMIT-VIOLATED base=0x717fde0000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x7fffffff limit=0x7fffffff  <== RESULT EXCEEDS THE REQUESTED LIMIT
+[valloc] ml959 # base=0x717ffc0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0x717ffc0000 zero_bits=0x0 limit=0x0
+[wow-window] slot 0 B=0x7100000000 bound to peb=0x717ffd0000
+[13:05:55.285] [Wine init_process] waiting for request_fd from wineserver...
+[fdtrace] pipes tid=0000 peb=0x717ffd0000 master=42 reply=47/48 wait=49/50 rev=ml586
+[Wine init_process] reply_pipe=48, sending init_first_thread...
+[13:05:55.285] [Wine init_process] reply_pipe=48, sending init_first_thread...
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7473 MB + phys_footprint=718 MB = 8192 MB (hw.memsize says 7374 MB)
+ml993: REJECTED 8192 MB -- larger than hw.memsize (7374 MB), so it is a sentinel, not a limit
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files (x86)/Steam/steamapps/common/Trails in the Sky the 3rd/Config3_DX9.exe') = 0x0
+[main-exe] virtual_map_module = 0x40000003 Machine=0x14c chars=0x123
+[main-exe] load_main_exe = 0x40000003 Machine=0x14c chars=0x123
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x118000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x70ffef0000+0x110000 (ntdll.dll) → pool 0x148004000 used=0x11c000/0x27000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148004000)
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 295)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 295)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 295)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=850 peb=0x717ffd0000
+[jit-pool] image 0x70ffe80000+0x70000 (wow64.dll) → pool 0x14811c000 used=0x190000/0x27000000 tramp+0x4000
+[copy-verify] wow64.dll: OK, 5 .text pages executable (copy @0x14811c000)
+[file-fail] ml665 #2 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000060 unix=(none) name=\??\C:\windows\system32\wow64cpu.dll
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"\\??\\C:\\windows\\system32\\wow64cpu.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:wow:load_cpu_dll CPU backend wow64cpu.dll not available, falling back to the platform default xtajit.dll
+[window] 0x7048000000..0x7400000000 regions=133 occupied=12293 MB of 15232 MB free=2938 MB maxhole=2938 MB@0x7048000000 rev=ml787 (periodic)
+[window] 0x7027000000..0x7827000000 regions=139 occupied=12302 MB of 32768 MB free=37473 MB maxhole=17008 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=723 MB (peak 723) internal=724 MB compressed=0 MB external=128 MB reusable=51 MB (cycle=1)
+[data-align] libwow64fex.dll shifted +0x2000 so .data lands on a 16KB page
+[jit-pool] image 0x70ffab0000+0x3c4000 (libwow64fex.dll) → pool 0x148192000 used=0x55e000/0x27000000 tramp+0x4000
+[copy-verify] libwow64fex.dll: OK, 121 .text pages executable (copy @0x148192000)
+ml957: libwow64fex.dll backing 0x70ffab0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[jit-pool] image 0x70ff990000+0x120000 (ucrtbase.dll) → pool 0x14855c000 used=0x680000/0x27000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 39 .text pages executable (copy @0x14855c000)
+[jit-pool] image 0x70ff8f0000+0xa0000 (KERNEL32.dll) → pool 0x148680000 used=0x728000/0x27000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148680000)
+[jit-pool] image 0x70ff780000+0x170000 (kernelbase.dll) → pool 0x148728000 used=0x8a8000/0x27000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148728000)
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[jit-pool] image 0x70ff700000+0x80000 (wow64win.dll) → pool 0x1488a8000 used=0x92c000/0x27000000 tramp+0x4000
+[copy-verify] wow64win.dll: OK, 8 .text pages executable (copy @0x1488a8000)
+[jit-pool] image 0x70ff670000+0x90000 (win32u.dll) → pool 0x14892c000 used=0x9c0000/0x27000000 tramp+0x4000
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14892c000)
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[bigres] tid=0024 #1 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x717ffd0000 total=256 MB
+E [wow64-ctor] madeira-bcd: Threads@0x148519ee8 max_load_factor=1 bucket_count=0 size=0 (1 = the static initialiser ran)
+[free-delay] #1 release of 0x7027120000+0x100000 held for 2000 ms (1 in flight)
+[free-delay] #2 release of 0x7027220000+0x200000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x7027420000+0x400000 held for 2000 ms (3 in flight)
+[free-delay] #4 release of 0x7027820000+0x800000 held for 2000 ms (4 in flight)
+[free-delay] #5 release of 0x7028020000+0xfd0000 held for 2000 ms (5 in flight)
+[free-delay] #6 release of 0x7028ff0000+0xfd0000 held for 2000 ms (6 in flight)
+[free-delay] #7 release of 0x7029fc0000+0xfd0000 held for 2000 ms (7 in flight)
+[free-delay] #8 release of 0x702af90000+0xfd0000 held for 2000 ms (8 in flight)
+E [va-profile] ml787 deferred selector log (333 bytes):
+[va-profile] ml787 advertised-maxapp(NOT the task ceiling)=0x7fffffffff -- the usable ceiling is TASK_VM_INFO.max_address, which is far lower
+[va-profile] ml706 cand0 base=0x7c00000000 PROBE-OK got=0x7c00000000
+[va-profile] ml750 cand0 256MB-reserve OK got=0x7c00000000
+[va-profile] ml706 SELECTED base=0x7c00000000 end=0x7fffffffff
+E [va-profile] ml787 FEX host arena = [0x7c00000000, 0x7fffffffff]
+[unixlib] libwow64fex.dll (module 0x70ffab0000) -> 64-bit table (0x1046f7ef0)
+E [jit-pool] wow64 exec allocations restricted to RX [0x148000000, 0x16f000000) (WriteOffset=0x6eb8000000, SIZE=27000000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16effc000 size=0x4000 tail_resv=0x4000 head_used=0x9c0000/0x27000000
+I 24 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 24 Load module Config3_DX9.exe (config3_dx9.exe-d2220e95671e5d38): 7100400000
+D 24 Load module ntdll.dll (ntdll.dll-3903096a8230b168): 71FFF40000
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[jit-pool] tail EC_CODE rx=0x16dffc000 size=0x1000000 tail_resv=0x1004000 head_used=0x9c0000/0x27000000
+E 24 [iOS-xrem] via=aligned #1 tracker=0x14851a020 0x7100110000-0x7100113000
+D 24 Load module kernel32.dll (kernel32.dll-3a7c334be02d45b0): 717BED0000
+D 24 Load module kernelbase.dll (kernelbase.dll-1ba254728b555740): 717BC40000
+[nls-getptr] type=11 id=1252 peb=0x717ffd0000
+[nls-getptr] type=11 id=850 peb=0x717ffd0000
+D 24 Load module DINPUT8.dll (dinput8.dll-fa6b3814952ef2d4): 717BBF0000
+D 24 Load module comctl32.dll (comctl32.dll-8c41fd137ab59a8b): 717BAE0000
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x7110000000-0x7110082000
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x7110000000-0x7110082000
+[nls-getptr] type=11 id=20127 peb=0x717ffd0000
+[gdi-shared] session table 0x702f020000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x717a830000-0x717a85e000
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=83 p1=717a8d129d
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=2 p1=717a8d10a0
+0024:err:seh:ios_steam_api_diag [steam-api] steam_api found no running Steam; process 0020 sees:
+0024:err:seh:ios_sd_replica [steam-api] replica: RegOpenKeyExW(ActiveProcess, 0x20219)=0 RegQueryValueExW(pid, cb=4)=0 type=4 cb=4 pid=52 | OpenProcess(0x400)=0xc000000b GetExitCodeProcess=(not asked) 0 exit=0 (259 = running) | open without the WOW flag (0x20019)=0
+0024:err:seh:ios_sd_report_body [steam-api]   OpenProcess(52): status 0xc000000b
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=60 p1=717a8358a0
+D 24 Load module Kerberos.dll (kerberos.dll-a465a4dc51ccc39c): 7178EE0000
+[unixlib] UNRECOGNISED module 0x7178ee0000 (export name kerberos.dll, unix_path (none), mapped file (none)) has no unix side on this port: no statically linked wow64 unix call table matches — refusing with STATUS_NOT_SUPPORTED instead of binding the stub table to a 32-bit caller
+[unixlib] UNRECOGNISED module 0x7178ee0000 (export name kerberos.dll, unix_path (none), mapped file (none)) has no unix side on this port: no statically linked wow64 unix call table matches — refusing with STATUS_NOT_SUPPORTED instead of binding the stub table to a 32-bit caller
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x7178ee0000-0x7178ee9000
+D 24 Load module MSV1_0.dll (msv1_0.dll-fe14d4151691a471): 7178EE0000
+D 24 Load module netapi32.dll (netapi32.dll-67f045b4a85f816e): 7178EB0000
+D 24 Load module netutils.dll (netutils.dll-7754775730c296f4): 7178E90000
+[unixlib] UNRECOGNISED module 0x7178eb0000 (export name netapi32.dll, unix_path (none), mapped file (none)) has no unix side on this port: no statically linked wow64 unix call table matches — refusing with STATUS_NOT_SUPPORTED instead of binding the stub table to a 32-bit caller
+[unixlib] UNRECOGNISED module 0x7178ee0000 (export name msv1_0.dll, unix_path (none), mapped file (none)) has no unix side on this port: no statically linked wow64 unix call table matches — refusing with STATUS_NOT_SUPPORTED instead of binding the stub table to a 32-bit caller
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x7178ee0000-0x7178eec000
+[stale-heal]   1 slot(s) in the copy of 0x70ffab0000 (libwow64fex.dll) -> 0x1486bbea4 for peb=0x717ffd0000 (owner=0x0 mapper=0x717ffd0000)
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=54 p1=7100e4f578
+[exc-disp]   OutputDebugStringA: "[S_API] SteamAPI_Init(): Loaded 'C:\Program Files (x86)\Steam\steamclient.dll' OK.
+[exc-disp] dispatch tid=0024 code=40010006 flags=0 addr=0x717bc52f79 pc=148135be8 nparams=2 p0=39 p1=717a835ad4
+[exc-disp]   OutputDebugStringA: "[S_API FAIL] SteamAPI_Init() failed; create pipe failed."
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x7179110000-0x7179118000
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x7179130000-0x7179142000
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x71791d0000-0x717928c000
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x71791a0000-0x71791b7000
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x71792d0000-0x7179389000
+E 24 [iOS-xrem] via=section tracker=0x14851a020 0x71792a0000-0x71792ba000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=0000003c vis={368,94,743,737} surface=0x104125d90 rev=ml505 style=84c80a44 visible=0 parent=0x10020
+[win-name] #1 hwnd=0x10028 class='#32770' text="" rev=ml853
+[win-pos] #2 hwnd=0x10030 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x104125d90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #2 hwnd=0x10030 class='IME' text="" rev=ml853
+[win-pos] #3 hwnd=0x10030 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x104125d90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #3 hwnd=0x10030 class='IME' text="Default IME" rev=ml853
+[win-pos] #4 hwnd=0x10028 after=0x0 flags=00000018 vis={368,94,743,737} surface=0x104125d90 rev=ml505 style=84c80a44 visible=0 parent=0x10020
+[win-name] #4 hwnd=0x10028 class='#32770' text="Trails in the Sky the 3rd Configuration (DX9)" rev=ml853
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=00000014 vis={4,578,106,606} surface=0x0 rev=ml505 style=40030001 visible=0 parent=0x10028
+[win-name] #5 hwnd=0x10032 class='Button' text="" rev=ml853
+[win-pos] #6 hwnd=0x10032 after=0x1 flags=00000010 vis={4,578,106,606} surface=0x0 rev=ml505 style=40030001 visible=0 parent=0x10028
+[win-name] #6 hwnd=0x10032 class='Button' text="Start Game" rev=ml853
+[win-name] #7 hwnd=0x10032 class='Button' text="Start Game" rev=ml853
+[win-name] #8 hwnd=0x10028 class='#32770' text="Trails in the Sky the 3rd Configuration (DX9)" rev=ml853
+[win-name] #12 hwnd=0x10028 class='#32770' text="Trails in the Sky the 3rd Configuration (DX9)" rev=ml853
+[win-name] #16 hwnd=0x10028 class='#32770' text="Trails in the Sky the 3rd Configuration (DX9)" rev=ml853
+[win-name] #20 hwnd=0x10028 class='#32770' text="Trails in the Sky the 3rd Configuration (DX9)" rev=ml853
+[win-name] #38 hwnd=0x10042 class='Static' text="Loading configuration tool..." rev=ml853
+[win-name] #39 hwnd=0x10042 class='Static' text="Loading configuration tool..." rev=ml853
+[blit] #1 rop=cc0020  SRC phys=0,0 256x256 vis={0,0,256,256}  DST phys=0,0 256x256 vis={0,0,256,256} rev=ml506
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Trails in the Sky the 3rd\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"C:\\Program Files (x86)\\Steam\\steamapps\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #4 L"C:\\Program Files (x86)\\Steam\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #5 L"C:\\Program Files (x86)\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #6 L"C:\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #7 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Trails in the Sky the 3rd\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #8 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[stale-heal]   3 slot(s) in the copy of 0x70ffab0000 (libwow64fex.dll) -> 0x148073294 for peb=0x717ffd0000 (owner=0x0 mapper=0x717ffd0000)
+0024:err:module:load_dll [dll-missing] rev=ml336 #16 L"C:\\Program Files (x86)\\Steam\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #17 L"C:\\Program Files (x86)\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #18 L"C:\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #19 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Trails in the Sky the 3rd\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #20 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #21 L"C:\\Program Files (x86)\\Steam\\steamapps\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #22 L"C:\\Program Files (x86)\\Steam\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #23 L"C:\\Program Files (x86)\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #24 L"C:\\fsetup.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+D 24 Load module d3d9-emulated.dll (d3d9-emulated.dll-cd2c723313843a19): 717A4B0000
+D 24 Load module winemetal.dll (winemetal.dll-5ddc5096157388ff): 717A490000
+[vmode] synthesized CURRENT = 1112x832 @60Hz
+[vmode] synthesized CURRENT = 1112x832 @60Hz
+[winios] game window hwnd=0x10028 presents through Metal; its GDI surface is not drawn
+[winios] game window hwnd=0x10028 not drawn (presents through Metal)
+[vmode] synthesized CURRENT = 1112x832 @60Hz
+[nls-getptr] type=11 id=10000 peb=0x717ffd0000
+[nls-getptr] type=11 id=932 peb=0x717ffd0000
+[xp-names] m434024 "wine-x18-exc"
+[xp] 13:05:55.913 +0.58 dt=273 cpu=279 (thr 270) Pms=279 Ems=0 run=292 pgw=4.5 ms Pclk=3.99 Eclk=2.10 Minst=4485 IPC=4.02 mJ=1543 pin=37 rdKB=3096 fpMB=841
+[win-name] #806 hwnd=0x100fc class='#32770' text="" rev=ml853
+[win-name] #807 hwnd=0x20058 class='#32770' text="" rev=ml853
+[win-name] #808 hwnd=0x20058 class='#32770' text="" rev=ml853
+[win-name] #809 hwnd=0x1003e class='#32770' text="" rev=ml853
+[ptr-map] the picture is window hwnd=0x10028's client (371,123 369x611) on a 1112x832 screen: points on it go there (window frame)
+[win-name] #810 hwnd=0x1003e class='#32770' text="" rev=ml853
+[win-name] #811 hwnd=0x1003e class='#32770' text="" rev=ml853
+[blit] #2 rop=cc0020  SRC phys=0,0 355x92 vis={0,0,355,92}  DST phys=0,0 353x90 vis={0,0,353,90} rev=ml506
+[launch-view] dismissed reason=surface logs=0
+[xp] 13:05:56.186 +0.86 dt=273 cpu=86 (thr 86) Pms=85 Ems=1 run=100 pgw=0.0 ms Pclk=3.23 Eclk=2.67 Minst=797 IPC=2.88 mJ=334 pin=4 rdKB=0 fpMB=840
+[xp] 13:05:56.506 +1.18 dt=320 cpu=12 (thr 12) Pms=0 Ems=12 run=15 pgw=0.0 ms Pclk=1.35 Eclk=1.44 Minst=20 IPC=1.11 mJ=1 pin=0 rdKB=0 fpMB=840
+[xp] 13:05:56.832 +1.50 dt=326 cpu=7 (thr 7) Pms=0 Ems=7 run=10 pgw=0.0 ms Pclk=0.00 Eclk=0.90 Minst=13 IPC=1.91 mJ=0 pin=0 rdKB=0 fpMB=840
+[xp] 13:05:57.093 +1.77 dt=261 cpu=11 (thr 11) Pms=0 Ems=11 run=9 pgw=0.0 ms Pclk=0.00 Eclk=1.09 Minst=18 IPC=1.45 mJ=0 pin=0 rdKB=0 fpMB=840
+[hwinput] keyboard focus: program (program cursor)
+[footprint] rev=ml358 phys=838 MB (peak 838) internal=841 MB compressed=0 MB external=135 MB reusable=51 MB (cycle=2)
+[xp] 13:05:57.381 +2.05 dt=288 cpu=71 (thr 71) Pms=20 Ems=51 run=83 pgw=1.2 ms Pclk=1.98 Eclk=1.76 Minst=226 IPC=1.75 mJ=25 pin=2 rdKB=32 fpMB=838
+[guest-stk] sp+0x188 0x1481a9304 = libwow64fex.dll+0x17304
+[guest-stk] sp+0x1b0 0x1483754f9 = libwow64fex.dll+0x1e34f9
+[guest-stk] sp+0x1c0 0x1481a9170 = libwow64fex.dll+0x17170
+[guest-stk] sp+0x3c8 0x14829aabc = libwow64fex.dll+0x108abc
+[guest-stk] sp+0x428 0x14829aa40 = libwow64fex.dll+0x108a40
+[guest-stk] sp+0x548 0x14829aa38 = libwow64fex.dll+0x108a38
+[footprint] rev=ml358 phys=838 MB (peak 838) internal=841 MB compressed=0 MB external=135 MB reusable=51 MB (cycle=3)
+[footprint] rev=ml358 phys=841 MB (peak 841) internal=844 MB compressed=0 MB external=136 MB reusable=51 MB (cycle=4)
+[footprint] rev=ml358 phys=846 MB (peak 846) internal=843 MB compressed=0 MB external=136 MB reusable=49 MB (cycle=5)
+[footprint] rev=ml358 phys=844 MB (peak 846) internal=841 MB compressed=0 MB external=136 MB reusable=51 MB (cycle=6)
+[srv-input] btn msg=0x201 at (583,380) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (583,380) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (583,380) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (583,380) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (580,398) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (580,398) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (580,398) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (580,398) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (592,427) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (592,427) hit win=00010028 thread=0x1369ce100
+[thread-sample] ml876 b0 "" teb=0x0 cpu=6% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x16f746230 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "com.apple.UIKit.inProcessAnimationManag" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`semaphore_wait_trap+0x8 lr=libdispatch.dylib`<redacted>+0x1c sp=0x16ff76c40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x1701189e0 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "dxmt-finish-thr" teb=0x7103c90000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x702fb9f9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0xff pc=0x14806ac14 user-sp=0x703039f020 user-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x7103c80000 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x4c sp=0x703049eb40 NATIVE (unresolved: OffsetToBlockTail implausible) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x7103c70000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x7030d9f9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0xff pc=0x14806ac14 user-sp=0x703159f020 user-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x7103c60000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0x703169f9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0xff pc=0x14806ac14 user-sp=0x7031e9f020 user-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__workq_kernreturn+0x8 lr=libsystem_pthread.dylib`_pthread_wqthread+0x170 sp=0x170246b40 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 burst done
+[rip-profile] ml981 gen=1: no guest threads found (no plausible RIP at x28+0x18)
+[footprint] rev=ml358 phys=846 MB (peak 846) internal=843 MB compressed=0 MB external=137 MB reusable=50 MB (cycle=13)
+[footprint] rev=ml358 phys=846 MB (peak 846) internal=843 MB compressed=0 MB external=137 MB reusable=50 MB (cycle=14)
+[footprint] rev=ml358 phys=843 MB (peak 846) internal=838 MB compressed=0 MB external=137 MB reusable=53 MB (cycle=15)
+[srv-input] btn msg=0x201 at (583,383) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (583,383) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (583,383) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (583,383) hit win=00010028 thread=0x1369ce100
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=21 resident=1027MB dbg=DEBUGGED rev=ml525
+[13:06:25.178] [INFO] detach-wait: presents=0 running=1 elapsed=30s
+[srv-input] btn msg=0x201 at (605,403) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (605,403) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (605,403) hit win=00010028 thread=0x1369ce100
+[win-name] #814 hwnd=0x10072 class='ComboLBox' text="" rev=ml853
+[span-census] FREE #2 0x7c1d000000+0x1000000 tid=0024 live=23 rev=ml435
+[vfree] ml842 # base=0x7c17800000 size=0x0 type=0x8000 tid=0024
+[vfree] ml842 # base=0x7c00a70000 size=0x0 type=0x8000 tid=0024
+[win-pos] #815 hwnd=0x10072 after=0x0 flags=000018bf vis={566,408,675,452} surface=0x104125d90 rev=ml505 style=44808041 visible=0 parent=0x10020
+[win-name] #815 hwnd=0x10072 class='ComboLBox' text="" rev=ml853
+[footprint] rev=ml358 phys=839 MB (peak 846) internal=836 MB compressed=0 MB external=137 MB reusable=53 MB (cycle=16)
+[srv-input] btn msg=0x201 at (605,403) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (605,403) hit win=00010028 thread=0x1369ce100
+[srv-input] btn msg=0x201 at (605,403) hit win=00010028 thread=0x1369ce100
+[win-pos] #816 hwnd=0x10072 after=0xffffffffffffffff flags=00001977 vis={566,408,675,452} surface=0x135a4d080 rev=ml505 style=54808041 visible=1 parent=0x10020
+[win-name] #816 hwnd=0x10072 class='ComboLBox' text="" rev=ml853
+[vfree] ml842 # base=0x7103a50000 size=0x0 type=0x8000 tid=0024
+[win-pos] #817 hwnd=0x10072 after=0x0 flags=000018bf vis={566,408,675,452} surface=0x104125d90 rev=ml505 style=44808041 visible=0 parent=0x10020
+[win-name] #817 hwnd=0x10072 class='ComboLBox' text="" rev=ml853
+[win-pos] #818 hwnd=0x10072 after=0xffffffffffffffff flags=00001977 vis={566,408,675,452} surface=0x135a4f480 rev=ml505 style=54808041 visible=1 parent=0x10020
+[win-name] #818 hwnd=0x10072 class='ComboLBox' text="" rev=ml853
+[vfree] ml842 # base=0x7103a40000 size=0x0 type=0x8000 tid=0024
+[win-pos] #819 hwnd=0x10072 after=0x0 flags=000018bf vis={566,408,675,452} surface=0x104125d90 rev=ml505 style=44808041 visible=0 parent=0x10020
+[win-name] #819 hwnd=0x10072 class='ComboLBox' text="" rev=ml853
+[footprint] rev=ml358 phys=839 MB (peak 846) internal=836 MB compressed=0 MB external=137 MB reusable=53 MB (cycle=17)
+[win-pos] #820 hwnd=0x10072 after=0xffffffffffffffff flags=00001977 vis={566,408,675,452} surface=0x135a4d080 rev=ml505 style=54808041 visible=1 parent=0x10020
+[win-name] #820 hwnd=0x10072 class='ComboLBox' text="" rev=ml853
+[vfree] ml842 # base=0x7103a50000 size=0x0 type=0x8000 tid=0024
+[xp] 13:06:28.461 +33.13 dt=318 cpu=15 (thr 15) Pms=0 Ems=15 run=19 pgw=0.0 ms Pclk=0.00 Eclk=1.27 Minst=22 IPC=1.20 mJ=1 pin=0 rdKB=0 fpMB=839
+[xp] 13:06:28.737 +33.41 dt=277 cpu=13 (thr 13) Pms=0 Ems=13 run=18 pgw=0.0 ms Pclk=0.00 Eclk=1.27 Minst=26 IPC=1.54 mJ=1 pin=0 rdKB=0 fpMB=839
+[xp] 13:06:29.000 +33.67 dt=263 cpu=8 (thr 8) Pms=0 Ems=8 run=11 pgw=0.0 ms Pclk=0.00 Eclk=1.04 Minst=12 IPC=1.37 mJ=1 pin=0 rdKB=0 fpMB=839
+[hwinput] keyboard focus: elsewhere (app inactive)
+[xp] 13:06:29.277 +33.95 dt=277 cpu=27 (thr 27) Pms=1 Ems=27 run=41 pgw=0.0 ms Pclk=3.59 Eclk=2.07 Minst=71 IPC=1.23 mJ=6 pin=0 rdKB=0 fpMB=839
+[footprint] rev=ml358 phys=839 MB (peak 846) internal=836 MB compressed=0 MB external=137 MB reusable=53 MB (cycle=18)
+[xp] 13:06:29.561 +34.23 dt=284 cpu=7 (thr 7) Pms=0 Ems=7 run=10 pgw=0.0 ms Pclk=0.00 Eclk=1.52 Minst=11 IPC=1.14 mJ=1 pin=0 rdKB=0 fpMB=839
+[13:06:29.616] [INFO] [session] length=35s partial=1 play=0s frames=0 stalls=0/0s peak=847MB limit=8191MB thermal=nominal lpm=0 api=D3D9/32 res=1112x832 cap=60 game=Config3 DX9
+[xp] 13:06:29.828 +34.50 dt=267 cpu=67 (thr 67) Pms=49 Ems=18 run=81 pgw=0.9 ms Pclk=3.22 Eclk=2.54 Minst=400 IPC=1.98 mJ=111 pin=6 rdKB=64 fpMB=839
+54 Minst=400 IPC=1.98 mJ=111 pin=6 rdKB=64 fpMB=839

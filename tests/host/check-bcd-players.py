@@ -110,7 +110,10 @@ for word in ("Timer.scheduled", "CADisplayLink", "withAnimation", "makeTimerSour
 check("let i = BCDPlayersLive.slot(forKey: playerKeys[ObjectIdentifier(controller)], occupied: controllers.map { $0 != nil })" in gamepad, "refreshControllers asks where a controller goes")
 check("let playerKeys = BCDPlayersLive.keys(for: live.map { $0.0 })" in gamepad, "... with the keys made on the main thread")
 check("if BCDPlayersLive.listening >= 0, let hit = BCDPlayersLive.pressed(in: profiles) { assignListened(hit) }" in gamepad, "sample() looks at the buttons only while a choice waits")
-check("let touchConnected = i == BCDPlayersLive.touchSlot && touchState.connected" in gamepad, "the touch controls connect as the chosen player (slot 0 by default)")
+check("let touchSlot = BCDPlayersLive.touchSlot" in gamepad
+      and "touchState.connected(to: i, touchSlot: touchSlot)" in gamepad
+      and "if active && i == touchSlot && touchConnected" in gamepad,
+      "touch controls feed the chosen player even when the early reservation holds player 1")
 check(code(gamepad).count("BCDPlayersLive") == 6, "GamepadInput names the players in exactly six places", code(gamepad).count("BCDPlayersLive"))
 assign = live[live.index("func assignListened"):live.index("@MainActor enum BCDPlayersMenuLive")]
 check("controllers.swapAt(i, j)" in assign and "profiles.swapAt(i, j)" in assign and "winios_gamepad_set_vibration(Int32(slot), 0, 0)" in assign

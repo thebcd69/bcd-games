@@ -2049,6 +2049,10 @@ static NTSTATUS transform_set_output_type( wg_transform_t handle, const struct w
  * Processor MFT). Both tables; see that file's header. */
 #include "winegstreamer_vproc_ios.c"
 
+/* madeira-bcd (2026-12-10): the H.264 and AAC decoder transforms on VideoToolbox / AudioToolbox, for Windows' decoder MFTs
+ * (msmpeg2vdec, msauddecmft; Unreal's Electra player). The 64-bit table only; see that file's header. */
+#include "winegstreamer_h264_ios.c"
+
 /***********************************************************************
  *           the unix call entries
  */
@@ -2077,6 +2081,8 @@ static NTSTATUS wma_transform_create( void *args )
     struct wg_transform_create_params *params = args;
 
     if (vproc_wanted( params )) return vproc_transform_create( params );
+    if (h264_wanted( params )) return h264_transform_create( params );
+    if (aac_wanted( params )) return aac_transform_create( params );
     if (IsEqualGUID( &params->input_type.major, &madeira_MFMediaType_Video ))
         return wmv_transform_create( params );
     return transform_create( params );
@@ -2086,6 +2092,8 @@ static NTSTATUS wma_transform_destroy( void *args )
 {
     wg_transform_t handle = *(wg_transform_t *)args;
 
+    if (h264_is_handle( handle )) return h264_destroy( handle );
+    if (aac_is_handle( handle )) return aac_destroy( handle );
     if (vproc_is_handle( handle )) return vproc_destroy( handle );
     if (wmv_is_handle( handle )) return wmv_destroy( handle );
     return transform_destroy( handle );
@@ -2095,6 +2103,8 @@ static NTSTATUS wma_transform_get_output_type( void *args )
 {
     struct wg_transform_get_output_type_params *params = args;
 
+    if (h264_is_handle( params->transform )) return h264_get_output_type( params->transform, &params->media_type );
+    if (aac_is_handle( params->transform )) return aac_get_output_type( params->transform, &params->media_type );
     if (vproc_is_handle( params->transform )) return vproc_get_output_type( params->transform, &params->media_type );
     if (wmv_is_handle( params->transform )) return wmv_get_output_type( params->transform, &params->media_type );
     return transform_get_output_type( params->transform, &params->media_type );
@@ -2104,6 +2114,8 @@ static NTSTATUS wma_transform_set_output_type( void *args )
 {
     struct wg_transform_set_output_type_params *params = args;
 
+    if (h264_is_handle( params->transform )) return h264_set_output_type( params->transform, &params->media_type );
+    if (aac_is_handle( params->transform )) return aac_set_output_type( params->transform, &params->media_type );
     if (vproc_is_handle( params->transform )) return vproc_set_output_type( params->transform, &params->media_type );
     if (wmv_is_handle( params->transform )) return wmv_set_output_type( params->transform, &params->media_type );
     return transform_set_output_type( params->transform, &params->media_type );
@@ -2115,6 +2127,10 @@ static NTSTATUS wma_transform_push_data( void *args )
     struct wg_sample *sample = params->sample;
 
     if (!sample) return STATUS_INVALID_PARAMETER;
+    if (h264_is_handle( params->transform ))
+        return h264_push_data( params->transform, sample, (const void *)(UINT_PTR)sample->data, &params->result );
+    if (aac_is_handle( params->transform ))
+        return aac_push_data( params->transform, sample, (const void *)(UINT_PTR)sample->data, &params->result );
     if (vproc_is_handle( params->transform ))
         return vproc_push_data( params->transform, sample, (const void *)(UINT_PTR)sample->data, &params->result );
     if (wmv_is_handle( params->transform ))
@@ -2129,6 +2145,10 @@ static NTSTATUS wma_transform_read_data( void *args )
     struct wg_sample *sample = params->sample;
 
     if (!sample) return STATUS_INVALID_PARAMETER;
+    if (h264_is_handle( params->transform ))
+        return h264_read_data( params->transform, sample, (void *)(UINT_PTR)sample->data, &params->result );
+    if (aac_is_handle( params->transform ))
+        return aac_read_data( params->transform, sample, (void *)(UINT_PTR)sample->data, &params->result );
     if (vproc_is_handle( params->transform ))
         return vproc_read_data( params->transform, sample, (void *)(UINT_PTR)sample->data, &params->result );
     if (wmv_is_handle( params->transform ))
@@ -2142,6 +2162,8 @@ static NTSTATUS wma_transform_get_status( void *args )
     struct wg_transform_get_status_params *params = args;
     struct wma_transform *transform;
 
+    if (h264_is_handle( params->transform )) return h264_get_status( params->transform, &params->accepts_input );
+    if (aac_is_handle( params->transform )) return aac_get_status( params->transform, &params->accepts_input );
     if (vproc_is_handle( params->transform )) return vproc_get_status( params->transform, &params->accepts_input );
     if (wmv_is_handle( params->transform )) return wmv_get_status( params->transform, &params->accepts_input );
     transform = get_transform( params->transform );
@@ -2157,6 +2179,8 @@ static NTSTATUS wma_transform_drain( void *args )
     struct wma_transform *transform;
     NTSTATUS status;
 
+    if (h264_is_handle( *(wg_transform_t *)args )) return h264_drain( *(wg_transform_t *)args );
+    if (aac_is_handle( *(wg_transform_t *)args )) return aac_drain( *(wg_transform_t *)args );
     if (vproc_is_handle( *(wg_transform_t *)args )) return vproc_drain( *(wg_transform_t *)args );
     if (wmv_is_handle( *(wg_transform_t *)args )) return wmv_drain( *(wg_transform_t *)args );
     transform = get_transform( *(wg_transform_t *)args );
@@ -2189,6 +2213,8 @@ static NTSTATUS wma_transform_flush( void *args )
 {
     struct wma_transform *transform;
 
+    if (h264_is_handle( *(wg_transform_t *)args )) return h264_flush( *(wg_transform_t *)args );
+    if (aac_is_handle( *(wg_transform_t *)args )) return aac_flush( *(wg_transform_t *)args );
     if (vproc_is_handle( *(wg_transform_t *)args )) return vproc_flush( *(wg_transform_t *)args );
     if (wmv_is_handle( *(wg_transform_t *)args )) return wmv_flush( *(wg_transform_t *)args );
     transform = get_transform( *(wg_transform_t *)args );

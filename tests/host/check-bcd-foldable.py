@@ -253,6 +253,13 @@ check("the Duo interface's update chip sits outside the system's shared glass on
 check("upright, the tab bar's ground and line reach both sides; an iPhone without side insets is unchanged",
       ".ignoresSafeArea(edges: [.bottom, .leading, .trailing])" in fe
       and ".overlay(alignment: .top) { Rectangle().fill(BCDStyle.stroke).frame(height: 1) }\n                .ignoresSafeArea" in fe)
+check("Issue #97: Duo outer portrait docks the Arcade rail inside the wide vertical system strip with overflow scroll",
+      "dockInSystemStrip" in fe
+      and "shown && !horizontal && metrics.height > metrics.width && sideInset >= 64" in fe
+      and "ViewThatFits(in: .vertical)" in fe
+      and "ScrollView(.vertical, showsIndicators: false)" in fe
+      and "duoVerticalStatusBottom" in fe
+      and "Color.clear.allowsHitTesting(false)" in fe)
 
 wf = (R / ".github/workflows/build-ipa.yml").read_text()
 check("the workflow runs this check", "tests/host/check-bcd-foldable.py" in wf)

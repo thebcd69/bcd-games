@@ -133,8 +133,9 @@ require(start.index('library.begin(.dockSession') < start.index('DockStartScreen
         "startDock: the mark ends when the library session has begun (the library's own guards answer a later Play), and nowhere else")
 entry = content[content.index('    private func launchLibraryEntry(_ entry: LibraryEntry) {'):]
 entry = entry[:entry.index('\n    }\n')]
-require(entry.index('guard !DockStartScreen.launchGate.busy(now: ProcessInfo.processInfo.systemUptime)') < entry.index('BCDLaunch.applyLibrary(entry, sessionLog: false)')
-        and entry.index('guard !DockStartScreen.launchGate.busy(now: ProcessInfo.processInfo.systemUptime)') < entry.index('startDock(game, compactPool:'),
+require(entry.index('guard !DockStartScreen.launchGate.busy(now: ProcessInfo.processInfo.systemUptime)') < entry.index('startDock(game, compactPool:')
+        and start.index('DockStartScreen.launchGate.begin(now: ProcessInfo.processInfo.systemUptime)') < start.index('BCDLaunch.applyLibrary(profile, sessionLog: false)')
+        and start.index('try profile?.validate()') < start.index('BCDLaunch.applyLibrary(profile, sessionLog: false)'),
         "a second Play changes nothing: not even the launch options the first start's Play applied (the gate is asked before BCDLaunch.applyLibrary)")
 require('static var launchGate = DockLaunchGate()' in screen[screen.index('final class DockStartScreen'):]
         and 'DockLaunchGate' not in (app / 'MadeiraDock.swift').read_text(encoding='utf-8'),

@@ -1863,9 +1863,12 @@ extension AutoTuneEngine {
         // madeira-bcd (round 624, agent E1 S5b; Supermarket Together 45T9YP, Hogwarts Legacy GBQRKH): why each matched rule was passed
         // over, for the [autotune] line of a "stuck" verdict (text only: the choice below is the same).
         var skipped: [String] = []
-        // Night round 2026-11-11 (agent T3 S1): the lines of a rule that may run without the one key the player set (partialUserKeys); nil
-        // for every other rule and when the player set none of its keys.
+        // The lines that can take effect when a user's setting or explicit swap coverage takes precedence.
+        // nil means the whole rule applies.
         var partialLines: [String]?
+        // Wine uses the explicit coverage setting ahead of swap-mode (S1KVFD).
+        let coverageKey = "env.MADEIRA_SWAP_COVERAGE"
+        let hasExplicitCoverage = userKeys.contains(coverageKey) || listValues[coverageKey] != nil
         let next = report.matched.compactMap { id in rules.first { $0.id == id } }.first { rule in
             func skip(_ why: String) -> Bool { skipped.append("\(rule.id) (\(why))"); return false }
             if rule.fixedIn != nil || rule.noFix == true { return skip("no line fixes it") }
@@ -1881,17 +1884,21 @@ extension AutoTuneEngine {
                     return skip(room == 0 ? "no storage for a swap file" : "no larger swap file fits")
                 }
             }
-            var keys = rule.lines.map(AutoTuneRules.key)
+            let usableLines = hasExplicitCoverage
+                ? rule.lines.filter { AutoTuneRules.key($0) != "swap-mode" }
+                : rule.lines
+            guard !usableLines.isEmpty else { return skip("swap coverage is already set") }
+            var keys = usableLines.map(AutoTuneRules.key)
             if s.tried.contains(rule.id) { return skip("tried") }
             if triedLines.contains(rule.lines) { return skip("its lines were tried") }
-            partialLines = nil
+            partialLines = usableLines == rule.lines ? nil : usableLines
             let blocked = Set(keys).intersection(userKeys)
             if !blocked.isEmpty {
                 // Night round 2026-11-11 (agent T3 S1; PEAK XVABPA: "skipped swap-8gb-memory-kill-sure (a key you set)"): the player's swap-mb
                 // (a global bcd.cfg line) stays and keeps its cap; the rule's other lines (swap-mode = 2, swap-min-mb = 1: what makes the
                 // file back Unity-sized allocations) still are an attempt. Any other key the player set keeps the rule out, as before.
                 guard rule.partialUserKeys == true, blocked == ["swap-mb"] else { return skip("a key you set") }
-                let rest = rule.lines.filter { !userKeys.contains(AutoTuneRules.key($0)) }
+                let rest = usableLines.filter { !userKeys.contains(AutoTuneRules.key($0)) }
                 guard !rest.isEmpty else { return skip("a key you set") }
                 partialLines = rest
                 keys = rest.map(AutoTuneRules.key)

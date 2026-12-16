@@ -11489,7 +11489,9 @@ static void mad_perf_cb(obj_handle_t cb, double wait_s) {
     MadeiraCtl(&a);
     mad_perf_lock();
     g_perf_wait_s += wait_s; g_perf_cbs++;
-    if (a.ret && t.end > t.start) {
+    /* BCD (2026-12-15): both Metal timestamps must describe a completed interval.
+     * A missing start time made this counter add the entire system uptime. */
+    if (a.ret && t.start > 0.0 && isfinite(t.start) && isfinite(t.end) && t.end > t.start) {
         double s0 = t.start, e0 = t.end;
         if (e0 - s0 >= 0.100) {
             struct mad_cbmeta meta;

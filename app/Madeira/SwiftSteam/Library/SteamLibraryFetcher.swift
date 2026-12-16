@@ -9,6 +9,7 @@
 // Modified by BCD (thebcd69), 2026-11-13: `forgetOwnedApps` (one app's licence asked again, for Lossless Scaling's check).
 // Portions copyright 2026 ft7t8drgwf-wq: code taken from https://github.com/willfaust/Madeira (pull request #490)
 // under GPL-3.0-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+// Modified by BCD (thebcd69), 2026-12-15: stage diagnostics for a failed library refresh.
 //
 // Derived from Jfishin's Madeira Steam client, used in Madeira with the
 // author's permission (see docs/STEAM_SIGNIN.md, "Provenance"). Adapted for
@@ -30,24 +31,41 @@ class SteamLibraryFetcher {
     /// Fetches the account's package IDs from the license list, resolves them
     /// to app IDs and returns the playable apps' metadata.
     func fetchOwnedApps() async throws -> [SteamAppInfo] {
+        var phase = "connect"
+        var itemCount = 0
+        var finished = false
+        let started = ProcessInfo.processInfo.systemUptime
+        defer {
+            if !finished && !Task.isCancelled {
+                let elapsedMS = Int((ProcessInfo.processInfo.systemUptime - started) * 1_000)
+                SteamLog.event("[steam-library] fetch-failed phase=\(phase) items=\(itemCount) elapsed-ms=\(elapsedMS)")
+            }
+        }
         try await session.ensureConnected()
 
         // Step 1: the license list (owned packages).
+        phase = "licences"
         SteamLog.trace("Fetching license list...")
         let packageIDs = try await fetchLicenseList()
         SteamLog.trace("Got \(packageIDs.count) owned packages")
 
         // Step 2: PICS access tokens for the packages.
+        phase = "package-tokens"
+        itemCount = packageIDs.count
         let packageTokens = try await fetchPICSAccessTokens(packageIDs: packageIDs)
 
         // Step 3: package info, to extract the app IDs.
+        phase = "package-info"
         let appIDs = try await fetchAppIDsFromPackages(packageIDs: packageIDs, tokens: packageTokens)
         SteamLog.trace("Found \(appIDs.count) unique app IDs")
 
         // Step 4: PICS access tokens for the apps.
+        phase = "app-tokens"
+        itemCount = appIDs.count
         let appTokens = try await fetchPICSAccessTokens(appIDs: Array(appIDs))
 
         // Step 5: app info (name, depots, platform support, ...).
+        phase = "app-info"
         let appInfos = try await fetchAppInfo(appIDs: Array(appIDs), tokens: appTokens)
         SteamLog.trace("Got info for \(appInfos.count) apps")
 
@@ -60,6 +78,7 @@ class SteamLibraryFetcher {
         // DLC, soundtracks and tools (redistributables, runtimes, SDKs, servers).
         let games = appInfos.filter { $0.type.isPlayable }
         SteamLog.trace("\(games.count) of \(appInfos.count) apps are playable (game/demo/application)")
+        finished = true
         return games
     }
 

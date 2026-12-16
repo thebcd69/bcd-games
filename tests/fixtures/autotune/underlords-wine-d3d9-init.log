@@ -1,0 +1,645 @@
+[22:39:28.087] [INFO] [session] the last session of Dota Underlords did not end cleanly (in the background, last start-up phase wine-start 1 s after the start); not asking (it went to the background within 20 s of the start)
+[22:39:28.108] [INFO] [prev-tail] the last 60 line(s) of the previous run's log (underlords.exe-2026-12-11_22-38-43.txt), scrubbed:
+[22:39:28.109] [INFO] [prev-tail] [srv-stuck] tid=0088 teb=0x71ffeb0000 age=6669ms op=1 flags=00000002 timeout=9223372036854775807 alertable=0 nhandles=1 caller=0x10289f918
+[22:39:28.109] [INFO] [prev-tail] [srv-stuck]   tid=0088 suspend=0 rev=ml714
+[22:39:28.110] [INFO] [prev-tail] [srv-stuck]   h[0]=000002b4 obj=0x12cec8700 type=Event raw_obj=0x12cec8700 raw_waiters=0 sync_obj=0x1314ca5d0 sync_waiters=1 thread_wait=0x12eafb5d0 state=LINKED Event manual=0 signaled=0 cell=67
+[22:39:28.110] [INFO] [prev-tail] [evt-before]
+[22:39:28.110] [INFO] [prev-tail] [evt-entry]
+[22:39:28.111] [INFO] [prev-tail] [evt-life] obj=0x12cec8700 create=1 SET=0 reset=1 pulse=0 | wait begin=0 end=0 timeout=0 success=0 | last_set tid=0000 seq=0 | last_reset tid=0088 seq=3060   <-- NEVER SET BY ANYONE, for the whole life of this object
+[22:39:28.111] [INFO] [prev-tail] [evt-life]   seq=3059 tid=0088 create status=00000000
+[22:39:28.111] [INFO] [prev-tail] [evt-life]   seq=3060 tid=0088 reset status=00000000
+[22:39:28.119] [INFO] [prev-tail] [xp-api-top] 22:38:52.468 102 samples: ntdll.dll+0x71aac=2171/s kernelbase.dll+0x6c248=814/s ntdll.dll+0x67dcc=706/s kernelbase.dll+0x6d470=380/s kernelbase.dll+0x68a34=326/s ntdll.dll+0x23c0c=271/s ntdll.dll+0x67d10=271/s ntdll.dll+0x6784c=217/s win32u.dll+0x11edc=109/s kernelbase.dll+0x69470=109/s kernelbase.dll+0x6899c=54/s kernelbase.dll+0x68b58=54/s kernel32.dll+0x26678=54/s
+[22:39:28.119] [INFO] [prev-tail] [sock-big] send ERROR fd=381 errno=65 rev=ml464
+[22:39:28.119] [INFO] [prev-tail] [sock-big] send ERROR fd=381 errno=65 rev=ml464
+[22:39:28.120] [INFO] [prev-tail] [sock-big] send ERROR fd=381 errno=65 rev=ml464
+[22:39:28.121] [INFO] [prev-tail] [xp-api-top] 22:38:53.538 108 samples: ntdll.dll+0x71aac=2272/s kernelbase.dll+0x6c248=897/s kernelbase.dll+0x6d470=777/s ntdll.dll+0x23c0c=658/s ntdll.dll+0x67dcc=598/s kernelbase.dll+0x68a34=418/s ntdll.dll+0x6784c=299/s ntdll.dll+0x67d10=239/s kernelbase.dll+0x69424=120/s kernelbase.dll+0x68b58=60/s kernel32.dll+0x23d1c=60/s ntdll.dll+0x6886c=60/s
+[22:39:28.122] [INFO] [prev-tail] [hwinput] keyboard focus: elsewhere (app inactive)
+[22:39:28.122] [INFO] [prev-tail] [hwinput] keyboard focus: program (app active)
+[22:39:28.123] [INFO] [prev-tail] [xp-api-top] 22:38:54.728 105 samples: ntdll.dll+0x71aac=2044/s kernelbase.dll+0x6d470=807/s ntdll.dll+0x67dcc=645/s ntdll.dll+0x23c0c=484/s kernelbase.dll+0x6c248=377/s kernelbase.dll+0x68a34=323/s ntdll.dll+0x6784c=323/s ntdll.dll+0x67d10=323/s kernelbase.dll+0x69470=161/s kernelbase.dll+0x22260=54/s kernelbase.dll+0x51d48=54/s kernelbase.dll+0x6899c=54/s
+[22:39:28.124] [INFO] [prev-tail] [hwinput] keyboard focus: elsewhere (app inactive)
+[22:39:28.125] [INFO] [prev-tail] [xp-api-top] 22:38:55.916 103 samples: ntdll.dll+0x71aac=2262/s kernelbase.dll+0x6c248=700/s ntdll.dll+0x67dcc=646/s ntdll.dll+0x23c0c=431/s ntdll.dll+0x67d10=377/s kernelbase.dll+0x68a34=323/s kernelbase.dll+0x6d470=323/s ntdll.dll+0x6784c=162/s kernelbase.dll+0x68b58=108/s kernelbase.dll+0x69470=108/s win32u.dll+0x11edc=54/s kernelbase.dll+0x69424=54/s
+[22:39:28.125] [INFO] [prev-tail] [xp-api-qpc] 22:38:55.916 QPC 2124/s gaps <1us 76% <10us 18% <100us 4% <1ms 0% >=1ms 2%; top threads: 0050=2114/s(<1us 77% <10us 18%) 0068=10/s(<1us 17% <10us 33%)
+[22:39:28.125] [INFO] [prev-tail] [ios_audio] bg keepalive=0 mute=1 halt=1 clients=0 -> endpoint stopped
+[22:39:28.126] [INFO] [prev-tail] [22:38:56.287] [INFO] [session] length=18s partial=1 play=0s frames=0 stalls=0/0s peak=1595MB limit=6143MB thermal=serious lpm=0 res=1408x648 cap=60 game=Dota Underlords
+[22:39:28.126] [INFO] [prev-tail] 10us 33%)
+[22:39:28.126] [INFO] [prev-tail] [22:38:56.226] [xp] 22:38:56.226 +16.77 dt=310 cpu=31 (thr 31) Pms=0 Ems=31 run=64 pgw=0.0 ms Pclk=3.30 Eclk=1.21 Minst=73 IPC=1.90 mJ=4 pin=0 rdKB=0 fpMB=1584
+[22:39:28.127] [INFO] [prev-tail] [22:38:56.226] [xp-t] 22:38:56.226 m269015:0/14:3.3/1.1:27 m268184:0/9:0.0/1.2:32
+[22:39:28.162] [INFO] [prev-end] last footprint "[footprint] rev=ml358 phys=1584 MB (peak 1586) internal=1584 MB compressed=0 MB external=265 MB reusable=21 MB (cycle=9)" | last alive none | last summary "[INFO] [session] length=18s partial=1 play=0s frames=0 stalls=0/0s peak=1595MB limit=6143MB thermal=serious lpm=0 res=1408x648 cap=60 game=Dota Underlords" | verdict: no memory pressure (25 % of the limit)
+[22:39:28.426] [INFO] Checking entitlements...
+[22:39:28.427] [INFO] [build] v0.1.1009 (1009)
+[22:39:28.428] [INFO] [device] model=iPhone18,3 idiom=phone os=iOS Version 27.2.1 (Build 24B156) ram=7672MB available=6112MB cores=6
+[22:39:28.428] [INFO] [device] address-map=[0x1045ec000,0x8000000000) 512GB increased-memory=1 extended-va=0
+[22:39:28.429] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[22:39:28.443] [INFO] [device] settings: low-power=0 thermal=serious screen=1206x2622@3.0x max-fps=120 utc-offset=+07:00 free-disk=21GB stikdebug-url=0
+[22:39:28.447] [INFO] [device] gpu="Apple A19 GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[22:39:29.989] [INFO] [autotune] Dota Underlords: crashed at stage 3 after 0 s; matched ; status stuck; next nothing; read bcd-log.prev.txt (13958 lines)
+[22:39:29.990] [INFO] [autotune] the unfinished session's analysis waited 0 ms and took 1905 ms
+[22:47:47.602] [INFO] Requesting JIT with Built-in StikJIT...
+[22:47:52.569] [INFO] [bcd] library launch Underlords: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[22:47:52.647] [INFO] [madeira-dock] launch option 0
+[22:47:52.647] [INFO] [madeira-dock] launch option 0 entry: program=game/bin/win64/underlords.exe arguments="-steam -consolelog -conrotate 3" oslist=windows osarch=64 type=default dlc=0 beta=0 workingDir=1
+[22:47:52.656] [INFO] [dock-launch] friends=0
+[22:47:52.657] [INFO] [dock-launch] user-arguments=0
+[22:47:52.657] [INFO] [dock-launch] image-retire=1
+[22:47:52.657] [INFO] [dock-launch] image-map-guard=1
+[22:47:52.657] [INFO] [dock-offline] enabled=1 network=up request=0 account-saved=1 game-started-online=1
+[22:47:52.664] [INFO] [dock-installers] app=1046930 scripts=0 programs=0
+[22:47:52.740] [INFO] [madeira-dock] starting the host for app 1046930; Valve's client authenticates and authorizes the launch
+[22:47:52.757] [INFO] Running full Wine sequence...
+[22:47:52.757] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x1045ec000,0x8000000000) 512GB available=6065MB low-power=0 thermal=serious
+[22:47:52.759] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0 vulkan=kosmickrisp
+[22:47:52.759] [INFO] [launch-step] d3d9-x64 begin
+[22:47:52.761] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): rendersystemdx11.dll imports d3d11.dll (Underlords, remembered)
+[22:47:52.761] [INFO] [launch-step] game-setup begin
+[22:47:52.762] [INFO] [launch-route] library profile applied
+[22:47:52.771] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[22:47:52.772] [INFO] Allocating 896MB JIT pool via debugger...
+[22:47:52.772] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[22:47:52.772] [INFO] [jit-debugger] attached=1 at the pool request
+[22:47:52.774] [INFO] [jit-age] attach age=3s source=enable-jit method=builtin thermal=2
+[22:47:52.775] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[22:47:52.778] [ERR] ml1036: no hole fits a 896MB pool — SHRINKING to 560MB (the alternative is a pool in the guest window or on top of 0x140000000, both of which are fatal)
+[22:47:52.778] [INFO] [jit-pool] request A: size=560MB attempt=0 attach-age=3s source=enable-jit method=builtin
+[22:47:53.577] [INFO] [jit-pool] request A answered after 798 ms
+[22:47:53.577] [INFO] RX pool at 0x148000000
+[22:47:53.599] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 587202560 bytes (partial)
+[22:47:53.616] [OK] JIT pool ready (debugger still attached).
+[22:47:53.618] [INFO] BRK suspension lasted 0.85s
+[22:47:53.620] [INFO] Detaching debugger...
+[22:47:53.625] [OK] Debugger detached.
+[22:47:53.627] [OK] [early-detach] rev=ml524 took 7 ms
+[22:47:53.654] [INFO] Starting wineserver...
+[phase] wine-start             t+  0.929s rev=ml526
+[22:47:53.700] [wineserver] send_client_fd: fd=42 handle=0x3a2 msg_fd_unix=39 proc=0020 tid=0000
+[swap] ml1150 app: helper memory takes more (env.MADEIRA_POOL_MORE)
+[swap] ml1150 pool: regions of 512 MB, guard margin 1024 MB
+[swap] ml1150 pool: 12 x 512 MB registered, extension exited
+[swap] ml1150 pool: memory-pressure source with BCD's own limit events apart
+[game-cfg] <container>/Library/Application Support/GameConfigs/6cddf1b65f6cdad3.cfg (read)
+[game-cfg]   vulkan = kosmickrisp
+[WineProc] PE probe: machine=0x0
+[WineProc] Target exe: explorer.exe (bundle=aarch64-windows)
+[WineProc] system32\wbem: 0/5 links
+[WineProc] Symlinked 153 DLLs from aarch64-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from arm64ec-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] vulkan=kosmickrisp: Vulkan is on for this session (MADEIRA_VULKAN_LIBRARY=/private/var/containers/Bundle/Application/<uuid>/Madeira.app/gl/libvulkan_kosmickrisp.dylib; 4 Vulkan DLL links in system32 + sysx64 for x64 programs)
+[WineProc] vulkan=kosmickrisp: Vulkan for 32-bit programs is on for this session (2 Vulkan DLL links in syswow64; mapped memory is placed inside the program's address space)
+[WineProc] kernel32.dll -> kernel32-usd.dll (GetTickCount reads KUSER_SHARED_DATA directly; MADEIRA_USD_DIRECT=0 keeps the shipped one)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] argv[1] = C:\windows\system32\explorer.exe
+[WineProc] argv[2] = /desktop=madeira,1408x648
+[WineProc] argv[3] = C:\windows\system32\dockhost.exe
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=1,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0x8000000000 (512.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x8000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x8000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0xf00000000 (56-63GB               ) -> refused (kr=3)
+[va-profile] ml749 post-limit fixed 16KB @ 0x7c00000000 (496GB (preferred FEX) ) -> MAPPABLE (kr=0)
+[cage] holdback reserved 0x7200000000+0x1ffff0000 rev=ml433
+[swap] ml1150 pool: 12 regions, taking more (MADEIRA_POOL_MORE): takes stop below 1024 MB available (now 2482 MB) or at critical system pressure; reservations under the file's floor: off, 0 KB; FEX arena: off (MADEIRA_POOL_MARGIN_MB, MADEIRA_POOL_MIN_KB, MADEIRA_POOL_FEX)
+[22:47:54.607] [Wine init_process] reply_pipe=47, sending init_first_thread...
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+ml992: os_proc_available_memory=5492 MB + phys_footprint=651 MB = 6144 MB (hw.memsize says 7672 MB)
+ml992: clamping reported physical memory 7672 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/windows/system32/explorer.exe') = 0x0
+ml985: preferred base 0x140000000+0x70000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x22 map_addr=0 info_base=0x140000000 | STAGE=fixed-map err=3 at 0x140000000+0x70000 rev=ajan5-motor
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x74000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x11ef80000+0x70000 (?) → pool 0x148004000 used=0x78000/0x23000000 tramp+0x4000
+[copy-verify] ?: OK, 4 .text pages executable (copy @0x148004000)
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[fex-arena] ml793 PUBLISHED [0x7c00000000,0x8000000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[jit-pool] image 0x71ffcf0000+0x110000 (ntdll.dll) → pool 0x148078000 used=0x190000/0x23000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 29 .text pages executable (copy @0x148078000)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 295)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+0024:err:seh:init_syscall_frame page0: trying debugger (BRK #0xf00d, x16=3)...
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[jit-pool] image 0x71ffc50000+0xa0000 (KERNEL32.dll) → pool 0x148190000 used=0x238000/0x23000000 tramp+0x8000
+[copy-verify] KERNEL32.dll: OK, 12 .text pages executable (copy @0x148190000)
+[jit-pool] image 0x71ffae0000+0x170000 (kernelbase.dll) → pool 0x148238000 used=0x3b8000/0x23000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 30 .text pages executable (copy @0x148238000)
+[window] 0x7048000000..0x7400000000 regions=99 occupied=13837 MB of 15232 MB free=1474 MB maxhole=1474 MB@0x71a386c000 rev=ml787 (periodic)
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=850 peb=0x71ffff0000
+[jit-pool] image 0x71ffa10000+0xd0000 (rpcrt4.dll) → pool 0x1483b8000 used=0x48c000/0x23000000 tramp+0x4000
+[copy-verify] rpcrt4.dll: OK, 18 .text pages executable (copy @0x1483b8000)
+[jit-pool] image 0x71ff980000+0x90000 (advapi32.dll) → pool 0x14848c000 used=0x520000/0x23000000 tramp+0x4000
+[copy-verify] advapi32.dll: OK, 9 .text pages executable (copy @0x14848c000)
+[window] 0x16bfbc000..0x7993000000 regions=36016 occupied=467524 MB of 492144 MB free=47452 MB maxhole=22832 MB@0x73ffff0000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=660 MB (peak 660) internal=647 MB compressed=9 MB external=87 MB reusable=6 MB (cycle=1)
+ml992: clamping reported physical memory 7672 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[nls-getptr] type=11 id=20127 peb=0x71ffff0000
+[free-delay] #1 release of 0x71a3df0000+0x100000 held for 2000 ms (1 in flight)
+ml992: clamping reported physical memory 7672 MB -> 6144 MB (jetsam kills us at the limit regardless of installed RAM)
+[gdi-shared] session table 0x71a4040000 (1572864 bytes, section-backed, name=L"\\KernelObjects\\__wine_ios_gdi_shared")
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-getptr] type=11 id=1252 peb=0x71ffff0000
+[nls-getptr] type=11 id=10000 peb=0x71ffff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winemac.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L"winemac.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winex11.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"winex11.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L"winewayland.drv" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"winewayland.drv" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[srv-desktop] virtual desktop created: clip 1408x648, winstation visible, input desktop set
+[win-pos] #1 hwnd=0x10028 after=0x0 flags=0000003c vis={0,0,100,100} surface=0x108059d90 rev=ml505 style=86000000 visible=0 parent=0x0
+[win-name] #1 hwnd=0x10028 class='Message' text="" rev=ml853
+[win-pos] #2 hwnd=0x10028 after=0x0 flags=00000018 vis={0,0,100,100} surface=0x108059d90 rev=ml505 style=86000000 visible=0 parent=0x0
+[win-name] #2 hwnd=0x10028 class='Message' text="" rev=ml853
+[win-pos] #3 hwnd=0x10020 after=0x0 flags=8000116a vis={0,0,1408,648} surface=0x134fb8900 rev=ml505 style=96000000 visible=1 parent=0x0
+[win-name] #3 hwnd=0x10020 class='#32769' text="madeira - Wine Desktop" rev=ml853
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[vmode] synthesized CURRENT = 1408x648 @60Hz
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[win-pos] #4 hwnd=0x10032 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #4 hwnd=0x10032 class='WineAppBar' text="" rev=ml853
+[win-pos] #6 hwnd=0x10034 after=0x0 flags=00000014 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #6 hwnd=0x10034 class='__wine_display_settings_restorer' text="" rev=ml853
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=00000010 vis={0,0,132,38} surface=0x0 rev=ml505 style=04c00000 visible=0 parent=0x10028
+[win-name] #5 hwnd=0x10032 class='WineAppBar' text="WineAppBar" rev=ml853
+[win-name] #7 hwnd=0x1002e class='__wine_clipboard_manager' text="" rev=ml853
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\dockhost.exe" cmdline=L"C:\\windows\\system32\\dockhost.exe"
+[phase] spawn:L"C:\\windows\\system32\\dockhost.exe" t+  2.242s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L"C:\\windows\\system32\\dockhost.exe" (fd=103, unixdir=104, dup_unixdir=108) cwd=L"unix\\private\\var\\mobile\\Containers\\Data\\Application\\<uuid>\\Documents\\wine\\"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/windows/system32/dockhost.exe') = 0x0
+[jit-pool] image 0x11f470000+0xd6000 (?) → pool 0x149837000 used=0x1913000/0x23000000 tramp+0x0
+ml957: ? backing 0x11f470000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[x64-data-imp] ml1245 importer pe=0x11f470000 IAT window 0x11f47fdd8+0x430: 123 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11f470000 IAT window 0x11f47fdd8+0x430: 123 slot(s), 0 data import(s) bound
+0024:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+[copy-verify] actxprxy.dll: OK, 1 .text pages executable (copy @0x149a48000)
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x149ade000)
+[file-wfail] ml669 #2 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+0038:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000149EB7B88 log=0000000149EB6B50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+0038:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\windows\\system32\\conhost.exe" cmdline=L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34"
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+  2.354s rev=ml526
+0038:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\windows\\system32\\conhost.exe\" --server 0x34 --headless" (fd=132, unixdir=134, dup_unixdir=139) cwd=L"C:\\windows\\"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/windows/system32/conhost.exe') = 0x0
+[jit-pool] image 0x120aa0000+0x80000 (?) → pool 0x14a518000 used=0x259c000/0x23000000 tramp+0x4000
+0044:err:thread:init_thread_stack iOS arm64ec: NOT setting cpu_area (owner machine=0xaa64 session is_arm64ec=0)
+E 38 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[copy-verify] win32u.dll: OK, 9 .text pages executable (copy @0x14aebc000)
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 38 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+D 38 Load module dockhost.exe (dockhost.exe-09df4efb7c42a67b): 11F470000
+D 38 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): 71FE610000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+D 38 Load module ADVAPI32.dll (advapi32.dll-e40c14e1190b1df2): 71FC180000
+D 38 Load module sechost.dll (sechost.dll-b36ef44c04b21a0b): 71FC100000
+D 38 Load module msvcrt.dll (msvcrt.dll-237acf236e8130e9): 71FBFF0000
+[x64-data-imp] ml1245 importer pe=0x11f470000 IAT window 0x11f47fdd8+0x228: 64 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11f470000 IAT window 0x11f47fdd8+0x228: 64 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11f470000 IAT window 0x11f47fdd8+0x228: 64 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x11f470000 IAT window 0x11f47fdd8+0x228: 64 slot(s), 0 data import(s) bound
+[apc-requeue] on (MADEIRA_APC_REQUEUE=0 restores dropping async I/O APCs for busy threads)
+[apc-requeue] #1 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x71a87a0000-0x71a87a1000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x71a87a0000-0x71a87a1000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x71a87a0000-0x71a87a1000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x71a87a0000-0x71a87a1000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x71a87a0000-0x71a87a1000
+D 38 Load module rsaenh.dll (rsaenh.dll-6cd5b371ff05d55f): 71FBF30000
+[xp-names] m279595 "wine-x18-exc"
+[xp] 22:47:55.304 +0.59 dt=297 cpu=282 (thr 97) Pms=268 Ems=14 run=295 pgw=34.3 ms Pclk=2.37 Eclk=2.39 Minst=2952 IPC=4.41 mJ=369 pin=798 rdKB=19052 fpMB=738
+[file-wfail] ml669 #3 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[apc-requeue] #2 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+[apc-requeue] #3 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+E 38 [iOS-xrem] via=section tracker=0x149eadfd8 0x71fbf30000-0x71fbff0000
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x71a3000320 insn=0xb9432100
+[file-wfail] ml669 #4 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[22:47:55.609] [INFO] [dock-report] session-client-adapter=202611
+[xp] 22:47:55.630 +0.92 dt=325 cpu=294 (thr 294) Pms=287 Ems=8 run=300 pgw=39.4 ms Pclk=2.49 Eclk=2.51 Minst=2843 IPC=3.88 mJ=375 pin=1224 rdKB=20224 fpMB=805
+0038:err:module:load_dll [dll-missing] rev=ml336 #1 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[file-wfail] ml669 #5 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+0038:err:module:load_dll [dll-missing] rev=ml336 #2 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[alloc-fail] ml814 #1 status=c000000d hint=0xffeeffeeffeeffee size=0x1 type=0x2000 protect=0x1 tid=0038 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #1 NtAllocateVirtualMemory status=c000000d proc=dockhost.exe tid=0038 size=0x1 type=0x2000 prot=0x1 hint=0xffeeffeeffeeffee zb=0x0 hits=1 rev=ajan5-rockstar
+[free-delay] #2 release of 0x71a88d0000+0x200000 held for 2000 ms (2 in flight)
+[free-delay] #3 release of 0x71a8ad0000+0x3ff000 held for 2000 ms (3 in flight)
+[free-delay] #1 reservation at 0x71a8c00000+0x200000: 1 held release(s) from 0x71a8ad0000 (0x3ff000 bytes) freed at once (2 in flight)
+[xp] 22:47:55.893 +1.18 dt=263 cpu=245 (thr 245) Pms=237 Ems=7 run=250 pgw=27.9 ms Pclk=2.49 Eclk=2.45 Minst=2975 IPC=4.89 mJ=362 pin=525 rdKB=11064 fpMB=825
+[alloc-fail] ml814 #2 status=c0000018 hint=0x71a9825000 size=0x1000 type=0x3000 protect=0x4 tid=0038 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #2 NtAllocateVirtualMemory status=c0000018 proc=dockhost.exe tid=0038 size=0x1000 type=0x3000 prot=0x4 hint=0x71a9825000 zb=0x0 hits=1 rev=ajan5-rockstar
+[alloc-fail] ml814 #3 status=c0000018 hint=0x71a9846000 size=0x1000 type=0x3000 protect=0x4 tid=0038 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #3 NtAllocateVirtualMemory status=c0000018 proc=dockhost.exe tid=0038 size=0x1000 type=0x3000 prot=0x4 hint=0x71a9846000 zb=0x0 hits=2 rev=ajan5-rockstar
+[alloc-fail] ml814 #4 status=c0000018 hint=0x71a98b7000 size=0x1000 type=0x3000 protect=0x4 tid=0038 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #4 NtAllocateVirtualMemory status=c0000018 proc=dockhost.exe tid=0038 size=0x1000 type=0x3000 prot=0x4 hint=0x71a98b7000 zb=0x0 hits=3 rev=ajan5-rockstar
+[alloc-fail] ml814 #5 status=c0000018 hint=0x71a98c8000 size=0x1000 type=0x3000 protect=0x4 tid=0038 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #5 NtAllocateVirtualMemory status=c0000018 proc=dockhost.exe tid=0038 size=0x1000 type=0x3000 prot=0x4 hint=0x71a98c8000 zb=0x0 hits=4 rev=ajan5-rockstar
+[alloc-fail] ml814 #6 status=c0000018 hint=0x71a9939000 size=0x2000 type=0x3000 protect=0x4 tid=0038 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #6 NtAllocateVirtualMemory status=c0000018 proc=dockhost.exe tid=0038 size=0x2000 type=0x3000 prot=0x4 hint=0x71a9939000 zb=0x0 hits=1 rev=ajan5-rockstar
+[apc-requeue] #4 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+[apc-requeue] #5 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+[apc-requeue] #6 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+[apc-requeue] #7 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+[apc-requeue] #8 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+[apc-requeue] #9 async I/O APC status=00000101 for busy thread 0038 -> dropped, no waiting thread 0000
+[free-delay] #4 release of 0x71aa1f0000+0x200000 held for 2000 ms (3 in flight)
+[free-delay] #5 release of 0x71aa3f0000+0x3ff000 held for 2000 ms (4 in flight)
+[free-delay] #2 reservation at 0x71aa400000+0x200000: 1 held release(s) from 0x71aa3f0000 (0x3ff000 bytes) freed at once (3 in flight)
+0048:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0048 status=00000001 caller=000000014A176474
+E 48 [thr-term] rev=ml435 deinit #1 tid=0x48
+[copy-verify] dxgi.dll: OK, 50 .text pages executable (copy @0x14f13d000)
+D 38 Load module DXGI.dll (dxgi.dll-ba28aa35b054c084): 71F8330000
+[file-wfail] ml669 #7 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[xp] 22:47:56.203 +1.49 dt=310 cpu=284 (thr 277) Pms=281 Ems=3 run=290 pgw=10.5 ms Pclk=2.45 Eclk=2.32 Minst=2854 IPC=4.11 mJ=384 pin=244 rdKB=13500 fpMB=832
+[file-wfail] ml669 #8 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[xp] 22:47:56.511 +1.80 dt=309 cpu=315 (thr 313) Pms=314 Ems=1 run=317 pgw=0.0 ms Pclk=2.40 Eclk=1.75 Minst=3261 IPC=4.32 mJ=433 pin=0 rdKB=0 fpMB=832
+[winios-vk] Vulkan library /private/var/containers/Bundle/Application/<uuid>/Madeira.app/gl/libvulkan_kosmickrisp.dylib loaded
+[vkmt] tid=0038 OpenAdapterFromLuid luid=ba030000:01000000 -> 0 hAdapter=0x40000000
+[vkmt] tid=0038 CloseAdapter hAdapter=0x40000000 -> 0
+004c:err:module:find_dll_file mixed-arch fallback: L"WININET.dll" -> L"\\??\\C:\\windows\\sysx64\\WININET.dll"
+E 4C [iOS-xins] tracker=0x149eadfd8 WININET.dll sec=0x71f7f00000-0x71f7f3b029
+E 4C [iOS-xins] tracker=0x149eadfd8 WININET.dll sec=0x71f7f40000-0x71f7f40f90
+D 4C Load module WININET.dll (wininet.dll-7ef66a985cac5fca): 71F7EF0000
+E 4C [iOS-xins] tracker=0x149eadfd8 WININET.dll sec=0x71f7f00000-0x71f7f3b029
+E 4C [iOS-xins] tracker=0x149eadfd8 WININET.dll sec=0x71f7f40000-0x71f7f40f90
+[free-delay] #3 reservation at 0x71aba00000+0x200000: 1 held release(s) from 0x71ab880000 (0x3ff000 bytes) freed at once (4 in flight)
+[free-delay] #8 release of 0x71ac550000+0x200000 held for 2000 ms (5 in flight)
+[free-delay] #4 reservation at 0x71ac800000+0x200000: 1 held release(s) from 0x71ac750000 (0x3ff000 bytes) freed at once (5 in flight)
+[swap] ml1077 backed 0x71ad600000+0x1000000 (file off 8796093022208 MB): 16 MB in 1 extents, peak 16 MB, 0 refused
+[swap] ml1077 backed 0x71ae610000+0x1000000 (file off 8796093022224 MB): 32 MB in 2 extents, peak 32 MB, 0 refused
+[footprint] rev=ml358 phys=887 MB (peak 887) internal=891 MB compressed=7 MB external=153 MB reusable=17 MB (cycle=2)
+[apc-requeue] #11 async I/O APC status=00000000 for busy thread 005c -> waiting thread 0038
+[free-delay] #5 reservation at 0x71b0600000+0x200000: 1 held release(s) from 0x71b0550000 (0x3ff000 bytes) freed at once (6 in flight)
+E 54 [thr-term] rev=ml435 deinit #2 tid=0x54
+[apc-requeue] #12 async I/O APC status=00000000 for busy thread 0064 -> waiting thread 0038
+[apc-requeue] #13 async I/O APC status=00000000 for busy thread 0064 -> waiting thread 0038
+[apc-requeue] #14 async I/O APC status=00000000 for busy thread 0064 -> waiting thread 0038
+[apc-requeue] #15 async I/O APC status=00000000 for busy thread 0064 -> waiting thread 0038
+[free-delay] #6 reservation at 0x71af000000+0x200000: 1 held release(s) from 0x71aeed0000 (0x3ff000 bytes) freed at once (6 in flight)
+[apc-requeue] #16 async I/O APC status=00000000 for busy thread 0068 -> waiting thread 0038
+[swap] ml1077 stats: 0 MB file-backed now (peak 32), 0 extents, file used 0 of 64 MB, backs 2 releases 2 unbacks 0 refused 0 | coverage classic: disk 0 MB of 64 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[swap] ml1150 pool: 0 MB in use (peak 32), 2 takes, 0 guarded, 0 decommits zeroed in place, 0 MB lost (free list full, or not zeroed) | 0 reservations under the file's floor (0 MB) | 0 FEX arena reservations (0 MB) | system has 2325 MB available
+0068:err:module:load_dll [dll-missing] rev=ml336 #3 L"libusb-1.0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[free-delay] #7 reservation at 0x71b3600000+0x200000: 1 held release(s) from 0x71b3470000 (0x3ff000 bytes) freed at once (7 in flight)
+0050:err:module:import_dll Library libavcodec-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavfilter-11.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavformat-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavutil-60.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswresample-6.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswscale-9.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+E 5C [thr-term] rev=ml435 deinit #3 tid=0x5c
+0050:err:module:import_dll Library libavcodec-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavfilter-11.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavformat-62.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libavutil-60.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswresample-6.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+0050:err:module:import_dll Library libswscale-9.dll (which is needed by L"C:\\Program Files (x86)\\Steam\\video64.dll") not found
+E 6C [thr-term] rev=ml435 deinit #4 tid=0x6c
+0050:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" cmdline=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=52"
+[proc-gate] REFUSING spawn of L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" (steamerrorreporter gate)
+[dns] madeira-bcd begin #1 "crash.steampowered.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd refused #1 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+[dns] madeira-bcd begin #2 "crash.steampowered.com" "(null)" family=30 flags=0x0 type=0
+[dns] madeira-bcd refused #2 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+0050:err:seh:NtGetContextThread [ec-getctx] ml715 #1 handle=000000000000029C status=c0000022 native_pc=0000000000000000 is_ec=-1 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00000000
+0050:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" cmdline=L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=52"
+[proc-gate] REFUSING spawn of L"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe" (steamerrorreporter gate)
+[dns] madeira-bcd begin #3 "crash.steampowered.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd refused #3 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+[dns] madeira-bcd begin #4 "crash.steampowered.com" "(null)" family=30 flags=0x0 type=0
+[dns] madeira-bcd refused #4 "crash.steampowered.com" = EAI_NONAME at once (MADEIRA_DNS_REFUSE_CRASH)
+0050:err:seh:NtGetContextThread [ec-getctx] ml715 #2 handle=000000000000029C status=c0000022 native_pc=0000000000000000 is_ec=-1 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00000000
+[free-delay] #8 reservation at 0x71b7c00000+0x200000: 1 held release(s) from 0x71b7a10000 (0x3ff000 bytes) freed at once (8 in flight)
+[dns] madeira-bcd begin #5 "api.steampowered.com" "(null)" family=30 flags=0xc00 type=0
+[dns] madeira-bcd end #5 "api.steampowered.com" = 0 after 21 ms (4 result(s))
+[dns] madeira-bcd begin #6 "ipv6check-udp.steamserver.net" "(null)" family=30 flags=0x0 type=0
+[dns] madeira-bcd end #6 "ipv6check-udp.steamserver.net" = 8 after 20 ms (0 result(s))
+[dns] madeira-bcd end #7 "steamconnecttest.com" = 0 after 10 ms (4 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=53566 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd end #8 "ipv6check-http.steamserver.net" = 8 after 21 ms (0 result(s))
+[dns] madeira-bcd begin #9 "api.steampowered.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #9 "api.steampowered.com" = 0 after 0 ms (4 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=53567 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+0098:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\bin\\vulkandriverquery64.exe" cmdline=L".\\bin\\vulkandriverquery64.exe"
+[srv-conn-done] dport=443 event=OUT err=0 fd=391 peer=YES path=REAL-kernel-completion rev=ml576
+0098:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\bin\\vulkandriverquery.exe" cmdline=L".\\bin\\vulkandriverquery.exe"
+[dns] madeira-bcd begin #10 "cmp2-sgp1.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #10 "cmp2-sgp1.steamserver.net" = 0 after 0 ms (2 result(s))
+[dns] madeira-bcd begin #11 "cmp1-sgp1.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #11 "cmp1-sgp1.steamserver.net" = 0 after 0 ms (2 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=53568 dport=27020 nb=1 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd begin #12 "cmp3-hkg1.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=53569 dport=27018 nb=1 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd end #12 "cmp3-hkg1.steamserver.net" = 0 after 0 ms (2 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=53570 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=53571 dport=27024 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn-done] dport=443 event=OUT err=0 fd=414 peer=YES path=REAL-kernel-completion rev=ml576
+[dns] madeira-bcd begin #13 "p2p-sgp1.discovery.steamserver.net" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #13 "p2p-sgp1.discovery.steamserver.net" = 0 after 10 ms (8 result(s))
+[sock-big] send ERROR fd=424 errno=65 rev=ml464
+[sock-big] send ERROR fd=424 errno=65 rev=ml464
+[sock-big] send ERROR fd=424 errno=65 rev=ml464
+[alloc-fail] ml814 #7 status=c0000018 hint=0x71adeb5000 size=0x2000 type=0x3000 protect=0x4 tid=0050 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #8 status=c0000018 hint=0x71ab807000 size=0x4000 type=0x3000 protect=0x4 tid=0050 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #9 status=c0000018 hint=0x71ab82b000 size=0x4000 type=0x3000 protect=0x4 tid=0050 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #10 status=c0000018 hint=0x71ab85f000 size=0x6000 type=0x3000 protect=0x4 tid=0050 | STAGE=none err=0 at 0x0+0x0
+[dns] madeira-bcd begin #14 "avatars.steamstatic.com" "(null)" family=2 flags=0x0 type=0
+[dns] madeira-bcd end #14 "avatars.steamstatic.com" = 0 after 11 ms (2 result(s))
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=53572 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[srv-conn] owner=52 wsfam=2 ufam=2 lport=53573 dport=80 nb=1 ret=-1 plen=16 rev=ml478
+[footprint] rev=ml358 phys=1169 MB (peak 1169) internal=1157 MB compressed=7 MB external=167 MB reusable=17 MB (cycle=3)
+[22:47:59.257] [INFO] [dock-report] session-authenticated-online=1
+[file-wfail] ml669 #69 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+0098:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Underlords\\game\\bin\\win64\\underlords.exe" cmdline=L"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Underlords\\game\\bin\\win64\\underlords.exe\" -steam -consolelog -conrotate 3"
+[phase] spawn:L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Underlords\\game\\bin\\win64\\underlords.exe" t+  6.709s rev=ml526
+0098:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Underlords\\game\\bin\\win64\\underlords.exe\" -steam -consolelog -conrotate 3" (fd=465, unixdir=466, dup_unixdir=470) cwd=L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Underlords\\game\\dac"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/Program Files (x86)/Steam/steamapps/common/Underlords/game/bin/win64/underlords.exe') = 0x0
+[nls-getptr] type=11 id=850 peb=0x11e044000
+00b4:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000152777B88 log=0000000152776B50) -- band selection has not run yet
+[nls-getptr] type=11 id=20127 peb=0x11e044000
+E B4 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I B4 FEX: TSO config tso=true halfbar=true vector=false memcpyset=false rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+[nls-getptr] type=11 id=1252 peb=0x11e044000
+[nls-getptr] type=11 id=850 peb=0x11e044000
+[file-wfail] ml669 #70 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[22:47:59.609] [INFO] [dock-report] friends-available=0
+[22:47:59.609] [INFO] [dock-report] launch-client-discovery-published=1
+[22:47:59.609] [INFO] [dock-report] launch-request-submitted=1
+[copy-verify] win32u.dll: OK, 8 .text pages executable (copy @0x153234000)
+[file-wfail] ml669 #71 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+E B4 [iOS-xins] tracker=0x15276dfd8 WININET.dll sec=0x71f3560000-0x71f359b029
+E B4 [iOS-xins] tracker=0x15276dfd8 WININET.dll sec=0x71f35a0000-0x71f35a0f90
+D B4 Load module WININET.dll (wininet.dll-7ef66a985cac5fca): 71F3550000
+E B4 [iOS-xins] tracker=0x15276dfd8 WININET.dll sec=0x71f3560000-0x71f359b029
+E B4 [iOS-xins] tracker=0x15276dfd8 WININET.dll sec=0x71f35a0000-0x71f35a0f90
+E B4 [img-map] ml710 #14 intervals-only WININET.dll base=0x71f3550000
+[file-wfail] ml669 #72 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[22:47:59.879] [INFO] [dock-offline] Valve's client can log this account on offline: saved
+[va-scan] FAILED window=0x10000..0x80000000 size=0x80000000 align=0x10000 bottom-up tries=0 skips=0 below-floor=0 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x0 tailgap=0x0 stop=window<size@entry(bottom-up) | firstfail=0x0 errno=0(-)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x80000000 (align 0x10000): the free-range table holds 0 range(s) that fit (first 0x0), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[jumbo#1] +0ms tid=16be9f000 wtid=00b4 peb=0x11e044000 nrip=0x71f4f68ec8 grip=0x1522eb050 size=0x80000000 (2048 MB) hint=0x0 -> 0x0 st=0xc0000017 | granted=0 MB ok=0 fail=1
+[alloc-fail] ml814 #11 status=c0000017 hint=0x0 size=0x80000000 type=0x2000 protect=0x1 tid=00b4 | STAGE=placement-scan err=0 at 0x0+0x80000000
+[nt-fail] #11 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x80000000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[jumbo#2] +0ms tid=16be9f000 wtid=00b4 peb=0x11e044000 nrip=0x71f4f95317 grip=0x1522eb050 size=0x80000000 (2048 MB) hint=0x0 -> 0x73ffff0000 st=0x0 | granted=2048 MB ok=1 fail=1
+[va-scan] FAILED window=0x10000..0x80000000 size=0x40000000 align=0x10000 bottom-up tries=16384 skips=0 below-floor=16384 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x40000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[pool-owner] searching 131 module copies for 1 granted pool bases...
+[jumbo#3] +1ms tid=16be9f000 wtid=00b4 peb=0x11e044000 nrip=0x71f4f68ec8 grip=0x1522eb050 size=0x40000000 (1024 MB) hint=0x0 -> 0x0 st=0xc0000017 | granted=2048 MB ok=1 fail=2
+[alloc-fail] ml814 #12 status=c0000017 hint=0x0 size=0x40000000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x40000000
+[nt-fail] #12 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x40000000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[jumbo#4] +29ms tid=16be9f000 wtid=00b4 peb=0x11e044000 nrip=0x71f4f97067 grip=0x1522eb050 size=0x40000000 (1024 MB) hint=0x0 -> 0x73ffff0000 st=0x0 | granted=3072 MB ok=2 fail=2
+[bigres] tid=00b4 #1 size=0x20000000 (512 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x11e044000 total=512 MB
+[va-scan] FAILED window=0x10000..0x80000000 size=0x20000000 align=0x10000 bottom-up tries=24576 skips=0 below-floor=24576 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x20000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #13 status=c0000017 hint=0x0 size=0x20000000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x20000000
+[nt-fail] #13 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x20000000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[bigres] tid=00b4 #2 size=0x20000000 (512 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x11e044000 total=1024 MB
+[va-scan] FAILED window=0x7180000000..0x71c0000001 size=0x20000000 align=0x10000 bottom-up tries=2 skips=2 below-floor=0 above-ceiling=0 | seen=0x7180000000..0x71c0000001 views=1 maxgap=0x23000000 tailgap=0x0 stop=gaps-exhausted(bottom-up) | firstfail=0x7180000000 errno=17(File exists)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x7180000000..0x71c0000001 for 0x20000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x7180000000), largest free 0x40000001 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[steer] #1 size=0x20000000 reserved_total=1024MB armed=va-pressure -> above ceiling 0x7c55800000
+[bigres] tid=00b4 #3 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x11e044000 total=1280 MB
+[va-scan] FAILED window=0x10000..0x80000000 size=0x10000000 align=0x10000 bottom-up tries=28672 skips=0 below-floor=28672 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x10000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #14 status=c0000017 hint=0x0 size=0x10000000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x10000000
+[nt-fail] #14 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x10000000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[bigres] tid=00b4 #4 size=0x10000000 (256 MB) type=0x2000 prot=0x1 hint=0x0 peb=0x11e044000 total=1536 MB
+[steer] #2 size=0x10000000 reserved_total=1536MB armed=va-pressure -> above ceiling 0x7c55800000
+[va-scan] FAILED window=0x10000..0x80000000 size=0x8000000 align=0x10000 bottom-up tries=30720 skips=0 below-floor=30720 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x8000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #15 status=c0000017 hint=0x0 size=0x8000000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x8000000
+[nt-fail] #15 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x8000000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[steer] #3 size=0x8000000 reserved_total=1536MB armed=va-pressure -> above ceiling 0x7c55800000
+[alloc-fail] ml814 #16 status=c0000017 hint=0x0 size=0x4000000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x4000000
+[nt-fail] #16 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x4000000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[steer] #4 size=0x4000000 reserved_total=1536MB armed=va-pressure -> above ceiling 0x7c55800000
+[va-scan] FAILED window=0x10000..0x80000000 size=0x2000000 align=0x10000 bottom-up tries=32256 skips=0 below-floor=32256 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x2000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #17 status=c0000017 hint=0x0 size=0x2000000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x2000000
+[nt-fail] #17 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x2000000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[steer] #5 size=0x2000000 reserved_total=1536MB armed=va-pressure -> above ceiling 0x7c55800000
+[va-scan] FAILED window=0x10000..0x80000000 size=0x1000000 align=0x10000 bottom-up tries=32512 skips=0 below-floor=32512 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x1000000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #18 status=c0000017 hint=0x0 size=0x1000000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x1000000
+[nt-fail] #18 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x1000000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[va-scan] FAILED window=0x10000..0x80000000 size=0x800000 align=0x10000 bottom-up tries=32640 skips=0 below-floor=32640 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x800000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #19 status=c0000017 hint=0x0 size=0x800000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x800000
+[nt-fail] #19 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x800000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[va-scan] FAILED window=0x10000..0x80000000 size=0x400000 align=0x10000 bottom-up tries=32704 skips=0 below-floor=32704 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x400000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #20 status=c0000017 hint=0x0 size=0x400000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x400000
+[nt-fail] #20 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x400000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[va-scan] FAILED window=0x10000..0x80000000 size=0x200000 align=0x10000 bottom-up tries=32736 skips=0 below-floor=32736 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x200000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #21 status=c0000017 hint=0x0 size=0x200000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x200000
+[nt-fail] #21 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x200000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[va-scan] FAILED window=0x10000..0x80000000 size=0x100000 align=0x10000 bottom-up tries=32752 skips=0 below-floor=32752 above-ceiling=0 | seen=0x10000..0x80000000 views=0 maxgap=0x7fff0000 tailgap=0x7fff0000 stop=no-views-in-range | firstfail=0x10000 errno=12(Cannot allocate memory)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[va-scan] window room 0x10000..0x80000000 for 0x100000 (align 0x10000): the free-range table holds 1 range(s) that fit (first 0x10000), largest free 0x7fff0000 over 1 range(s); reserved area at the start: NO [0x0+0x0 fex_only=0] -- fit 0: the search found nothing; fit > 0: MAP_FIXED was refused rev=ajan5-motor
+[alloc-fail] ml814 #22 status=c0000017 hint=0x0 size=0x100000 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0x10000+0x100000
+[nt-fail] #22 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x100000 type=0x2000 prot=0x1 hint=0x0 zb=0x1 hits=1 rev=ajan5-rockstar
+[alloc-fail] ml814 #23 status=c0000017 hint=0xffeeffee size=0x1 type=0x2000 protect=0x1 tid=00b4 | STAGE=fixed-map err=1 at 0xffee0000+0x10000
+[nt-fail] #23 NtAllocateVirtualMemory status=c0000017 proc=underlords.exe tid=00b4 size=0x1 type=0x2000 prot=0x1 hint=0xffeeffee zb=0x0 hits=1 rev=ajan5-rockstar
+[swap] ml1077 backed 0x71c0df0000+0x2210000 (file off 8796093022208 MB): 34 MB in 1 extents, peak 34 MB, 0 refused
+[bigres] tid=00b4 #5 size=0x10000000 (256 MB) type=0x3000 prot=0x4 hint=0x0 peb=0x11e044000 total=1792 MB
+[swap] ml1077 backed 0x71c3000000+0x10000000 (file off 8796093022242 MB): 290 MB in 2 extents, peak 290 MB, 0 refused
+00b4:err:module:load_dll [dll-missing] rev=ml336 #5 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Underlords\\game\\bin\\win64\\vrfcore.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00b4:err:module:load_dll [dll-missing] rev=ml336 #6 L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Underlords\\game\\bin\\win64\\vrfcore.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00b4:err:module:load_dll [dll-missing] rev=ml336 #7 L"vrfcore.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[file-wfail] ml669 #73 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+00b4:err:module:load_dll [dll-missing] rev=ml336 #8 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00b4:err:module:load_dll [dll-missing] rev=ml336 #9 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[alloc-fail] ml814 #24 status=c000000d hint=0xffeeffeeffeeffee size=0x1 type=0x2000 protect=0x1 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #25 status=c0000018 hint=0x71d5105000 size=0x1000 type=0x3000 protect=0x4 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #26 status=c0000018 hint=0x71d5126000 size=0x1000 type=0x3000 protect=0x4 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #27 status=c0000018 hint=0x71d5197000 size=0x1000 type=0x3000 protect=0x4 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #28 status=c0000018 hint=0x71d51a8000 size=0x1000 type=0x3000 protect=0x4 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #29 status=c0000018 hint=0x71d5219000 size=0x2000 type=0x3000 protect=0x4 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+00b4:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "[S_API] SteamAPI_Init(): Loaded 'C:\Program Files (x86)\Steam\steamclient64.dll' OK.."
+[steam-api] replica: RegOpenKeyExW(ActiveProcess, 0x20219)=0 RegQueryValueExW(pid, cb=4)=0 type=4 cb=4 pid=52 | OpenProcess(0x400)=0 GetExitCodeProcess=0 exit=259 (259 = running) | open without the WOW flag (0x20019)=0
+[steam-api]   OpenProcess(52): opens, exit status 259 (259 = still running)
+0050:err:module:load_dll [dll-missing] rev=ml336 #32 L"C:\\Program Files (x86)\\Steam\\bin\\steamservice.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0050:err:module:load_dll [dll-missing] rev=ml336 #33 L"C:\\Program Files (x86)\\Steam\\bin\\steamservice.dll" status=c000007b -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0050:err:module:load_dll [dll-missing] rev=ml336 #34 L"steamservice.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0050:err:module:load_dll [dll-missing] rev=ml336 #35 L"steamservice.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[file-wfail] ml669 #74 status=0xc0000034 disp=1 access=0xc0100080 sharing=0x00000000 options=0x00000040 unix=(none) name=\??\pipe\svcctl
+[22:48:00.757] [INFO] [dock-report] launch-client-error=0
+[sock-big] send ERROR fd=424 errno=65 rev=ml464
+[sock-big] send ERROR fd=424 errno=65 rev=ml464
+[sock-big] send ERROR fd=424 errno=65 rev=ml464
+[alloc-fail] ml814 #30 status=c0000018 hint=0x71f4f02000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #31 status=c0000018 hint=0x71f4f03000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #32 status=c0000018 hint=0x71f4f04000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #32 NtAllocateVirtualMemory status=c0000018 proc=underlords.exe tid=00b4 size=0x1000 type=0x3000 prot=0x40 hint=0x71f4f04000 zb=0x0 hits=3 rev=ajan5-rockstar
+[alloc-fail] ml814 #33 status=c0000018 hint=0x71f4f05000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #33 NtAllocateVirtualMemory status=c0000018 proc=underlords.exe tid=00b4 size=0x1000 type=0x3000 prot=0x40 hint=0x71f4f05000 zb=0x0 hits=4 rev=ajan5-rockstar
+[alloc-fail] ml814 #34 status=c0000018 hint=0x71f4f06000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #35 status=c0000018 hint=0x71f4f07000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #36 status=c0000018 hint=0x71f4f08000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #37 status=c0000018 hint=0x71f4f09000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #34 NtAllocateVirtualMemory status=c0000018 proc=underlords.exe tid=00b4 size=0x1000 type=0x3000 prot=0x40 hint=0x71f4f09000 zb=0x0 hits=8 rev=ajan5-rockstar
+[alloc-fail] ml814 #38 status=c0000018 hint=0x71f4f0a000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #39 status=c0000018 hint=0x71f4f0b000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #40 status=c0000018 hint=0x71f4f0c000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #41 status=c0000018 hint=0x71f4f0d000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #15 req_addr=0x71f4f0e000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #42 status=c0000018 hint=0x71f4f0e000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #16 req_addr=0x71f4f0f000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #43 status=c0000018 hint=0x71f4f0f000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #17 req_addr=0x71f6069000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #44 status=c0000018 hint=0x71f6069000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #18 req_addr=0x71f606a000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #45 status=c0000018 hint=0x71f606a000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #35 NtAllocateVirtualMemory status=c0000018 proc=underlords.exe tid=00b4 size=0x1000 type=0x3000 prot=0x40 hint=0x71f606a000 zb=0x0 hits=16 rev=ajan5-rockstar
+[exec-alloc] NtAllocateVirtualMemory #19 req_addr=0x71f606b000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #46 status=c0000018 hint=0x71f606b000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[exec-alloc] NtAllocateVirtualMemory #20 req_addr=0x71f606c000 size=0x1000 type=0x3000 protect=0x40
+[alloc-fail] ml814 #47 status=c0000018 hint=0x71f606c000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #48 status=c0000018 hint=0x71f606d000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #49 status=c0000018 hint=0x71f606e000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #50 status=c0000018 hint=0x71f606f000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #51 status=c0000018 hint=0x71f66d9000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #52 status=c0000018 hint=0x71f66da000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #53 status=c0000018 hint=0x71f66db000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #54 status=c0000018 hint=0x71f66dc000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #55 status=c0000018 hint=0x71f66dd000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #56 status=c0000018 hint=0x71f66de000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #57 status=c0000018 hint=0x71f66df000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #58 status=c0000018 hint=0x71f6d49000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #59 status=c0000018 hint=0x71f6d4a000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #60 status=c0000018 hint=0x71f6d4b000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #61 status=c0000018 hint=0x71f6d4c000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #36 NtAllocateVirtualMemory status=c0000018 proc=underlords.exe tid=00b4 size=0x1000 type=0x3000 prot=0x40 hint=0x71f6d4c000 zb=0x0 hits=32 rev=ajan5-rockstar
+[alloc-fail] ml814 #62 status=c0000018 hint=0x71f6d4d000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #63 status=c0000018 hint=0x71f6d4e000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[alloc-fail] ml814 #64 status=c0000018 hint=0x71f6d4f000 size=0x1000 type=0x3000 protect=0x40 tid=00b4 | STAGE=none err=0 at 0x0+0x0
+[nt-fail] #37 NtAllocateVirtualMemory status=c0000018 proc=underlords.exe tid=00b4 size=0x1000 type=0x3000 prot=0x40 hint=0x71f846a000 zb=0x0 hits=64 rev=ajan5-rockstar
+[alias-own] ml640 #1 0x71ef760000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x157ce4000 rw=0x700fce4000 vm_protect kr=0) — keeping the pool dual-map, no mprotect, no image lookup
+[alias-prot] ml638 #1 0x71ef760000+0x1000 requested prot=0x40 (vprot=0x7) — logical kept, PHYSICAL forced RX on alias sub-range(s) (mprotect rc=0) alias=[0x71ef760000,0x71ef768000)
+[copy-verify] SDL2.dll: OK, 48 .text pages executable (copy @0x157cec000)
+D B4 Load module SDL2.dll (sdl2.dll-7bd063bb32636448): 71EF510000
+[vmode] synthesized CURRENT = 1408x648 @60Hz
+[footprint] rev=ml358 phys=1445 MB (peak 1445) internal=1434 MB compressed=7 MB external=228 MB reusable=17 MB (cycle=4)
+[22:48:01.257] [INFO] [dock-report] launch-game-running=1
+00e0:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=00e0 status=00000001 caller=0000000152922474
+E E0 [thr-term] rev=ml435 deinit #1 tid=0xe0
+[data-align] rendersystemdx11.dll shifted +0x3000 so .data lands on a 16KB page
+[jit-pool] image 0x71eece0000+0x1f2000 (rendersystemdx11.dll) → pool 0x1582ef000 used=0x104e7000/0x23000000 tramp+0x0
+ml957: rendersystemdx11.dll backing 0x71eece0000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+E B4 [iOS-xins] tracker=0x15276dfd8 rendersystemdx11.dll sec=0x71eece1000-0x71eee0fc2c
+D B4 Load module rendersystemdx11.dll (rendersystemdx11.dll-726781cb58ce7018): 71EECE0000
+00b4:err:module:alloc_tls_slot [tls-life] ml704 slot=14 module=L"rendersystemdx11.dll" base=00000071EECE0000 callbacks=00000071EEE10B38 rawsize=8 zerofill=0
+D B4 Load module d3d11.dll (d3d11.dll-8ad678a9894b5214): 71EE860000
+D B4 Load module DXGI.dll (dxgi.dll-ba28aa35b054c084): 71EE720000
+[jit-pool] image 0x71ee170000+0x160000 (opengl32.dll) → pool 0x158f00000 used=0x11064000/0x23000000 tramp+0x4000
+D B4 Load module opengl32.dll (opengl32.dll-9fddefc254677b75): 71EE170000
+[jit-pool] image 0x71edf00000+0x26f000 (D3DCOMPILER_43.dll) → pool 0x159067000 used=0x112db000/0x23000000 tramp+0x0
+D B4 Load module D3DCOMPILER_43.dll (d3dcompiler_43.dll-bbe3817af0ffc760): 71EDF00000
+E B4 [iOS-xrem] via=protect tracker=0x15276dfd8 0x71edf01000-0x71edf02000
+E B4 [iOS-xrem] via=protect tracker=0x15276dfd8 0x71edf01000-0x71edf02000
+E B4 [iOS-xins] tracker=0x15276dfd8 rendersystemdx11.dll sec=0x71eece1000-0x71eee0fc2c
+E B4 [img-map] ml710 #62 intervals-only rendersystemdx11.dll base=0x71eece0000
+[unixlib] opengl32 (GL-absent stub table) (module 0x71ee170000) -> 64-bit table (0x108633ef0)
+[jit-pool] image 0x71edd10000+0x1e7000 (rendersystemdx9.dll) → pool 0x1592d9000 used=0x114c5000/0x23000000 tramp+0x0
+D B4 Load module rendersystemdx9.dll (rendersystemdx9.dll-1df9e95de45d8140): 71EDD10000
+[jit-pool] image 0x71edaa0000+0x263000 (d3dx9_43.dll) → pool 0x1594c6000 used=0x1172e000/0x23000000 tramp+0x0
+D B4 Load module d3dx9_43.dll (d3dx9_43.dll-e0cfb9f7338bba49): 71EDAA0000
+E B4 [iOS-xrem] via=protect tracker=0x15276dfd8 0x71edaa1000-0x71edaa2000
+E B4 [iOS-xrem] via=protect tracker=0x15276dfd8 0x71edaa1000-0x71edaa2000
+E B4 [iOS-xrem] via=protect tracker=0x15276dfd8 0x71edaa1000-0x71edaa2000
+E B4 [iOS-xrem] via=protect tracker=0x15276dfd8 0x71edaa1000-0x71edaa2000
+[jit-pool] image 0x71eda20000+0x80000 (resourcesystem.dll) → pool 0x15972e000 used=0x117b2000/0x23000000 tramp+0x0
+D B4 Load module resourcesystem.dll (resourcesystem.dll-d86c3bf817cc4199): 71EDA20000
+[jit-pool] image 0x71ed9b0000+0x66000 (schemasystem.dll) → pool 0x1597b0000 used=0x11818000/0x23000000 tramp+0x0
+D B4 Load module schemasystem.dll (schemasystem.dll-65221b5e3ff13af4): 71ED9B0000
+[vkmt] tid=00b4 OpenAdapterFromLuid luid=00000000:000003f3 -> 0 hAdapter=0x40000040
+[vkmt] tid=00b4 CloseAdapter hAdapter=0x40000040 -> 0
+[vkmt] tid=00b4 OpenAdapterFromLuid luid=00000000:000003f3 -> 0 hAdapter=0x40000080
+[vkmt] tid=00b4 OpenAdapterFromLuid luid=00000000:000003f3 -> 0 hAdapter=0x400000c0
+00b4:err:d3d:wined3d_caps_gl_ctx_create Failed to find a suitable pixel format.
+00b4:err:d3d:wined3d_adapter_gl_init Failed to get a GL context for adapter 00000071D67AC630.
+00b4:err:d3d9:d3d9_ios_probe [d3d9-probe] rev=ml700 Direct3DCreate9Ex called -> d3d9_init FAILED
+[vkmt] tid=00b4 OpenAdapterFromLuid luid=00000000:000003f3 -> 0 hAdapter=0x40000140
+[vkmt] tid=00b4 CloseAdapter hAdapter=0x40000140 -> 0
+[vkmt] tid=00b4 OpenAdapterFromLuid luid=00000000:000003f3 -> 0 hAdapter=0x40000180
+[vkmt] tid=00b4 OpenAdapterFromLuid luid=00000000:000003f3 -> 0 hAdapter=0x400001c0
+[vkmt] tid=00b4 CloseAdapter hAdapter=0x400001c0 -> 0
+[vkmt] tid=00b4 CreateDevice hAdapter=0x40000180 -> 0 hDevice=0x40000200
+00b4:err:d3d:wined3d_caps_gl_ctx_create Failed to find a suitable pixel format.
+00b4:err:d3d:wined3d_adapter_gl_init Failed to get a GL context for adapter 00000071D67AC630.
+00b4:err:d3d9:d3d9_ios_probe [d3d9-probe] rev=ml700 Direct3DCreate9 called -> d3d9_init FAILED
+[nls-getptr] type=11 id=10000 peb=0x11e044000
+[nls-getptr] type=11 id=10000 peb=0x11e044000
+[win-name] #47 hwnd=0x40090 class='#32770' text="" rev=ml853
+[win-name] #50 hwnd=0x40090 class='#32770' text="Error" rev=ml853
+[win-name] #52 hwnd=0x30096 class='Static' text="CAppSystemDict::LoadSystemAndDependencies():?AppSystemDict: Error in Connect() of interface 'RenderDeviceMgr001'!??" rev=ml853
+[win-name] #53 hwnd=0x30096 class='Static' text="CAppSystemDict::LoadSystemAndDependencies():?AppSystemDict: Error in Connect() of interface 'RenderDeviceMgr001'!??" rev=ml853
+[win-name] #54 hwnd=0x40090 class='#32770' text="Error" rev=ml853
+[win-name] #56 hwnd=0x30098 class='Button' text="OK" rev=ml853
+[win-pos] #57 hwnd=0x30098 after=0x0 flags=0000181f vis={296,76,385,102} surface=0x0 rev=ml505 style=50030000 visible=0 parent=0x40090
+[win-name] #57 hwnd=0x30098 class='Button' text="OK" rev=ml853
+[win-pos] #58 hwnd=0x40090 after=0x0 flags=0000181f vis={503,250,905,397} surface=0x108059d90 rev=ml505 style=04c0084c visible=0 parent=0x10020
+[win-name] #58 hwnd=0x40090 class='#32770' text="Error" rev=ml853
+[win-pos] #59 hwnd=0x2009c after=0x0 flags=0000003c vis={0,0,1,1} surface=0x108059d90 rev=ml505 style=84000000 visible=0 parent=0x10020
+[win-name] #59 hwnd=0x2009c class='Wine IME' text="" rev=ml853
+[win-pos] #60 hwnd=0x2009c after=0x0 flags=00000018 vis={0,0,1,1} surface=0x108059d90 rev=ml505 style=84000000 visible=0 parent=0x10020
+[win-name] #60 hwnd=0x2009c class='Wine IME' text="" rev=ml853
+[win-pos] #61 hwnd=0x2009c after=0x40090 flags=0000181b vis={0,0,1,1} surface=0x108059d90 rev=ml505 style=84000000 visible=0 parent=0x10020
+[win-name] #61 hwnd=0x2009c class='Wine IME' text="" rev=ml853
+[guest-log] file <container>/Documents/wine/drive_c/Program Files (x86)/Steam/steamapps/common/Underlords/game/dac/console.log
+[guest-log] #1 tid=00d8 12/11 22:48:02 Failed to create D3D9!
+[guest-log] #2 tid=00d8 12/11 22:48:02 AppSystemDict: Error in Connect() of interface 'RenderDeviceMgr001'!
+[win-pos] #62 hwnd=0x40090 after=0x0 flags=00001967 vis={503,250,905,397} surface=0x134fb9ec0 rev=ml505 style=14c0084c visible=1 parent=0x10020
+[win-name] #62 hwnd=0x40090 class='#32770' text="Error" rev=ml853
+[launch-view] dismissed reason=game-window logs=0
+E 9C [thr-term] rev=ml435 deinit #5 tid=0x9c
+[footprint] rev=ml358 phys=1524 MB (peak 1524) internal=1516 MB compressed=7 MB external=236 MB reusable=17 MB (cycle=5)
+[srv-stuck] tid=0030 teb=0x71fffb0000 age=8169ms op=1 flags=00000002 timeout=9223372036854775807 alertable=0 nhandles=2 caller=0x1069dcccc
+[srv-stuck]   tid=0030 suspend=0 rev=ml714
+[srv-stuck]   h[0]=000000c0 obj=0x134210380 type=Event raw_obj=0x134210380 raw_waiters=0 sync_obj=0x1398f9950 sync_waiters=1 thread_wait=0x1398fc460 state=LINKED Event manual=0 signaled=0 cell=7
+[evt-life] obj=0x134e8abc0 create=1 SET=0 reset=1 pulse=0 | wait begin=0 end=0 timeout=0 success=0 | last_set tid=0000 seq=0 | last_reset tid=0030 seq=8   <-- NEVER SET BY ANYONE, for the whole life of this object
+[evt-life] obj=0x134e8ad80 create=1 SET=0 reset=1 pulse=0 | wait begin=0 end=0 timeout=0 success=0 | last_set tid=0000 seq=0 | last_reset tid=003c seq=13   <-- NEVER SET BY ANYONE, for the whole life of this object
+[evt-life] obj=0x136bef2c0 create=1 SET=0 reset=0 pulse=0 | wait begin=0 end=0 timeout=0 success=0 | last_set tid=0000 seq=0 | last_reset tid=0000 seq=0   <-- NEVER SET BY ANYONE, for the whole life of this object
+[evt-life] obj=0x136beef40 create=1 SET=0 reset=0 pulse=0 | wait begin=0 end=0 timeout=0 success=0 | last_set tid=0000 seq=0 | last_reset tid=0000 seq=0   <-- NEVER SET BY ANYONE, for the whole life of this object
+[evt-life] obj=0x136beed80 create=1 SET=0 reset=0 pulse=0 | wait begin=0 end=0 timeout=0 success=0 | last_set tid=0000 seq=0 | last_reset tid=0000 seq=0   <-- NEVER SET BY ANYONE, for the whole life of this object
+[srv-stuck]   (no server thread for tid 0080)
+[srv-stuck] tid=0084 teb=0x71ffec0000 age=5533ms op=1 flags=00000002 timeout=9223372036854775807 alertable=0 nhandles=1 caller=0x1069db918
+[srv-stuck]   (no server thread for tid 0084)
+[srv-stuck] tid=0088 teb=0x71ffeb0000 age=5489ms op=1 flags=00000002 timeout=9223372036854775807 alertable=0 nhandles=1 caller=0x1069db918
+[srv-stuck]   tid=0088 suspend=0 rev=ml714
+[srv-stuck]   h[0]=000002b8 obj=0x134e96f40 type=Event raw_obj=0x134e96f40 raw_waiters=0 sync_obj=0x139938050 sync_waiters=1 thread_wait=0x135a74af0 state=LINKED Event manual=0 signaled=0 cell=67
+[evt-life] obj=0x134e96f40 create=1 SET=0 reset=1 pulse=0 | wait begin=0 end=0 timeout=0 success=0 | last_set tid=0000 seq=0 | last_reset tid=0088 seq=3045   <-- NEVER SET BY ANYONE, for the whole life of this object
+[evt-life]   seq=3045 tid=0088 reset status=00000000
+[footprint] rev=ml1060 fast phys=1524 MB compressed=7 MB internal=1516 MB
+[xp] 22:48:03.353 +8.64 dt=293 cpu=37 (thr 36) Pms=0 Ems=37 run=50 pgw=0.0 ms Pclk=0.00 Eclk=0.88 Minst=77 IPC=2.37 mJ=3 pin=0 rdKB=0 fpMB=1524
+[xp] 22:48:03.658 +8.94 dt=305 cpu=27 (thr 26) Pms=0 Ems=27 run=40 pgw=0.0 ms Pclk=0.00 Eclk=0.81 Minst=40 IPC=1.86 mJ=2 pin=0 rdKB=0 fpMB=1524
+[sock-big] send ERROR fd=424 errno=65 rev=ml464
+[sock-big] send ERROR fd=378 errno=65 rev=ml464
+[sock-big] send ERROR fd=378 errno=65 rev=ml464
+[xp] 22:48:03.908 +9.19 dt=251 cpu=39 (thr 38) Pms=0 Ems=39 run=50 pgw=0.0 ms Pclk=0.00 Eclk=0.96 Minst=83 IPC=2.24 mJ=4 pin=0 rdKB=0 fpMB=1524
+[xp] 22:48:04.190 +9.48 dt=281 cpu=52 (thr 52) Pms=3 Ems=49 run=80 pgw=1.4 ms Pclk=3.47 Eclk=1.50 Minst=144 IPC=1.72 mJ=13 pin=3 rdKB=160 fpMB=1524
+[vfree] ml842 # base=0x7c19801000 size=0x3ff000 type=0x4000 tid=0050
+[vfree] ml842 # base=0x71dd450000 size=0x0 type=0x8000 tid=0050
+[vfree] ml842 # base=0x71bf7f0000 size=0x0 type=0x8000 tid=0050
+[vfree] ml842 # base=0x71d87b0000 size=0x0 type=0x8000 tid=0050
+[vfree] ml842 # base=0x71d9e50000 size=0x0 type=0x8000 tid=0050
+[xp] 22:48:04.462 +9.75 dt=271 cpu=64 (thr 63) Pms=3 Ems=61 run=220 pgw=0.0 ms Pclk=3.06 Eclk=1.73 Minst=250 IPC=2.18 mJ=17 pin=0 rdKB=20 fpMB=1524
+[22:48:04.743] [INFO] [session] length=11s partial=1 play=0s frames=0 stalls=0/0s peak=1532MB limit=6143MB thermal=serious lpm=0 res=1408x648 cap=60 game=Dota Underlords
+[xp] 22:48:04.752 +10.04 dt=292 cpu=48 (thr 48) Pms=11 Ems=37 run=76 pgw=1.6 ms Pclk=3.16 Eclk=1.45 Minst=143 IPC=1.62 mJ=23 pin=13 rdKB=480 fpMB=1522
+1.45 Minst=143 IPC=1.62 mJ=23 pin=13 rdKB=480 fpMB=1522

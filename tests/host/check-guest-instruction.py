@@ -584,6 +584,10 @@ with tempfile.TemporaryDirectory(prefix='guest-instruction-') as directory:
     cc = os.environ.get('CC', 'cc')
     flags = ['-std=gnu11', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
              '-fsanitize=address,undefined', '-fno-sanitize-recover=all']
+    # These fixtures guard individual 4 KiB PE pages with mprotect. On the
+    # build Mac the x86_64 process under Rosetta gives the required granularity.
+    if sys.platform == 'darwin' and os.sysconf('SC_PAGE_SIZE') != 4096:
+        flags.extend(['-arch', 'x86_64'])
     # macOS ASan has no leak detector (it aborts at start-up), and its symbolizer opens a password dialog on the Mac: off.
     env = dict(os.environ, ASAN_OPTIONS='symbolize=0:detect_leaks=' + ('0' if sys.platform == 'darwin' else '1'),
                UBSAN_OPTIONS='halt_on_error=1:symbolize=0')

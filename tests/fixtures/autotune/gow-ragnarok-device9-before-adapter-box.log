@@ -1,0 +1,517 @@
+[02:57:45.694] [INFO] Checking entitlements...
+[02:57:45.694] [INFO] [build] v0.1.1009 (1009)
+[02:57:45.694] [INFO] [device] model=iPad16,4 idiom=pad os=iPadOS Version 18.3.1 (Build 22D72) ram=7465MB available=8167MB cores=9
+[02:57:45.695] [INFO] [device] address-map=[0x1044e0000,0xfc0000000) 63GB increased-memory=1 extended-va=0
+[02:57:45.695] [INFO] [device] signing: cs-flags=0x22003305 get-task-allow=1 cs-debugged=0 debugger-attached=0 traced=0 profile=development lifetime=7d left=6d profile-get-task-allow=1 profile-increased-memory=1 profile-extended-va=0 appid-match=1 wildcard=0 lc=0
+[02:57:45.695] [INFO] [jit-nodebug] debugger-less JIT pool: allowed (iOS 18: TXM restricts JIT memory only from iOS 26); env.MADEIRA_JIT_NO_DEBUGGER_POOL=1
+[02:57:45.703] [INFO] [device] settings: low-power=0 thermal=nominal screen=1668x2420@1.7195876288659795x max-fps=120 utc-offset=-08:00 free-disk=193GB stikdebug-url=1
+[02:57:45.706] [INFO] [device] gpu="Apple M4 GPU" family=apple9 argument-buffers=tier2 mesh=1 bc=1 atomics64=1 cpu-lse=1 cpu-lrcpc=1 direct3d=ok x64=ok
+[02:57:48.020] [INFO] [bcd-ui] play local
+[02:57:48.022] [INFO] Requesting JIT with StikDebug...
+[02:57:48.038] [INFO] Opening StikDebug to enable JIT...
+[02:57:48.857] [INFO] [steam-cloud] sync games=2 automatic=1
+[02:57:51.587] [INFO] [bcd] library launch GoWR.exe: avx=1 wine-vcrt=1 nvidia=0 game-config=1 metalfx=2.0 lc=0
+[02:57:53.102] [INFO] Session log: logs/GoWR.exe-2026-12-13_02-57-53.txt
+[02:57:53.117] [INFO] Running full Wine sequence...
+[02:57:53.117] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x1044e0000,0xfc0000000) 63GB available=8143MB low-power=0 thermal=nominal
+[02:57:53.118] [INFO] [game-cfg] dxil-tess-max-factor=0 env.FEX_HALFBARRIERTSOENABLED=1 env.FEX_MEMCPYSETTSOENABLED=1 env.FEX_MULTIBLOCK=1 env.FEX_TSOENABLED=1 env.FEX_VECTORTSOENABLED=1 env.MADEIRA_EC_HOOK_TRACE=0 gpu-card=nvidia metalfx-upscale=2
+[02:57:53.118] [INFO] [launch-step] d3d9-x64 begin
+[02:57:53.119] [INFO] [d3d9-x64] default unchanged (Wine's d3d9.dll): the library knows this game as D3D12
+[02:57:53.119] [INFO] [launch-step] game-setup begin
+[02:57:53.119] [INFO] [launch-route] library profile applied
+[02:57:53.120] [INFO] [gecko] downloaded Wine Gecko 2.47.4 is this session's cache (XDG_CACHE_HOME)
+[02:57:53.126] [INFO] Allocating 896MB JIT pool (BRK will suspend process)...
+[02:57:53.127] [INFO] Allocating 896MB JIT pool via debugger...
+[02:57:53.127] [INFO] [jit-pool] path: debugger (attached at the pool request; it makes every region)
+[02:57:53.127] [INFO] [jit-debugger] attached=1 at the pool request
+[02:57:53.127] [INFO] [jit-age] attach age=1s source=enable-jit method=stikdebug thermal=0
+[02:57:53.128] [OK] ml1040: executable window [0x140000000,+128MB) held since image load
+[02:57:53.129] [INFO] [jit-pool] request A: size=896MB attempt=0 attach-age=1s source=enable-jit method=stikdebug
+[02:57:55.042] [INFO] [jit-pool] request A answered after 1912 ms
+[02:57:55.042] [INFO] RX pool at 0x320000000
+[02:57:55.076] [INFO] [rw-alias] high hint out of reach; above the RX pool (hint 0x358000000) kr=0 RW=0x358000000
+[02:57:55.078] [INFO] [no-footprint] pool-RW-alias: [plain/TASK_NULL] entry covers only 16384 of 939524096 bytes (partial)
+[02:57:55.078] [INFO] [no-footprint] pool-RW-alias: [plain/self] entry covers only 16384 of 939524096 bytes (partial)
+[02:57:55.088] [OK] JIT pool ready (debugger still attached).
+[02:57:55.093] [INFO] BRK suspension lasted 1.96s
+[02:57:55.095] [INFO] Detaching debugger...
+[02:57:55.098] [OK] Debugger detached.
+[02:57:55.099] [OK] [early-detach] rev=ml524 took 4 ms
+[02:57:55.115] [INFO] [steam-cloud] app=1262540 failed reason=disconnected
+[02:57:55.115] [INFO] Starting wineserver...
+[02:57:55.141] [wineserver-fd] request doorbell: on, read of every client fd every 10 ms (MADEIRA_SRV_DOORBELL=0 disables, MADEIRA_SRV_FULLSCAN_MS)
+[phase] wine-start             t+  2.018s rev=ml526
+[02:57:55.144] [wineserver] send_client_fd: fd=42 handle=0x3a2 msg_fd_unix=39 proc=0020 tid=0000
+[swap] ml1150 app: helper memory takes more (env.MADEIRA_POOL_MORE)
+[swap] ml1150 pool: regions of 512 MB, guard margin 1024 MB
+[swap] ml1150 pool: 12 x 512 MB registered, extension exited
+[swap] ml1150 pool: memory-pressure source with BCD's own limit events apart
+[game-cfg] <container>/Library/Application Support/GameConfigs/cf30579a0b1d066f.cfg (read)
+[game-cfg]   metalfx-upscale = 2
+[game-cfg]   gpu-card = nvidia
+[game-cfg]   dxil-tess-max-factor = 0
+[madeira-env] game FEX_MULTIBLOCK=1
+[WineProc] PE probe: machine=0x8664
+[WineProc] Target exe: C:\God of War Ragnarok\GoWR.exe (bundle=arm64ec-windows)
+[WineProc] system32\wbem: 3/5 links
+[WineProc] Symlinked 370 DLLs from arm64ec-windows -> sys32
+[WineProc] Cross-linked 0 non-colliding files from aarch64-windows -> sys32
+[WineProc] Farm sysx64: 370 links -> arm64ec-windows
+[x86-tools] system32: 25 of 25 i386 command-line tools linked for 64-bit programs, 0 names already there left alone, 0 of BCD's links removed (env.MADEIRA_SYSTEM32_X86_TOOLS=on)
+[WineProc] kernel32.dll -> kernel32-usd.dll (GetTickCount reads KUSER_SHARED_DATA directly; MADEIRA_USD_DIRECT=0 keeps the shipped one)
+[shell-dir] user folders for madeira, mobile: 0 created (Start Menu included)
+[WineProc] VC++ runtime: downloaded
+[WineProc] MADEIRA_WINE_VCRT=1: MS VC++ runtime overlay skipped
+[WineProc] argv[1] = C:\God of War Ragnarok\GoWR.exe
+[WineProc] chdir(<container>/Documents/wine/drive_c/God of War Ragnarok) = 0 errno=0, PWD + MADEIRA_INITIAL_CWD=C:\God of War Ragnarok\
+[WineProc] FEX host feature probe: AFP=1,FLAGM=1,FLAGM2=1,FCMA=1,RCPC=1,LRCPC2=1,AES=1,PMULL=1,SHA=1,CRC=1,ATOMICS=1,LSE2=1,LRCPC3=?,FRINTTS=1,RPRES=1,CSSC=?,MOPS=?,ECV=1,WFXT=1
+[va-profile] ml749 post-limit TASK_VM_INFO.max_address=0xfc0000000 (63.0 GB)
+[va-profile] ml749 post-limit host_addr_space_limit=0x1000000000 address_space_limit=0x7fffffff0000 user_space_limit=0x1000000000
+[va-profile] ml749 post-limit fixed 16KB @ 0x880000000 (32-40GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0x900000000 (32-40GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0xa00000000 (40-48GB               ) -> MAPPABLE (kr=0)
+[va-profile] ml749 post-limit fixed 16KB @ 0xb00000000 (40-48GB               ) -> MAPPABLE (kr=0)
+[swap] ml1150 pool: 12 regions, taking more (MADEIRA_POOL_MORE): takes stop below 1024 MB available (now 3415 MB) or at critical system pressure; reservations under the file's floor: off, 0 KB; FEX arena: off (MADEIRA_POOL_MARGIN_MB, MADEIRA_POOL_MIN_KB, MADEIRA_POOL_FEX)
+[valloc] ml959 # base=0x11bae0000 size=0x1000 type=0x3000 prot=0x2 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0xfbfe00000 size=0x200000 type=0x102000 prot=0x4 tid=0000 | req_hint=0x0 zero_bits=0x0 limit=0x0
+[valloc] ml959 # base=0xfbffe0000 size=0x20000 type=0x1000 prot=0x4 tid=0000 | req_hint=0xfbffe0000 zero_bits=0x0 limit=0x0
+[fdtrace] pipes tid=0000 peb=0xfbfff0000 master=40 reply=46/47 wait=48/49 rev=ml586
+[02:57:55.683] [fdtrace] pipes tid=0000 peb=0xfbfff0000 master=40 reply=46/47 wait=48/49 rev=ml586
+[iOS env] processing: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: FNA3D_FORCE_DRIVER=D3D11
+[iOS env] INCLUDED: SteamAppId=356400
+ml992: os_proc_available_memory=7199 MB + phys_footprint=992 MB = 8192 MB (hw.memsize says 7465 MB)
+ml993: REJECTED 8192 MB -- larger than hw.memsize (7465 MB), so it is a sentinel, not a limit
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/God of War Ragnarok/GoWR.exe') = 0x0
+ml985: map_image_view size=0x69de000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x822 limits=0x100010000..0x1000000000
+[wow-rwx] ml1279 MADEIRA_WOW_RWX_PLAIN=(unset) -> 32-bit guest RWX memory is plain read/write in a window once Wine Mono is mapped there
+[pool-head] code-buffer budget targets 48 MB of image headroom (region C and recycled buffers unchanged)
+[jit-pool] bump-probe off=0x4000 size=0x69e4000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0x140000000+0x69de000 (Game_PC_P.exe) → pool 0x320005000 used=0x69e9000/0x38000000 tramp+0x0
+[copy-verify] Game_PC_P.exe: OK, 1872 .text pages executable (copy @0x320005000)
+[fex-arena] ml793 PUBLISHED [0xcd0000000,0xed0000000) size=0x200000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[fex-arena] ml799 RESERVED constrained 8GB base=0xcd0000000 size=0x200000000 -- held natively as PROT_NONE for the process lifetime and registered FEX_ONLY; generic placement cannot allocate here
+[jit-pool] image 0xfbfcd0000+0x130000 (ntdll.dll) → pool 0x3269e8000 used=0x6b20000/0x38000000 tramp+0x8000
+[copy-verify] ntdll.dll: OK, 30 .text pages executable (copy @0x3269e8000)
+[window] 0x128564000..0xcd0000000 regions=100001 occupied=8846 MB of 47738 MB free=38891 MB maxhole=38118 MB@0x381994000 rev=ml787 (layerkit-span)
+[lock-orphan] madeira-bcd stamped by default: only locks a live thread has stamped are released, after 3 monitor cycles (MADEIRA_LOCK_ORPHAN=legacy: the reaper as before build 663)
+[footprint] rev=ml358 phys=1206 MB (peak 1206) internal=1193 MB compressed=0 MB external=70 MB reusable=15 MB (cycle=1)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 282)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 282)
+[thread-sample] ml876 tsd offset calibrated: 224 (teb key 282)
+[thread-sample] ml876 armed (task-wide: burst of 4 passes / 250 ms every 20 s)
+[xp] ml1128 armed: 250 ms; perf levels 2 (0=Performance, 1=Efficiency); rusage v6 rc=0 errno=0; timebase 125/3
+[subfloor] ml956 serviced 1 access(es) (0 unhandled, 0 refused) via=mach; latest guest 0x7ffe0320 -> real 0x11bae0320 insn=0xb9432100
+0024:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=-1)
+[nls-getptr] type=11 id=1252 peb=0xfbfff0000
+[nls-getptr] type=11 id=437 peb=0xfbfff0000
+0024:err:module:loader_init loader_init: [iOS] early locale_init done (casemap wired before arm64ec module)
+0024:err:module:loader_init loader_init: calling load_arm64ec_module
+[jit-pool] image 0xfbf6a0000+0x422000 (libarm64ecfex.dll) → pool 0x326b22000 used=0x6f4e000/0x38000000 tramp+0x4000
+[copy-verify] libarm64ecfex.dll: OK, 133 .text pages executable (copy @0x326b22000)
+[jit-pool] image 0xfbf570000+0x130000 (ucrtbase.dll) → pool 0x326f4c000 used=0x7080000/0x38000000 tramp+0x4000
+[copy-verify] ucrtbase.dll: OK, 34 .text pages executable (copy @0x326f4c000)
+[jit-pool] image 0xfbf4b0000+0xc0000 (kernel32.dll) → pool 0x327080000 used=0x7148000/0x38000000 tramp+0x8000
+[copy-verify] kernel32.dll: OK, 10 .text pages executable (copy @0x327080000)
+[jit-pool] image 0xfbf1c0000+0x2f0000 (kernelbase.dll) → pool 0x327148000 used=0x7448000/0x38000000 tramp+0x10000
+[copy-verify] kernelbase.dll: OK, 28 .text pages executable (copy @0x327148000)
+0024:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000326EFBB88 log=0000000326EFAB50) -- band selection has not run yet
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[nls-getptr] type=11 id=20127 peb=0xfbfff0000
+E 24 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #1 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 24 FEX: TSO config tso=true halfbar=true vector=true memcpyset=true rev=ml513
+D 24 Load module GoWR.exe (gowr.exe-fb6391d9de2cf723): 140000000
+D 24 Load module ntdll.dll (ntdll.dll-391ab96a83e82f14): FBFCD0000
+[exec-alloc] NtAllocateVirtualMemory #1 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+0024:err:module:loader_init loader_init: load_arm64ec_module returned, calling update_load_config
+0024:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32
+[nls-getptr] type=11 id=1252 peb=0xfbfff0000
+[nls-getptr] type=11 id=437 peb=0xfbfff0000
+D 24 Load module VERSION.dll (version.dll-f3f7d5759bd2c065): FBF0D0000
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x141d41000+0x1000: 484 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x141d41000+0x1000: 484 slot(s), 0 data import(s) bound
+D 24 Load module bink2w64.dll (bink2w64.dll-0e6fa5305d2e2008): FBF060000
+D 24 Load module USER32.dll (user32.dll-7d4349728057d260): FBEE40000
+D 24 Load module gdi32.dll (gdi32.dll-c5970f8a59a953f3): FBED50000
+[x64-data-imp] ml1245 importer pe=0xfbf060000 IAT window 0xfbf0a4000+0x338: 99 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0xfbf060000 IAT window 0xfbf0a4000+0x338: 99 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0xfbf060000 IAT window 0xfbf0a4000+0x338: 99 slot(s), 0 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0xfbf060000 IAT window 0xfbf0a4000+0x338: 99 slot(s), 0 data import(s) bound
+[copy-verify] hid.dll: OK, 2 .text pages executable (copy @0x32818c000)
+[copy-verify] setupapi.dll: OK, 14 .text pages executable (copy @0x328220000)
+[copy-verify] cfgmgr32.dll: OK, 4 .text pages executable (copy @0x328304000)
+[x64-data-imp] ml1245 importer pe=0xfbe070000 IAT window 0xfbe0c8000+0x7b0: 230 slot(s), 2 data import(s) bound
+D 24 Load module dxgi.dll (dxgi.dll-ba3eba35bc76847e): FBCC00000
+ml985: map_image_view size=0x46b6000 base=0x6ffff8760000 info_base=0x180000000 map_addr=0x6ffff8760000 flags=0x4 charact=0x2022 limits=0x10000..0x1000000000
+[x64-data-imp] ml1245 importer pe=0xfb8540000 IAT window 0xfbcbd0000+0x1000: 265 slot(s), 3 data import(s) bound
+[copy-verify] oleaut32.dll: OK, 24 .text pages executable (copy @0x32e224000)
+[exec-alloc] NtAllocateVirtualMemory #2 req_addr=0x0 size=0x10000 type=0x3000 protect=0x40
+[x64-data-imp] ml1245 importer pe=0x140000000 IAT window 0x141d41000+0x1000: 484 slot(s), 2 data import(s) bound
+[x64-data-imp] ml1245 importer pe=0xfb6580000 IAT window 0xfb68ee000+0x7c8: 233 slot(s), 1 data import(s) bound
+D 24 Add image SMC interval: FB6461000 - FB6510000
+D 24 Add image SMC interval: FB6510000 - FB6562000
+D 24 Add image SMC interval: FB6461000 - FB6510000
+D 24 Add image SMC interval: FB6510000 - FB6562000
+[nls-getptr] type=11 id=10000 peb=0xfbfff0000
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+[nls-missing] code page 10000 has no table (status c0000034); extra table unavailable
+0024:err:module:load_dll [dll-missing] ml718 UNCAPPED L".\\dxgi.o.dll" status=c0000135 (subsystem dependency)
+0024:err:module:load_dll [dll-missing] rev=ml336 #1 L".\\dxgi.o.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+D 24 Load module dxgi.dll (dxgi.dll-ba28aa35b054c084): FB5C30000
+[xp] 02:57:56.446 +0.64 dt=325 cpu=310 (thr 310) Pms=310 Ems=0 run=310 pgw=0.0 ms Pclk=4.04 Eclk=2.12 Minst=6670 IPC=5.33 mJ=1663 pin=562 rdKB=19128 fpMB=1500
+0024:err:module:load_dll [dll-missing] rev=ml336 #2 L"dxil.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+E 24 [iOS-xrem] via=section tracker=0x326ef1fd8 0xfb5b50000-0xfb5c00000
+[image-reload] unmapped image 0xfb5b50000+0xb0000: 1 pool copy marked
+0024:err:module:call_tls_callbacks [tls-life] ml704 RUN callbacks module=0000000140000000 reason=1 count=1 first=0000000141719C2C
+0024:fixme:msvcrt:_set_abort_behavior _WRITE_CALL_REPORTFAULT unhandled
+[jumbo#1] +0ms tid=16c1db000 wtid=0024 peb=0xfbfff0000 nrip=0xfbf244f00 grip=0x0 size=0x4e600000 (1254 MB) hint=0x0 -> 0x4f0000000 st=0x0 | granted=1254 MB ok=1 fail=0
+[jumbo#2] +1ms tid=16c1db000 wtid=0024 peb=0xfbfff0000 nrip=0x1403fec1b grip=0x0 size=0x200200000 (8194 MB) hint=0x0 -> 0x53e600000 st=0x0 | granted=9448 MB ok=2 fail=0
+[va-scan] FAILED window=0x7400000000..0x1000000000 size=0x3400000 align=0x10000 bottom-up tries=0 skips=0 below-floor=0 above-ceiling=0 | seen=0x7400000000..0x1000000000 views=0 maxgap=0x0 tailgap=0x0 stop=window<size@entry(bottom-up) | firstfail=0x0 errno=0(-)   <-- STATUS_NO_MEMORY (callers see a NULL alloc)
+[steer] #1 size=0x3400000 reserved_total=0MB armed=va-pressure -> FAILED, falling back 0x0
+[exec-alloc] NtAllocateVirtualMemoryEx #3 req_addr=0x0 size=0x8000000 type=0x103000 protect=0x40
+[jit-pool] tail FREE rx=0x356ffc000 size=0x1000000 -> free-list rev=ml438
+[jumbo] cand guard slot=0x7400000000 -> 0x70ea000000 size=0x40000000 st=0xc0000018
+[jumbo] cand guard slot=0x7800000000 -> 0x74ea000000 size=0x40000000 st=0xc0000018
+[jumbo] cand guard slot=0x7c00000000 -> 0x78ea000000 size=0x40000000 st=0xc0000018
+[jumbo] hinted reserve 0x5c8ea000000 size=0x40000000 failed (0xc0000018) — offset-preserving retry -> 0x73e800000 (0x0)
+[jumbo#3] +54ms tid=16c1db000 wtid=0024 peb=0xfbfff0000 nrip=0xfbf244f00 grip=0x0 size=0x40000000 (1024 MB) hint=0x5c8ea000000 -> 0x73e800000 st=0x0 | granted=10472 MB ok=3 fail=0
+E 24 [iOS-xrem] via=aligned #1 tracker=0x326ef1fd8 0x73e800000-0x77e800000
+[jumbo#4] +0ms tid=16c1db000 wtid=0024 peb=0xfbfff0000 nrip=0x140ef0f99 grip=0x0 size=0x42000000 (1056 MB) hint=0x0 -> 0x73e800000 st=0x0 | granted=11528 MB ok=4 fail=0
+[xp-names] m101743 "wine-x18-exc"
+[xp] 02:57:56.729 +0.92 dt=284 cpu=280 (thr 275) Pms=280 Ems=0 run=286 pgw=0.0 ms Pclk=4.02 Eclk=1.85 Minst=4350 IPC=3.87 mJ=1376 pin=45 rdKB=724 fpMB=1638
+0024:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\God of War Ragnarok\\crs-handler.exe" cmdline=L".\\crs-handler.exe --no-identify-client-via-url --no-upload-annotations --kill-timeout=40 --ga-app-id=<uuid> --locale=en-MY \"--app-name=God of War Ragnar\00f6k\" --app-logo=./PC_ICON_256.png \"--binary-path=C:\\God of War Ragnarok\\GoWR.exe\" --crs-session-i"...
+[phase] spawn:L"C:\\God of War Ragnarok\\crs-handler.exe" t+  3.630s rev=ml526
+0024:err:process:spawn_process spawn_process: creating child thread for L".\\crs-handler.exe --no-identify-client-via-url --no-upload-annotations --kill-timeout=40 --ga-app-id=<uuid> --locale=en-MY \"--app-name=God of War Ragnar\00f6k\" --app-logo=./PC_ICON_256.png \"--binary-path=C:\\God of War Ragnarok\\GoWR.exe\" --crs-session-i"... (fd=156, unixdir=157, dup_unixdir=161) cwd=L"C:\\God of War Ragnarok\\"
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/God of War Ragnarok/crs-handler.exe') = 0x0
+[jit-pool] image 0x127490000+0x11d000 (?) → pool 0x330b08000 used=0x10c28000/0x38000000 tramp+0x0
+ml957: ? backing 0x127490000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+0034:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=-1)
+0034:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=000000033113BB88 log=000000033113AB50) -- band selection has not run yet
+E 34 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #4 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I 34 FEX: TSO config tso=true halfbar=true vector=true memcpyset=true rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #5 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+0034:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32
+[copy-verify] shell32.dll: OK, 34 .text pages executable (copy @0x331f38000)
+E 34 [iOS-xrem] via=section tracker=0x331131fd8 0x1263e0000-0x1263f0000
+E 38 [iOS-xrem] via=section tracker=0x331131fd8 0xfb29e0000-0xfb2a90000
+[image-reload] unmapped image 0xfb29e0000+0xb0000: 1 pool copy marked
+ml985: map_image_view size=0x69de000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x822 limits=0x10000..0x1000000000
+ml985: preferred base 0x140000000+0x69de000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x822 map_addr=0 info_base=0x140000000 | STAGE=none err=0 at 0x0+0x0 rev=ajan5-motor
+[jit-pool] L"\\??\\C:\\God of War Ragnarok\\GoWR.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\God of War Ragnarok\\GoWR.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+E 34 [iOS-xrem] via=section tracker=0x331131fd8 0xed0200000-0xed6bde000
+[win-pos] #1 hwnd=0x1002c after=0x0 flags=0000003c vis={0,0,132,38} surface=0x107f4dd90 rev=ml505 style=04c00000 visible=0 parent=0x10020
+[win-name] #1 hwnd=0x1002c class='crashpad_SessionEndWatcher' text="" rev=ml853
+[win-pos] #2 hwnd=0x10030 after=0x0 flags=0000003c vis={0,0,1,1} surface=0x107f4dd90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #2 hwnd=0x10030 class='IME' text="" rev=ml853
+[win-pos] #3 hwnd=0x10030 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x107f4dd90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #3 hwnd=0x10030 class='IME' text="Default IME" rev=ml853
+[win-pos] #4 hwnd=0x1002c after=0x0 flags=00000018 vis={0,0,132,38} surface=0x107f4dd90 rev=ml505 style=04c00000 visible=0 parent=0x10020
+[win-name] #4 hwnd=0x1002c class='crashpad_SessionEndWatcher' text="" rev=ml853
+ml985: map_image_view size=0x69de000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x822 limits=0x10000..0x1000000000
+ml985: preferred base 0x140000000+0x69de000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x822 map_addr=0 info_base=0x140000000 | STAGE=none err=1 at 0x100000000+0x69e0000 rev=ajan5-motor
+[jit-pool] L"\\??\\C:\\God of War Ragnarok\\GoWR.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\God of War Ragnarok\\GoWR.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+E 34 [iOS-xrem] via=section tracker=0x331131fd8 0xed0200000-0xed6bde000
+[dns] madeira-bcd begin #1 "crs.api.wwsga.me" "(null)" family=2 flags=0x0 type=0
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #1 handle=0000000000000100 status=00000000 native_pc=0000000FBFD32DAC is_ec=1 -> returned rip=0000000FBFD32DAC rsp=0000000130F00000 flags=00100003
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #2 handle=0000000000000100 status=00000000 native_pc=0000000FB6C5CB50 is_ec=0 -> returned rip=0000000FB6C5CB50 rsp=0000000130F00000 flags=00100003
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #3 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #4 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #5 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #6 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #7 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #8 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+[swp-emul] ml626 #1 insn=0xf8fa837a size=8 Rs=x26 Rt=x26 addr=0x3309aa618 rw=0x3689aa618 in=0xfbcc01400 old=0x3308e8204
+[swp-emul] ml626 #2 insn=0xf8fa837a size=8 Rs=x26 Rt=x26 addr=0x3309aa640 rw=0x3689aa640 in=0xfbcc01390 old=0x3308e82f8
+[swp-emul] ml626 #3 insn=0xf8fa837a size=8 Rs=x26 Rt=x26 addr=0x3309aa6b0 rw=0x3689aa6b0 in=0xfbcc01320 old=0x3308e87b0
+[swp-emul] ml626 #4 insn=0xf8fa837a size=8 Rs=x26 Rt=x26 addr=0x3309aa6c8 rw=0x3689aa6c8 in=0xfbcc012a0 old=0x3308e8ad4
+[winios-vk] Vulkan is off for this session (the game's file has no vulkan = moltenvk, or the library is not bundled)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=39040000:01000000 -> 0 hAdapter=0x40000000
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #9 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #41 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #42 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #43 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #44 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #45 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #46 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #47 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+0024:err:seh:NtGetContextThread [ec-getctx] ml715 #48 handle=0000000000000100 status=00000000 native_pc=0000000000000000 is_ec=0 -> returned rip=0000000000000000 rsp=0000000000000000 flags=00100002
+[commit-noaccess] #3145 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x130f02000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x130f00000+0x4000 prot=0 max=7 checked=3145/0 stale=1/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#14@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3146 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x131302000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x131300000+0x4000 prot=0 max=7 checked=3146/0 stale=2/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#15@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3147 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x131702000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x131700000+0x4000 prot=0 max=7 checked=3147/0 stale=3/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#16@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3148 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x131b02000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x131b00000+0x4000 prot=0 max=7 checked=3148/0 stale=4/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#17@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3149 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x131f02000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x131f00000+0x4000 prot=0 max=7 checked=3149/0 stale=5/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#18@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3150 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x132302000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x132300000+0x4000 prot=0 max=7 checked=3150/0 stale=6/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#19@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3179 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x139702000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x139700000+0x4000 prot=0 max=7 checked=3179/0 stale=35/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#48@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3180 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x139b02000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x139b00000+0x4000 prot=0 max=7 checked=3180/0 stale=36/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#49@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3181 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x139f02000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x139f00000+0x4000 prot=0 max=7 checked=3181/0 stale=37/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#50@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3182 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x13a302000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x13a300000+0x4000 prot=0 max=7 checked=3182/0 stale=38/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#51@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3183 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x13a702000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x13a700000+0x4000 prot=0 max=7 checked=3183/0 stale=39/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#52@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+[commit-noaccess] #3184 GUEST *** COMMIT SUCCEEDED BUT PAGE IS UNREADABLE *** base=0x13ab02000 size=0x3fe000 protect=0x4 host_page_vprot=0x33 unix_prot=0x0 region=0x13ab00000+0x4000 prot=0 max=7 checked=3184/0 stale=40/0 recommit=0 rev=ml981 vprot4=03,33,23,23 guard-hist=S#53@tid0024 pc=0x1068f4770
+[fault-rgn]   history: no view of 1 MB+ covered this address in the last 4096 records
+0040:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: ".............................................................................................................."
+0040:err:process:NtCreateUserProcess NtCreateUserProcess: image=L"C:\\God of War Ragnarok\\crs-handler.exe" cmdline=L"\"C:\\God of War Ragnarok\\crs-handler.exe\" --database=./.crashdata --url=https://upload.studiocrs.playstation.com/crashrecorder/rest/recv/upload/v1/<uuid>/<uuid> --crs-session-id=<redacted> \"--binary-path=C:\\God of War Ragnar"...
+[phase] spawn:L"C:\\God of War Ragnarok\\crs-handler.exe" t+  3.888s rev=ml526
+0040:err:process:spawn_process spawn_process: creating child thread for L"\"C:\\God of War Ragnarok\\crs-handler.exe\" --database=./.crashdata --url=https://upload.studiocrs.playstation.com/crashrecorder/rest/recv/upload/v1/<uuid>/<uuid> --crs-session-id=<redacted> \"--binary-path=C:\\God of War Ragnar"... (fd=369, unixdir=366, dup_unixdir=377) cwd=L"C:\\God of War Ragnarok\\"
+[Wine child thread] calling wine_ios_child_main...
+[main-exe] open_dll_file('<container>/Documents/wine/dosdevices/c:/God of War Ragnarok/crs-handler.exe') = 0x0
+[jit-pool] image 0xed3a00000+0x11d000 (?) → pool 0x333f04000 used=0x14024000/0x38000000 tramp+0x0
+ml957: ? backing 0xed3a00000+0x4000 W RESTORED (section declares EXECUTE|WRITE; backing stays non-exec, pool copy keeps X)
+[xp] 02:57:57.021 +1.21 dt=291 cpu=363 (thr 116) Pms=358 Ems=4 run=373 pgw=0.0 ms Pclk=4.00 Eclk=2.28 Minst=5686 IPC=3.94 mJ=1765 pin=614 rdKB=11412 fpMB=2020
+00a8:err:module:loader_init loader_init: pre-allocated main EXE TLS slot (TlsIndex=-1)
+[nls-getptr] type=11 id=1252 peb=0x1113b4000
+[nls-getptr] type=11 id=437 peb=0x1113b4000
+00a8:err:module:loader_init loader_init: [iOS] early locale_init done (casemap wired before arm64ec module)
+00a8:err:module:loader_init loader_init: calling load_arm64ec_module
+[dns] madeira-bcd end #1 "crs.api.wwsga.me" = 0 after 57 ms (6 result(s))
+[srv-conn] owner=48 wsfam=2 ufam=2 lport=54290 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+00a8:err:seh:arm64ec_process_init_dispatchers [va-profile] ml755 selector log EMPTY at dispatcher init (len=0000000334537B88 log=0000000334536B50) -- band selection has not run yet
+[nls-getptr] type=11 id=20127 peb=0x1113b4000
+0024:err:module:load_dll [dll-missing] rev=ml336 #3 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+E A8 [va-profile] ml751 selector emitted NOTHING -- it did not run
+[exec-alloc] NtAllocateVirtualMemoryEx #6 req_addr=0x0 size=0x4000 type=0x103000 protect=0x40
+I A8 FEX: TSO config tso=true halfbar=true vector=true memcpyset=true rev=ml513
+[exec-alloc] NtAllocateVirtualMemory #4 req_addr=0x0 size=0x1000 type=0x101000 protect=0x40
+[exec-alloc] NtAllocateVirtualMemoryEx #7 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40
+0024:err:module:load_dll [dll-missing] rev=ml336 #4 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+00a8:err:module:loader_init loader_init: load_arm64ec_module returned, calling update_load_config
+00a8:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32
+[nls-getptr] type=11 id=1252 peb=0x1113b4000
+[nls-getptr] type=11 id=437 peb=0x1113b4000
+[dns] madeira-bcd begin #2 "clientconfig.api.dev.wwsga.me" "443" family=0 flags=0x0 type=0
+[dns] madeira-bcd begin #3 "pss-cloud.net" "(null)" family=2 flags=0x0 type=0
+[copy-verify] xaudio2_9.dll: OK, 9 .text pages executable (copy @0x335d4c000)
+[vkmt] tid=0024 OpenAdapterFromLuid luid=39040000:01000000 -> 0 hAdapter=0x40000040
+[vkmt] tid=0024 QueryAdapterInfo hAdapter=0x40000040 type=18 (UMD_DRIVER_VERSION) size=8 -> 0xc0000002 (upstream)
+0024:err:module:load_dll [dll-missing] rev=ml336 #5 L"drvstore.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+0024:err:module:load_dll [dll-missing] rev=ml336 #6 L"devobj.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+info:  [nvapi] query 0x0150e828 NvAPI_Initialize
+info:  [nvapi] NvAPI_Initialize -> 0
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "[madeira-d3d12] D3D12CreateDevice(adapter=0000000124D1D210, feature level 0xc000, create)."
+[madeira-d3d12] D3D12CreateDevice(adapter=0000000124D1D210, feature level 0xc000, create)
+[madeira-d3d12] D3D12CreateDevice(adapter=0000000124D1D210, feature level 0xc000, create)
+0024:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringA: "[madeira-d3d12] ml1061 GPU timeline event created: fences are delivered asynchronously."
+[madeira-d3d12] ml1061 GPU timeline event created: fences are delivered asynchronously
+[madeira-d3d12] ml1061 GPU timeline event created: fences are delivered asynchronously
+[madeira-d3d12] Device QueryInterface refused: ID3D12Device9 {<uuid>}
+[madeira-d3d12] Device QueryInterface refused: ID3D12Device9 {<uuid>}
+[vkmt] tid=0024 QueryAdapterInfo hAdapter=0x40000040 type=18 (UMD_DRIVER_VERSION) size=8 -> 0xc0000002 (upstream)
+[madeira-d3d12] D3D12CreateDevice(adapter=0000000124D1D210, feature level 0xc000, create)
+[madeira-d3d12] D3D12CreateDevice(adapter=0000000124D1D210, feature level 0xc000, create)
+[madeira-d3d12] residency set: attached to the queue
+[madeira-d3d12] residency set: attached to the queue
+[madeira-d3d12] Device QueryInterface refused: ID3D12Device9 {<uuid>}
+[madeira-d3d12] Device QueryInterface refused: ID3D12Device9 {<uuid>}
+[madeira-d3d12] destroyed Device
+[madeira-d3d12] destroyed Device
+[win-pos] #5 hwnd=0x10032 after=0x0 flags=0000003c vis={147,101,477,406} surface=0x107f4dd90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #5 hwnd=0x10032 class='#32770' text="" rev=ml853
+[win-pos] #6 hwnd=0x1003a after=0x0 flags=0000003c vis={0,0,1,1} surface=0x107f4dd90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #6 hwnd=0x1003a class='IME' text="" rev=ml853
+[win-name] #7 hwnd=0x1003a class='IME' text="Default IME" rev=ml853
+[win-name] #8 hwnd=0x10032 class='#32770' text="" rev=ml853
+[win-name] #12 hwnd=0x10032 class='#32770' text="" rev=ml853
+[win-name] #16 hwnd=0x10032 class='#32770' text="" rev=ml853
+[win-name] #20 hwnd=0x10032 class='#32770' text="" rev=ml853
+[win-name] #24 hwnd=0x10032 class='#32770' text="" rev=ml853
+[win-name] #57 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #63 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #64 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #65 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #66 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #67 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #68 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #69 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #70 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #72 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #73 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-name] #75 hwnd=0x10052 class='Static' text="NVIDIA GeForce RTX 3060 (DeviceId: 0x2544) (Driver: 65535.65535.65535.65535 )??- Supports Required Feature Level                : false ????" rev=ml853
+[win-name] #77 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[nls-getptr] type=11 id=10000 peb=0xfbfff0000
+[image-reload] unmapped image 0xfadf20000+0xb0000: 1 pool copy marked
+[win-name] #79 hwnd=0x20044 class='IME' text="" rev=ml853
+ml985: map_image_view size=0x69de000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x822 limits=0x10000..0x1000000000
+ml985: preferred base 0x140000000+0x69de000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x822 map_addr=0 info_base=0x140000000 | STAGE=none err=0 at 0x0+0x0 rev=ajan5-motor
+[win-pos] #80 hwnd=0x20044 after=0x0 flags=00000018 vis={0,0,1,1} surface=0x107f4dd90 rev=ml505 style=8c000000 visible=0 parent=0x10020
+[win-name] #80 hwnd=0x20044 class='IME' text="Default IME" rev=ml853
+[win-pos] #81 hwnd=0x2003e after=0x0 flags=00000018 vis={0,0,132,38} surface=0x107f4dd90 rev=ml505 style=04c00000 visible=0 parent=0x10020
+[win-name] #81 hwnd=0x2003e class='crashpad_SessionEndWatcher' text="" rev=ml853
+[jit-pool] L"\\??\\C:\\God of War Ragnarok\\GoWR.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\God of War Ragnarok\\GoWR.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+ml985: map_image_view size=0x69de000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x822 limits=0x10000..0x1000000000
+ml985: preferred base 0x140000000+0x69de000 REFUSED status=0xc0000018 image_flags=0x4 charact=0x822 map_addr=0 info_base=0x140000000 | STAGE=none err=1 at 0x100000000+0x69e0000 rev=ajan5-motor
+[jit-pool] L"\\??\\C:\\God of War Ragnarok\\GoWR.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[jit-pool] L"\\??\\C:\\God of War Ragnarok\\GoWR.exe": resource-only map (no loader name; GetFileVersionInfo / LOAD_LIBRARY_AS_IMAGE_RESOURCE) of a refused image -- mapped without a pool copy and without exec, the code never runs from it
+[xp] 02:57:57.301 +1.49 dt=281 cpu=465 (thr 377) Pms=456 Ems=10 run=486 pgw=0.0 ms Pclk=3.93 Eclk=2.47 Minst=6963 IPC=3.84 mJ=1983 pin=353 rdKB=76136 fpMB=2458
+00a8:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "...................................................................."
+00a8:err:seh:ios_exc_dump_str [exc] ml812   OutputDebugStringW: "........................................CRC=....C:\God of War Ragnarok\crs-handl"
+E A8 [fex-term] rev=r652 ProcessTerm handle=0x0 ctx=0xd268f0080 ctx[0]=0x334374870 tracker=true: the memory hooks stop using the emulator's tracker
+00a8:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=4700
+[term-stack] rip=fb1c30690 stack=[fb1610000..fb1650000]
+[term-stack] g0-7: 0 0 33427a098 0 16dd2fed8 16dd2ff60 0 0
+[term-stack] g8-15: 0 16dd2f9cc 16dd2fa68 fffffffffffffffe 0 0 0 0
+[unwind] term ml661 begin rip=fb1c30690 rsp=16dd2fed8 window=[16dd2fed8..16e52fed8) max=32
+[unwind] term ml661 #00 pc=fb1c30690 rsp=16dd2fed8  kernel32.dll+0x40690
+[unwind] term ml662 #00 nv: rbx=0 rbp=16dd2ff60 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0
+[unwind] term ml662   rbp=16dd2ff60: d0ffd26d 01000000 ec4aa8d3 0e000000 00000000 00000000 00000000 00000000
+[unwind] term ml661 #01 pc=ed3a9fb89 rsp=16dd2fee0  (exe)+0x9fb89
+[unwind] term ml662 #01 nv: rbx=0 rbp=16dd2ff60 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0
+[unwind] term ml661 #02 pc=ed3a9fb54 rsp=16dd2ff10  (exe)+0x9fb54
+[unwind] term ml661 #03 pc=ed3a84aec rsp=16dd2ff70  (exe)+0x84aec
+[unwind] term ml662   global @+0x69 -> ed3ab6970 = 0x00000000 (0)
+[unwind] term ml661 #04 pc=3346edb0c rsp=16dd2ffb0  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] no readable stack candidate produced hits
+[jit-pool] tail FREE rx=0x34eff4000 size=0x4000 -> free-list rev=ml438
+00a8:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x0) syscalls=0 unix_calls=4706
+[term-stack] rip=3340a22fc stack=[fb1610000..fb1650000]
+[term-stack] g0-7: 0 147ed7e30 33427a098 147ed7e30 16dd2fd28 16dd2fd80 13fb0ded0 fffffffffffffff0
+[term-stack] g8-15: 147ee75b8 46 16dd2fcb0 10 ed3aa3080 0 3340f48a0 4
+[unwind] term ml661 begin rip=3340a22fc rsp=16dd2fd28 window=[16dd2fd28..16e52fd28) max=32
+[unwind] term ml661 #00 pc=3340a22fc rsp=16dd2fd28  <no module — STOP>
+[unwind] term ml661 end
+[term-stack] ml660 sp+bc0:   ? fb0d70000  user32.dll+0x0
+[term-stack] used greg=0x13fb0ded0, scanned 512 qwords, 1 code-like
+00a8:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)
+[Wine ntdll/server] process_exit_wrapper(0): closing child fd_socket=376
+[Wine ntdll/server] process_exit_wrapper(0)
+[srv-conn-done] dport=443 event=OUT err=0 fd=413 peer=YES path=REAL-kernel-completion rev=ml576
+[jit-pool] image 0xfadea0000+0x130000 (crypt32.dll) → pool 0x337f04000 used=0x1803c000/0x38000000 tramp+0x8000
+D 3C Load module CRYPT32.dll (crypt32.dll-6b697b9bfcd69537): FADEA0000
+[jit-pool] image 0xfade10000+0x90000 (secur32.dll) → pool 0x33803c000 used=0x180d0000/0x38000000 tramp+0x4000
+D 3C Load module secur32.dll (secur32.dll-f6ff7e0cf92170a6): FADE10000
+003c:err:module:load_dll [dll-missing] rev=ml336 #1 L"Kerberos.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+003c:err:module:load_dll [dll-missing] rev=ml336 #2 L"MSV1_0.dll" status=c0000135 -- if the webhelper dies right after this, it is the delay-load Chromium kills the process over
+[jit-pool] image 0xfadd80000+0x90000 (schannel.dll) → pool 0x3380d0000 used=0x18164000/0x38000000 tramp+0x4000
+D 3C Load module schannel.dll (schannel.dll-b6824dedbc2abf6e): FADD80000
+[dns] madeira-bcd end #3 "pss-cloud.net" = 0 after 425 ms (6 result(s))
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=54291 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[dns] madeira-bcd end #2 "clientconfig.api.dev.wwsga.me" = 0 after 440 ms (24 result(s))
+[dns] madeira-bcd begin #4 "clientconfig.api.dev.wwsga.me" "443" family=0 flags=0x0 type=0
+[dns] madeira-bcd end #4 "clientconfig.api.dev.wwsga.me" = 0 after 1 ms (24 result(s))
+E 114 [thr-term] rev=ml435 deinit #1 tid=0x114
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=54292 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[xp] 02:57:57.580 +1.77 dt=278 cpu=258 (thr 243) Pms=258 Ems=0 run=254 pgw=0.0 ms Pclk=3.99 Eclk=2.36 Minst=3149 IPC=3.06 mJ=1059 pin=104 rdKB=121972 fpMB=3022
+[launch-view] dismissed reason=surface logs=0
+[srv-conn-done] dport=443 event=OUT err=0 fd=375 peer=YES path=REAL-kernel-completion rev=ml576
+[jit-pool] image 0xfadcf0000+0x90000 (schannel.dll) → pool 0x338164000 used=0x181f8000/0x38000000 tramp+0x4000
+D F0 Load module schannel.dll (schannel.dll-b6824dedbc2abf6e): FADCF0000
+[srv-conn-done] dport=443 event=OUT err=0 fd=366 peer=YES path=REAL-kernel-completion rev=ml576
+[footprint] rev=ml358 phys=2882 MB (peak 2882) internal=2868 MB compressed=0 MB external=207 MB reusable=15 MB (cycle=2)
+[xp] 02:57:57.883 +2.07 dt=302 cpu=291 (thr 288) Pms=290 Ems=1 run=302 pgw=0.0 ms Pclk=4.12 Eclk=2.04 Minst=2938 IPC=2.45 mJ=1149 pin=20 rdKB=42060 fpMB=2837
+[jit-pool] bump-probe off=0x181f8000 size=0xc4000 cur=0x5 max=0x7 execable=1 (VIRGIN control)
+[jit-pool] image 0xfadc30000+0xc0000 (rsaenh.dll) → pool 0x3381f8000 used=0x182bc000/0x38000000 tramp+0x4000
+D 3C Load module rsaenh.dll (rsaenh.dll-6cd5b371ff05d55f): FADC30000
+[xp-names] m101742 uses 100% of a core; its stack, innermost first: libsystem_kernel.dylib`mach_msg2_trap+0x8 <- libsystem_kernel.dylib`mach_msg2_internal+0x50 <- libsystem_kernel.dylib`mach_vm_region_recurse+0x97358000000000bc <- Madeira`ios_pool_warmer_thread+0x9b51000000001d24 <- libsystem_pthread.dylib`_pthread_start+0x88 <- libsystem_pthread.dylib`thread_start+0x8227800000000008
+[swap] ml1077 stats: 0 MB file-backed now (peak 0), 0 extents, file used 0 of 4096 MB, backs 0 releases 0 unbacks 0 refused 0 | coverage classic: disk 0 MB of 4096 cap, reservations 0, holes 0, disk-full refusals 0 | ml1258 churn: 0 sizes, 0 blocks left anonymous | committed data in the file 0 MB (peak 0), 0 MB kept in memory by swap-mb, 0 MB committed past it
+[jit-pool] image 0xfadb70000+0xc0000 (rsaenh.dll) → pool 0x3382bc000 used=0x18380000/0x38000000 tramp+0x4000
+[x18-tramp] .text 0x3382cc000: 141 patched -- 14 via dest reg, 125 via x18, 2 MOV-direct; 0 use the stack (was: all of them, and x86 hands us an 8-mod-16 SP)
+D 11C Load module rsaenh.dll (rsaenh.dll-6cd5b371ff05d55f): FADB70000
+[footprint] rev=ml1060 fast phys=3102 MB compressed=0 MB internal=3090 MB
+E 3C [thr-term] rev=ml435 deinit #1 tid=0x3c
+E EC [iOS-xrem] via=aligned #15 tracker=0x326ef1fd8 0x774590000-0x774c00000
+[footprint] rev=ml1060 fast phys=3167 MB compressed=0 MB internal=3154 MB
+E EC [iOS-xrem] via=aligned #16 tracker=0x326ef1fd8 0x778400000-0x778900000
+E EC [iOS-xrem] via=aligned #17 tracker=0x326ef1fd8 0x778b00000-0x779000000
+E EC [iOS-xrem] via=aligned #18 tracker=0x326ef1fd8 0x11fe50000-0x11fe60000
+E EC [iOS-xrem] via=aligned #19 tracker=0x326ef1fd8 0x11fe50000-0x11fe60000
+E EC [iOS-xrem] via=aligned #20 tracker=0x326ef1fd8 0x77a000000-0x77c000000
+[footprint] rev=ml1060 fast phys=3246 MB compressed=0 MB internal=3233 MB
+[hwinput] keyboard focus: program (program cursor)
+[footprint] rev=ml358 phys=3246 MB (peak 3246) internal=3234 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=3)
+[srv-input] btn msg=0x201 at (597,455) hit win=00010032 thread=0x127ffb900
+[srv-input] btn msg=0x201 at (597,455) hit win=00010032 thread=0x127ffb900
+[srv-input] btn msg=0x201 at (597,455) hit win=00010032 thread=0x127ffb900
+[win-pos] #82 hwnd=0x10032 after=0x0 flags=000018bf vis={412,333,748,467} surface=0x107f4dd90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #82 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-pos] #83 hwnd=0x10032 after=0x0 flags=0000181f vis={412,333,748,467} surface=0x107f4dd90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #83 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-pos] #84 hwnd=0x10032 after=0x0 flags=0000181f vis={412,333,748,467} surface=0x107f4dd90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #84 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[win-pos] #85 hwnd=0x10032 after=0x0 flags=0000181f vis={412,333,748,467} surface=0x107f4dd90 rev=ml505 style=84c801c4 visible=0 parent=0x10020
+[win-name] #85 hwnd=0x10032 class='#32770' text="ERROR: Insufficient VRAM or required D3D12 features not supported." rev=ml853
+[vkmt] tid=0024 CloseAdapter hAdapter=0x40000040 -> 0
+[footprint] rev=ml358 phys=3244 MB (peak 3246) internal=3234 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=4)
+E 11C [thr-term] rev=ml435 deinit #2 tid=0x11c
+[footprint] rev=ml358 phys=3234 MB (peak 3246) internal=3224 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=5)
+[footprint] rev=ml358 phys=3234 MB (peak 3246) internal=3224 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=6)
+[fex-arena] r652 peb=0x1113b4000 ended 11189 ms ago holding 25 view(s), 72 MB of the emulator's arena (1953 of 8192 MB in views, 510 view(s) in all); 2 thread(s) of it still listed: kept (MADEIRA_FEX_ARENA_REAP is not set)
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=54293 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[xp-api-top] 02:58:08.859 20 samples: kernelbase.dll+0x68a34=824/s ntdll.dll+0x6784c=103/s kernelbase.dll+0x6db54=52/s ntdll.dll+0x67dcc=52/s
+[srv-conn-done] dport=443 event=OUT err=0 fd=191 peer=YES path=REAL-kernel-completion rev=ml576
+[xp-api-top] 02:58:10.098 18 samples: kernelbase.dll+0x68a34=723/s msvcp140.dll+0x78220=52/s kernelbase.dll+0x68b58=52/s ntdll.dll+0x6784c=52/s ntdll.dll+0x67dcc=52/s
+[xp-api-top] 02:58:11.194 14 samples: kernelbase.dll+0x68a34=818/s
+[xp-api-top] 02:58:12.314 13 samples: kernelbase.dll+0x68a34=742/s
+[xp-api-top] 02:58:13.579 15 samples: kernelbase.dll+0x68a34=759/s
+E 12C [thr-term] rev=ml435 deinit #3 tid=0x12c
+[xp-api-top] 02:58:14.803 16 samples: kernelbase.dll+0x68a34=784/s ntdll.dll+0x6784c=52/s
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x50 sp=0x16b91e5f0 NATIVE (unresolved: header unreadable) sp-cand=[ ]
+[thread-sample] ml876 b0 "" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`__semwait_signal+0x8 lr=libsystem_c.dylib`nanosleep+0xdc sp=0x16bbd6ac0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "wine-x18-exc" teb=0x0 cpu=0% wait pc=libsystem_kernel.dylib`mach_msg2_trap+0x8 lr=libsystem_kernel.dylib`mach_msg2_internal+0x50 sp=0x16c4089e0 NATIVE (no FEX state) sp-cand=[ ]
+[thread-sample] ml876 b0 "DxPsoBuilder14" teb=0x13fa00000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0xed561e9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x326a431c8 user-sp=0x17454f580 user-cand=[ GoWR.exe+0x6140290 GoWR.exe+0x197418d GoWR.exe+0x6140290 GoWR.exe+0xec3293 GoWR.exe+0x1970143 GoWR.exe+0x6140b46 GoWR.exe+0x6140b46 GoWR.exe+0x6140b46 ]
+[thread-sample] ml876 b0 "DxPsoBuilder15" teb=0x13f9f0000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0xed581e9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x326a431c8 user-sp=0x174d4f580 user-cand=[ GoWR.exe+0x6140290 GoWR.exe+0x197418d GoWR.exe+0x6140290 GoWR.exe+0xec3293 GoWR.exe+0x1970143 GoWR.exe+0x6140bc6 GoWR.exe+0x6140bc6 GoWR.exe+0x6140bc6 ]
+[thread-sample] ml876 b0 "ShaderPackLoader" teb=0x13f9e0000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0xed5a1e9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x326a431c8 user-sp=0x17554eb60 user-cand=[ GoWR.exe+0x6140290 GoWR.exe+0x6140290 GoWR.exe+0x197418d GoWR.exe+0x6141140 GoWR.exe+0xec2c15 GoWR.exe+0x6141140 GoWR.exe+0x6140290 ]
+[thread-sample] ml876 b0 "AsyncHTTPQueue" teb=0x13f9d0000 cpu=0% wait pc=libsystem_kernel.dylib`read+0x8 lr=Madeira`wait_select_reply+0x38 sp=0xed5c1e9d0 NATIVE (no FEX state) sp-cand=[ ] last-syscall id=0x4 pc=0x326a431c8 user-sp=0x175fadab0 user-cand=[ GoWR.exe+0x197304d GoWR.exe+0xf0a55b ]
+[thread-sample] ml876 b0 "" teb=0x13f9c0000 cpu=0% wait pc=libsystem_kernel.dylib`__ulock_wait2+0x8 lr=libsystem_platform.dylib`os_sync_wait_on_address+0x68 sp=0xed5e1f9d0 NATIVE (unresolved: hostPC outside block) sp-cand=[ ntdll.dll+0x62dac ]
+[thread-sample] ml876 burst done
+[srv-conn] owner=32 wsfam=2 ufam=2 lport=54294 dport=443 nb=1 ret=-1 plen=16 rev=ml478
+[footprint] rev=ml358 phys=3244 MB (peak 3246) internal=3234 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=13)
+[srv-conn-done] dport=443 event=OUT err=0 fd=191 peer=YES path=REAL-kernel-completion rev=ml576
+[rip-profile] ml981 gen=1 threads=5 samples=1000 buckets=2 span=0x11a09db [0xfbe0a3d95..0xfbf244770] top: 0xfbf244740=80% 0xfbe0a3d80=20%
+[rip-profile] ml1111 RUNNING samples=0 (0% of all) guest top:
+[rip-profile] ml1111 RUNNING in native callees=0 (0% of running) host pc top:
+[cpu-split] ml1123 gen=1 running samples=0: x64 JIT 0%, ARM64EC images 0%, native 0%
+[cpu-split] ml1123 image top (PE address/256):
+[cpu-split] ml1123 native top:
+[footprint] rev=ml358 phys=3244 MB (peak 3246) internal=3234 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=14)
+[footprint] rev=ml358 phys=3244 MB (peak 3246) internal=3234 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=15)
+[xp-api-top] 02:58:24.144 14 samples: kernelbase.dll+0x68a34=780/s
+[freeze] alive t+30s beats=1 gaps=0 iter=119 gen=1 threads=76 resident=3458MB dbg=DEBUGGED rev=ml525
+[xp-api-top] 02:58:25.302 13 samples: kernelbase.dll+0x68a34=719/s
+[02:58:25.321] [INFO] detach-wait: presents=0 running=1 elapsed=30s
+[footprint] rev=ml358 phys=3244 MB (peak 3246) internal=3234 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=16)
+E 130 [thr-term] rev=ml435 deinit #4 tid=0x130
+[xp-api-top] 02:58:26.462 16 samples: kernelbase.dll+0x68a34=828/s ntdll.dll+0x6784c=55/s
+E 10C [thr-term] rev=ml435 deinit #5 tid=0x10c
+E 110 [thr-term] rev=ml435 deinit #6 tid=0x110
+[srv-kill] kill_thread tid=0110 pid=0020 violent=0 rev=ml586
+0118:err:thread:RtlExitUserThread [thr-exit] ml806 RtlExitUserThread tid=0118 status=00000000 caller=00000003270A6474
+0118:err:module:LdrShutdownThread [detach-probe] ml843 tid=0118 top=0000000FB0C90000 area=0000000ED7020000 tls-blocks=32 hits=0 (before FLS/detach cleanup)
+E 118 [thr-term] rev=ml435 deinit #7 tid=0x118
+[srv-own] read_request EOF tid=0118 pid=0020 request_unixfd=584 -> kill_thread rev=ml586
+[srv-kill] kill_thread tid=0118 pid=0020 violent=0 rev=ml586
+[xp-api-top] 02:58:27.573 18 samples: kernelbase.dll+0x68a34=748/s ntdll.dll+0x7e16c=115/s ntdll.dll+0x67dcc=115/s ntdll.dll+0x6784c=58/s
+[footprint] rev=ml358 phys=3202 MB (peak 3246) internal=3191 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=17)
+[xp] 02:58:28.784 +32.98 dt=251 cpu=17 (thr 17) Pms=0 Ems=17 run=21 pgw=0.0 ms Pclk=0.00 Eclk=0.89 Minst=27 IPC=1.77 mJ=1 pin=0 rdKB=0 fpMB=3202
+[xp-api-top] 02:58:28.784 16 samples: kernelbase.dll+0x68a34=846/s
+[xp] 02:58:29.107 +33.30 dt=323 cpu=20 (thr 20) Pms=0 Ems=20 run=26 pgw=0.0 ms Pclk=0.00 Eclk=0.89 Minst=30 IPC=1.70 mJ=1 pin=0 rdKB=0 fpMB=3202
+[xp] 02:58:29.427 +33.62 dt=321 cpu=21 (thr 21) Pms=0 Ems=21 run=27 pgw=0.0 ms Pclk=0.00 Eclk=0.89 Minst=33 IPC=1.75 mJ=1 pin=0 rdKB=0 fpMB=3202
+[xp] 02:58:29.746 +33.94 dt=318 cpu=21 (thr 21) Pms=0 Ems=21 run=27 pgw=0.0 ms Pclk=0.00 Eclk=0.89 Minst=33 IPC=1.75 mJ=1 pin=0 rdKB=0 fpMB=3202
+[hwinput] keyboard focus: elsewhere (app inactive)
+[xp] 02:58:29.997 +34.19 dt=252 cpu=28 (thr 28) Pms=0 Ems=28 run=31 pgw=0.0 ms Pclk=0.00 Eclk=1.83 Minst=56 IPC=1.11 mJ=5 pin=0 rdKB=0 fpMB=3202
+[xp-api-top] 02:58:29.997 14 samples: kernelbase.dll+0x68a34=738/s
+[footprint] rev=ml358 phys=3202 MB (peak 3246) internal=3191 MB compressed=0 MB external=208 MB reusable=15 MB (cycle=18)
+[xp] 02:58:30.258 +34.45 dt=261 cpu=18 (thr 18) Pms=0 Ems=18 run=21 pgw=0.0 ms Pclk=0.00 Eclk=1.64 Minst=33 IPC=1.09 mJ=2 pin=0 rdKB=0 fpMB=3202
+[02:58:30.285] [INFO] [session] length=37s partial=1 play=0s frames=0 stalls=0/0s peak=3264MB limit=8191MB thermal=nominal lpm=0 api=D3D12/64 res=1160x800 mfx=2 cap=30 game=GoWR

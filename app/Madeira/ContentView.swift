@@ -1295,7 +1295,7 @@ struct ContentView: View {
                 // BCD's own interface (BCDLiveFrontEnd.swift), with Play, Enable JIT and the
                 // Dock start (BCD, 2026-10-18; the only interface since wave 3, 2026-10-19).
                 BCDLiveFrontEnd(play: launchLibraryEntry, enableJIT: enableJIT,
-                                startDock: { startDock($0, compactPool: $1) }, waitForCloud: cloudWait)
+                                startDock: startDockFromSettings, waitForCloud: cloudWait)
                     .environment(\.bcdEdgeBackAvailable, {
                         // The desktop can keep the front end mounted during a Wine session.
                         library.current == nil && library.startingJIT == nil && wine_process_is_running() == 0
@@ -1623,9 +1623,6 @@ struct ContentView: View {
                 library.error = "Steam doesn't show this game as installed anymore. Refresh the library, then try again."; return
             }
             LogStore.shared.log("[steam-games] play app=\(appID)")
-            // madeira-bcd: the game's own options (MetalFX, AVX, NVIDIA, game config) --
-            // this path never reached BCDLaunch, so a Steam game ran without them.
-            BCDLaunch.applyLibrary(entry, sessionLog: false)
             startDock(game, compactPool: MadeiraDockModel.shared.compactPool, profile: entry)
             return
         }
@@ -2671,6 +2668,22 @@ struct ContentView: View {
         }
     }
 
+    /// Use a saved Dock configuration when the same game starts in Steam settings (2YNHD2, F3AX4M).
+    private func startDockFromSettings(_ game: DockGame, compactPool: Bool) {
+        guard let stored = library.entries.first(where: { $0.steamAppID == game.id }),
+              !stored.startsSteamGameDirectly else {
+            startDock(game, compactPool: compactPool)
+            return
+        }
+        let profile = library.steamEntry(game)
+        guard profile.gameConfigText != nil || GameProfile(windowsPath: profile.windowsPath).hasSettings else {
+            startDock(game, compactPool: compactPool)
+            return
+        }
+        logStore.log("[madeira-dock] using the saved game profile for the Settings launch")
+        startDock(game, compactPool: compactPool, profile: profile)
+    }
+
     /// Madeira Dock: hand the stored sign-in to the host once, point it at the game and
     /// start the normal session with explorer's virtual desktop running dockhost.exe.
     /// Nothing is handed over unless JIT is ready and no session runs.
@@ -2715,6 +2728,7 @@ struct ContentView: View {
             try profile?.validate()
             guard SteamSignIn.isSignedIn else { throw DockError.message("BCD Dock needs a Steam sign-in. Sign in to Steam in BCD first.") }
         } catch { fail(error); return }
+        if let profile { BCDLaunch.applyLibrary(profile, sessionLog: false) }
         // Only one sign-in of the account may be online: the app's own Steam connection
         // (library, playtime, downloads) logs off and its socket closes before the sign-in
         // is handed to Valve's client, and it stays off until the Dock session has ended
@@ -2736,8 +2750,7 @@ struct ContentView: View {
             let autoWindow = (profile.map { GameProfile(windowsPath: $0.windowsPath).get("exe-window-auto") } ?? nil) ?? MadeiraConfig.get("exe-window-auto")
             if StikJITHelper.exeWindowAutoWanted(autoWindow), let need = StikJITHelper.fixedBaseWindowMB(in: installFolder) {
                 StikJITHelper.exeWindowAutoMB = need.mb
-                LogStore.shared.log("[exe-window] \(need.exe) is a fixed-base image ending \(need.mb)MB above 0x140000000: "
-                    + "the executable window is widened to \(need.mb)MB for this session (exe-window-auto; exe-window-mb in the game's file overrides)")
+                LogStore.shared.log("[exe-window] \(need.exe) is a fixed-base image ending \(need.mb)MB above 0x140000000 (exe-window-auto measurement)")
             }
             // Round 677 (agent S1 S1-S8): the Steam game's own folder decides Wine's wintypes.dll (BCDWinTypesAuto; the game's file wins).
             BCDWinTypesAuto.prepare(folder: installFolder,
