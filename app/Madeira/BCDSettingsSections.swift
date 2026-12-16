@@ -376,6 +376,14 @@ struct BCDGraphicsSettings<Backend: BCDGraphicsBackend>: View {
                         BCDSettingsInfoRow(title: "Apple frame interpolation on this device", note: probe.words, value: probe.value)
                     }
                 }
+                // Wine Linux: Obelisk's Linux engine from Madeira 0.2.181-eac (ObeliskLinuxBCD.swift).
+                // Shown only in builds that carry ObeliskCore.framework and its guest files.
+                // The view names no engine type (the preview builds it): the app fills BCDEngineHooks at launch.
+                if let openWineLinux = BCDEngineHooks.wineLinux {
+                    BCDSettingsActionRow(id: BCDSettingsID.control(.graphics, "wine-linux"), title: "Wine Linux (Obelisk engine)",
+                                         note: "Tests Obelisk's Linux engine, the one that runs anti-cheat games: Wine's version, then Notepad. Close and reopen BCD after a test.",
+                                         symbol: "terminal") { openWineLinux() }
+                }
             }
             BCDSettingsGroup(title: "Visual effects (Post-FX)",
                              footer: "Native single-pass Metal shaders (FXAA, CAS sharpening, vibrance, bloom, CRT and Adobe .cube 3D LUTs). Zero GPU cost when Off. A game's own choice on its page comes first.") {
@@ -1930,4 +1938,10 @@ struct BCDSettingsPlaceholder: View {
         default: return "This section is being built."
         }
     }
+}
+
+/// Wine Linux: entry points the app fills at launch, so Settings' views name no engine type.
+/// wineLinux opens the Wine Linux page; it stays nil in a build without Obelisk's engine, and in the preview.
+enum BCDEngineHooks {
+    static var wineLinux: (() -> Void)?
 }

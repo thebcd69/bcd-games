@@ -146,6 +146,7 @@ import UniformTypeIdentifiers
             if let binds = binds(entry) { d.groups.append(binds) }
             if !desktop { d.groups += inputGroups(entry) }   // round 604: BCDInputPage.swift (turbo and macros, ...)
             if let launch = launch(entry) { d.groups.append(launch) }
+            if let linux = wineLinuxGroup(game, entry) { d.groups.append(linux) }   // Wine Linux: Wine Linux (ObeliskLinuxBCD.swift)
             if let id { d.groups.append(steamGroup(entry, id)) }
             if let dlc = dlcGroup(game) { d.groups.append(dlc) }
             if let version = versionGroup(game) { d.groups.append(version) }   // the game's version (BCDSteamBranches/BCDGamePageLiveVersion.swift): only for a game Steam lists a beta for
@@ -1202,6 +1203,7 @@ import UniformTypeIdentifiers
         if setupSet(setting, to: value, for: game) { return }   // round 604: the setup sections' rows (BCDGameSetup/BCDGamePageLiveSetup.swift)
         if storeCloudSet(setting, to: value, for: game) { return }   // build 632: a store's cloud saves on or off (the game's own config line)
         if galaxySet(setting, to: value, for: game) { return }   // GOG Galaxy features of a GOG game, off by default (BCDGOG/Galaxy/BCDGamePageLiveGalaxy.swift)
+        if wineLinuxSet(setting, to: value, for: game) { return }   // Wine Linux: Wine Linux's rows (ObeliskLinuxBCD.swift)
         let on = value == "1"
         switch setting {
         case "resolution": change(game) { $0.resolution = value }

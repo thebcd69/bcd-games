@@ -406,6 +406,21 @@ final class GamepadInput: @unchecked Sendable {
         return UInt8((max(0, min(1, value)) * 255).rounded())
     }
 
+    // Wine Linux: while a Wine Linux game runs (ObeliskLinuxBCD.swift), the
+    // controllers go to Obelisk's input server instead of Wine iOS. nil (always, outside that session) changes nothing.
+    private var linuxOutput: ((Int32, winios_gamepad?) -> Void)?
+    @MainActor func setLinuxOutput(_ output: ((Int32, winios_gamepad?) -> Void)?) {
+        queue.async { [self] in
+            if output == nil, let old = linuxOutput { for i in 0..<4 { old(Int32(i), nil) } }
+            linuxOutput = output
+            if output != nil { hidActive = false; hidKeepsXInput = false }
+            sample()
+        }
+    }
+    private func publish(_ slot: Int32, _ state: UnsafePointer<winios_gamepad>?) {
+        if let linuxOutput { linuxOutput(slot, state?.pointee) } else { winios_gamepad_set_state(slot, state) }
+    }
+
     private func sample() {
         // madeira-bcd (round 604): "Player N: press a button on the controller" (BCDPlayersLive.swift); one static flag, -1, while nobody is choosing.
         if BCDPlayersLive.listening >= 0, let hit = BCDPlayersLive.pressed(in: profiles) { assignListened(hit) }
@@ -422,7 +437,7 @@ final class GamepadInput: @unchecked Sendable {
             }
             let hid = i == 0 && hidActive
             guard pad != nil || touchConnected || gyroConnected || aimConnected else {
-                winios_gamepad_set_state(Int32(i), nil)
+                publish(Int32(i), nil)
                 if hid { winios_hidpad_set_state(nil) }
                 continue
             }
@@ -483,7 +498,7 @@ final class GamepadInput: @unchecked Sendable {
                                                      bindings: kbm, focused: HardwareInput.shared.baseFocused)
                         hidLive = nil
                         guard touchConnected else {
-                            winios_gamepad_set_state(Int32(i), nil)
+                            publish(Int32(i), nil)
                             if hid { winios_hidpad_set_state(nil) }
                             continue
                         }
@@ -521,11 +536,11 @@ final class GamepadInput: @unchecked Sendable {
                 // as a DualSense on Windows is not (MADEIRA_HIDPAD_XINPUT=1 keeps both;
                 // the Xbox 360 identity always does, as a 360 pad on Windows is both).
                 if !hidKeepsXInput {
-                    winios_gamepad_set_state(Int32(i), nil)
+                    publish(Int32(i), nil)
                     continue
                 }
             }
-            winios_gamepad_set_state(Int32(i), &state)
+            publish(Int32(i), &state)
         }
     }
 

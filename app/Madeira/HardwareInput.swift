@@ -934,6 +934,8 @@ final class HardwareInput: ObservableObject {
     /// iPhone: presses waiting for the tap that says where they belong.
     private var pendingButtons: [MouseButton: (at: CFTimeInterval, released: Bool)] = [:]
     private var gcButtonSeen = false
+    /// Wine Linux: GCMouse has reported a button, so the mouse's clicks reach the game through here, not as touches.
+    var reportsMouseButtons: Bool { gcButtonSeen }
 
     // MARK: cursor and lock state (main thread)
 
@@ -1181,7 +1183,7 @@ final class HardwareInput: ObservableObject {
         noteHiddenMotion(at: nil)
         let base = computeBaseFocus()
         let keyboard = base && !typingElsewhere()
-        let over = hoverSeen ? pointerOver : clickFocus.onGame
+        let over = ObeliskLinuxSession.linuxGameOnScreen || (hoverSeen ? pointerOver : clickFocus.onGame)   // Wine Linux: the Linux game fills its screen
         // madeira-bcd (2026-10-18): `routeLocked`, not the bare request: a lock
         // iPadOS refused holds the mouse only for a program that reads motion.
         let mouse = base && (!Self.focusEnabled || routeLocked || over || !gameButtons.isEmpty)
@@ -1386,6 +1388,8 @@ final class HardwareInput: ObservableObject {
     private func computeBaseFocus() -> Bool {
         guard !LibraryModel.shared.desktopHome else { return false }
         guard appActive, UIApplication.shared.applicationState == .active else { return false }
+        // Wine Linux: the Linux game's own screen is on top (ObeliskLinuxBCD.swift); it is the program.
+        if ObeliskLinuxSession.linuxGameOnScreen { return true }
         guard Self.focusEnabled else { return true }
         guard let v = MetalBackedView.keyboardTarget, let w = v.window,
               !v.isHidden, !w.isHidden, v.alpha > 0.01 else { return false }
@@ -1401,12 +1405,14 @@ final class HardwareInput: ObservableObject {
     /// Another text input (a text field, a text view) is first responder. The
     /// game view's own text bridge is the program's, not "elsewhere".
     private func typingElsewhere() -> Bool {
+        if ObeliskLinuxSession.linuxGameOnScreen { return false }   // Wine Linux: the Linux game's screen takes the keyboard
         guard Self.focusEnabled, let fr = FirstResponder.current else { return false }
         return fr !== MetalBackedView.keyboardTarget && fr is UIKeyInput
     }
 
     /// The same question for a paste: the key window's own input (LibraryKeyInput, the keyboard the key bar sits on) is the program's.
     private func typingElsewhereForPaste() -> Bool {
+        if ObeliskLinuxSession.linuxGameOnScreen { return false }   // Wine Linux: as typingElsewhere
         guard Self.focusEnabled, let fr = FirstResponder.current else { return false }
         return fr !== MetalBackedView.keyboardTarget && !(fr is LibraryKeyInput) && fr is UIKeyInput
     }
@@ -1489,7 +1495,7 @@ final class HardwareInput: ObservableObject {
         if !pressed, deferredCommands.remove(vk) != nil,
            keys.wanted(focused: keyboardFocused).contains(vk) {
             cancelPaste()
-            winios_post_key(vk, 1); winios_post_key(vk, 0)
+            SessionInput.key(vk, 1); SessionInput.key(vk, 0)
         }
         if pressed { keys.press(vk, focused: keyboardFocused) } else { keys.release(vk) }
         if Self.pasteShortcut, pressed, keyboardFocused, isCommand, keys.physical.isSubset(of: [0x5B, 0x5C]) {
@@ -1513,7 +1519,7 @@ final class HardwareInput: ObservableObject {
             // Post the modifier BEFORE the other key, even though Windows VK
             // sort order places e.g. A before LWIN.
             let wanted = keysPosted.down.union(deferredCommands.intersection(keys.wanted(focused: keyboardFocused)))
-            for command in keysPosted.update(wanted).down { winios_post_key(command, 1) }
+            for command in keysPosted.update(wanted).down { SessionInput.key(command, 1) }
             deferredCommands.removeAll()
         }
         if pressed, keyboardFocused, Self.pointerLockAvailable,
@@ -1531,8 +1537,8 @@ final class HardwareInput: ObservableObject {
 
     private func syncKeys() {
         let edges = keysPosted.update(keys.wanted(focused: keyboardFocused).subtracting(deferredCommands))
-        for vk in edges.up { winios_post_key(vk, 0) }
-        for vk in edges.down { winios_post_key(vk, 1) }
+        for vk in edges.up { SessionInput.key(vk, 0) }
+        for vk in edges.down { SessionInput.key(vk, 1) }
         minuteKeys += edges.down.count
     }
 
@@ -1571,7 +1577,7 @@ final class HardwareInput: ObservableObject {
             return
         }
         guard let due = keyRepeat.due(at: CACurrentMediaTime()) else { return }
-        winios_post_key(due, 1)
+        SessionInput.key(due, 1)
         minuteRepeats += 1
     }
 
@@ -1612,7 +1618,7 @@ final class HardwareInput: ObservableObject {
         guard canPaste, let stroke = pasteText.next else { cancelPaste(); return }
         // Retry the SAME scalar under queue pressure. A whole character's
         // down/up (and Shift, or a UTF-16 surrogate pair) is drained together.
-        if winios_try_post_text(stroke.scalar, stroke.vk, stroke.shift ? 1 : 0, Int32(pasteInterval * 1000)) != 0 {
+        if SessionInput.text(stroke.scalar, stroke.vk, stroke.shift ? 1 : 0, Int32(pasteInterval * 1000)) != 0 {
             pasteText.advance()
             if pasteText.next == nil {
                 pasteTimer?.invalidate(); pasteTimer = nil
@@ -1622,7 +1628,7 @@ final class HardwareInput: ObservableObject {
 
     func cancelPaste() {
         pasteTimer?.invalidate(); pasteTimer = nil; pasteText.cancel()
-        winios_cancel_text()
+        SessionInput.cancelText()
     }
 
     // MARK: - mouse
@@ -1769,7 +1775,7 @@ final class HardwareInput: ObservableObject {
         var syncCursor = false
         if desktop, !desktopCursorSynced { desktopCursorSynced = true; syncCursor = true }
         motionLock.unlock()
-        winios_pointer(dx, dy, Self.moveFlag, 0)
+        SessionInput.pointer(dx, dy, Self.moveFlag, 0)
         if desktop && cursorShownForRoute { followDesktopCursor(dx, dy, sync: syncCursor) }
         bumpTicker()
     }
@@ -1790,7 +1796,7 @@ final class HardwareInput: ObservableObject {
             MetalBackedView.cursor = CGPoint(x: p.x, y: p.y)
             if sync {
                 // Also draws the arrow (winios_pointer draws absolute moves).
-                winios_pointer(Int32(p.x), Int32(p.y), Self.moveFlag | Self.absoluteFlag, 0)
+                SessionInput.pointer(Int32(p.x), Int32(p.y), Self.moveFlag | Self.absoluteFlag, 0)
             } else {
                 winios_cursor_move(Int32(p.x), Int32(p.y))
             }
@@ -1811,7 +1817,7 @@ final class HardwareInput: ObservableObject {
             MetalBackedView.cursor = CGPoint(x: Int(s.x), y: Int(s.y))
             motionLock.lock(); desktopCursorSynced = true; motionLock.unlock()
         }
-        winios_pointer(s.x, s.y, Self.moveFlag | Self.absoluteFlag, 0)
+        SessionInput.pointer(s.x, s.y, Self.moveFlag | Self.absoluteFlag, 0)
         minuteAbsolute += 1
         updateTracking()
         renderCursor()
@@ -1890,7 +1896,7 @@ final class HardwareInput: ObservableObject {
             refreshFocus("button")
             if !baseFocused {
                 // nothing: the program does not have focus
-            } else if !Self.focusEnabled || pointerLocked || hoverSeen {
+            } else if !Self.focusEnabled || pointerLocked || hoverSeen || ObeliskLinuxSession.linuxGameOnScreen {
                 if mouseFocused { gameButtons.insert(b) }
             } else if let toGame = clickFocus.route(buttonAt: t, now: CACurrentMediaTime()) {
                 if toGame { gameButtons.insert(b) }
@@ -1926,8 +1932,8 @@ final class HardwareInput: ObservableObject {
 
     private func syncButtons() {
         let edges = buttonsPosted.update(gameButtons)
-        for b in edges.up { let e = b.event(down: false); winios_pointer(0, 0, e.flags, e.data) }
-        for b in edges.down { let e = b.event(down: true); winios_pointer(0, 0, e.flags, e.data) }
+        for b in edges.up { let e = b.event(down: false); SessionInput.pointer(0, 0, e.flags, e.data) }
+        for b in edges.down { let e = b.event(down: true); SessionInput.pointer(0, 0, e.flags, e.data) }
         minuteButtons += edges.down.count
     }
 
@@ -1940,7 +1946,7 @@ final class HardwareInput: ObservableObject {
         tickWheel += notches.count
         minuteWheel += notches.count
         motionLock.unlock()
-        for n in notches { winios_pointer(0, 0, n.flags, UInt32(bitPattern: n.delta)) }
+        for n in notches { SessionInput.pointer(0, 0, n.flags, UInt32(bitPattern: n.delta)) }
         if !notches.isEmpty { bumpTicker() }
     }
 

@@ -1591,6 +1591,20 @@ struct ContentView: View {
         // madeira-bcd: what this device's GPU or CPU cannot run is refused here, before JIT is
         // asked for (DeviceCapability.swift); A14 and later devices always pass.
         if let refusal = DeviceCapability.libraryRefusal(entry) { library.error = refusal; return }
+        // Wine Linux: an Epic game whose config says env.BCD_WINE_LINUX = 1 runs in Obelisk's Linux engine
+        // (ObeliskLinuxBCD.swift), JIT first. Every other game takes the path below, unchanged.
+        if ObeliskLinuxEpicRoute.wants(entry) {
+            guard ObeliskLinuxSession.bundled else { library.error = "This build has no Wine Linux engine. Remove env.BCD_WINE_LINUX from the game's config."; return }
+            guard !ObeliskLinuxSession.shared.requiresRestart else {
+                library.error = "Wine Linux already ran in this session. Close BCD fully and open it again, then press Play."; return
+            }
+            guard LibraryModel.sessionsThisRun == 0, !StikJITHelper.poolTaken else {
+                library.error = "A game already ran in this session. Close BCD fully and open it again, then start this game first."; return
+            }
+            guard jitReadyForLaunch(entry: entry.id, then: { launchLibraryEntry(entry) }) else { return }
+            ObeliskLinuxEpicRoute.play(entry) { message in library.error = message }
+            return
+        }
         // madeira-bcd: a game seen for the first time starts with Madeira's recommended
         // settings (GameRecommendationsApply.swift).
         var entry = entry
@@ -1777,6 +1791,14 @@ struct ContentView: View {
         guard jit_check_debugged() else {
             logStore.log("JIT not enabled. Press 'Enable JIT' first.", level: .error)
             if profile != nil { LibraryModel.shared.launchFailed() }
+            return
+        }
+        // Wine Linux: a Wine Linux test owns this app process (its JIT pool and debugger
+        // are gone); Wine iOS can start only after BCD is closed and opened again.
+        guard !ObeliskLinuxSession.shared.requiresRestart else {
+            logStore.log("Wine Linux ran in this session. Close BCD fully and open it again before starting a game.", level: .error)
+            LibraryModel.shared.launchFailed("Wine Linux ran in this session. Close BCD fully and open it again before starting a game.")
+            BCDStartingHost.hide()
             return
         }
         // madeira-bcd: every launch, the buttons and BCD Dock included (DeviceCapability.swift):
