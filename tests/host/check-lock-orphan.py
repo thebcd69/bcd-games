@@ -35,12 +35,20 @@ def load(name):
 
 orphan = load('patch-wine-lock-orphan')
 waiter = load('patch-wine-waiter-read')
+default_mod = load('patch-wine-lock-orphan-default')
 original = sync.read_text()
-patched = orphan.patch(waiter.patch(original))
-assert orphan.patch(patched) == patched, 'idempotent'
-assert orphan.patch(original).count(orphan.MARKER) == 2, 'applies without the waiter patch too'
-assert waiter.patch(orphan.patch(original)) == patched, 'either order gives the same file'
-print('PASS: the patch applies to the submodule (with or without the waiter patch, either order) and is idempotent')
+baked = orphan.MARKER in original
+if baked:
+    base_for_legacy = original.replace(default_mod.NEW, default_mod.OLD)
+    patched = orphan.patch(waiter.patch(base_for_legacy))
+    assert orphan.patch(patched) == patched, 'idempotent'
+    print('PASS: Wine 12 already carries lock-orphan + waiter-read + stamped default and patches are idempotent')
+else:
+    patched = orphan.patch(waiter.patch(original))
+    assert orphan.patch(patched) == patched, 'idempotent'
+    assert orphan.patch(original).count(orphan.MARKER) == 2, 'applies without the waiter patch too'
+    assert waiter.patch(orphan.patch(original)) == patched, 'either order gives the same file'
+    print('PASS: the patch applies to the submodule (with or without the waiter patch, either order) and is idempotent')
 
 
 def cut(text, start, end):
@@ -51,10 +59,11 @@ def cut(text, start, end):
 waiters = cut(patched, '#define IOS_ALERT_WAITER_MAX 512', '} ios_alert_waiters[IOS_ALERT_WAITER_MAX];')
 check = cut(patched, 'void ios_orphan_check( const unsigned long long *live_stamps, int nstamps )', '\n}\n')
 assert 'ios_srw_reap_exclusive( lock, 0xDEADull );' in check
-legacy = cut(original, 'void ios_orphan_check( const unsigned long long *live_stamps, int nstamps )', '\n}\n')
-body_old = legacy.split('{', 1)[1]
-for line in body_old.splitlines():
-    assert line in check.splitlines(), 'every original line is kept: ' + line
+if not baked:
+    legacy = cut(original, 'void ios_orphan_check( const unsigned long long *live_stamps, int nstamps )', '\n}\n')
+    body_old = legacy.split('{', 1)[1]
+    for line in body_old.splitlines():
+        assert line in check.splitlines(), 'every original line is kept: ' + line
 
 harness = r'''
 #include <stdio.h>
@@ -64,6 +73,7 @@ harness = r'''
 typedef uintptr_t ULONG_PTR; typedef unsigned long long ULONGLONG;
 #define MS_ASYNC 1
 static int msync( void *p, size_t n, int f ) { (void)p; (void)n; (void)f; return 0; }
+static int ios_alert_waiter_read( void *out, const void *addr, size_t size ) { memcpy( out, addr, size ); return 1; }
 static int prints;
 #define dprintf(fd, ...) (prints++, printf(__VA_ARGS__))
 static unsigned long long reaped[16]; static int nreaped;

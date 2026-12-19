@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17. Check both non-replacing reservations after the layout switch.
 """Social Club helper restarts and layout 2 in virtual_ios.c; no Wine runs.
 
 GTA V Enhanced log 2026-10-02 18:24 (build 337): the game started SocialClubHelper.exe 19
@@ -146,7 +147,7 @@ assert 'ios_pool_freelist[ios_pool_free_count].off = off;' not in reclaim, 'ever
 
 init = function(native, 'void virtual_init(void)')
 assert init.index('ios_sc2_boot_holds();') < init.index('if (ios_sc_layout_mode == 2) ios_cage_base = IOS_SC2_CAGE_BASE;') \
-    < init.index('anon_mmap_fixed( (void *)(uintptr_t)IOS_CAGE_BASE')
+    < init.index('bcd_cage_try_hold( IOS_CAGE_BASE,') < init.index('bcd_cage_try_hold( IOS_CAGE_BASE, IOS_CAGE_REAL_SIZE )')
 floor = function(native, 'static inline ULONG_PTR ios_usable_va_floor_get(void)')
 assert 'if (ios_sc_layout_mode == 2) return (ULONG_PTR)0x7100000000ULL;' in floor
 glued = function(native, 'static NTSTATUS ios_sc_glued_pools(')

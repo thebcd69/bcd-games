@@ -2074,7 +2074,7 @@ static NTSTATUS wma_not_implemented( void *args )
 
 /* The 64-bit table's entries.  A video input goes to the WMV transform, which refuses what is not
  * WMV with STATUS_NOT_SUPPORTED and the handle left 0, exactly as transform_create does for a video
- * type; the wow64 table calls transform_create directly and never sees a WMV handle.  The entries
+ * type. WoW64 translates nested pointers before using the same WMV decoder.  The entries
  * the two tables share tell a WMV handle from a WMA one by the magic in its first member. */
 static NTSTATUS wma_transform_create( void *args )
 {
@@ -2918,6 +2918,15 @@ struct wg_transform_output_type_params32
     struct wg_media_type32 media_type;
 };
 
+C_ASSERT( offsetof(struct wg_media_type32, format) == 20 );
+C_ASSERT( sizeof(struct wg_transform_create_params32) == 80 );
+C_ASSERT( offsetof(struct wg_transform_create_params32, attrs) == 56 );
+C_ASSERT( sizeof(struct wg_transform_sample_params32) == 16 );
+C_ASSERT( offsetof(struct wg_transform_sample_params32, result) == 12 );
+C_ASSERT( sizeof(struct wg_transform_output_type_params32) == 32 );
+C_ASSERT( sizeof(struct wg_sample) == 48 );
+C_ASSERT( offsetof(struct wg_sample, data) == 40 );
+
 static void media_type_from32( struct wg_media_type *type, const struct wg_media_type32 *type32 )
 {
     type->major = type32->major;
@@ -2928,6 +2937,7 @@ static void media_type_from32( struct wg_media_type *type, const struct wg_media
 static NTSTATUS wow64_wma_transform_create( void *args )
 {
     struct wg_transform_create_params32 *params32 = args;
+    const MFVIDEOFORMAT *format;
     struct wg_transform_create_params params;
     NTSTATUS status;
 
@@ -2938,7 +2948,14 @@ static NTSTATUS wow64_wma_transform_create( void *args )
     media_type_from32( &params.output_type, &params32->output_type );
     params.attrs = params32->attrs;
 
-    status = vproc_wanted( &params ) ? vproc_transform_create( &params ) : transform_create( &params );   /* madeira-bcd round 626 */
+    /* Modified by BCD 2026-12-16. Only an actual WMV input gets the video
+     * decoder. Keep the current 32-bit processor and audio routes. */
+    if (vproc_wanted( &params )) status = vproc_transform_create( &params );
+    else if ((format = wmv_video_format( &params.input_type ))
+            && wmv_codec_from_guid( &format->guidFormat ) != AV_CODEC_ID_NONE)
+        status = wmv_transform_create( &params );
+    else status = transform_create( &params );
+
     params32->transform = params.transform;
     return status;
 }
@@ -2954,6 +2971,8 @@ static NTSTATUS wow64_wma_transform_push_data( void *args )
     if (!(sample = ios_wow_host_ptr( params32->sample ))) return STATUS_INVALID_PARAMETER;
     if (vproc_is_handle( params32->transform ))
         return vproc_push_data( params32->transform, sample, ios_wow_host_ptr( (ULONG)sample->data ), &params32->result );
+    if (wmv_is_handle( params32->transform ))
+        return wmv_push_data( params32->transform, sample, ios_wow_host_ptr( (ULONG)sample->data ), &params32->result );
     return transform_push_data( params32->transform, sample,
                                 ios_wow_host_ptr( (ULONG)sample->data ), &params32->result );
 }
@@ -2967,6 +2986,8 @@ static NTSTATUS wow64_wma_transform_read_data( void *args )
     if (!(sample = ios_wow_host_ptr( params32->sample ))) return STATUS_INVALID_PARAMETER;
     if (vproc_is_handle( params32->transform ))
         return vproc_read_data( params32->transform, sample, ios_wow_host_ptr( (ULONG)sample->data ), &params32->result );
+    if (wmv_is_handle( params32->transform ))
+        return wmv_read_data( params32->transform, sample, ios_wow_host_ptr( (ULONG)sample->data ), &params32->result );
     return transform_read_data( params32->transform, sample,
                                 ios_wow_host_ptr( (ULONG)sample->data ), &params32->result );
 }
@@ -2979,8 +3000,9 @@ static NTSTATUS wow64_wma_transform_get_output_type( void *args )
 
     if (!params32) return STATUS_INVALID_PARAMETER;
     media_type_from32( &type, &params32->media_type );
-    status = vproc_is_handle( params32->transform ) ? vproc_get_output_type( params32->transform, &type )
-                                                    : transform_get_output_type( params32->transform, &type );
+    if (vproc_is_handle( params32->transform )) status = vproc_get_output_type( params32->transform, &type );
+    else if (wmv_is_handle( params32->transform )) status = wmv_get_output_type( params32->transform, &type );
+    else status = transform_get_output_type( params32->transform, &type );
     /* OUT: the major type and the size the PE side must allocate.  The format
      * pointer itself is the caller's and is never written back. */
     params32->media_type.major = type.major;
@@ -2996,6 +3018,7 @@ static NTSTATUS wow64_wma_transform_set_output_type( void *args )
     if (!params32) return STATUS_INVALID_PARAMETER;
     media_type_from32( &type, &params32->media_type );
     if (vproc_is_handle( params32->transform )) return vproc_set_output_type( params32->transform, &type );
+    if (wmv_is_handle( params32->transform )) return wmv_set_output_type( params32->transform, &type );
     return transform_set_output_type( params32->transform, &type );
 }
 

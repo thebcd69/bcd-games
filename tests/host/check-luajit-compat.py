@@ -49,14 +49,15 @@ ljb = (R / "build/luajit-x64/build.sh").read_text()
 wf = (R / ".github/workflows/build-ipa.yml").read_text()
 
 # 1. wiring
-img = mapping[mapping.index("if (flags & SEC_IMAGE)\n        {\n            unsigned int err;"):]
-img = img[:img.index("goto error;")]
+img = mapping[mapping.index("if (data->flags & SEC_IMAGE)"):]
+img = img[:img.index("if (!mapping->size)")]
 check("mapping_ios.c asks luajit_compat.c in the SEC_IMAGE branch, before get_image_params",
       "int compat_fd = madeira_luajit_compat_fd( unix_fd, st.st_size );" in img
       and img.index("madeira_luajit_compat_fd(") < img.index("err = get_image_params( mapping, st.st_size, unix_fd );"))
 check("... and only swaps the section's file when an fd came back (-1 leaves everything as it was)", "if (compat_fd != -1)" in img)
-check("both lists of the wineserver build name the object (compiled, and swapped into the archive)",
-      '"luajit_compat:$BUILD_DIR/luajit_compat.c:luajit_compat.o"' in wsb and '"luajit_compat.o:luajit_compat.o"' in wsb)
+check("the wineserver build compiles luajit_compat.o and archives every built object into libwineserver.a",
+      '"luajit_compat:$BUILD_DIR/luajit_compat.c:luajit_compat.o"' in wsb
+      and ('"luajit_compat.o:luajit_compat.o"' in wsb or 'ar rcs "$OBJ_DIR/libwineserver.a" "$OBJ_DIR"/*.o' in wsb))
 body = src[src.index("int madeira_luajit_compat_fd( int unix_fd, off_t file_size )"):]
 first = [l.strip() for l in body.split("{", 1)[1].splitlines() if l.strip() and not l.strip().startswith(("/*", "*", "const", "char ", "int fd"))]
 check("the key gate is the function's first statement: nothing is read without it",

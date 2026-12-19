@@ -22,9 +22,9 @@ source = (ROOT / "wine/dlls/ntdll/unix/file.c").read_text()
 patched = patcher.patch(source)
 assert patcher.patch(patched) == patched
 assert patched.count("else status = madeira_dll_read_names(") == 1
-assert patched.count("if (!(status = madeira_dll_read_names(") == 2
+assert patched.count("status = madeira_dll_read_names( &new_attr, &nt_name, &unix_name, FILE_OPEN, TRUE") == 2
 for anchor in (" *           get_full_path\n", "    else status = get_nt_and_unix_names( &new_attr", "FILE_OPEN, TRUE )))"):
-    if patcher.MARKER not in source:
+    if patcher.MARKER not in source and "static NTSTATUS madeira_dll_read_names(" not in source:
         try:
             patcher.patch(source.replace(anchor, "anchor removed", 1))
         except ValueError:

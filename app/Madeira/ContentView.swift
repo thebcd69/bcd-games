@@ -1,3 +1,4 @@
+// Modified by BCD 2026-12-16 and 2026-12-17 for the isolated Wine engine trial and HTML package checks.
 // Portions copyright 2026 sky9662: touch acceleration from bcd-games #72, GPL-3.0-only, adapted by BCD on 2026-12-02.
 // Portions copyright 2026 sky9662: the touch-control editor's group selection, guides and group pinch, from thebcd69/bcd-games
 // pull request #69 (GPL-3.0-only). See THIRD-PARTY-NOTICES.md.
@@ -1262,6 +1263,10 @@ struct ContentView: View {
     }
 
     @ViewBuilder var body: some View {
+        regularBody
+    }
+
+    @ViewBuilder private var regularBody: some View {
         // Modified 2026-11-04: only the Duo path owns per-tab navigation stacks.
         // All other devices retain the original navigation container and styling, and for them the modifiers are applied in
         // the original order: the root, the navigation title and bar, then the alerts and observers of appChrome.
@@ -1835,7 +1840,7 @@ struct ContentView: View {
 
         // Suppress os_log from wineserver — hundreds of messages/sec cause os_log buffer
         // contention that blocks the main thread RunLoop, triggering iOS hang detection
-        ws_log_quiet = 1
+        bcd_wine_set_ws_log_quiet(1)
 
         let epicSession = profile.map { BCDEpic.shared.owns(entryID: $0.id) } ?? false   // madeira-bcd (2026-10-22): read here, on the main thread (BCDEpic is main-actor); used for the msiexec line below
         let eaInstallerSession = DockInstallers.runsEAAppInstaller && DockInstallers.flag("MADEIRA_DOCK_EA_MSISERVICE")   // round 626 (A1 S12)
@@ -1849,6 +1854,21 @@ struct ContentView: View {
         // thread, where ExternalDrives and the Steam models it refreshes live, before the sequence below starts the server).
         ExternalDrives.shared.mountAll()
         DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let upgrade = try BCDWineUpgrade.prepareForLaunch()
+                if !upgrade.alreadyCurrent { logStore.log(upgrade.logLine) }
+            } catch {
+                let why = error.localizedDescription
+                logStore.log("[wine-upgrade] failed: \(why)", level: .error)
+                logStore.uiPaused = false
+                DispatchQueue.main.async {
+                    bcd_wine_set_ws_log_quiet(0)
+                    heartbeat.invalidate()
+                    SteamOwnedLibrary.shared.sessionChanged(active: false)
+                    LibraryModel.shared.launchFailed(why)
+                }
+                return
+            }
             // A library entry's launch profile (executable, arguments, x87
             // precision, frame limit).
             if let profile {
@@ -2491,7 +2511,7 @@ struct ContentView: View {
                 logStore.uiPaused = false
                 // madeira-bcd ios18-jit: BCD now stays up after this (no exit(0)): end the session's quiet log mode
                 // and its heartbeat as a finished session does.
-                DispatchQueue.main.async { ws_log_quiet = 0; heartbeat.invalidate() }
+                DispatchQueue.main.async { bcd_wine_set_ws_log_quiet(0); heartbeat.invalidate() }
                 // A library session that never started returns to the library.
                 WireGuardLoopback.stopRelayAsync()
                 let offerJIT = reason == StikJITHelper.noDebuggerMessage
@@ -2567,11 +2587,25 @@ struct ContentView: View {
             // madeira-bcd (round 624, agent D2 S1; RM4C0R, AQZ3E2, 3DX90K): the server thread ended before it was ready (a fatal error,
             // which WineServerBridge.m now reports). Starting Wine would wait on it for ever on a black screen: say why instead, as the
             // JIT-pool failure above does. Only when the server is gone; a running server is waited for as before.
+            if wineserver_is_ready() == 0 && wineserver_is_running() != 0 {
+                let deadline = ProcessInfo.processInfo.systemUptime + 10
+                while wineserver_is_ready() == 0 && wineserver_is_running() != 0 &&
+                        ProcessInfo.processInfo.systemUptime < deadline { Thread.sleep(forTimeInterval: 0.025) }
+            }
+            if wineserver_is_ready() == 0 && wineserver_is_running() != 0 {
+                logStore.uiPaused = false
+                DispatchQueue.main.async {
+                    bcd_wine_set_ws_log_quiet(0)
+                    heartbeat.invalidate()
+                    LibraryModel.shared.launchFailed("The Wine server did not become ready. Check the session log and reopen BCD.")
+                }
+                return
+            }
             if wineserver_is_ready() == 0, wineserver_is_running() == 0 {
                 let why = String(cString: wineserver_fatal_message())
                 logStore.log("[launch] the Wine server stopped before it was ready: " + (why.isEmpty ? "no message" : why), level: .error)
                 logStore.uiPaused = false
-                DispatchQueue.main.async { ws_log_quiet = 0; heartbeat.invalidate() }
+                DispatchQueue.main.async { bcd_wine_set_ws_log_quiet(0); heartbeat.invalidate() }
                 DispatchQueue.main.async {
                     LibraryModel.shared.launchFailed("The Wine server could not start (" + (why.isEmpty ? "no reason given" : why) + "). Close BCD "
                         + "completely (swipe it away in the app switcher), open it again and start the game; if it happens again, send the log.")
@@ -2652,7 +2686,7 @@ struct ContentView: View {
 
             // Step 5: Resume UI + os_log, give main thread time to recover before detach
             DispatchQueue.main.async {
-                ws_log_quiet = 0
+                bcd_wine_set_ws_log_quiet(0)
                 logStore.uiPaused = false
             }
             Thread.sleep(forTimeInterval: 2.0)
@@ -2872,16 +2906,21 @@ struct ContentView: View {
         }
     }
 
+    nonisolated private static var sessionPrefix: String {
+        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        return documentsPath.appendingPathComponent("wine").path
+    }
+
     private func startWineserver() {
         logStore.log("Starting wineserver...")
 
-        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        let winePrefixPath = documentsPath.appendingPathComponent("wine").path
+        let winePrefixPath = Self.sessionPrefix
 
         logStore.log("Wine prefix: \(winePrefixPath)")
 
         let result = wineserver_start(winePrefixPath)
         if result == 0 {
+            BCDWineUpgrade.markFreshPrefixIfUnstamped(prefix: URL(fileURLWithPath: winePrefixPath, isDirectory: true))
             logStore.log("Wineserver thread launched successfully", level: .success)
         } else {
             logStore.log("Failed to start wineserver (error: \(result))", level: .error)
@@ -2892,18 +2931,19 @@ struct ContentView: View {
         logStore.log("Starting Wine process...")
 
         if wineserver_is_running() == 0 {
+            DispatchQueue.main.async { LibraryModel.shared.launchFailed("The Wine server stopped.") }
             logStore.log("Wineserver not running! Start it first.", level: .error)
             return
         }
 
-        let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        let winePrefixPath = documentsPath.appendingPathComponent("wine").path
+        let winePrefixPath = Self.sessionPrefix
 
         // Call synchronously — caller already waited for wineserver to be ready
         let result = wine_process_start(winePrefixPath)
         if result == 0 {
             logStore.log("Wine process thread launched", level: .success)
         } else {
+            DispatchQueue.main.async { LibraryModel.shared.launchFailed("The Wine process could not start.") }
             logStore.log("Failed to start Wine process (error: \(result))", level: .error)
         }
     }

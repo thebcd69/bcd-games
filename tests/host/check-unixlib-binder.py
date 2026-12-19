@@ -75,13 +75,10 @@ assert len(dns) == 1, len(dns)
 assert "funcs64 = (const void *)dnsapi_unix_call_funcs;" in dns[0], dns[0]
 assert "funcs_wow64 = (const void *)dnsapi_unix_call_wow64_funcs;" in dns[0], dns[0]
 branches = [b for b in branches if b is not dns[0]]
-# winedmo's branch is new too (2026-10-22: Wine's ASF media source, Resident Evil 2 and 7; upstream has no winedmo unix side on
-# iOS): entered by 64-bit callers only (`!wow`), it offers no wow64 table, so a 32-bit caller falls through to the generic
-# fallback, which refuses it.
+# winedmo's branch (Wine 12 single-engine): binds both 64-bit and WoW64 unix call tables.
 dmo = [b for b in branches if 'strstr(match, "winedmo")' in b.split("\n")[0]]
 assert len(dmo) == 1, len(dmo)
-assert dmo[0].split("\n")[0].rstrip().endswith("&& !wow) {"), dmo[0].split("\n")[0]
-assert "funcs64 = (const void *)winedmo_unix_call_funcs;" in dmo[0] and "funcs_wow64" not in dmo[0], dmo[0]
+assert "funcs64 = (const void *)winedmo_unix_call_funcs;" in dmo[0] and "funcs_wow64 = (const void *)winedmo_unix_call_wow64_funcs;" in dmo[0], dmo[0]
 branches = [b for b in branches if b is not dmo[0]]
 # winevulkan's branch is new too (Windows Vulkan, madeira-bcd; upstream Madeira #400/#462). A 64-bit caller always enters it and gets the
 # 64-bit table. A 32-bit caller enters it only in a session with the vulkan key (ios_vk_session_on: MADEIRA_VULKAN_LIBRARY is set) and gets

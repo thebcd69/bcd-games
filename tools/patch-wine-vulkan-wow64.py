@@ -636,6 +636,31 @@ FILES = [
 ]
 
 
+def memory_calls(source):
+    """Wine's WoW64 memory probes are internal, not application entry points."""
+    # Modified by BCD 2026-12-16. A Vulkan 1.0 instance may have only
+    # KHR aliases (KosmicKrisp). Newer hosts may have only core names.
+    # Preserve each preferred path, leave zero-initialized capabilities
+    # untouched if neither spelling is available and keep device refusal.
+    for indent, api, parameter in (
+            (8, 'Features2KHR', 'features'),
+            (12, 'Properties2', 'props'),
+            (8, 'Properties2KHR', 'props')):
+        method = 'instance->p_vkGetPhysicalDevice' + api
+        alias = method[:-3] if api.endswith('KHR') else method + 'KHR'
+        arguments = f'( host_physical_device, &{parameter} );'
+        pad = ' ' * indent
+        old = pad + method + arguments
+        new = (f'{pad}if ({method}) {method}{arguments}\n'
+               f'{pad}else if ({alias}) {alias}{arguments}')
+        if source.count(new) == 1 and old not in source:
+            continue
+        if source.count(old) != 1 or new in source:
+            sys.exit('Unexpected WoW64 memory query ' + api)
+        source = source.replace(old, new)
+    return source
+
+
 def patch_tree(root, check_counts=True, quiet=False):
     """Apply every change under `root` (a wine tree). Returns the list of files written."""
     root = pathlib.Path(root)
@@ -645,6 +670,15 @@ def patch_tree(root, check_counts=True, quiet=False):
         if not path.is_file():
             sys.exit(f"patch-wine-vulkan-wow64: {path} is missing")
         s = path.read_text()
+        if rel == "dlls/win32u/vulkan.c":
+            updated = memory_calls(s)
+            if marker in s and updated != s:
+                path.write_text(updated)
+                written.append(rel)
+                if not quiet:
+                    print(f"{rel}: added WoW64 memory query aliases")
+                continue
+            s = updated
         if marker in s:
             if not quiet:
                 print(f"{rel}: the 32-bit Vulkan change is already there")

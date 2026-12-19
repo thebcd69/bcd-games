@@ -234,8 +234,8 @@ wf = (R / ".github/workflows/build-ipa.yml").read_text()
 steps = re.findall(r"\n      - name: (.+)", wf)
 idx = {n: i for i, n in enumerate(steps)}
 bs = next((i for i, n in enumerate(steps) if n.startswith("Build d3d10core-src.dll and winemetal-src.dll")), None)
-check("the workflow builds the two DLLs after the arm64ec Wine build and before the PE DLLs are verified",
-      bs is not None and idx["Build extra Wine DLLs for arm64ec"] < bs < idx["Verify committed PE DLLs"])
+check("the workflow builds the two DLLs after the Wine 12 PE staging and before the PE DLLs are verified",
+      bs is not None and idx["Stage Wine 12 PE farms, profiles, Vulkan, Gecko, spatial audio and NLS"] < bs < idx["Verify committed PE DLLs"])
 if bs is not None:
     block = wf[wf.index("- name: " + steps[bs]):]
     block = block[:block.index("\n      - name:", 10)]

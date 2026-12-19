@@ -42,7 +42,7 @@ def main():
     arg = Path(sys.argv[1] if len(sys.argv) > 1 else "wine")
     path = arg if arg.suffix == ".c" else arg / FILE
     text = path.read_text()
-    if MARKER in text:
+    if MARKER in text or "Native threads can have no EC CPU area." in text:
         print("ntdll [rtcs] CPU area guard: already patched")
         return
     if text.count(OLD) != 1:

@@ -9,6 +9,7 @@
 // under GPL-3.0-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 // Portions copyright 2026 Paulo Eduardo Correa: code taken from https://github.com/thebcd69/bcd-games (pull request #51 by pauloec)
 // under GPL-3.0-or-later with the Madeira Converter Exception and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+// Modified by BCD 2026-12-16 for the shared Wine 12 library.
 
 import Foundation
 import Darwin
@@ -104,6 +105,7 @@ enum MadeiraDock {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent("wine")
     }
     static var drive: URL { prefix.appendingPathComponent("drive_c") }
+    static var systemDrive: URL { drive }
     static var clientRoot: URL { drive.appendingPathComponent(SteamRuntimeFiles.relativeRoot, isDirectory: true) }
     static var clientInstalled: Bool {
         FileManager.default.fileExists(atPath: clientRoot.appendingPathComponent("steamclient64.dll").path)
@@ -532,7 +534,7 @@ enum MadeiraDock {
 
     /// Reads C:\madeira-dock.txt and logs fields that changed ([dock-report]).
     @MainActor static func pollReport() -> Report {
-        let url = drive.appendingPathComponent("madeira-dock.txt")
+        let url = systemDrive.appendingPathComponent("madeira-dock.txt")
         guard let file = try? FileHandle(forReadingFrom: url) else { return lastReport }
         defer { try? file.close() }
         guard let data = try? file.read(upToCount: reportCap + 1), data.count <= reportCap else { return lastReport }
@@ -581,8 +583,8 @@ enum MadeiraDock {
     @MainActor static func writeHandoff(account: String, token: String, appID: Int) throws {
         cleanup()
         lastReport = Report()
-        let report = drive.appendingPathComponent("madeira-dock.txt")
-        if FileManager.default.fileExists(atPath: report.path) { try FileManager.default.removeItem(at: report) }
+        let report = systemDrive.appendingPathComponent("madeira-dock.txt")
+        if (try? FileManager.default.attributesOfItem(atPath: report.path)) != nil { try FileManager.default.removeItem(at: report) }
         guard let url = transferURL else { throw DockError.message("BCD Dock can't reach its private transfer folder.") }
         var data = try envelope(account: account, token: token, steamID: subject(token), appID: appID)
         defer { data.resetBytes(in: data.startIndex..<data.endIndex) }

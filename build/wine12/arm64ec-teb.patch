@@ -1,0 +1,44 @@
+diff --git a/dlls/kernelbase/registry.c b/dlls/kernelbase/registry.c
+--- a/dlls/kernelbase/registry.c
++++ b/dlls/kernelbase/registry.c
+@@ -712,5 +712,11 @@
+                                                  &nameA, FALSE )))
+     {
++#ifdef __arm64ec__
++        /* Modified by BCD on 2026-12-16. The iOS TEB patcher handles the
++         * integer load of Tib.Self. A vector load via x18 can fault. */
++        UNICODE_STRING nameW = ((TEB *)NtCurrentTeb()->Tib.Self)->StaticUnicodeString;
++#else
+         UNICODE_STRING nameW = NtCurrentTeb()->StaticUnicodeString;
++#endif
+         status = open_key( retkey, hkey, &nameW, options, access, FALSE );
+     }
+diff --git a/dlls/opengl32/wgl.c b/dlls/opengl32/wgl.c
+--- a/dlls/opengl32/wgl.c
++++ b/dlls/opengl32/wgl.c
+@@ -342,5 +342,11 @@
+ BOOL WINAPI wglDeleteContext( HGLRC handle )
+ {
++#ifdef __arm64ec__
++    /* Modified by BCD on 2026-12-16. Keep vector stores to glReserved1
++     * off x18. The integer Tib.Self load uses the iOS TEB trampoline. */
++    TEB *teb = (TEB *)NtCurrentTeb()->Tib.Self;
++#else
+     TEB *teb = NtCurrentTeb();
++#endif
+     struct wglDeleteContext_params args = {.teb = teb};
+     struct handle_entry *ptr;
+@@ -646,6 +652,13 @@
+                                                    UINT *num_onscreen_formats )
+ {
++#ifdef __arm64ec__
++    /* Use the same TEB for the Unix call and the vector stores. */
++    TEB *teb = (TEB *)NtCurrentTeb()->Tib.Self;
++    struct get_pixel_formats_params args = { .teb = teb, .hdc = hdc };
++    PVOID *glReserved = teb->glReserved1;
++#else
+     struct get_pixel_formats_params args = { .teb = NtCurrentTeb(), .hdc = hdc };
+     PVOID *glReserved = NtCurrentTeb()->glReserved1;
++#endif
+     NTSTATUS status;
+     DWORD is_memdc;

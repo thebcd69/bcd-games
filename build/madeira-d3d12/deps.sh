@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by BCD 2026-12-16 for the shared iOS Metal Shader Converter 4.0 beta 4.
 # Resolve the Metal Shader Converter dependency for the madeira-d3d12 track.
 #
 # What the app build needs is in the repository, each file hash-checked here:
@@ -34,9 +35,10 @@ _msc_resolve() {
     local ios_lib="$REPO_ROOT/app/Madeira/d3d12/libmetalirconverter.dylib"
     # Pinned in MADEIRA_NATIVE_D3D12_EXECUTION_DESIGN.md section 2. A different
     # converter is a different compiler and invalidates every cached shader.
-    local pkg="$REPO_ROOT/research/GPTK/Metal Shader Converter 4.0 beta 2.pkg"
-    local pkg_sha="1acc33c87ea663933df89721a998d066106685473020bcbe007cee7a16155734"
-    local ios_lib_sha="073f903be98e973ff38f4d79f2c48d61ef938754a77b1caedda79c9f05a068c2"
+    local pkg="${MADEIRA_MSC_PACKAGE:-$REPO_ROOT/research/GPTK/Metal Shader Converter 4.0 beta 4.pkg}"
+    local pkg_sha="7501f6d25dac3d15b34cc3bdab955340d70672699c331fa18fa35984762dab05"
+    local ios_lib_sha="502e2fcd1b88dcf7de3e4f794cb834577db961b4089777bc7bbc30d2fe824179"
+    local mac_sha="cfb74a34127b98f29e7d1dfa1a4622f6276954fb51d235e66f9c535e27591b48"
     local have cand d
 
     [[ -f "$vend/SHA256SUMS" ]] || { _msc_fail "missing $vend/SHA256SUMS"; return 1; }
@@ -51,26 +53,36 @@ _msc_resolve() {
     MSC_LIB_IOS="$ios_lib"
 
     MSC_HAVE_PKG=0 MSC_ROOT="" MSC_PAYLOAD="" MSC_LIB_MACOS=""
-    [[ -f "$pkg" ]] || return 0
+    if [[ ! -f "$pkg" ]]; then
+        [[ -z "${MADEIRA_MSC_PACKAGE:-}" ]] || { _msc_fail "missing $pkg"; return 1; }
+        return 0
+    fi
 
     have="$(shasum -a 256 "$pkg" | cut -d' ' -f1)"
     [[ "$have" == "$pkg_sha" ]] ||
         { _msc_fail "converter package hash mismatch (expected $pkg_sha, found $have)"; return 1; }
     MSC_ROOT="${MADEIRA_MSC_ROOT:-}"
-    if [[ -z "$MSC_ROOT" || ! -d "$MSC_ROOT/MetalShaderConverter.pkg/Payload" ]]; then
-        # Reuse a previous extraction when one is intact, otherwise make a new one.
-        for cand in /private/tmp/madeira-msc-*/expanded /private/tmp/madeira-dx12-design.*/expanded; do
-            # ml880: a half-deleted /tmp extraction still has the Payload directory
-            # but not every header; require one of the headers the compiler failed on.
-            [[ -f "$cand/MetalShaderConverter.pkg/Payload/usr/local/include/metal_irconverter/ir_comparison_function.h" && \
-               -f "$cand/MetalShaderConverter.pkg/Payload/usr/local/lib/libmetalirconverter.dylib" ]] && { MSC_ROOT="$cand"; break; }
+    # A cache from an older package can have the same directory names.
+    _msc_matches() {
+        local bin="$1/MetalShaderConverter.pkg/Payload/usr/local"
+        [[ -f "$bin/lib/libmetalirconverter.dylib" && -f "$bin/lib_iOS/libmetalirconverter.dylib" ]] &&
+            [[ "$(shasum -a 256 < "$bin/lib/libmetalirconverter.dylib" | cut -d' ' -f1)" == "$mac_sha" ]] &&
+            [[ "$(shasum -a 256 < "$bin/lib_iOS/libmetalirconverter.dylib" | cut -d' ' -f1)" == "$ios_lib_sha" ]] &&
+            diff -rq "$bin/include" "$MSC_INCLUDE" >/dev/null
+    }
+    if [[ -n "$MSC_ROOT" ]]; then
+        _msc_matches "$MSC_ROOT" || { _msc_fail "stale or damaged converter extraction"; return 1; }
+    else
+        for cand in /private/tmp/madeira-msc-*/expanded; do
+            if _msc_matches "$cand"; then MSC_ROOT="$cand"; break; fi
         done
     fi
-    if [[ -z "$MSC_ROOT" || ! -d "$MSC_ROOT/MetalShaderConverter.pkg/Payload" ]]; then
+    if [[ -z "$MSC_ROOT" ]]; then
         d="$(mktemp -d /private/tmp/madeira-msc-XXXXXX)"
         echo "deps: expanding converter package into $d/expanded" >&2
         pkgutil --expand-full "$pkg" "$d/expanded" >/dev/null
         MSC_ROOT="$d/expanded"
+        _msc_matches "$MSC_ROOT" || { _msc_fail "unexpected extracted converter"; return 1; }
     fi
     MSC_PAYLOAD="$MSC_ROOT/MetalShaderConverter.pkg/Payload"
     MSC_LIB_MACOS="$MSC_PAYLOAD/usr/local/lib/libmetalirconverter.dylib"

@@ -32,9 +32,12 @@ def check(what, cond, detail=""):
 
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("the workflow applies it after the trace patch, with this check first",
-      "python3 tests/host/check-guest-log-redact.py\n          python3 tools/patch-wine-guest-log-redact.py wine/dlls/ntdll/unix/file.c" in wf
-      and wf.index("tools/patch-wine-guest-log-trace.py wine/dlls") < wf.index("tools/patch-wine-guest-log-redact.py wine/dlls"))
+real_early = root / "wine/dlls/ntdll/unix/file.c"
+baked = real_early.exists() and "static int ios_guest_log_redact(" in real_early.read_text()
+check("the fix is baked in Wine 12 or applied by the workflow, and CI runs this check",
+      "python3 tests/host/check-guest-log-redact.py" in wf and (
+          baked or ("python3 tests/host/check-guest-log-redact.py\n          python3 tools/patch-wine-guest-log-redact.py wine/dlls/ntdll/unix/file.c" in wf
+                    and wf.index("tools/patch-wine-guest-log-trace.py wine/dlls") < wf.index("tools/patch-wine-guest-log-redact.py wine/dlls"))))
 
 candidates = [Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, root / "wine", Path.home() / "madeira-bcd/wine"]
 real = next((c / "dlls/ntdll/unix/file.c" for c in candidates if c and (c / "dlls/ntdll/unix/file.c").exists()), None)

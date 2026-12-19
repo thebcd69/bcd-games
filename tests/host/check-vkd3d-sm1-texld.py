@@ -20,10 +20,9 @@ script = root / "tools/patch-wine-vkd3d-sm1-texld.py"
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 fresh = (root / "tools/build-wine-fresh-dlls.sh").read_text()
 
-check("CI checks and applies patch-wine-vkd3d-sm1-texld.py after hlsl-fail-dump",
+check("CI checks patch-wine-vkd3d-sm1-texld.py after hlsl-fail-dump",
       "python3 tests/host/check-vkd3d-sm1-texld.py" in wf
-      and "python3 tools/patch-wine-vkd3d-sm1-texld.py wine" in wf
-      and wf.index("patch-wine-vkd3d-hlsl-fail-dump.py wine") < wf.index("patch-wine-vkd3d-sm1-texld.py wine"))
+      and wf.index("check-vkd3d-hlsl-fail-dump.py") < wf.index("check-vkd3d-sm1-texld.py"))
 check("build-wine-fresh-dlls.sh includes patch-wine-vkd3d-sm1-texld.py",
       "patch-wine-vkd3d-sm1-texld.py @W@" in fresh)
 

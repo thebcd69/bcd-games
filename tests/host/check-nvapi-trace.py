@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17: verify each ARM64EC wrapper against the query table.
 """NVAPI trace and display-name fallback (tools/patch-nvapi-trace.py); no Wine runs.
 
 Applies tools/build-dxmt-nvapi.sh's four patches, in its order, to a copy of
@@ -13,7 +14,7 @@ every wrapper has an x64-callable entry thunk in the hybrid map. Skipped with
 a note when the dxmt sources are not checked out.
 """
 from pathlib import Path
-import os, shutil, struct, subprocess, sys, tempfile
+import os, re, shutil, struct, subprocess, sys, tempfile
 
 root = Path(__file__).resolve().parents[2]
 dxmt = Path(os.environ.get("DXMT_SRC", root / "dxmt"))
@@ -71,9 +72,21 @@ with tempfile.TemporaryDirectory() as t:
     # patch-nvapi-gpu-info.py: GTA V Enhanced's frame-buffer queries resolve, the
     # core count answers (and keeps its trace status line).
     # (on dxmt db546ee the trace also wraps them; either way they resolve)
+    framebuffer_traces = 0
     for case, fn in (("0x46fbeb03", "GPU_GetPhysicalFrameBufferSize"), ("0x5a04b644", "GPU_GetVirtualFrameBufferSize")):
-        assert ("  case %s:\n    return (void *)&NvAPI_%s;" % (case, fn) in qi or
-                "  case %s:\n    return (void *)&madeira_nv_trace<&dxmt::NvAPI_%s, %su>::call;" % (case, fn, case) in qi), fn
+        direct = "  case %s:\n    return (void *)&NvAPI_%s;" % (case, fn) in qi
+        traced = "  case %s:\n    return (void *)&madeira_nv_trace<&dxmt::NvAPI_%s, %su>::call;" % (case, fn, case) in qi
+        assert direct != traced, fn
+        framebuffer_traces += int(traced)
+    assert framebuffer_traces in (0, 2), "inconsistent framebuffer tracing"
+
+    # The original patch logs both framebuffer queries directly. DXMT's own
+    # implementation uses a trace template for each. Both variants still need
+    # the same nine detailed wrappers and 21 other traced entry points.
+    detailed = re.findall(r"return \(void \*\)&(madeira_nv_\w+);", qi)
+    traces = re.findall(r"madeira_nv_trace<&dxmt::(NvAPI_\w+), (0x[0-9a-fA-F]+)u>::call;", qi)
+    assert len(set(detailed)) == len(detailed) == 9, detailed
+    assert len({fn for fn, _ in traces}) == len(traces) == 21 + framebuffer_traces, traces
     assert "madeira_nv_trace<&dxmt::NvAPI_GPU_GetGpuCoreCount, 0x" in qi
     core = once[once.index("NvAPI_GPU_GetGpuCoreCount(NvPhysicalGpuHandle hPhysicalGpu, NvU32 *pCount) {"):]
     core = core[:core.index("\n}\n")]
@@ -113,9 +126,19 @@ with tempfile.TemporaryDirectory() as t:
                     a, b, kind = struct.unpack_from("<III", data, ptr + k)
                     if kind == 1:
                         thunked.add(name(a))
-        wrappers = [s for s in thunked if "madeira_nv" in s]
-        assert len(wrappers) == 30, sorted(wrappers)
-        print("compiled for arm64ec: 30 wrappers with entry thunks")
+        # A count alone would allow a missing thunk and an unrelated extra
+        # one to cancel out. In llvm-mingw's C++ symbols E ends the name and
+        # the integer template argument encodes the decimal NVAPI query ID.
+        wrappers = {s for s in thunked if "madeira_nv" in s}
+        remaining = wrappers.copy()
+        for fn, query in [(fn, None) for fn in detailed] + traces:
+            hits = [s for s in remaining if fn + "E" in s and
+                    (query is None or ("madeira_nv_trace" in s and
+                                       re.search(r"L[a-z]" + str(int(query, 16)) + "E", s)))]
+            assert len(hits) == 1, (fn, query, hits)
+            remaining.remove(hits[0])
+        assert not remaining, sorted(remaining)
+        print(f"compiled for arm64ec: {len(wrappers)} wrappers with matching entry thunks")
 
 print("PASS: NVAPI query trace via the Logger; adapter/display/driver entry points wrapped (per-frame ones direct); "
       "display-id fallback for the primary adapter name; patch ordered and idempotent")

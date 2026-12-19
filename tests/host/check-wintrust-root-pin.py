@@ -41,9 +41,13 @@ check("the kept certificate hashes to the pin (SHA-256 9acfab7e...e41ab7df)", ha
       pin.PIN.hex() == "9acfab7e43c8d880d06b262a94deeee4b4659989c3d0caf19baf6405e41ab7df")
 check("and it is the G5 root (its subject in the DER)", b"VeriSign Class 3 Public Primary Certification Authority - G5" in der)
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("CI applies the patch after the wintrust diagnostics and runs this check",
-      "python3 tools/patch-wine-wintrust-root-pin.py wine" in wf and wf.index("python3 tools/patch-wine-wintrust-diag.py wine") <
-      wf.index("python3 tools/patch-wine-wintrust-root-pin.py wine") and "python3 tests/host/check-wintrust-root-pin.py" in wf)
+wine_probe = next((w for w in (Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, root / "wine", Path.home() / "madeira-bcd/wine")
+                   if w and (w / "dlls/wintrust/softpub.c").is_file()), None)
+baked_pin = bool(wine_probe and "madeira_codesign_root_pin" in (wine_probe / "dlls/wintrust/softpub.c").read_text())
+check("CI runs this check and softpub.c has code-signing root pin (baked in Wine 12 or applied after diagnostics)",
+      "python3 tests/host/check-wintrust-root-pin.py" in wf
+      and (baked_pin or ("python3 tools/patch-wine-wintrust-root-pin.py wine" in wf
+                         and wf.index("python3 tools/patch-wine-wintrust-diag.py wine") < wf.index("python3 tools/patch-wine-wintrust-root-pin.py wine"))))
 fresh = (root / "tools/build-wine-fresh-dlls.sh").read_text()
 check("the rebuilt 64-bit set applies it after the diagnostics", "patch-wine-wintrust-root-pin.py @W@" in fresh and
       fresh.index("patch-wine-wintrust-diag.py @W@") < fresh.index("patch-wine-wintrust-root-pin.py @W@"))
@@ -60,7 +64,9 @@ else:
     (tmp / "dlls/wintrust/softpub.c").write_text(src)
     r1 = subprocess.run([sys.executable, str(root / "tools/patch-wine-wintrust-root-pin.py"), str(tmp)], capture_output=True, text=True)
     r2 = subprocess.run([sys.executable, str(root / "tools/patch-wine-wintrust-root-pin.py"), str(tmp)], capture_output=True, text=True)
-    check("the patch applies to the pinned softpub.c once", "applied" in r1.stdout and "already" in r2.stdout, r1.stdout + r1.stderr + r2.stdout)
+    check("the patch applies (or is already baked in Wine 12) and is idempotent",
+          r1.returncode == 0 and ("applied" in r1.stdout or "already" in r1.stdout) and r2.returncode == 0 and "already" in r2.stdout,
+          r1.stdout + r1.stderr + r2.stdout)
     patched = (tmp / "dlls/wintrust/softpub.c").read_text()
     start = patched.index("static const BYTE madeira_codesign_pin[32]")
     helper = patched[start:patched.index("\n}\n", patched.index("static void madeira_codesign_root_pin(")) + 3]

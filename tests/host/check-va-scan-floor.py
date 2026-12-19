@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Modified by BCD on 2026-12-16 to exercise the scanner with interior checks off.
 # Portions copyright 2026 Vugar: taken from https://github.com/willfaust/Madeira (pull request #622, commit 3adceb56)
 # under GPL-3.0-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 """env.MADEIRA_VA_SCAN_FLOOR: the free-area scan does not try what lies below the address map.
@@ -57,6 +58,8 @@ def function(signature):
 
 
 floor_fn = function("static uintptr_t ios_va_map_floor(void)")
+query_fn = function("static kern_return_t ios_va_scan_query(")
+interior = src[src.index("/* va-interior:begin */"):src.index("/* va-interior:end */")]
 skip_fn = function("static int ios_skip_occupied( void *addr, size_t size, size_t align_mask,")
 scan_fn = function("static void* try_map_free_area( void *base, void *end, ptrdiff_t step,")
 # madeira-bcd: the scan's other jump, at the map's ceiling (tests/host/check-va-scan-ceiling.py); here it is built in and switched off
@@ -100,6 +103,9 @@ typedef struct { uint64_t min_address, max_address; } task_vm_info_data_t;
 #define VM_REGION_BASIC_INFO_COUNT_64 1
 #define MACH_PORT_NULL 0
 #define mach_task_self() 0
+#define MACH_PORT_VALID(obj) ((obj) != MACH_PORT_NULL)
+#define mach_port_deallocate(task, obj) abort()
+static int ios_va_interior_clear( uintptr_t lo, uintptr_t hi ) { (void)lo; (void)hi; abort(); }
 
 /* the fake address map: nothing below kern_floor, the app image at it, regions above */
 #define NREG 96
@@ -154,7 +160,7 @@ static void *anon_mmap_tryfixed( void *start, size_t size, int prot, int flags )
         if (a < reg_hi[i] && a + size > reg_lo[i]) { ios_af_set( 6, 3 /* KERN_NO_SPACE */, start, size ); errno = EEXIST; return MAP_FAILED; }
     return start;
 }
-''' + skip_fn + floor_fn + ceiling_fns + scan_fn + r'''
+''' + query_fn + skip_fn + floor_fn + ceiling_fns + interior + scan_fn + r'''
 static unsigned long long rng = 7;
 static uint64_t rnd( uint64_t n ) { rng = rng * 6364136223846793005ull + 1442695040888963407ull; return (rng >> 24) % n; }
 
@@ -168,7 +174,7 @@ static void scan( uint64_t base, uint64_t end, uint64_t g, uint64_t size, int di
     memset( &ios_af, 0, sizeof(ios_af) );
     attempts = attempts_below = 0;
     r = try_map_free_area( (void *)(uintptr_t)base, (void *)(uintptr_t)end, dir > 0 ? (ptrdiff_t)g : dir < 0 ? -(ptrdiff_t)g : 0,
-                           (void *)(uintptr_t)start, size, 0 );
+                           (void *)(uintptr_t)start, size, 0, NULL );
     /* what both modes must agree on, then what differs */
     printf( "%d %llx %llx %llx %llx -> %p tries=%u fail=%p/%d af=%d/%d/%llx/%llx | attempts=%u below=%u counted=%u\n",
             dir, (unsigned long long)base, (unsigned long long)end, (unsigned long long)g, (unsigned long long)size,

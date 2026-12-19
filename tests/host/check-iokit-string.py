@@ -16,7 +16,10 @@ wine = Path(os.environ.get("WINE_SRC") or root / "wine")
 path = "dlls/ntdll/unix/system.c"
 tool = root / "tools/patch-wine-iokit-string.py"
 workflow = (root / ".github/workflows/build-ipa.yml").read_text()
-assert f"python3 tools/{tool.name} wine/{path}" in workflow
+assert "python3 tests/host/check-iokit-string.py" in workflow
+baked_src = (wine / path).read_text() if (wine / path).is_file() else ""
+assert (f"python3 tools/{tool.name} wine/{path}" in workflow
+        or "static void cf_to_string(" in baked_src)
 if sys.platform != "darwin" or not (wine / path).is_file():
     print("Source wiring PASS. Native checks require macOS and the Wine source.")
     raise SystemExit(0)
@@ -24,7 +27,10 @@ if sys.platform != "darwin" or not (wine / path).is_file():
 original = subprocess.check_output(["git", "-C", str(wine), "show", f"HEAD:{path}"], text=True)
 patch = runpy.run_path(str(tool))["patched"]
 patched = patch(original)
-assert patch(patched) == patched != original
+if "static void cf_to_string(" in original:
+    assert patched == original and patch(patched) == patched
+else:
+    assert patch(patched) == patched != original
 start = patched.index("static void cf_to_string(")
 end = patched.index("\n}\n", start) + 3
 helper = patched[start:end]

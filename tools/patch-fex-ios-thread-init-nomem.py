@@ -57,13 +57,18 @@ AFTER = ("#ifdef FEX_IOS_HOST\n"
 
 
 def patch(module):
+    # BCD, 2026-12-17. The 2612 CPU state argument defaults to null.
+    anchor, after = ANCHOR, AFTER
+    if "auto* Thread = CTX->CreateThread();" in module:
+        anchor = ANCHOR.replace("CreateThread(0, 0)", "CreateThread()")
+        after = AFTER.replace("CreateThread(0, 0)", "CreateThread()")
     if MARKER in module:
-        if module.count(AFTER) != 1:
+        if module.count(after) != 1:
             raise ValueError("partial or changed thread-init-nomem")
         return module
-    if module.count(ANCHOR) != 1:
+    if module.count(anchor) != 1:
         raise ValueError("WOW64/Module.cpp anchor changed: BTCpuThreadInit's first lines")
-    return module.replace(ANCHOR, AFTER, 1)
+    return module.replace(anchor, after, 1)
 
 
 if __name__ == "__main__":

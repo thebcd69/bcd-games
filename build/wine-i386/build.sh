@@ -42,6 +42,7 @@ LOG="$B/madeira-i386-build.log"
 # ---------------------------------------------------------------- configure
 # Its own tree, like build-arm64ec: reconfiguring build-macos with an extra
 # arch would regenerate every module Makefile the ntdll-unix build relies on.
+if [ -z "${DXMT_ONLY:-}" ]; then
 if [ ! -f "$B/config.status" ]; then
     mkdir -p "$B"
     # --enable-winegstreamer: the PE half never touches GStreamer, but configure
@@ -113,6 +114,7 @@ for t in "${TARGETS[@]}"; do
     mv -f "$DEST/$b.tmp" "$DEST/$b"
 done
 echo "== installed ${#TARGETS[@]} Wine modules into app/Madeira/i386-windows =="
+fi
 
 # --------------------------------------------------------------------- DXMT
 # The i386 build of dxmt (d3d11/dxgi/d3d10core/winemetal and the
@@ -121,6 +123,11 @@ echo "== installed ${#TARGETS[@]} Wine modules into app/Madeira/i386-windows =="
 # DLLs reach the Metal renderer; the shim reaches the native D3D9 frontend
 # through its own table (virtual_ios.c, the d3d9shim branch).
 if [ -z "${SKIP_DXMT:-}" ] && [ $# -eq 0 ]; then
+    mkdir -p "$DEST"
+    if [ ! -x "$B/tools/winebuild/winebuild" ] && [ -x "$R/wine/build-native/tools/winebuild/winebuild" ]; then
+        mkdir -p "$B/tools/winebuild"
+        ln -sf "$R/wine/build-native/tools/winebuild/winebuild" "$B/tools/winebuild/winebuild"
+    fi
     D="$R/dxmt"
     X="$B/dxmt-cross-i386.txt"
     cat > "$X" <<EOF
@@ -168,6 +175,7 @@ EOF
 fi
 
 # ----------------------------------------------------------- import closure
+if [ -z "${DXMT_ONLY:-}" ]; then
 # Every DLL an installed module imports must be in the farm (api-ms-win-* is
 # resolved through apisetschema.dll, which the breadth set includes).
 missing=0
@@ -182,3 +190,4 @@ for f in "$DEST"/*; do
     done < <("$OBJDUMP" -p "$f" 2>/dev/null | sed -n 's/^ *DLL Name: //p')
 done
 echo "== $(ls "$DEST" | wc -l | tr -d ' ') files in app/Madeira/i386-windows, $missing missing imports =="
+fi

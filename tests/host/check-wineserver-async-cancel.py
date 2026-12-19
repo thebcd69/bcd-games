@@ -113,7 +113,7 @@ struct object *no_open_file( struct object *obj, unsigned int access, unsigned i
 struct list *no_kernel_obj_list( struct object *obj ) { return NULL; }
 int no_close_handle( struct object *obj, struct process *process, obj_handle_t handle ) { return 1; }
 struct object *default_get_sync( struct object *obj ) { return grab_object( obj ); }
-unsigned int default_map_access( struct object *obj, unsigned int access ) { return access; }
+unsigned int get_fd_comp_flags( struct fd *fd ) { (void)fd; return 0; }
 struct security_descriptor *default_get_sd( struct object *obj ) { return NULL; }
 int default_set_sd( struct object *obj, const struct security_descriptor *sd, unsigned int set_info ) { return 0; }
 
@@ -393,12 +393,15 @@ check("the script's name stays outside the glob tools/patch-wine-*.py, which key
       "patch must not make the farm rebuild)", not fnmatch.fnmatch("patch-wineserver-async-cancel.py", "patch-wine-*.py"))
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 step = "python3 tools/patch-wineserver-async-cancel.py wine"
-check("the workflow patches the Wine server and runs this check", step in wf and
-      "python3 tests/host/check-wineserver-async-cancel.py" in wf)
+baked = wine is not None and patch.MARKER in (wine / "server/async.c").read_text()
+check("the fix is either baked into Wine 12 server/async.c or patched by the workflow, and CI runs this check",
+      (baked or step in wf) and "python3 tests/host/check-wineserver-async-cancel.py" in wf)
 if step in wf:
-    check("the patch runs before the base libwineserver.a and the wineserver are built",
-          wf.index(step) < wf.index("- name: Build base libwineserver.a from wine/server sources") <
-          wf.index("- name: Build wineserver"))
+    check("the patch runs before the wineserver is built",
+          wf.index(step) < wf.index("- name: Build wineserver"))
+elif baked:
+    check("the workflow runs this check before Build wineserver",
+          wf.index("python3 tests/host/check-wineserver-async-cancel.py") < wf.index("- name: Build wineserver"))
 rules = (root / "build/tools/autotune_rules.py").read_text()
 rid = rules.find('"id": "wineserver-cancel-async-freed"')
 check("auto-tune names the crash as fixed in 577", rid >= 0 and '"fixedIn": 577' in rules[rid:rid + 400] and

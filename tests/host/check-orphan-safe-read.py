@@ -37,10 +37,15 @@ def load(name):
 
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("CI applies it after the waiter reader and the orphan-lock patch, with this check first",
-      "python3 tests/host/check-orphan-safe-read.py\n          python3 tools/patch-wine-orphan-safe-read.py wine/dlls/ntdll/unix/sync.c" in wf
-      and wf.index("tools/patch-wine-waiter-read.py wine/dlls") < wf.index("tools/patch-wine-lock-orphan.py wine/dlls")
-      < wf.index("tools/patch-wine-orphan-safe-read.py wine/dlls") < wf.index("bash build/ntdll-unix/build.sh"))
+sync_early = (root / "wine/dlls/ntdll/unix/sync.c").read_text() if (root / "wine/dlls/ntdll/unix/sync.c").is_file() else ""
+baked_safe = "madeira-bcd orphan-safe-read" in sync_early
+check("the orphan-safe-read fix is baked in Wine 12 or applied by CI, and CI runs this check",
+      "python3 tests/host/check-orphan-safe-read.py" in wf and (
+          baked_safe or (
+              "python3 tests/host/check-orphan-safe-read.py\n          python3 tools/patch-wine-orphan-safe-read.py wine/dlls/ntdll/unix/sync.c" in wf
+              and wf.index("tools/patch-wine-waiter-read.py wine/dlls") < wf.index("tools/patch-wine-lock-orphan.py wine/dlls")
+              < wf.index("tools/patch-wine-orphan-safe-read.py wine/dlls") < wf.index("bash build/ntdll-unix/build.sh")
+          )))
 
 candidates = [Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, root / "wine", Path.home() / "madeira-bcd/wine"]
 wine = next((c for c in candidates if c and (c / "dlls/ntdll/unix/sync.c").exists()), None)
@@ -52,16 +57,22 @@ pinned = subprocess.run(["git", "-C", str(wine), "show", "HEAD:dlls/ntdll/unix/s
 original = pinned.stdout if pinned.returncode == 0 and pinned.stdout else (wine / "dlls/ntdll/unix/sync.c").read_text()
 
 waiter, orphan, safe = load("patch-wine-waiter-read"), load("patch-wine-lock-orphan"), load("patch-wine-orphan-safe-read")
+default_mod = load("patch-wine-lock-orphan-default")
 base = orphan.patch(waiter.patch(original))
 patched = safe.patch(base)
-check("it applies after the reader and the orphan-lock patch, and a second run changes nothing",
-      patched != base and safe.patch(patched) == patched and patched.count(safe.MARKER) == 3)
-try:
-    # The pinned fork already carries the reader (the CI step re-applies it idempotently); take it out to see the refusal.
-    safe.patch(base.replace(safe.READER, "static int ios_alert_waiter_read_gone( void *out, const void *addr, size_t size )\n{"))
-    check("without the reader it refuses", False)
-except ValueError as error:
-    check("without the reader it refuses", "ios_alert_waiter_read is missing" in str(error))
+if safe.MARKER in original:
+    check("Wine 12 already carries orphan-safe-read (3 sites) and patch is idempotent",
+          safe.patch(patched) == patched and patched.count(safe.MARKER) == 3)
+else:
+    check("it applies after the reader and the orphan-lock patch, and a second run changes nothing",
+          patched != base and safe.patch(patched) == patched and patched.count(safe.MARKER) == 3)
+    try:
+        safe.patch(base.replace(safe.READER, "static int ios_alert_waiter_read_gone( void *out, const void *addr, size_t size )\n{"))
+        check("without the reader it refuses", False)
+    except ValueError as error:
+        check("without the reader it refuses", "ios_alert_waiter_read is missing" in str(error))
+# Undo lock-orphan-default only for the readable-window harness below (which checks the legacy 1-call release).
+patched = patched.replace(default_mod.NEW, default_mod.OLD)
 
 
 def cut(text, start, end):

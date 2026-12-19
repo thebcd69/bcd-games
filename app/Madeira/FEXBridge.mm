@@ -1,4 +1,5 @@
 // FEXBridge.mm - Bridge between iOS app and FEXCore
+// Modified by BCD 2026-12-17 for both native FEX ABIs and the ELF self-test lifetime.
 // Handles JIT pool allocation, mmap hooks, and FEXCore initialization
 
 #include "FEXBridge.h"
@@ -36,6 +37,8 @@
 #include <mutex>
 #include <stdexcept>
 #include <thread>
+#include <chrono>
+#include <future>
 #include <execinfo.h>
 #include <signal.h>
 
@@ -220,27 +223,36 @@ static bool g_exit_jmp_set = false;
 // ---------------------------------------------------------------------------
 class iOSSyscallHandler : public FEXCore::HLE::SyscallHandler {
 public:
+    static std::atomic<int> syscall_count;
+
+#if defined(FEX_BCD_NATIVE_ABI) && FEX_BCD_NATIVE_ABI >= 2612
+    void HandleSyscall(FEXCore::Core::CpuStateFrame *Frame) override {
+        // The embedded ELF uses the Linux x86-64 ABI. FEX now ends the block
+        // at SYSCALL and spills the address of that two-byte instruction.
+        using namespace FEXCore::X86State;
+        auto &regs = Frame->State.gregs;
+        regs[REG_RAX] = Dispatch(Frame, regs[REG_RAX], regs[REG_RDI], regs[REG_RSI], regs[REG_RDX]);
+        Frame->State.rip += 2;
+    }
+#else
     iOSSyscallHandler() {
         OSABI = FEXCore::HLE::SyscallOSABI::OS_LINUX64;
     }
 
-    static std::atomic<int> syscall_count;
-
     uint64_t HandleSyscall(FEXCore::Core::CpuStateFrame *Frame, FEXCore::HLE::SyscallArguments *Args) override {
-        syscall_count.fetch_add(1);
-        // Args[0] = RAX (syscall number), Args[1] = RDI, Args[2] = RSI, Args[3] = RDX, ...
-        uint64_t SyscallNum = Args->Argument[0];
+        // The earlier JIT already resumes inline.
+        return Dispatch(Frame, Args->Argument[0], Args->Argument[1], Args->Argument[2], Args->Argument[3]);
+    }
+#endif
 
+    static uint64_t Dispatch(FEXCore::Core::CpuStateFrame *Frame, uint64_t SyscallNum,
+                             uint64_t Arg1, uint64_t Arg2, uint64_t Arg3) {
+        syscall_count.fetch_add(1);
         switch (SyscallNum) {
         case 1: { // sys_write(fd, buf, count)
-            // Args layout: [0]=RAX (syscall num), [1]=RDI (fd), [2]=RSI (buf), [3]=RDX (count)
-            int fd = static_cast<int>(Args->Argument[1]);
-            auto buf = reinterpret_cast<const char*>(Args->Argument[2]);
-            size_t count = Args->Argument[3];
-
-            // NOTE: On non-Windows, syscall does NOT have FLAGS_BLOCK_END.
-            // The JIT-compiled block continues past the syscall instruction.
-            // Do NOT modify Frame->State.rip here — the JIT handles continuation.
+            int fd = static_cast<int>(Arg1);
+            auto buf = reinterpret_cast<const char*>(Arg2);
+            size_t count = Arg3;
 
             if (fd == 1 || fd == 2) {
                 // stdout/stderr
@@ -251,9 +263,8 @@ public:
         }
         case 60: // sys_exit
         case 231: { // sys_exit_group
-            // Args layout: [0]=RAX (syscall num), [1]=RDI (arg0), [2]=RSI, ...
-            fex_log("[x86] exit(%llu) via syscall %llu", Args->Argument[1], SyscallNum);
-            g_exit_code = static_cast<int64_t>(Args->Argument[1]);
+            fex_log("[x86] exit(%llu) via syscall %llu", Arg1, SyscallNum);
+            g_exit_code = static_cast<int64_t>(Arg1);
 
             if (g_exit_jmp_set) {
                 fex_log("[x86] Escaping via longjmp (exit code %lld)", g_exit_code);
@@ -269,8 +280,6 @@ public:
         }
         default:
             fex_log("[x86] Unhandled syscall %llu", SyscallNum);
-            // Do NOT modify rip — syscall is non-block-ending on non-Windows,
-            // so the JIT continues past it inline.
             return -38; // ENOSYS
         }
     }
@@ -297,37 +306,6 @@ class iOSSignalDelegator : public FEXCore::SignalDelegator {
 public:
     // No signals to handle on iOS for now
 };
-
-// ---------------------------------------------------------------------------
-// SIGSEGV handler for InterruptFaultPage-based thread stop
-// When the Dispatcher writes to InterruptFaultPage (PROT_NONE),
-// this handler redirects execution to ThreadStopHandler.
-// ---------------------------------------------------------------------------
-static FEXCore::Core::InternalThreadState *g_current_thread = nullptr;
-
-static void ios_sigsegv_handler(int sig, siginfo_t *info, void *ucontext) {
-    if (!g_current_thread) return;
-
-    auto *Thread = g_current_thread;
-    void *fault_addr = info->si_addr;
-    void *page_addr = &Thread->InterruptFaultPage;
-
-    if (fault_addr == page_addr) {
-        // Re-enable the page
-        ::mprotect(page_addr, sizeof(Thread->InterruptFaultPage), PROT_READ | PROT_WRITE);
-
-        // Redirect execution to ThreadStopHandler by modifying the signal context
-        ucontext_t *uctx = static_cast<ucontext_t*>(ucontext);
-        // On ARM64 Darwin, PC is in __ss.__pc
-        uctx->uc_mcontext->__ss.__pc = Thread->CurrentFrame->Pointers.ThreadStopHandlerSpillSRA;
-        return;
-    }
-
-    // Not our fault — re-raise with default handler
-    fex_log("SIGSEGV at %p (not InterruptFaultPage %p)", fault_addr, page_addr);
-    signal(SIGSEGV, SIG_DFL);
-    raise(SIGSEGV);
-}
 
 // ---------------------------------------------------------------------------
 // FEXCore State
@@ -430,8 +408,18 @@ bool fex_initialize(void) {
     // Step 5: Create HostFeatures for Apple A15 (iPhone 13 Pro)
     fex_log("  Creating HostFeatures...");
     FEXCore::HostFeatures Features{};
+#if defined(FEX_BCD_NATIVE_ABI) && FEX_BCD_NATIVE_ABI >= 2612
+    // DCacheSize() is 4 << DCacheLineLog2. Preserve the test's 64-byte line.
+    Features.DCacheLineLog2 = 4;
+    Features.ProcessFeatures.HostType = FEXCore::HostFeatures::HostTypeEnum::Linux;
+    Features.ProcessFeatures.Is64BitMode = true;
+#else
     Features.DCacheLineSize = 64;
     Features.ICacheLineSize = 64;
+    Features.SupportsAVX = false;
+    Features.SupportsSVE128 = false;
+    Features.SupportsSVE256 = false;
+#endif
     Features.SupportsCacheMaintenanceOps = true;
     Features.SupportsAES = true;
     Features.SupportsCRC = true;
@@ -443,9 +431,6 @@ bool fex_initialize(void) {
     Features.SupportsFCMA = true;
     Features.SupportsFlagM = true;
     Features.SupportsFlagM2 = true;
-    Features.SupportsAVX = false;     // No SVE on A15
-    Features.SupportsSVE128 = false;
-    Features.SupportsSVE256 = false;
     // A15 has 6 performance + 2 efficiency cores
     Features.CPUMIDRs.resize(8, 0x611F0250); // A15 Firestorm MIDR (approximate)
 
@@ -553,34 +538,59 @@ int64_t fex_test_execute(void) {
     constexpr uint32_t PT_LOAD = 1;
 
     const uint8_t *elf_data = hello_x86_elf;
-    size_t elf_size = hello_x86_elf_len;
+    constexpr size_t elf_size = sizeof(hello_x86_elf);
+    static_assert(elf_size >= sizeof(Elf64_Ehdr));
 
-    auto *ehdr = reinterpret_cast<const Elf64_Ehdr*>(elf_data);
-
-    // Validate ELF
-    if (elf_size < sizeof(Elf64_Ehdr) ||
+    // The embedded ELF is a byte array, with no alignment guarantee.
+    Elf64_Ehdr header;
+    Elf64_Phdr segments[8];
+    std::memcpy(&header, elf_data, sizeof(header));
+    const auto *ehdr = &header;
+    if (hello_x86_elf_len != elf_size ||
         ehdr->e_ident[0] != 0x7f || ehdr->e_ident[1] != 'E' ||
         ehdr->e_ident[2] != 'L'  || ehdr->e_ident[3] != 'F' ||
         ehdr->e_ident[4] != 2    || // 64-bit
-        ehdr->e_machine != 0x3E) {  // x86-64
+        ehdr->e_machine != 0x3E || // x86-64
+        ehdr->e_phentsize != sizeof(Elf64_Phdr) ||
+        !ehdr->e_phnum || ehdr->e_phnum > sizeof(segments) / sizeof(segments[0]) ||
+        ehdr->e_phoff > elf_size || ehdr->e_phnum > (elf_size - ehdr->e_phoff) / sizeof(Elf64_Phdr)) {
         fex_log("FAIL: Invalid ELF binary");
         running.store(false);
         return -1;
     }
 
+    std::memcpy(segments, elf_data + ehdr->e_phoff, ehdr->e_phnum * sizeof(Elf64_Phdr));
     fex_log("ELF: entry=0x%llx, %d program headers",
             (unsigned long long)ehdr->e_entry, ehdr->e_phnum);
 
     // Find the address range spanned by all PT_LOAD segments
     uint64_t load_min = UINT64_MAX, load_max = 0;
+    bool has_entry = false;
+    int load_count = 0;
     constexpr uint64_t page_mask = 0x3FFF; // 16KB iOS pages
-    for (int i = 0; i < ehdr->e_phnum && i < 8; i++) {
-        auto *phdr = reinterpret_cast<const Elf64_Phdr*>(elf_data + ehdr->e_phoff + i * ehdr->e_phentsize);
+    for (int i = 0; i < ehdr->e_phnum; ++i) {
+        const auto *phdr = &segments[i];
         if (phdr->p_type != PT_LOAD || phdr->p_memsz == 0) continue;
+        if (phdr->p_filesz > phdr->p_memsz || phdr->p_offset > elf_size ||
+            phdr->p_filesz > elf_size - phdr->p_offset ||
+            phdr->p_vaddr > UINT64_MAX - page_mask ||
+            phdr->p_memsz > UINT64_MAX - page_mask - phdr->p_vaddr) {
+            fex_log("FAIL: Invalid ELF segment");
+            running.store(false);
+            return -1;
+        }
+        if ((phdr->p_flags & 1) && ehdr->e_entry >= phdr->p_vaddr &&
+            ehdr->e_entry - phdr->p_vaddr < phdr->p_filesz) has_entry = true;
+        ++load_count;
         uint64_t seg_start = phdr->p_vaddr & ~page_mask;
         uint64_t seg_end = (phdr->p_vaddr + phdr->p_memsz + page_mask) & ~page_mask;
         if (seg_start < load_min) load_min = seg_start;
         if (seg_end > load_max) load_max = seg_end;
+    }
+    if (!has_entry || load_max <= load_min) {
+        fex_log("FAIL: No executable ELF entry");
+        running.store(false);
+        return -1;
     }
     size_t total_map_size = load_max - load_min;
     fex_log("ELF: address range [0x%llx, 0x%llx), total %zu bytes",
@@ -597,19 +607,13 @@ int64_t fex_test_execute(void) {
     }
 
     // The offset to apply: actual_addr = original_vaddr - load_min + elf_base
-    int64_t load_bias = reinterpret_cast<int64_t>(elf_base) - static_cast<int64_t>(load_min);
+    const uintptr_t load_bias = reinterpret_cast<uintptr_t>(elf_base) - load_min;
     fex_log("ELF: mapped at %p, load_bias=0x%llx (original base 0x%llx)",
             elf_base, (unsigned long long)load_bias, (unsigned long long)load_min);
 
-    // Track for cleanup
-    struct MappedRegion { void *addr; size_t size; };
-    MappedRegion mapped_regions[1];
-    mapped_regions[0] = {elf_base, total_map_size};
-    int num_mapped = 1;
-
     // Copy PT_LOAD segment data into the allocated region
-    for (int i = 0; i < ehdr->e_phnum && i < 8; i++) {
-        auto *phdr = reinterpret_cast<const Elf64_Phdr*>(elf_data + ehdr->e_phoff + i * ehdr->e_phentsize);
+    for (int i = 0; i < ehdr->e_phnum; ++i) {
+        const auto *phdr = &segments[i];
         if (phdr->p_type != PT_LOAD || phdr->p_memsz == 0) continue;
 
         fex_log("ELF: LOAD vaddr=0x%llx filesz=0x%llx memsz=0x%llx flags=%c%c%c → actual 0x%llx",
@@ -631,18 +635,19 @@ int64_t fex_test_execute(void) {
 
     uint64_t code_addr = ehdr->e_entry + load_bias;
     fex_log("ELF loaded: entry point = 0x%llx (biased from 0x%llx), %d segments mapped",
-            (unsigned long long)code_addr, (unsigned long long)ehdr->e_entry, num_mapped);
+            (unsigned long long)code_addr, (unsigned long long)ehdr->e_entry, load_count);
 
     // Verify entry point is readable
     uint8_t firstByte = *reinterpret_cast<uint8_t*>(code_addr);
     fex_log("First byte at entry 0x%llx: 0x%02x", (unsigned long long)code_addr, firstByte);
 
     // Allocate a guest stack (separate from ELF segments)
-    const uint64_t GUEST_STACK_SIZE = 0x10000; // 64KB
+    constexpr size_t GUEST_STACK_SIZE = 0x10000; // 64KB
     void *stack_mem = ::mmap(nullptr, GUEST_STACK_SIZE, PROT_READ | PROT_WRITE,
                             MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (stack_mem == MAP_FAILED) {
         fex_log("FAIL: Could not allocate guest stack");
+        ::munmap(elf_base, total_map_size);
         running.store(false);
         return -1;
     }
@@ -654,6 +659,7 @@ int64_t fex_test_execute(void) {
     //        envp[0] = NULL
     //        AT_NULL (auxv terminator)
     uint64_t *sp = reinterpret_cast<uint64_t*>(stack_addr);
+    *(--sp) = 0;    // Padding above auxv keeps the ELF entry RSP 16-byte aligned
     *(--sp) = 0;    // AT_NULL value
     *(--sp) = 0;    // AT_NULL type
     *(--sp) = 0;    // envp[0] = NULL
@@ -661,17 +667,25 @@ int64_t fex_test_execute(void) {
     *(--sp) = 0;    // argc = 0
     stack_addr = reinterpret_cast<uint64_t>(sp);
 
-    fex_log("Stack at 0x%llx (base=%p, size=0x%x)",
+    fex_log("Stack at 0x%llx (base=%p, size=0x%zx)",
             (unsigned long long)stack_addr, stack_mem, GUEST_STACK_SIZE);
 
     // Create a thread for execution
     fex_log("Creating FEX thread (RIP=0x%llx, RSP=0x%llx)...",
             (unsigned long long)code_addr, (unsigned long long)stack_addr);
 
+#if defined(FEX_BCD_NATIVE_ABI) && FEX_BCD_NATIVE_ABI >= 2612
+    auto *Thread = g_ctx->CreateThread();
+    if (Thread) {
+        Thread->CurrentFrame->State.rip = code_addr;
+        Thread->CurrentFrame->State.gregs[FEXCore::X86State::REG_RSP] = stack_addr;
+    }
+#else
     auto *Thread = g_ctx->CreateThread(code_addr, stack_addr);
+#endif
     if (!Thread) {
         fex_log("FAIL: CreateThread returned null");
-        for (int i = 0; i < num_mapped; i++) ::munmap(mapped_regions[i].addr, mapped_regions[i].size);
+        ::munmap(elf_base, total_map_size);
         ::munmap(stack_mem, GUEST_STACK_SIZE);
         running.store(false);
         return -1;
@@ -679,24 +693,21 @@ int64_t fex_test_execute(void) {
 
     // Allocate call-ret shadow stack (needed for call/ret instructions).
     // On Linux this is done by LinuxEmulation/ThreadManager; on iOS we do it here.
+    constexpr size_t CALLRET_STACK_SIZE = FEXCore::Core::InternalThreadState::CALLRET_STACK_SIZE;
+    constexpr size_t guard_size = 0x4000;
+    constexpr size_t callret_size = CALLRET_STACK_SIZE + 2 * guard_size;
+    void *callret_alloc = ::mmap(nullptr, callret_size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     {
-        constexpr size_t CALLRET_STACK_SIZE = FEXCore::Core::InternalThreadState::CALLRET_STACK_SIZE; // 4MB
-        constexpr size_t PAGE_SIZE = 0x4000; // 16KB iOS pages
-        constexpr size_t ALLOC_SIZE = CALLRET_STACK_SIZE + 2 * PAGE_SIZE; // guard pages on both sides
-
-        void *callret_alloc = ::mmap(nullptr, ALLOC_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-        if (callret_alloc == MAP_FAILED) {
-            fex_log("FAIL: Could not allocate call-ret stack");
+        void *callret_base = callret_alloc == MAP_FAILED ? nullptr : static_cast<uint8_t*>(callret_alloc) + guard_size;
+        if (!callret_base || ::mprotect(callret_base, CALLRET_STACK_SIZE, PROT_READ | PROT_WRITE) != 0) {
+            fex_log("FAIL: Could not prepare call-ret stack");
+            if (callret_alloc != MAP_FAILED) ::munmap(callret_alloc, callret_size);
             g_ctx->DestroyThread(Thread);
-            for (int i = 0; i < num_mapped; i++) ::munmap(mapped_regions[i].addr, mapped_regions[i].size);
+            ::munmap(elf_base, total_map_size);
             ::munmap(stack_mem, GUEST_STACK_SIZE);
             running.store(false);
             return -1;
         }
-
-        // The usable area is between the two guard pages
-        void *callret_base = static_cast<uint8_t*>(callret_alloc) + PAGE_SIZE;
-        ::mprotect(callret_base, CALLRET_STACK_SIZE, PROT_READ | PROT_WRITE);
 
         Thread->CallRetStackBase = callret_base;
         // Start at 1/4 into the stack (allows underflow room, like Linux does)
@@ -731,8 +742,8 @@ int64_t fex_test_execute(void) {
     fex_log("Frame RIP=0x%llx, RSP=0x%llx",
             (unsigned long long)Thread->CurrentFrame->State.rip,
             (unsigned long long)Thread->CurrentFrame->State.gregs[FEXCore::X86State::REG_RSP]);
-    fex_log("InterruptFaultPage at %p (value=%d)",
-            &Thread->InterruptFaultPage, Thread->InterruptFaultPage);
+    fex_log("InterruptFaultPage at %p (size=%zu)",
+            static_cast<void*>(Thread->InterruptFaultPage), sizeof(Thread->InterruptFaultPage));
     fex_log("SyscallHandlerObj=%p, SyscallHandlerFunc=%p",
             (void*)Thread->CurrentFrame->Pointers.SyscallHandlerObj,
             (void*)Thread->CurrentFrame->Pointers.SyscallHandlerFunc);
@@ -741,28 +752,21 @@ int64_t fex_test_execute(void) {
     fex_log("JIT pool: RX=%p, RW=%p, size=%zu, used=%zu",
             g_jit_rx_base, g_jit_rw_base, g_jit_pool_size, g_jit_pool_offset.load());
 
-    g_exit_code = 0;
+    // Only sys_exit/sys_exit_group can turn the result into a pass.
+    g_exit_code = -1;
     g_exit_jmp_set = true;
 
+    // A detached observer could outlive both the stack and the FEX thread.
+    // Sample only the atomic counter while guest registers are being changed.
     iOSSyscallHandler::syscall_count.store(0);
-    std::atomic<bool> execution_done{false};
-    auto *WatchThread = Thread;
-    std::thread watchdog([&execution_done, WatchThread]() {
+    std::promise<void> completion;
+    std::thread watchdog([done = completion.get_future()] {
         for (int i = 1; i <= 10; i++) {
-            usleep(500000);
-            if (execution_done.load()) return;
-            auto &st = WatchThread->CurrentFrame->State;
-            fex_log("WATCHDOG: %dms RIP=0x%llx RSP=0x%llx RAX=%lld RDI=%lld syscalls=%d",
-                    i * 500,
-                    (unsigned long long)st.rip,
-                    (unsigned long long)st.gregs[FEXCore::X86State::REG_RSP],
-                    (long long)st.gregs[FEXCore::X86State::REG_RAX],
-                    (long long)st.gregs[FEXCore::X86State::REG_RDI],
-                    iOSSyscallHandler::syscall_count.load());
+            if (done.wait_for(std::chrono::milliseconds(500)) == std::future_status::ready) return;
+            fex_log("WATCHDOG: %dms syscalls=%d", i * 500, iOSSyscallHandler::syscall_count.load());
         }
         fex_log("WATCHDOG: Execution timed out after 5s!");
     });
-    watchdog.detach();
 
     fex_log("Executing x86-64 code through FEXCore...");
 
@@ -776,9 +780,9 @@ int64_t fex_test_execute(void) {
         fex_log("Returned via longjmp from sys_exit (exit code %lld)", g_exit_code);
     }
 
-    execution_done.store(true);
-
     g_exit_jmp_set = false;
+    completion.set_value();
+    watchdog.join();
 
     // Read the exit code (set by SyscallHandler before longjmp)
     int64_t exit_code = g_exit_code;
@@ -790,9 +794,8 @@ int64_t fex_test_execute(void) {
     fex_log("CPU state: RAX=%lld, RDI=%lld", rax_val, rdi_val);
 
     g_ctx->DestroyThread(Thread);
-    for (int i = 0; i < num_mapped; i++) {
-        ::munmap(mapped_regions[i].addr, mapped_regions[i].size);
-    }
+    ::munmap(callret_alloc, callret_size);
+    ::munmap(elf_base, total_map_size);
     ::munmap(stack_mem, GUEST_STACK_SIZE);
 
     if (exit_code == 0) {

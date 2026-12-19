@@ -1,0 +1,15 @@
+--- a/dlls/ntdll/signal_arm64ec.c
++++ b/dlls/ntdll/signal_arm64ec.c
+@@ -3992,10 +3992,11 @@
+                     }
+                 }
+             }
++            /* Modified by BCD 2026-12-16. Native threads can have no EC CPU area. */
+             ERR( "[rtcs] pre: code=%08x addr=%p armPc=%p ecRip=%p rtcs=%p insim=%u\n",
+                  (unsigned int)rec->ExceptionCode, rec->ExceptionAddress,
+                  (void *)(ULONG_PTR)arm_ctx->Pc, (void *)(ULONG_PTR)context->c.AMD64_Context.Rip,
+-                 pResetToConsistentState, get_arm64ec_cpu_area()->InSimulation );
++                 pResetToConsistentState, get_arm64ec_cpu_area() ? get_arm64ec_cpu_area()->InSimulation : 0 );
+     }
+     if (pResetToConsistentState) pResetToConsistentState( rec, &context->c.AMD64_Context, arm_ctx );
+     {

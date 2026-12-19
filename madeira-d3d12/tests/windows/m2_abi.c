@@ -1,3 +1,4 @@
+/* Modified by BCD on 2026-12-16 to use explicit draw state and wait for GPU completion. */
 /*  M2 gate: an x86-64 Windows executable driving the ARM64EC D3D12 runtime.
  *
  *  This is the milestone the design describes: create the device, queue,
@@ -56,6 +57,15 @@ static DWORD WINAPI blocker(LPVOID p) {
     Sleep(a->delay_ms);
     ID3D12Fence_Signal(a->fence, a->value);
     return 0;
+}
+
+/* A zero colour write mask leaves only the clear colour in the readback. */
+static void set_draw_state(D3D12_GRAPHICS_PIPELINE_STATE_DESC *p) {
+    p->BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+    p->SampleMask = 0xffffffffu;
+    p->RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
+    p->RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+    p->RasterizerState.DepthClipEnable = TRUE;
 }
 
 int main(void) {
@@ -238,7 +248,10 @@ int main(void) {
         if (FAILED(ID3D12GraphicsCommandList_Close(list))) { cycles_ok = 0; break; }
         ID3D12CommandQueue_ExecuteCommandLists(queue, 1, lists);
         if (FAILED(ID3D12CommandQueue_Signal(queue, fence, n))) { cycles_ok = 0; break; }
-        if (ID3D12Fence_GetCompletedValue(fence) != n) { cycles_ok = 0; break; }
+        /* Signal queues work. Wait for the GPU before checking this exact value. */
+        if (!ev || FAILED(ID3D12Fence_SetEventOnCompletion(fence, n, ev)) ||
+            WaitForSingleObject(ev, 5000) != WAIT_OBJECT_0 ||
+            ID3D12Fence_GetCompletedValue(fence) != n) { cycles_ok = 0; break; }
     }
     CHECK(cycles_ok && ID3D12Fence_GetCompletedValue(fence) == 46,
           "four more record/close/execute/signal cycles");
@@ -381,6 +394,7 @@ int main(void) {
         pd.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
         pd.SampleDesc.Count = 1;
         pd.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        set_draw_state(&pd);
 
         ID3D12PipelineState *pso = NULL;
         hr = ID3D12Device_CreateGraphicsPipelineState(dev, &pd, &IID_ID3D12PipelineState, (void **)&pso);
@@ -534,6 +548,10 @@ int main(void) {
         cpd.DSVFormat = DXGI_FORMAT_D32_FLOAT;
         cpd.SampleDesc.Count = 1;
         cpd.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        set_draw_state(&cpd);
+        cpd.DepthStencilState.DepthEnable = TRUE;
+        cpd.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+        cpd.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS;
         ID3D12PipelineState *cpso = NULL;
         hr = ID3D12Device_CreateGraphicsPipelineState(dev, &cpd, &IID_ID3D12PipelineState, (void **)&cpso);
         CHECK(SUCCEEDED(hr) && cpso, "cube pipeline created with a depth format (%#lx)", hr);
@@ -725,6 +743,7 @@ int main(void) {
         tpd.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
         tpd.SampleDesc.Count = 1;
         tpd.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        set_draw_state(&tpd);
         ID3D12PipelineState *tpso = NULL;
         hr = ID3D12Device_CreateGraphicsPipelineState(dev, &tpd, &IID_ID3D12PipelineState, (void **)&tpso);
         CHECK(SUCCEEDED(hr) && tpso, "textured pipeline created from converted DXIL (%#lx)", hr);
@@ -811,6 +830,7 @@ int main(void) {
             D3D12_SHADER_RESOURCE_VIEW_DESC svd; ZeroMemory(&svd, sizeof svd);
             svd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
             svd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+            svd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
             svd.Texture2D.MipLevels = 1;
             ID3D12Device_CreateShaderResourceView(dev, srctex, &svd, sh);
 

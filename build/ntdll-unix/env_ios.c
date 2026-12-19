@@ -2962,3 +2962,20 @@ void WINAPI RtlSetLastWin32Error( DWORD err )
 #endif
     teb->LastErrorValue = err;
 }
+
+/* Modified by BCD 2026-12-16. iOS guests keep their identities on the current TEB. */
+HANDLE WINAPI PsGetCurrentProcessId(void)
+{
+    return NtCurrentTeb()->ClientId.UniqueProcess;
+}
+
+HANDLE WINAPI PsGetCurrentThreadId(void)
+{
+    return NtCurrentTeb()->ClientId.UniqueThread;
+}
+
+/* BCD 2026-12-16. A child can have a private PEB on the same host. */
+PEB * WINAPI RtlGetCurrentPeb(void)
+{
+    return NtCurrentTeb()->Peb;
+}

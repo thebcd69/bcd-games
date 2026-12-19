@@ -92,6 +92,8 @@ def _contributor_handle(content, keys):
         text = re.sub(r"\w*" + re.escape(n.decode("utf-8")) + r"\w*", "thebcd69", text, flags=re.I)
     note = ("\n\nChanged by BCD on 2026-10-18: a contributor's GitHub handle above is shown as the "
             "contributor's current one (thebcd69), at the contributor's request.\n")
+    if note.strip() in text:
+        return (text.rstrip("\n") + "\n").encode("utf-8")
     return (text.rstrip("\n") + note).encode("utf-8")
 
 

@@ -116,7 +116,7 @@ def apply(src):
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else "wine/dlls/ntdll/heap.c"
     src = open(path).read()
-    if MARKER in src:
+    if MARKER in src or "static BOOL madeira_heap_exec_flush" in src:
         print("patch-wine-heap-exec-flush: already patched")
         return
     out = apply(src)   # before the file is opened for writing: a refusal must leave it as it was

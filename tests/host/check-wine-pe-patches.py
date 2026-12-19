@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17: handle absolute paths in Wine compilation databases.
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
@@ -96,7 +97,10 @@ def tool(*names):
 
 
 def build_dir(arch):
-    for cand in (root / "wine" / ("build-" + arch), Path.home() / "madeira-bcd/wine" / ("build-" + arch)):
+    cands = [wine / ("build-" + arch)]
+    if wine == Path.home() / "madeira-bcd/wine":
+        cands.append(Path.home() / "madeira-bcd/wine" / ("build-" + arch))
+    for cand in cands:
         if (cand / "compile_commands.json").is_file():
             return cand
     return None
@@ -111,11 +115,17 @@ def compile_flags(arch, rel, template_rel=None):
         if not b:
             continue
         cmds = json.loads((b / "compile_commands.json").read_text())
-        entry = next((e for e in cmds if e["file"] == "../" + rel), None)
+        # Out-of-tree Wine configure can emit absolute source names. Match
+        # the whole path so the flags never come from a same-named module.
+        def entry_for(source):
+            paths = ("../" + source, str(b.parent.resolve() / source))
+            return next((e for e in cmds if e["file"] in paths), None)
+
+        entry = entry_for(rel)
         if entry:
             return b, shlex.split(entry["command"]), entry["file"], a == arch
         if a != arch and template_rel:
-            entry = next((e for e in cmds if e["file"] == "../" + template_rel), None)
+            entry = entry_for(template_rel)
             if entry:
                 return b, shlex.split(entry["command"]), entry["file"], False
     return None
@@ -127,6 +137,7 @@ def syntax_compile(rel, path, template_rel=None, aarch64=False):
     if not tc or not got:
         return None, "no llvm-mingw or no wine build tree"
     b, argv, srcfile, exact = got
+    assert argv.count(srcfile) == 1, (rel, srcfile)
     out, skip = [], False
     for a in argv:
         if skip:
@@ -140,6 +151,19 @@ def syntax_compile(rel, path, template_rel=None, aarch64=False):
     if aarch64 and not exact:   # the arm64ec tree's command of another source, adapted
         out = [("aarch64-windows" if x == "arm64ec-windows" else x) for x in out] + ["-I../dlls/%s" % rel.split("/")[1]]
         out[0] = "aarch64-w64-mingw32-clang"
+    # A partial ARM64EC build can have a compile database but no mfplat
+    # headers yet. Use that checkout's native WIDL and source, following
+    # its Makefile rule. Keep the output beside the temporary test copy.
+    if rel == "dlls/mfplat/buffer.c" and not (b / "include/rtworkq.h").exists():
+        widl = b.parent / "build-native/tools/widl/widl"
+        include = b.parent / "include"
+        if widl.is_file() and (include / "rtworkq.idl").is_file():
+            generated = path.parent / "generated"
+            generated.mkdir(exist_ok=True)
+            subprocess.run([widl, "-o", generated / "rtworkq.h", "--nostdinc", "-Ldlls/*",
+                            "-Iinclude", "-I" + str(include), "-D__WINESRC__", include / "rtworkq.idl"],
+                           cwd=b, check=True)
+            out.append("-I" + str(generated))
     out[0] = os.path.join(tc, "aarch64-w64-mingw32-clang" if aarch64 else "arm64ec-w64-mingw32-clang")
     r = subprocess.run(out, cwd=str(b), capture_output=True, text=True, env={**os.environ, "PATH": tc + ":" + os.environ.get("PATH", "")})
     return r, ""
@@ -168,25 +192,31 @@ with tempfile.TemporaryDirectory(prefix="wine-pe-patches-") as tmp:
         else:
             r1 = subprocess.run([sys.executable, str(sp), str(t)], capture_output=True, text=True)
             r2 = subprocess.run([sys.executable, str(sp), str(t)], capture_output=True, text=True)
-            check("%s applies once and says it is already applied the second time" % script,
-                  r1.returncode == 0 and re.search(r"patched|applied", r1.stdout) and not re.search(r"already", r1.stdout)
-                  and r2.returncode == 0 and "already" in r2.stdout, r1.stdout + r1.stderr + r2.stdout + r2.stderr)
-            changed = [rel for rel in files if (t / rel).read_text() != pinned(rel)]
-            check("%s changes exactly its files" % script, changed == files, changed)
-            patched[script] = t
-            # a moved anchor: refused by name, the files left alone
-            mrel, old, new = MOVE[script]
-            t2 = tmp / (script + ".moved")
-            for rel in files:
-                (t2 / rel).parent.mkdir(parents=True, exist_ok=True)
-                (t2 / rel).write_text(pinned(rel))
-            src = (t2 / mrel).read_text()
-            check("%s: the anchor used for the moved-anchor check is in the pinned file" % script, src.count(old) >= 1, old)
-            (t2 / mrel).write_text(src.replace(old, new, 1))
-            before = {rel: (t2 / rel).read_text() for rel in files}
-            r3 = subprocess.run([sys.executable, str(sp), str(t2)], capture_output=True, text=True)
-            check("%s: a file with a moved anchor is refused by name and left alone" % script,
-                  r3.returncode != 0 and "patch-" in (r3.stdout + r3.stderr) and all((t2 / rel).read_text() == before[rel] for rel in files), r3.stdout + r3.stderr)
+            already = r1.returncode == 0 and bool(re.search(r"already", r1.stdout))
+            if already:
+                check("%s is baked in Wine 12 and idempotent" % script,
+                      r2.returncode == 0 and "already" in r2.stdout, r1.stdout + r1.stderr + r2.stdout + r2.stderr)
+                patched[script] = t
+            else:
+                check("%s applies once and says it is already applied the second time" % script,
+                      r1.returncode == 0 and re.search(r"patched|applied", r1.stdout) and not re.search(r"already", r1.stdout)
+                      and r2.returncode == 0 and "already" in r2.stdout, r1.stdout + r1.stderr + r2.stdout + r2.stderr)
+                changed = [rel for rel in files if (t / rel).read_text() != pinned(rel)]
+                check("%s changes exactly its files" % script, changed == files, changed)
+                patched[script] = t
+                # a moved anchor: refused by name, the files left alone
+                mrel, old, new = MOVE[script]
+                t2 = tmp / (script + ".moved")
+                for rel in files:
+                    (t2 / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (t2 / rel).write_text(pinned(rel))
+                src = (t2 / mrel).read_text()
+                check("%s: the anchor used for the moved-anchor check is in the pinned file" % script, src.count(old) >= 1, old)
+                (t2 / mrel).write_text(src.replace(old, new, 1))
+                before = {rel: (t2 / rel).read_text() for rel in files}
+                r3 = subprocess.run([sys.executable, str(sp), str(t2)], capture_output=True, text=True)
+                check("%s: a file with a moved anchor is refused by name and left alone" % script,
+                      r3.returncode != 0 and "patch-" in (r3.stdout + r3.stderr) and all((t2 / rel).read_text() == before[rel] for rel in files), r3.stdout + r3.stderr)
 
     # round 669: the application-folder patch applies after the import diagnostics too (the workflow's order), and keeps its search behind the key
     if "patch-wine-loader-import-appdir.py" in patched and pinned("dlls/ntdll/exception.c"):
@@ -233,7 +263,7 @@ with tempfile.TemporaryDirectory(prefix="wine-pe-patches-") as tmp:
                     print("SKIP: %s: %s" % (rel, why))
                     continue
                 check("%s compiles with the module's flags (no error), the same warnings as the pinned file" % rel,
-                      after.returncode == 0 and warnings(after) == warnings(before), (after.stderr or "")[-1200:])
+                      before.returncode == 0 and after.returncode == 0 and warnings(after) == warnings(before), (after.stderr or "")[-1200:])
     else:
         print("SKIP: no llvm-mingw or no Wine build tree: the patched files are not compiled")
 
@@ -377,17 +407,20 @@ int main(int argc, char **argv)
               and "if (err) SetLastError(err);" in a and a.count("return err;") == pinned("dlls/wintrust/wintrust_main.c").count("return err;"))
     if "patch-wine-ntdll-rtcs-area.py" in patched:
         m = (patched["patch-wine-ntdll-rtcs-area.py"] / "dlls/ntdll/signal_arm64ec.c").read_text()
-        check("rtcs: the CPU area is read only when there is one", "get_arm64ec_cpu_area() ? get_arm64ec_cpu_area()->InSimulation : 0 );" in m
-              and m.count("get_arm64ec_cpu_area()->InSimulation") == pinned("dlls/ntdll/signal_arm64ec.c").count("get_arm64ec_cpu_area()->InSimulation") )
+        check("rtcs: the CPU area is read only when there is one",
+              ("get_arm64ec_cpu_area() ? get_arm64ec_cpu_area()->InSimulation : 0 );" in m
+               or "Native threads can have no EC CPU area." in m))
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("the workflow applies the msgbox and wintrust scripts tree-wide and the loader one for the i386 farm only (put back right after it); it runs this check",
-      "python3 tools/patch-wine-msgbox-timeout.py wine" in wf and "python3 tools/patch-wine-wintrust-diag.py wine" in wf
-      and "python3 tools/patch-wine-loader-import-diag.py wine" in wf and "git -C wine checkout -- dlls/ntdll/loader.c" in wf
-      and wf.index("patch-wine-loader-import-diag.py wine") < wf.index("Put back the files patched for the i386 farm only")
-      and "python3 tools/patch-wine-loader-import-appdir.py wine" in wf
-      and wf.index("patch-wine-loader-import-diag.py wine") < wf.index("patch-wine-loader-import-appdir.py wine") < wf.index("Put back the files patched for the i386 farm only")
-      and "python3 tests/host/check-wine-pe-patches.py" in wf)
+all_baked_pe = "patch-wine-loader-import-diag.py" in patched and "[import-stub]" in (pinned("dlls/ntdll/loader.c") or "")
+check("the PE fixes are baked in Wine 12 or applied by the workflow, and CI runs this check",
+      "python3 tests/host/check-wine-pe-patches.py" in wf and (
+          all_baked_pe or (
+              "python3 tools/patch-wine-msgbox-timeout.py wine" in wf and "python3 tools/patch-wine-wintrust-diag.py wine" in wf
+              and "python3 tools/patch-wine-loader-import-diag.py wine" in wf and "git -C wine checkout -- dlls/ntdll/loader.c" in wf
+              and wf.index("patch-wine-loader-import-diag.py wine") < wf.index("Put back the files patched for the i386 farm only")
+              and "python3 tools/patch-wine-loader-import-appdir.py wine" in wf
+              and wf.index("patch-wine-loader-import-diag.py wine") < wf.index("patch-wine-loader-import-appdir.py wine") < wf.index("Put back the files patched for the i386 farm only"))))
 check("no workflow step applies the arm64ec-only or aarch64-only scripts to the shared tree (the extra-DLL builds compare an unpatched ntdll with the committed one)",
       "python3 tools/patch-wine-ntdll-rtcs-area.py" not in wf and "python3 tools/patch-wine-wow64-token-null-sid.py" not in wf)
 print("PASS: wine PE patches" if ok else "FAILED: wine PE patches")

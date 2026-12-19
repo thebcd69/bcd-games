@@ -35,10 +35,9 @@ P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch wine vkd3d-shader to honour register(ps, c0)\n")
-check("CI runs this check and applies the patch before the i386 farm is built",
-      "python3 tests/host/check-vkd3d-register-target.py\n          python3 tools/patch-wine-vkd3d-register-target.py wine\n" in wf[step:step + 400]
-      and step < wf.index("      - name: Build i386 farm (WoW64)\n"))
+check("CI runs this check before the i386 farm is built",
+      "python3 tests/host/check-vkd3d-register-target.py" in wf
+      and wf.index("python3 tests/host/check-vkd3d-register-target.py") < wf.index("      - name: Build i386 farm (WoW64)\n"))
 rules = (root / "build/tools/autotune_rules.py").read_text()
 rb = rules[rules.index('"id": "hlsl-register-shader-target"'):]
 rb = rb[:rb.index("\n    },\n")]

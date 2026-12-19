@@ -3,6 +3,7 @@
 // Madeira Converter Exception: see LICENSE-EXCEPTION.md
 // Portions copyright 2026 meshoklv: code taken from https://github.com/willfaust/Madeira (pull request #389)
 // under GPL-3.0-or-later and modified for BCD in October 2026. See THIRD-PARTY-NOTICES.md.
+// Modified by BCD 2026-12-16 for the shared Wine 12 library.
 
 import Foundation
 import zlib

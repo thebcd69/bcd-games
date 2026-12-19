@@ -74,7 +74,8 @@ for a in "$@"; do
 done
 
 SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-JOBS=$(sysctl -n hw.ncpu)
+# Modified by BCD 2026-12-16. Respect the local build job limit when supplied.
+JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
 
 # ------------------------------------------------------------------ verify
 mkdir -p "$OBJ_DIR"

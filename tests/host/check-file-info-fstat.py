@@ -315,7 +315,8 @@ int main( int argc, char **argv )
 
 i_patch = CI.find("python3 tools/patch-wine-file-info-fstat.py wine/dlls/ntdll/unix/file.c")
 i_build = CI.find("- name: Build ntdll-unix")
-check(0 <= i_patch < i_build, "CI patches wine's file.c before ntdll-unix is built")
+baked_fstat = (ROOT / "wine/dlls/ntdll/unix/file.c").is_file() and "MADEIRA_FILE_INFO_FULL" in (ROOT / "wine/dlls/ntdll/unix/file.c").read_text()
+check(baked_fstat or (0 <= i_patch < i_build), "file-info-fstat is baked in Wine 12 or patched before ntdll-unix is built")
 check("python3 tests/host/check-file-info-fstat.py" in CI, "CI runs this check")
 check(re.search(r'key: "env.MADEIRA_FILE_INFO_FULL", title: "[^"]+", kind: \.bool, defaultValue: "0"', CAT) is not None,
       "the catalog documents env.MADEIRA_FILE_INFO_FULL (kill switch, default 0)")

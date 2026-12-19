@@ -200,6 +200,7 @@ typedef enum IRCompatibilityFlags
     IRCompatibilityFlagSuppress2DComputeDerivativeErrors = (1 << 7),
     IRCompatibilityFlagForceTextureArray                 = (1 << 8),
     IRCompatibilityFlagDisableNanInfOptimization         = (1 << 9),
+    IRCompatibilityFlagEnsureTGMemoryCoherency           = (1 << 10),
 } IRCompatibilityFlags;
 
 typedef struct IRStaticSamplerDescriptor
@@ -806,6 +807,7 @@ typedef enum IRGPUFamily
     IRGPUFamilyApple8  = 1008,
     IRGPUFamilyApple9  = 1009,
     IRGPUFamilyApple10 = 1010,
+    IRGPUFamilyApple11 = 1011,
     
     IRGPUFamilyMetal3  = 5001
 } IRGPUFamily;

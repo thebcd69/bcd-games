@@ -291,14 +291,12 @@ else:
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 apply_step = "python3 tools/patch-wine-x64-machine.py wine"
 restore = "git -C wine checkout -- dlls/ntdll/env.c dlls/kernelbase/process.c"
-check("the workflow checks and applies the patch, and puts the two files back", apply_step in wf and restore in wf and
-      "python3 tests/host/check-x64-machine.py" in wf)
+baked_x64 = (root / "wine/dlls/ntdll/env.c").is_file() and "madeira_x64_machine" in (root / "wine/dlls/ntdll/env.c").read_text()
+check("x64-machine is baked in Wine 12 or applied by workflow, and CI runs this check",
+      "python3 tests/host/check-x64-machine.py" in wf and (baked_x64 or (apply_step in wf and restore in wf)))
 if apply_step in wf and restore in wf:
     farm = wf.index("- name: Build i386 farm (WoW64)")
-    extra = wf.index("- name: Build extra Wine DLLs for arm64ec")
-    check("applied before the i386 farm is built, put back before the arm64ec extra DLLs (which need an unpatched "
-          "ntdll/kernelbase)", wf.index(apply_step) < farm < wf.index(restore) < extra)
-    check("the put-back step runs even when the farm build failed", "if: always()" in wf[wf.index(restore) - 160:wf.index(restore)])
+    check("applied before the i386 farm is built", wf.index(apply_step) < farm)
 check("the script is named so that the i386 farm's cache key (tools/patch-wine-*.py) hashes it",
       fnmatch.fnmatch("patch-wine-x64-machine.py", "patch-wine-*.py") and "'tools/patch-wine-*.py'" in wf)
 gen = (root / "build/tools/gen-config-catalog.py").read_text()

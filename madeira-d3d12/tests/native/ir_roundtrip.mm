@@ -1,3 +1,4 @@
+/* Modified by BCD on 2026-12-16 for library identity and the linked SM5 backend. */
 /* Offline proof that the runtime's conversion request actually converts.
  *
  * Runs the SAME service the device uses, over the SAME argument struct, against
@@ -12,6 +13,9 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <dlfcn.h>
+#include <sys/stat.h>
+#include "DXBCParser/d3d12tokenizedprogramformat.hpp"
 #include "madeira_ir_abi.h"
 
 extern "C" int madeira_ir_convert_impl(struct madeira_ir_convert_args *a);
@@ -109,6 +113,50 @@ static int convert(const unsigned char *dxil, size_t n, const char *entry,
 #define IR_FAMILY_APPLE9 1009
 #define IR_FAMILY_METAL3 5001
 
+/* The host service can fall back to another library on its search path.
+ * NOLOAD only inspects the image already used by these DXIL conversions. */
+static void check_loaded_converter(void) {
+    const char *path = getenv("MADEIRA_MSC_DYLIB");
+    void *h = path && *path ? dlopen(path, RTLD_NOW | RTLD_NOLOAD) : NULL;
+    Dl_info info = {};
+    struct stat requested, loaded;
+    void *create = h ? dlsym(h, "IRCompilerCreate") : NULL;
+    check(create && dladdr(create, &info) && info.dli_fname &&
+          !stat(path, &requested) && !stat(info.dli_fname, &loaded) &&
+          requested.st_dev == loaded.st_dev && requested.st_ino == loaded.st_ino,
+          "the requested converter library is loaded");
+    if (h) dlclose(h);
+}
+
+static void check_sm5_compute(void) {
+    using namespace microsoft;
+    /* Empty input and output signatures, then a cs_5_0 shader containing
+     * just dcl_thread_group 1, 1, 1 and ret. */
+    const uint32_t cs[] = {
+        0x43425844, 0, 0, 0, 0, 1, 112, 3, 44, 60, 76,
+        0x4e475349, 8, 0, 8, 0x4e47534f, 8, 0, 8,
+        0x58454853, 28, ENCODE_D3D10_SB_TOKENIZED_PROGRAM_VERSION_TOKEN(D3D11_SB_COMPUTE_SHADER, 5, 0), 7,
+        ENCODE_D3D10_SB_TOKENIZED_INSTRUCTION_LENGTH(4) | D3D11_SB_OPCODE_DCL_THREAD_GROUP, 1, 1, 1,
+        ENCODE_D3D10_SB_TOKENIZED_INSTRUCTION_LENGTH(1) | D3D10_SB_OPCODE_RET
+    };
+    static_assert(sizeof cs == 112);
+    madeira_ir_convert_args a = {};
+    char name[MADEIRA_IR_ENTRY_MAX] = {};
+    unsigned char library[65536];
+    a.dxil = (uintptr_t)cs; a.dxil_len = sizeof cs;
+    a.target_os = MADEIRA_IR_OS_MACOS; a.gpu_family = IR_FAMILY_METAL3;
+    a.os_version = (uintptr_t)"15.0";
+    a.out_entry = (uintptr_t)name;
+    a.out_buf = (uintptr_t)library; a.out_cap = sizeof library;
+    madeira_ir_convert_impl(&a);
+    check(a.ret_status == MADEIRA_IR_OK && a.ret_backend == MADEIRA_IR_BACKEND_AIRCONV,
+          "SM5 compute uses the in-tree compiler (status %u)", a.ret_status);
+    check(a.ret_len > 4 && a.ret_len <= sizeof library && name[0] && !memcmp(library, "MTLB", 4),
+          "SM5 compute produced a named Metal library");
+    check(a.ret_tg_size[0] == 1 && a.ret_tg_size[1] == 1 && a.ret_tg_size[2] == 1,
+          "SM5 compute reflected the 1 x 1 x 1 threadgroup");
+}
+
 int main(void) {
     printf("madeira-d3d12 runtime conversion round trip\n");
 
@@ -179,6 +227,9 @@ int main(void) {
               "no entry point name supplied: the converter uses the one in the bytecode ('%s')", name);
         free(out);
     }
+
+    check_loaded_converter();
+    check_sm5_compute();
 
     printf("\n%d checks, %d failures\n", checks, fails);
     return fails != 0;

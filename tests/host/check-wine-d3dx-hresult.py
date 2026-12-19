@@ -40,19 +40,22 @@ P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch wine d3dx10/d3dx11 compile functions to write pHResult\n")
-check("CI runs this check and applies the patch before the i386 farm is built",
-      "python3 tests/host/check-wine-d3dx-hresult.py\n          python3 tools/patch-wine-d3dx-hresult.py wine\n" in wf[step:step + 500]
-      and step < wf.index("      - name: Build i386 farm (WoW64)\n"))
+check("CI runs this check before the i386 farm is built",
+      "python3 tests/host/check-wine-d3dx-hresult.py" in wf
+      and wf.index("python3 tests/host/check-wine-d3dx-hresult.py") < wf.index("      - name: Build i386 farm (WoW64)\n"))
 
 cands = [root / "wine", Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, Path.home() / "madeira-bcd/wine"]
-wine = next((c for c in cands if c and all((c / rel).is_file() for rel, _ in P.EDITS)), None)
+def _wine12_layout(c):
+    return (c / "dlls/d3dx9_36/d3dx10_compiler.c").is_file() and (c / "dlls/d3dx11_43/async.c").is_file()
+wine = next((c for c in cands if c and (_wine12_layout(c) or all((c / rel).is_file() for rel, _ in P.EDITS))), None)
 if not wine:
     print("skip: no Wine tree here (wine/, WINE_SRC or ~/madeira-bcd/wine); the CI and the Mac run the source part")
     print("PASS: the d3dx compile functions write pHResult" if ok else "FAILED: d3dx hresult")
     sys.exit(0 if ok else 1)
 
-orig = {rel: (wine / rel).read_text() for rel, _ in P.EDITS}
+wine12_layout = _wine12_layout(wine)
+rels = ["dlls/d3dx9_36/d3dx10_compiler.c", "dlls/d3dx11_43/async.c"] if wine12_layout else [rel for rel, _ in P.EDITS]
+orig = {rel: (wine / rel).read_text() for rel in rels}
 if any(P.MARKER in t for t in orig.values()):
     print("note: the Wine tree is already patched; only the patched files are checked")
     patched_src = orig
@@ -100,7 +103,7 @@ with tempfile.TemporaryDirectory(prefix="madeira-d3dx-hresult-") as tmp:
 #include <stdlib.h>
 #include <string.h>
 typedef int32_t HRESULT; typedef uint32_t UINT, DWORD; typedef size_t SIZE_T; typedef uint16_t WCHAR; typedef void *HMODULE;
-typedef void D3D10_SHADER_MACRO; typedef void ID3D10Include; typedef void ID3DInclude; typedef void ID3D10Blob; typedef void ID3D10Device;
+typedef void D3D10_SHADER_MACRO; typedef void D3D_SHADER_MACRO; typedef void ID3D10Include; typedef void ID3DInclude; typedef void ID3D10Blob; typedef void ID3DBlob; typedef void ID3D10Device;
 typedef void ID3D10EffectPool; typedef void ID3D10Effect; typedef void ID3DX10ThreadPump; typedef void ID3DX11ThreadPump;
 #define WINAPI
 #define MAX_PATH 260
@@ -114,12 +117,16 @@ typedef void ID3D10EffectPool; typedef void ID3D10Effect; typedef void ID3DX10Th
 #define FIXME(...) do { } while (0)
 #define ARRAY_SIZE(x) (sizeof(x) / sizeof((x)[0]))
 #define D3D_COMPILE_STANDARD_FILE_INCLUDE ((void *)1)
+#define D3DX10_SDK_VERSION 43
+#define ERROR_FILE_NOT_FOUND 2
+#define D3D10_ERROR_FILE_NOT_FOUND ((HRESULT)0x88790002)
 static HRESULT g_compile, g_load;
 static HRESULT D3DCompile(const void *d, SIZE_T n, const char *f, const void *m, void *i, const char *e, const char *t, UINT a, UINT b, void **s, void **er)
 { return g_compile; }
 static HRESULT create_effect(const void *d, SIZE_T n, const char *f, const void *m, void *i, const char *p, UINT a, UINT b, void *dev, void *pool,
                              void **eff, void **er) { return g_compile; }
 static HRESULT load_file(const WCHAR *f, void **buf, DWORD *size) { if (FAILED(g_load)) return g_load; *buf = malloc(4); *size = 4; return S_OK; }
+static HRESULT d3dx_load_file(const WCHAR *f, void **buf, uint32_t *size) { if (FAILED(g_load)) return g_load; *buf = malloc(4); *size = 4; return S_OK; }
 static HRESULT d3dx_load_resource_a(HMODULE m, const char *r, void **data, uint32_t *size) { static char x[4]; *data = x; *size = 4; return g_load; }
 static HRESULT d3dx_load_resource_w(HMODULE m, const WCHAR *r, void **data, uint32_t *size) { static char x[4]; *data = x; *size = 4; return g_load; }
 static int WideCharToMultiByte(int cp, DWORD fl, const WCHAR *w, int wl, char *mb, int ml, const char *d, int *u)
@@ -159,12 +166,14 @@ int main(void) { return run_all(); }
         def build(srcs, sent_note):
             parts = []
             names = {}
-            for key, (rel, name) in {"f0": ("dlls/d3dx10_43/async.c", "D3DX10CompileFromMemory"),
+            c10 = "dlls/d3dx9_36/d3dx10_compiler.c" if wine12_layout else "dlls/d3dx10_43/compiler.c"
+            a10 = "dlls/d3dx9_36/d3dx10_compiler.c" if wine12_layout else "dlls/d3dx10_43/async.c"
+            for key, (rel, name) in {"f0": (a10, "D3DX10CompileFromMemory"),
                                       "f1": ("dlls/d3dx11_43/async.c", "D3DX11CompileFromMemory"),
-                                      "f2": ("dlls/d3dx10_43/compiler.c", "D3DX10CreateEffectFromMemory"),
-                                      "f3": ("dlls/d3dx10_43/compiler.c", "D3DX10CreateEffectFromFileW"),
-                                      "f4": ("dlls/d3dx10_43/compiler.c", "D3DX10CreateEffectFromResourceA"),
-                                      "f5": ("dlls/d3dx10_43/compiler.c", "D3DX10CreateEffectFromResourceW")}.items():
+                                      "f2": (c10, "D3DX10CreateEffectFromMemory"),
+                                      "f3": (c10, "D3DX10CreateEffectFromFileW"),
+                                      "f4": (c10, "D3DX10CreateEffectFromResourceA"),
+                                      "f5": (c10, "D3DX10CreateEffectFromResourceW")}.items():
                 parts.append(fn(srcs[rel], name))
                 names[key] = name
             return prelude + "\n".join(parts) + main % names
@@ -198,13 +207,16 @@ int main(void) { return run_all(); }
 
         # the real i386 PE compile with the build's own flags (the Mac: llvm-mingw + the full tree's build-i386 headers)
         mingw = Path.home() / "madeira-bcd/toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin"
-        build_dir = Path.home() / "madeira-bcd/wine/build-i386"
+        build_dir = wine / "build-i386"
         if not (mingw / "i686-w64-mingw32-gcc").is_file() or not (build_dir / "include").is_dir():
             print("skip: the PE compile needs llvm-mingw and the full tree's wine/build-i386 (the Mac)")
         else:
-            # compile against the pinned tree's headers with the three patched files in front
-            for rel, mod, extra in (("dlls/d3dx10_43/async.c", "dlls/d3dx10_43", []), ("dlls/d3dx10_43/compiler.c", "dlls/d3dx10_43", []),
-                                    ("dlls/d3dx11_43/async.c", "dlls/d3dx11_43", ["-DD3DX11_SDK_VERSION=43"])):
+            # compile against the pinned tree's headers with the patched files in front
+            pe_targets = (("dlls/d3dx9_36/d3dx10_compiler.c", "dlls/d3dx10_43", ["-DD3DX10_SDK_VERSION=43"]),
+                          ("dlls/d3dx11_43/async.c", "dlls/d3dx11_43", ["-DD3DX11_SDK_VERSION=43"])) if wine12_layout else (
+                          ("dlls/d3dx10_43/async.c", "dlls/d3dx10_43", []), ("dlls/d3dx10_43/compiler.c", "dlls/d3dx10_43", []),
+                          ("dlls/d3dx11_43/async.c", "dlls/d3dx11_43", ["-DD3DX11_SDK_VERSION=43"]))
+            for rel, mod, extra in pe_targets:
                 f = tmp / ("pe_" + rel.replace("/", "_"))
                 f.write_text(patched_src[rel])
                 env = dict(os.environ, PATH=str(mingw) + os.pathsep + os.environ["PATH"])

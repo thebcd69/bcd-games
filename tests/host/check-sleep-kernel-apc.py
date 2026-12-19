@@ -165,8 +165,10 @@ else:
         check("stock: a timed non-alertable sleep uses select() and not the server", base["timed"].startswith("wait=0") and "select=1" in base["timed"], out_base)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("CI applies the patch to sync.c and runs this check",
-      "python3 tools/patch-wine-sleep-kernel-apc.py wine/dlls/ntdll/unix/sync.c" in wf and "python3 tests/host/check-sleep-kernel-apc.py" in wf)
+baked_ska = ska.MARKER in text
+check("CI runs this check and sync.c has sleep-kernel-apc (baked in Wine 12 or patched in CI)",
+      "python3 tests/host/check-sleep-kernel-apc.py" in wf
+      and (baked_ska or "python3 tools/patch-wine-sleep-kernel-apc.py wine/dlls/ntdll/unix/sync.c" in wf))
 gen = (root / "build/tools/gen-config-catalog.py").read_text()
 cat = (root / "app/Madeira/ConfigCatalog.generated.swift").read_text()
 bridge = (root / "app/Madeira/WineProcessBridge.m").read_text()

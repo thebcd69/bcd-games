@@ -272,6 +272,8 @@ typedef int SYSTEM_INFORMATION_CLASS;
 #define InterlockedDecrement(p) __sync_sub_and_fetch((p), 1)
 #define InterlockedIncrement64(p) __sync_add_and_fetch((p), 1)
 #define InterlockedExchangeAdd16(p, v) __sync_fetch_and_add((p), (v))
+static inline void *ReadPointerAcquire( void *const volatile *p ) { return __atomic_load_n( p, __ATOMIC_ACQUIRE ); }
+static inline void WritePointerRelease( void *volatile *p, void *v ) { __atomic_store_n( p, v, __ATOMIC_RELEASE ); }
 #define YieldProcessor() __asm__ __volatile__( "" ::: "memory" )
 #define TRACE(...) do { } while (0)
 #define WARN(...) do { } while (0)

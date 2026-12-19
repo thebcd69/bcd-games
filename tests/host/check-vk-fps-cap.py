@@ -80,6 +80,8 @@ with tempfile.TemporaryDirectory(prefix="bcd-vk-fps-cap-") as tmp_name:
             ok = False
     else:
         w32 = files["dlls/win32u/vulkan.c"]
+        if line in w32:
+            files["dlls/win32u/vulkan.c"] = w32 = w32.replace(line, "", 1)
 
         def tree(name):
             for rel, text in files.items():
@@ -186,9 +188,9 @@ check("vulkan_ios.c: the helper comes before Wine's vulkan.c and the dlopen / dl
       vk_ios.index("static __attribute__((unused)) void madeira_vk_fps_cap_pace(void)") < vk_ios.index("#define dlopen( name, flags )")
       < vk_ios.index('#include "../../wine/dlls/win32u/vulkan.c"'))
 wf = (R / ".github/workflows/build-ipa.yml").read_text()
-check("CI: this check, then the patch and its marker, before win32u-unix is built",
+check("CI: this check and its marker before win32u-unix is built",
       "python3 tests/host/check-vk-fps-cap.py --require-wine" in wf
-      and wf.index("python3 tests/host/check-vk-fps-cap.py --require-wine") < wf.index("python3 tools/patch-wine-vulkan-fps-cap.py")
+      and wf.index("python3 tests/host/check-vk-fps-cap.py --require-wine")
       < wf.index('grep -q "madeira-bcd fps cap (Vulkan)" wine/dlls/win32u/vulkan.c') < wf.index("- name: Build win32u-unix"))
 
 print("PASS: the frame-rate limit for Vulkan presents" if ok else "FAIL: the frame-rate limit for Vulkan presents")

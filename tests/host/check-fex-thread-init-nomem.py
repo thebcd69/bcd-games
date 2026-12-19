@@ -62,7 +62,8 @@ else:
               r1.stdout + r1.stderr + r2.stdout + r2.stderr)
         fn = once[once.index("void BTCpuThreadInit() {"):]
         fn = fn[:fn.index("\n}\n")]
-        create = fn.index("auto* Thread = CTX->CreateThread(0, 0);")
+        create_call = "CreateThread()" if "auto* Thread = CTX->CreateThread();" in fn else "CreateThread(0, 0)"
+        create = fn.index("auto* Thread = CTX->" + create_call + ";")
         test = fn.index("  if (!Thread) {")
         first_use = fn.index("auto Frame = Thread->CurrentFrame;")
         check("the NULL test is right after CreateThread, inside FEX_IOS_HOST, before the first use of the state",
@@ -78,9 +79,11 @@ else:
               len(ops) == 3 and ops[0][0] == "insert" and b[ops[0][4]] == "void BTCpuThreadInit() {"
               and 'extern "C" NTSTATUS WINAPI NtTerminateThread(HANDLE, LONG);' in b[ops[0][3]:ops[0][4]]
               and ops[1][0] == "replace" and a[ops[1][1]:ops[1][2]] == ["  std::scoped_lock Lock(ThreadCreationMutex);"]
-              and ops[2][0] == "insert" and b[ops[2][3] - 1] == "  auto* Thread = CTX->CreateThread(0, 0);", ops)
+              and ops[2][0] == "insert" and b[ops[2][3] - 1] == "  auto* Thread = CTX->" + create_call + ";", ops)
         # A changed pin refuses the patch (the build then goes on without it).
-        t.write_text(before.replace("auto* Thread = CTX->CreateThread(0, 0);", "auto* Thread = CTX->CreateThread(0, 1);"))
+        anchor = "auto* Thread = CTX->" + create_call + ";"
+        assert before.count(anchor) == 1
+        t.write_text(before.replace(anchor, "auto* Thread = CTX->CreateThread(0, 1);"))
         r3 = subprocess.run([sys.executable, str(patch), str(tree)], capture_output=True, text=True)
         check("a changed anchor refuses the patch and leaves the file alone",
               r3.returncode != 0 and "anchor changed" in r3.stderr and "thread-init-nomem" not in t.read_text())

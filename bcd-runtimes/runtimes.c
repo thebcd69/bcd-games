@@ -607,7 +607,7 @@ static void say_tail(const char *label, const char *path, int lines)
 
 /* ================================================================== the marker file */
 
-static void marker_path(const rt_runtime *rt, char *out, size_t cap) { snprintf(out, cap, "%s\\%s.txt", RT_DIR, rt->id); }
+static void marker_path(const rt_runtime *rt, char *out, size_t cap) { snprintf(out, cap, "%s\\%s.txt", RT_STATE_DIR, rt->id); }
 
 static void write_marker(const rt_runtime *rt, const char *verdict, const char *extra_lines)
 {
@@ -617,6 +617,9 @@ static void write_marker(const rt_runtime *rt, const char *verdict, const char *
     DWORD done;
     int n;
 
+#ifdef BCD_WINE12_RUNTIME
+    if (make_dirs(RT_STATE_DIR) != 0) return;
+#endif
     marker_path(rt, path, sizeof path);
     GetSystemTime(&t);
     n = snprintf(text, sizeof text, "runtime=%s\r\ntitle=%s\r\nvendor=%s\r\nsource=%s\r\nsha256=%s\r\ninstalled=%04d-%02d-%02d %02d:%02d:%02d UTC\r\nverdict=%s\r\n%s",
@@ -1015,7 +1018,7 @@ static void run_install(const rt_runtime *rt)
     finish(rt, verdict, detail);
 }
 
-/* C:\ProgramData\BCD\Runtimes\status.txt: one "<id>=installed|partly|missing" line for each runtime, for whatever wants to know without
+/* BCD 2026-12-16. RT_STATE_DIR\status.txt: one "<id>=installed|partly|missing" line for each runtime, for whatever wants to know without
  * running this window (the app's launch check reads the same files this looks for: rt_check_xna and the others in core.h). */
 static void write_status_file(void)
 {
@@ -1024,8 +1027,8 @@ static void write_status_file(void)
     HANDLE h;
     DWORD done;
 
-    make_dirs(RT_DIR);
-    snprintf(path, sizeof path, "%s\\status.txt", RT_DIR);
+    make_dirs(RT_STATE_DIR);
+    snprintf(path, sizeof path, "%s\\status.txt", RT_STATE_DIR);
     for (i = 0; i < RT_COUNT && n + 60 < sizeof text; i++) {
         int have = 0, total = 0, s = installed_state(&rt_table[i], &have, &total);
         n += (size_t)snprintf(text + n, sizeof text - n, "%s=%s\r\n", rt_table[i].id, s == 1 ? "installed" : s == 2 ? "partly" : "missing");

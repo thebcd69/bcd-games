@@ -45,8 +45,8 @@ params = function(mapping, "static unsigned int get_image_params(")
 probe = function(mapping, "static int ios_native_has_mscoree(")
 flags = function(mapping, "static unsigned int ios_ilonly_image_flags(")
 say = function(mapping, "static void ios_ilonly_say(")
-clr_block = params[params.index("if (load_clr_header( &clr"):]
-clr_block = clr_block[:clr_block.index("if (load_cfg_header(")]
+clr_block = params[params.index("load_clr_header( &clr"):]
+clr_block = clr_block[:clr_block.index("load_cfg_header(")]
 check("the IL-only block still sets ComPlusILOnly itself and the three flags come from the one function",
       "mapping->image.image_flags |= IMAGE_FLAGS_ComPlusILOnly;" in clr_block and
       "mapping->image.image_flags |= ios_ilonly_image_flags( clr.Flags, native_ilonly );" in clr_block and
@@ -70,7 +70,7 @@ for rel in subprocess.run(["git", "-C", str(root), "ls-files", "build", "app"], 
             writers.append(rel)
 check("no other file sets the flag (%s)" % writers, writers == ["build/wineserver/mapping_ios.c"])
 check("the consumers still read it from the image info: server map_image_view and the ios child bring-up",
-      "(view->image.image_flags & IMAGE_FLAGS_ComPlusNativeReady) ?" in mapping and
+      "(view->image.image_flags & IMAGE_FLAGS_ComPlusNativeReady)" in mapping and
       "(args->pe_info.image_flags & IMAGE_FLAGS_ComPlusNativeReady)" in
       (root / "build/ntdll-unix/process_ios.c").read_text())
 bridge = (root / "app/Madeira/WineProcessBridge.m").read_text()
@@ -91,7 +91,7 @@ if wine_mapping.is_file():
                 mapping->image.image_flags |= IMAGE_FLAGS_ComPlusPrefer32bit;
         }"""
     check("the pinned upstream server/mapping.c has the block this replaces (so the copy is current)", upstream in up)
-    check("and the same process-machine rule that reads the flag", "(view->image.image_flags & IMAGE_FLAGS_ComPlusNativeReady) ?" in up)
+    check("and the same process-machine rule that reads the flag", "(view->image.image_flags & IMAGE_FLAGS_ComPlusNativeReady)" in up)
 else:
     print("skip the pinned upstream comparison (wine submodule not checked out)")
 

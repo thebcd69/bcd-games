@@ -12,7 +12,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-wine = Path(os.environ.get("WINE_SRC") or Path.home() / "madeira-bcd/wine")
+wine = Path(os.environ.get("WINE_SRC") or (root / "wine" if (root / "wine/dlls/ntdll/loader.c").is_file() else Path.home() / "madeira-bcd/wine"))
 patch = root / "tools/patch-wine-apiset-memory-1-1-7.py"
 fresh_sh = (root / "tools/build-wine-fresh-dlls.sh").read_text()
 workflow = (root / ".github/workflows/build-ipa.yml").read_text()
@@ -25,11 +25,13 @@ def check(what, cond, detail=""):
     ok = ok and bool(cond)
 
 
+baked = (wine / "dlls/ntdll/loader.c").is_file() and "memory-l1-1-7" in (wine / "dlls/ntdll/loader.c").read_text()
 check("build-wine-fresh-dlls.sh applies patch-wine-apiset-memory-1-1-7.py",
       "patch-wine-apiset-memory-1-1-7.py @W@" in fresh_sh)
-check("build-ipa.yml applies and restores patch-wine-apiset-memory-1-1-7.py",
-      "python3 tools/patch-wine-apiset-memory-1-1-7.py wine" in workflow
-      and "dlls/apisetschema/apisetschema.spec" in workflow)
+check("apiset memory-l1-1-7 is baked into Wine 12 or applied by build-ipa.yml, and CI runs this check",
+      "python3 tests/host/check-apiset-memory-1-1-7.py" in workflow and (
+          baked or ("python3 tools/patch-wine-apiset-memory-1-1-7.py wine" in workflow
+                    and "dlls/apisetschema/apisetschema.spec" in workflow)))
 
 if not (wine / "dlls/ntdll/loader.c").is_file():
     print("Source wiring PASS. Wine tree checks skipped without WINE_SRC / ~/madeira-bcd/wine.")

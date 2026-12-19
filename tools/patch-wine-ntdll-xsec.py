@@ -139,7 +139,7 @@ static void notify_map_view_of_section( HANDLE handle, void *addr, SIZE_T size, 
 
 '''),
     ('RECOVER',
-     r'''static void * __attribute__((used)) prepare_exception_arm64ec( EXCEPTION_RECORD *rec, ARM64EC_NT_CONTEXT *context, ARM64_NT_CONTEXT *arm_ctx )
+     r'''static void * __attribute__((used)) prepare_exception_arm64ec( EXCEPTION_RECORD *rec, struct xcontext *context, ARM64_NT_CONTEXT *arm_ctx )
 {
     if (rec->ExceptionCode == STATUS_EMULATION_SYSCALL) dispatch_syscall( arm_ctx );
 ''',
@@ -258,7 +258,7 @@ static BOOL recover_emulator_code_probe( EXCEPTION_RECORD *rec, ARM64_NT_CONTEXT
     return TRUE;
 }
 
-static void * __attribute__((used)) prepare_exception_arm64ec( EXCEPTION_RECORD *rec, ARM64EC_NT_CONTEXT *context, ARM64_NT_CONTEXT *arm_ctx )
+static void * __attribute__((used)) prepare_exception_arm64ec( EXCEPTION_RECORD *rec, struct xcontext *context, ARM64_NT_CONTEXT *arm_ctx )
 {
     if (rec->ExceptionCode == STATUS_ACCESS_VIOLATION)
     {

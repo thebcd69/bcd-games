@@ -82,6 +82,8 @@ require(all(m in read(steam / 'Core/SteamProtocol.swift') for m in ['"ContentSer
         'the five service methods are named')
 logged = [l for l in (dd + session + peer_src).split('\n') if '[steam-lan]' in l]
 require(logged and not [l for l in logged if any(w in l for w in ('accessToken', 'steamID)', 'token'))], 'no [steam-lan] line carries the access token or the account ID')
+require('Self.lanCandidates(' in dd and 'triedClients.insert(status.clientID).inserted' in dd and 'Self.lanRefusalNote(' in dd,
+        'LAN peer lookup deduplicates candidate hosts/client IDs and logs incompatible depots clearly')
 require('Settings › Accounts › Steam' in peer_src and 'BCD uses the local network to pair with this device for JIT, without a computer, and' in plist
         and 'download Steam games from a PC on this network' in plist and 'if you turn it on' in plist, 'the Local Network permission text names this use, and that it is opt-in')
 require('lanAvailable' in accounts and 'lanOn' in accounts and 'backend.setLAN(' in accounts and 'func setLAN(' in live and 'SteamLANSetting.enabled = ' in live,

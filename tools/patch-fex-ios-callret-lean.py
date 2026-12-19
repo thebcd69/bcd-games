@@ -107,18 +107,30 @@ HUNKS = (
 FILES = (JIT_H, JIT, MODULE)
 
 
+def hunks_for(texts):
+    hunks = HUNKS
+    # BCD, 2026-12-17. The shared code allocator now follows EmitEntryPoint.
+    after = "\n\nCodeBuffer::CodeBufferAllocation Arm64JITCore::AllocateCodeBufferInSharedCache("
+    if after in texts[JIT]:
+        previous = "\nCPUBackend::CompiledCode Arm64JITCore::CompileCode("
+        hunks = [(f, label, old.replace(previous, after), new.replace(previous, after))
+                 for f, label, old, new in HUNKS]
+    return hunks
+
+
 def patch(texts):
-    """texts: {relative path: source}. Returns the patched dict (the same object's values when everything is in already)."""
+    """Apply all hunks, or refuse the patch without changing any file."""
+    hunks = hunks_for(texts)
     present = [MARKER in texts[f] for f in FILES]
     if all(present):
-        for f, what, old, new in HUNKS:
+        for f, what, old, new in hunks:
             if texts[f].count(new) != 1:
                 raise ValueError("partial or changed callret-lean (" + what + ")")
         return texts
     if any(present):
         raise ValueError("partial callret-lean: " + ", ".join(f for f, p in zip(FILES, present) if p) + " patched, the rest not")
     out = dict(texts)
-    for f, what, old, new in HUNKS:
+    for f, what, old, new in hunks:
         if out[f].count(old) != 1:
             raise ValueError(what + " not found once in " + f + " (FEX changed)")
         out[f] = out[f].replace(old, new, 1)

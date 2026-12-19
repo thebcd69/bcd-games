@@ -113,6 +113,8 @@ done <<EOF
 $FRESH_PATCHES
 EOF
 rm -f "$STAGE.patch.log"
+# BCD (2026-12-16). Only the staged 11.4 ARM64EC PE source.
+python3 "$R/tools/patch-fex-ios-rtcs-trace.py" --wine "$STAGE" || fail "reset observation overlay failed"
 # the module directories the patch scripts reach (tools/wine-fresh-impact.py): what FRESH_AARCH64=patched ships
 IMPACTED=" $(python3 "$R/tools/wine-fresh-impact.py" "$PIN" "$STAGE" | tr '\n' ' ') " || fail "the changed modules could not be listed"
 mkdir -p "$F"
@@ -211,6 +213,9 @@ build_arch() {   # arch shipdir
 }
 
 build_arch arm64ec "$SHIP_EC"
+if [ "${BCD_RTCS_TRACE:-0}" = 1 ] || [ -f "$SHIP_EC/ntdll-fresh.dll" ]; then
+    python3 "$R/tools/patch-fex-ios-rtcs-trace.py" --wine --check "$SHIP_EC/ntdll-fresh.dll" || fail "ntdll reset observation mismatch"
+fi
 # the ntdll variants on the rebuilt source (arm64ec): the patch scripts of the opt-in variants, applied on top, each verified before it ships
 variant() {   # name script patched-files...
     local vname="$1" script="$2" B="$F/build-arm64ec" built="$F/build-arm64ec/dlls/ntdll/arm64ec-windows/ntdll.dll" f

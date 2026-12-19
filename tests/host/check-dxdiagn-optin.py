@@ -67,8 +67,12 @@ if src.exists():
                   and "if (FAILED(hr))" in tail and "return S_OK;" in tail and tail.rstrip().endswith("return hr;"))
             check("the marker is defined once, kept by the linker", patched.count(
                 'static const char madeira_dxdiagn_marker[] __attribute__((used)) = "%s";' % marker) == 1)
+            baked_dx = marker in orig
             gone = [l for l in difflib.ndiff(orig.splitlines(), patched.splitlines()) if l.startswith("- ")]
-            check("the only line of Wine's file that goes is the early return", gone == ["-         return hr;"], gone)
+            if baked_dx:
+                check("Wine 12 already carries the dxdiagn patch (no lines removed by idempotent re-run)", gone == [], gone)
+            else:
+                check("the only line of Wine's file that goes is the early return", gone == ["-         return hr;"], gone)
             check("the file says it was modified, under its own license", "Modified by BCD" in patched
                   and patched.index("Modified by BCD") < patched.index('#include "dxdiag_private.h"'))
 else:

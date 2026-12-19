@@ -81,17 +81,24 @@ with tempfile.TemporaryDirectory() as t:
             r = run(service, p)
             assert r.returncode == 0, (name, r.stderr)
         before = p.read_text()
+        baked = "madeira-bcd: [guest-log] renpy" in before
         r1, r2 = run(renpy, p), run(renpy, p)
-        assert r1.returncode == 0 and "applied" in r1.stdout, (name, r1)
-        assert r2.returncode == 0 and "already patched" in r2.stdout, (name, r2)
-        after = p.read_text()
-        assert after.count("madeira-bcd: [guest-log] renpy") == 1 and after.count("ios_guest_log_renpy_file( name )") == 1, name
-        assert without_helper(after) == before, name + ": more than the helper and the gate changed"
-        # A file whose gate was moved is refused, not half-patched.
-        q = t / "moved.c"
-        q.write_text(before.replace('strcasecmp( name, "output_log.txt" )) goto out;', 'strcasecmp( name, "x" )) goto out;'))
-        r = run(renpy, q)
-        assert r.returncode != 0 and "gate was not found" in r.stderr and "renpy" not in q.read_text().replace("tools/patch", ""), (name, r)
+        if baked:
+            assert r1.returncode == 0 and "already patched" in r1.stdout, (name, r1)
+            assert r2.returncode == 0 and "already patched" in r2.stdout, (name, r2)
+            after = p.read_text()
+            assert after.count("madeira-bcd: [guest-log] renpy") == 1 and after.count("ios_guest_log_renpy_file( name )") == 1, name
+        else:
+            assert r1.returncode == 0 and "applied" in r1.stdout, (name, r1)
+            assert r2.returncode == 0 and "already patched" in r2.stdout, (name, r2)
+            after = p.read_text()
+            assert after.count("madeira-bcd: [guest-log] renpy") == 1 and after.count("ios_guest_log_renpy_file( name )") == 1, name
+            assert without_helper(after) == before, name + ": more than the helper and the gate changed"
+            # A file whose gate was moved is refused, not half-patched.
+            q = t / "moved.c"
+            q.write_text(before.replace('strcasecmp( name, "output_log.txt" )) goto out;', 'strcasecmp( name, "x" )) goto out;'))
+            r = run(renpy, q)
+            assert r.returncode != 0 and "gate was not found" in r.stderr and "renpy" not in q.read_text().replace("tools/patch", ""), (name, r)
         # The compiled helper is the skeleton's: in CI the real file.c already carries the earlier mirror patches (the service one
         # uses Wine's PEB/WCHAR types), so its region does not build alone; the real file is only checked to take the patch once.
         if not with_service and patched is None: patched = after

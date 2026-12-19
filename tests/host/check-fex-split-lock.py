@@ -197,9 +197,10 @@ with tempfile.TemporaryDirectory() as tmp:
         check("and without FEX_IOS_HOST", exe_off is not None, err)
         if exe_off is None:
             continue
-        lock, rows_unset = run(exe, None)
+        _, rows_unset = run(exe, None)
         _, rows_off = run(exe, "0")
-        _, rows_one = run(exe, "1")
+        # Each fixture run can have a different address under ASLR.
+        lock, rows_one = run(exe, "1")
         _, rows_empty = run(exe, "")
         _, rows_zz = run(exe, "00")
         _, rows_yes = run(exe, "yes")

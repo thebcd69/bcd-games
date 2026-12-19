@@ -456,6 +456,19 @@ with tempfile.TemporaryDirectory(prefix="madeira-autotune-") as tmp:
             if alt is not None:
                 check(f"{p.stem}: a normal end gives the same rules ({alt['outcome']})",
                       alt["outcome"] in ("crashed", "hung", "exited-early") and alt["matched"] == exp["matched"])
+        # Modified by BCD 2026-12-16. Private RC2 observations must not
+        # identify a failure in the default engine or a newer build.
+        for variant in ("primary-window-cage-guard", "host-mapping-under-cage", "wow64-relocated-arena"):
+            key = "wine12-" + variant
+            text = (FIX / (key + ".log")).read_text()
+            for header, other in (("v0.1.1014", "v0.1.1013"), ("v0.1.1014", "v0.1.1015"),
+                                  ("[wine12] Wine 12.0-rc2 protocol=993", "[wine] Wine 11.4"),
+                                  ("protocol=993", "protocol=994")):
+                assert text.count(header) == 1
+                test = Path(tmp) / "other-engine.log"
+                test.write_text(text.replace(header, other))
+                other_run = subprocess.check_output([str(replay), str(test)], text=True)
+                check(f"{key} excludes {other}", key not in json.loads(other_run)["matched"])
     engine = build(tmp, "engine", [CORE, RULES_SWIFT, R / "tests/host/autotune_engine_checks.swift"])
     if engine:
         r = subprocess.run([str(engine)], capture_output=True, text=True)

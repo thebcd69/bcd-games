@@ -71,17 +71,24 @@ with tempfile.TemporaryDirectory() as t:
             assert r.returncode != 0 and "mirror is not in" in r.stderr and p.read_text() == text, (name, r)   # no mirror: fails by name
             assert run(mirror, p).returncode == 0 and run(tag, p).returncode == 0, name
         before = p.read_text()
+        baked = "madeira-bcd: [guest-log] service" in before
         r1, r2 = run(svc, p), run(svc, p)
-        assert r1.returncode == 0 and "applied" in r1.stdout, (name, r1)
-        assert r2.returncode == 0 and "already patched" in r2.stdout, (name, r2)
-        after = p.read_text()
-        assert after.count("madeira-bcd: [guest-log] service") == 2 and after != before, name
-        # a mirror that moved fails by name and writes nothing
-        broken = t / "broken.c"
-        broken.write_text(before.replace("if (m == 1 && !ios_guest_log_keep(", "if (m == 1 && !other_keep("))
-        r = run(svc, broken)
-        assert r.returncode != 0 and "anchor not found exactly once (the keyword filter)" in r.stderr \
-            and "madeira-bcd: [guest-log] service" not in broken.read_text(), (name, r)
+        if baked:
+            assert r1.returncode == 0 and "already patched" in r1.stdout, (name, r1)
+            assert r2.returncode == 0 and "already patched" in r2.stdout, (name, r2)
+            after = p.read_text()
+            assert after.count("madeira-bcd: [guest-log] service") == 2 and after == before, name
+        else:
+            assert r1.returncode == 0 and "applied" in r1.stdout, (name, r1)
+            assert r2.returncode == 0 and "already patched" in r2.stdout, (name, r2)
+            after = p.read_text()
+            assert after.count("madeira-bcd: [guest-log] service") == 2 and after != before, name
+            # a mirror that moved fails by name and writes nothing
+            broken = t / "broken.c"
+            broken.write_text(before.replace("if (m == 1 && !ios_guest_log_keep(", "if (m == 1 && !other_keep("))
+            r = run(svc, broken)
+            assert r.returncode != 0 and "anchor not found exactly once (the keyword filter)" in r.stderr \
+                and "madeira-bcd: [guest-log] service" not in broken.read_text(), (name, r)
         patched = after
         print("ok   %s: applies once after the mirror and the tag patch, a moved mirror fails by name and writes nothing" % name)
 

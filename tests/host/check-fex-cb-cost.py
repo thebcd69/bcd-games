@@ -41,7 +41,7 @@ check("Core.cpp: [CB_COST] line with compile and flush cost, printed after [CB_S
 
 i_pub = core.find("    Thread->LookupCache->AddBlockMapping(Thread, GuestAddr, CodePages, HostAddr);")
 i_samp = core.find('LogMan::Msg::EFmt("[cb-sample] f {:x} {:x}"')
-i_map = core.find("  if (CodeMapWriter) {\n    auto Region = SyscallHandler->LookupExecutableFileSection(Thread, GuestRIP);")
+i_map = core.find("CodeMapWriter->AppendBlock(", i_pub)
 i_unpub = core.find("  if (IosUnpublished) {\n    return (uintptr_t)CodePtr;")
 check("Core.cpp: sample taken after the block is published, before the code-map writer, past the unpublished return",
       0 < i_unpub < i_pub < i_samp < i_map)

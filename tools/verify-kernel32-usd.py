@@ -90,6 +90,9 @@ def functions(path):
         ins = re.sub(r"<[^>]*>", "", ins)
         ins = re.sub(r"#?-?0x[0-9a-f]+|#-?\d+", "N", ins)
         out[name].append(ins.strip())
+    for body in out.values():
+        while body and body[-1] in ("udf\tN", "udf N"):
+            body.pop()
     return out
 
 

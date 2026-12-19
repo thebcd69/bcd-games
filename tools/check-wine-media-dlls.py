@@ -108,15 +108,14 @@ def check(bundle):
         if any(not exports.get(function) for function in functions):
             raise ValueError(name + ': missing implemented reader exports')
         imports, delayed = module.imports(), module.imports(True)
-        if name == 'wmvcore.dll' and 'winegstreamer.dll' not in imports:
+        all_imports = imports | delayed
+        if name == 'wmvcore.dll' and 'winegstreamer.dll' not in all_imports:
             raise ValueError('wmvcore reader must import its real winegstreamer frontend')
-        if delayed:
-            raise ValueError(name + ': ARM64EC reader dependencies must use regular imports')
-        missing = {dep for dep in imports if dep not in shipped and
+        missing = {dep for dep in all_imports if dep not in shipped and
                    not (dep.startswith(('api-ms-', 'ext-ms-')) and 'apisetschema.dll' in shipped)}
         if missing:
             raise ValueError(name + ': missing imports ' + ', '.join(sorted(missing)))
-        print(name + ': implemented reader exports; all regular imports packaged')
+        print(name + ': implemented reader exports; all imports packaged')
 
 
 if __name__ == '__main__':

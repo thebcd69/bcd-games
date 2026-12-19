@@ -132,7 +132,9 @@ static void test_xaudio2(bt_panel *pn)
     if (!bt_report(pn, SUCCEEDED(hr) && src, "CreateSourceVoice (48 kHz, 16-bit, stereo)", "%s", bt_hr(hr))) goto out;
 
     memset(&buf, 0, sizeof buf);
-    buf.Flags = XAUDIO2_END_OF_STREAM;
+    /* BCD 2026-12-16. An end-of-stream buffer resets SamplesPlayed. Keep the counter available
+       for GetState after the queue drains, then stop and destroy the voice below. */
+    buf.Flags = 0;
     buf.AudioBytes = sizeof g_tone48;
     buf.pAudioData = (const BYTE *)g_tone48;
     hr = IXAudio2SourceVoice_SubmitSourceBuffer(src, &buf, NULL);

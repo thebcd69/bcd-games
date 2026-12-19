@@ -105,6 +105,8 @@ static void list_remove( struct list *e ) { e->next->prev = e->prev; e->prev->ne
 #define InterlockedExchange(p, x) __sync_lock_test_and_set( (p), (x) )
 #define InterlockedIncrement(p) __sync_add_and_fetch( (p), 1 )
 #define InterlockedIncrement64(p) __sync_add_and_fetch( (p), 1 )
+static inline void *ReadPointerAcquire( void *const volatile *p ) { return __atomic_load_n( p, __ATOMIC_ACQUIRE ); }
+static inline void WritePointerRelease( void *volatile *p, void *v ) { __atomic_store_n( p, v, __ATOMIC_RELEASE ); }
 #define YieldProcessor() do { } while (0)
 #define TRACE(...) do { } while (0)
 #include <stdarg.h>
@@ -299,8 +301,9 @@ with tempfile.TemporaryDirectory() as tmp:
 # ---------------------------------------------------------------- 4. CI and the catalog
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 patch_step = "python3 tools/patch-wine-woa-recheck.py wine/dlls/ntdll/sync.c wine/dlls/ntdll/unix/sync.c"
-check("CI applies the patch before ntdll-unix and the i386 farm are built, and runs this check",
-      wf.count(patch_step) == 1 and wf.index(patch_step) < wf.index("name: Build ntdll-unix") < wf.index("name: Build i386 farm (WoW64)")
+baked = woa.MARKER in pe_text and woa.MARKER in ux_text
+check("CI has the patch (baked in Wine 12 or applied before ntdll-unix/i386 farm) and runs this check",
+      (baked or (wf.count(patch_step) == 1 and wf.index(patch_step) < wf.index("name: Build ntdll-unix") < wf.index("name: Build i386 farm (WoW64)")))
       and wf.count("python3 tests/host/check-woa-recheck.py") == 1)
 gen = (root / "build/tools/gen-config-catalog.py").read_text()
 cat = (root / "app/Madeira/ConfigCatalog.generated.swift").read_text()

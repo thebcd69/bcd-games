@@ -1,3 +1,4 @@
+/* Modified by BCD on 2026-12-16 for the Wine 12 iOS port. */
 /* Copyright 2026 Jelly-RayTian and intraducine. This file was taken from https://github.com/willfaust/Madeira (pull requests #400 and #462)
  * under LGPL-2.1-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md. */
 /* iOS user-driver Vulkan surface adapter, included by vulkan_ios.c.
@@ -47,36 +48,46 @@ static void ios_vulkan_surface_present(struct client_surface *client, HDC hdc)
 
 static const struct client_surface_funcs ios_vulkan_client_funcs =
 {
+    .size = sizeof(struct ios_vulkan_client_surface),
     .destroy = ios_vulkan_surface_destroy,
     .detach = ios_vulkan_surface_detach,
     .update = ios_vulkan_surface_update,
     .present = ios_vulkan_surface_present,
 };
 
-static VkResult ios_vulkan_surface_create(HWND hwnd, const struct vulkan_instance *instance,
-        VkSurfaceKHR *handle, struct client_surface **client)
+struct client_surface *ios_vulkan_create_client(HWND hwnd, int format, BOOL raw)
 {
-    struct ios_vulkan_client_surface *surface;
+    return client_surface_create(&ios_vulkan_client_funcs, hwnd, format, raw);
+}
+
+/* Wine 12 supplies the client and owns its reference even on failure.
+ * A cached client can return here after a previous VkSurfaceKHR died. */
+static VkResult ios_vulkan_surface_create(struct client_surface *client, const struct vulkan_instance *instance,
+        VkSurfaceKHR *handle)
+{
+    struct ios_vulkan_client_surface *surface = (void *)client;
+    VkMetalSurfaceCreateInfoEXT info = {.sType=VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT};
     VkResult result;
-    *client = NULL;
+    void *layer;
+    HWND hwnd;
+
     *handle = VK_NULL_HANDLE;
     if (!instance->host.instance || !instance->p_vkCreateMetalSurfaceEXT) return VK_ERROR_EXTENSION_NOT_PRESENT;
-    surface = client_surface_create(sizeof(*surface), &ios_vulkan_client_funcs, hwnd);
-    if (!surface) return VK_ERROR_OUT_OF_HOST_MEMORY;
-    surface->layer = madeira_vulkan_layer_acquire(hwnd);
-    if (!surface->layer) { client_surface_release(&surface->client); return VK_ERROR_SURFACE_LOST_KHR; }
-    VkMetalSurfaceCreateInfoEXT info = {.sType=VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT,
-        .pLayer=surface->layer};
+    if (!client || client->funcs != &ios_vulkan_client_funcs) return VK_ERROR_INCOMPATIBLE_DRIVER;
+    if (!(hwnd = get_client_surface_window(client))) return VK_ERROR_SURFACE_LOST_KHR;
+    if (!(layer = madeira_vulkan_layer_acquire(hwnd))) return VK_ERROR_SURFACE_LOST_KHR;
+    info.pLayer = layer;
     result = instance->p_vkCreateMetalSurfaceEXT(instance->host.instance, &info, NULL, handle);
     fprintf(stderr, "[vk-surface] HWND=%p layer=%p -> vkCreateMetalSurfaceEXT result=%d\n",
-            hwnd, surface->layer, result);
+            hwnd, layer, result);
     if (result != VK_SUCCESS)
     {
         *handle = VK_NULL_HANDLE;
-        client_surface_release(&surface->client);
+        madeira_vulkan_layer_release(layer);
         return result;
     }
-    *client = &surface->client;
+    if (surface->layer) madeira_vulkan_layer_release(surface->layer);
+    surface->layer = layer;
     return VK_SUCCESS;
 }
 

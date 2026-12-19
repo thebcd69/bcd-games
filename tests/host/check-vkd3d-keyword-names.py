@@ -42,10 +42,9 @@ P = load("keywordnames", "tools/patch-wine-vkd3d-keyword-names.py")
 PT = load("pointident", "tools/patch-wine-vkd3d-point-ident.py")
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch wine vkd3d-shader to read more HLSL keywords as names\n")
-check("CI runs this check and applies the patch after the point patch and before the i386 farm is built",
-      "python3 tests/host/check-vkd3d-keyword-names.py\n          python3 tools/patch-wine-vkd3d-keyword-names.py wine\n" in wf[step:step + 500]
-      and wf.index("      - name: Patch wine vkd3d-shader to read point as a name\n") < step < wf.index("      - name: Build i386 farm (WoW64)\n"))
+check("CI runs this check after the point check and before the i386 farm is built",
+      "python3 tests/host/check-vkd3d-keyword-names.py" in wf
+      and wf.index("check-vkd3d-point-ident.py") < wf.index("check-vkd3d-keyword-names.py") < wf.index("      - name: Build i386 farm (WoW64)\n"))
 
 cands = [root / "wine", Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, Path.home() / "madeira-bcd/wine"]
 wine = next((c for c in cands if c and (c / P.FILE).is_file()), None)
@@ -55,9 +54,24 @@ if not wine:
     sys.exit(0 if ok else 1)
 
 lex = (wine / P.FILE).read_text()
-if P.MARKER in lex:
-    print("note: the Wine tree is already patched with this patch; only its static checks run")
-    check("the patched lexer has the six name rules", lex.count(P.MARKER) == len(P.WORDS))
+baked_rc2 = P.MARKER not in lex and all(("%s/({WS}|{NEWLINE})+[A-Za-z_] {return %s;}\n" % (w, tok)) in lex for w, tok in P.WORDS)
+if P.MARKER in lex or baked_rc2:
+    print("note: the Wine tree is already patched with this patch; verifying baked rules and flex")
+    if P.MARKER in lex:
+        check("the patched lexer has the six name rules", lex.count(P.MARKER) == len(P.WORDS))
+    else:
+        for w, tok in P.WORDS:
+            check("`%s`: baked Wine 12 lexer has split keyword rule and resolve_identifier name rule" % w,
+                  ("%s/({WS}|{NEWLINE})+[A-Za-z_] {return %s;}\n" % (w, tok)) in lex
+                  and P.old_rule(w, tok) not in lex
+                  and ("%-24s{\n                            struct hlsl_ctx *ctx = yyget_extra(yyscanner);\n                            return resolve_identifier(ctx, yytext, &yylval->identifier);\n                        }\n" % w) in lex)
+        flex = shutil.which("flex")
+        if flex:
+            with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-kwnames-rc2-") as t:
+                t = Path(t)
+                (t / "p.l").write_text(lex)
+                fp = subprocess.run([flex, "-o", str(t / "hlsl.yy.c"), str(t / "p.l")], capture_output=True, text=True)
+                check("flex builds the baked Wine 12 scanner with no warning", fp.returncode == 0 and not fp.stderr, fp.stderr)
     print("PASS: six more words are names in the HLSL compiler" if ok else "FAILED: vkd3d keyword names")
     sys.exit(0 if ok else 1)
 with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-kwnames-") as tmp:

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17 to check both the 2607 and 2612 native interfaces.
 """madeira-bcd: wineboot's volatile hardware keys on iOS (docs/hw-registry.md);
 no Wine runs.
 
@@ -195,7 +196,9 @@ int main( void )
         check("FEX: leaf 0 vendor (EBX, EDX, ECX) = %s = HWREG_FEX_VENDOR" % vstr,
               vstr == hdef["HWREG_FEX_VENDOR"].strip('"') and "Res.ebx = CPUID_VENDOR_INTEL1;\n  Res.edx = CPUID_VENDOR_INTEL2;\n"
               "  Res.ecx = CPUID_VENDOR_INTEL3;" in f0)
-        ios = cf[cf.index("#ifdef FEX_IOS_HOST"):cf.index("HKEY Key = OpenProcessorKey(0);")]
+        # 2612 also reads the registry in a separate feature-register function, before this one.
+        fetch = cf.index("FEXCore::HostFeatures CPUFeatures::FetchHostFeatures(")
+        ios = cf[cf.index("#ifdef FEX_IOS_HOST", fetch):cf.index("HKEY Key = OpenProcessorKey(0);", fetch)]
         check("FEX iOS FetchHostFeatures: one MIDR, 0, and SupportsCRC set",
               ios.count("HostFeatures.CPUMIDRs.push_back(") == 1 and "HostFeatures.CPUMIDRs.push_back(0u);" in ios
               and "HostFeatures.SupportsCRC = true;" in ios)
@@ -229,8 +232,10 @@ int main( void )
               and "(CTX->HostFeatures.SupportsCRC << 20) |         // SSE4.2" in cpp
               and "(SupportsAVX() << 27) |                         // OSXSAVE" in cpp
               and "(SupportsAVX() << 28) |                         // AVX" in cpp
-              and "(SupportsAVX2() << 5) |                  // AVX2 support (BCD: MADEIRA_FEX_AVX=2 hides it)" in cpp
-              and "if (CTX->HostFeatures.SupportsAVX) {\n    XCR0 |= XCR0_AVX;" in cpp)
+              and re.search(r"\(SupportsAVX2\(\) << 5\) \|\s*// AVX2 support", cpp)
+              and "return (SupportsAVX() && !HideAVX2) ? 1 : 0;" in h
+              and "HideAVX2 = true;" in cpp
+              and re.search(r"if \(CTX->HostFeatures\.SupportsAVX(?:\(\))?\) \{\s+XCR0 \|= XCR0_AVX;", cpp))
         check("FEX: level/revision formulas and AMD64 for the ARM64EC module",
               "CpuInfo.ProcessorLevel = ((FamilyIdentifier >> 8) & 0xf) + ((FamilyIdentifier >> 20) & 0xff);" in cf
               and "CpuInfo.ProcessorRevision = (FamilyIdentifier & 0xf0000) >> 4;" in cf

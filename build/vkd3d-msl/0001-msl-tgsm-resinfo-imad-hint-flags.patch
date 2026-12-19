@@ -15,7 +15,7 @@
      const struct vkd3d_shader_interface_info *interface_info;
  };
  
-@@ -1368,6 +1376,186 @@
+@@ -1374,6 +1382,186 @@
      msl_dst_cleanup(&dst, &gen->string_buffers);
  }
  
@@ -49,7 +49,7 @@
 +}
 +
 +/* madeira-bcd: ld_structured / ld_raw from thread group shared memory. */
-+static void msl_ld_tgsm(struct msl_generator *gen, const struct vkd3d_shader_instruction *ins, bool structured)
++static void msl_ld_tgsm(struct msl_generator *gen, const struct vsir_instruction *ins, bool structured)
 +{
 +    const struct vsir_src_operand *resource = &ins->src[structured ? 2 : 1];
 +    struct vkd3d_string_buffer *read, *address;
@@ -57,7 +57,7 @@
 +    struct msl_dst dst;
 +    uint32_t mask;
 +
-+    if (resource->reg.type != VKD3DSPR_GROUPSHAREDMEM)
++    if (resource->reg.type != VSIR_REGISTER_GROUPSHAREDMEM)
 +    {
 +        msl_unhandled(gen, ins);
 +        return;
@@ -91,13 +91,13 @@
 +}
 +
 +/* madeira-bcd: store_structured / store_raw to thread group shared memory. */
-+static void msl_store_tgsm(struct msl_generator *gen, const struct vkd3d_shader_instruction *ins, bool structured)
++static void msl_store_tgsm(struct msl_generator *gen, const struct vsir_instruction *ins, bool structured)
 +{
 +    const struct vsir_src_operand *value = &ins->src[structured ? 2 : 1];
 +    struct vkd3d_string_buffer *address, *component;
 +    unsigned int id, i, n = 0;
 +
-+    if (ins->dst[0].reg.type != VKD3DSPR_GROUPSHAREDMEM)
++    if (ins->dst[0].reg.type != VSIR_REGISTER_GROUPSHAREDMEM)
 +    {
 +        msl_unhandled(gen, ins);
 +        return;
@@ -121,10 +121,10 @@
 +}
 +
 +/* madeira-bcd: resinfo on a 2D texture (width, height, 0, mip levels), as float, uint or 1 / float. */
-+static void msl_resinfo(struct msl_generator *gen, const struct vkd3d_shader_instruction *ins)
++static void msl_resinfo(struct msl_generator *gen, const struct vsir_instruction *ins)
 +{
 +    const struct msl_resource_type_info *resource_type_info;
-+    const struct vkd3d_shader_descriptor_info1 *descriptor;
++    const struct vsir_descriptor *descriptor;
 +    enum vkd3d_shader_descriptor_type descriptor_type;
 +    struct vkd3d_string_buffer *read, *lod, *name;
 +    unsigned int binding = 0, resource_id;
@@ -133,7 +133,7 @@
 +    uint32_t mask;
 +    bool uav;
 +
-+    uav = ins->src[1].reg.type == VKD3DSPR_UAV;
++    uav = ins->src[1].reg.type == VSIR_REGISTER_UAV;
 +    descriptor_type = uav ? VKD3D_SHADER_DESCRIPTOR_TYPE_UAV : VKD3D_SHADER_DESCRIPTOR_TYPE_SRV;
 +    resource_id = ins->src[1].reg.idx[0].offset;
 +    if (!(descriptor = vkd3d_shader_find_descriptor(&gen->program->descriptors, descriptor_type, resource_id))
@@ -182,7 +182,7 @@
 +}
 +
 +/* madeira-bcd: imad, a * b + c on integers. */
-+static void msl_imad(struct msl_generator *gen, const struct vkd3d_shader_instruction *ins)
++static void msl_imad(struct msl_generator *gen, const struct vsir_instruction *ins)
 +{
 +    struct msl_src src[3];
 +    struct msl_dst dst;
@@ -199,10 +199,10 @@
 +    msl_dst_cleanup(&dst, &gen->string_buffers);
 +}
 +
- static void msl_ret(struct msl_generator *gen, const struct vkd3d_shader_instruction *ins)
+ static void msl_ret(struct msl_generator *gen, const struct vsir_instruction *ins)
  {
      msl_print_indent(gen->buffer, gen->indent);
-@@ -1472,6 +1660,27 @@
+@@ -1478,6 +1666,27 @@
          case VSIR_OP_DCL_INDEXABLE_TEMP:
              msl_dcl_indexable_temp(gen, ins);
              break;
@@ -230,80 +230,68 @@
          case VSIR_OP_NOP:
              break;
          case VSIR_OP_DEFAULT:
-@@ -2220,6 +2429,8 @@
-         vkd3d_string_buffer_printf(gen->buffer, "    vkd3d_vec4 v_local_thread_id;\n");
-     if (bitmap_is_set(gen->program->io_dcls, VKD3DSPR_LOCALTHREADINDEX))
+@@ -2250,6 +2459,8 @@
          vkd3d_string_buffer_printf(gen->buffer, "    vkd3d_vec4 v_local_thread_index;\n");
+     if (bitmap_is_set(gen->program->io_dcls, VSIR_REGISTER_OUTSTENCILREF))
+         vkd3d_string_buffer_printf(gen->buffer, "    vkd3d_scalar o_stencil_ref;\n");
 +    for (unsigned int t = 0; t < gen->tgsm_count; ++t)   /* madeira-bcd */
 +        vkd3d_string_buffer_printf(gen->buffer, "    threadgroup uint g%u[%u];\n", gen->tgsm[t].id, gen->tgsm[t].words);
      vkd3d_string_buffer_printf(gen->buffer, "\n");
  
      msl_generate_entrypoint_prologue(gen);
-@@ -2241,6 +2452,8 @@
-         vkd3d_string_buffer_printf(gen->buffer, ", v_local_thread_index");
-     if (gen->program->descriptors.descriptor_count)
+@@ -2273,6 +2484,8 @@
+         vkd3d_string_buffer_printf(gen->buffer, ", o_stencil_ref");
+     if (gen->program->descriptors.count)
          vkd3d_string_buffer_printf(gen->buffer, ", descriptors");
 +    for (unsigned int t = 0; t < gen->tgsm_count; ++t)   /* madeira-bcd */
 +        vkd3d_string_buffer_printf(gen->buffer, ", g%u", gen->tgsm[t].id);
      vkd3d_string_buffer_printf(gen->buffer, ");\n\n");
  
      msl_generate_entrypoint_epilogue(gen);
-@@ -2254,6 +2467,7 @@
- {
-     struct vkd3d_shader_instruction *ins;
+@@ -2287,12 +2500,15 @@
+     enum vsir_global_flags flags = gen->program->global_flags;
      struct vsir_program_iterator it;
+     struct vsir_instruction *ins;
 +    unsigned int i;   /* madeira-bcd */
+ 
+     static const uint64_t ignored_flags = VKD3DSGF_REFACTORING_ALLOWED
+             | VKD3DSGF_FORCE_EARLY_DEPTH_STENCIL
+             | VKD3DSGF_BIND_FOR_DURATION
+             | VKD3DSGF_ENABLE_STENCIL_REF
+-            | VKD3DSGF_ENABLE_UP_TO_64_UAVS;
++            | VKD3DSGF_ENABLE_UP_TO_64_UAVS
++            | VKD3DSGF_SKIP_OPTIMIZATION
++            | VKD3DSGF_ENABLE_MINIMUM_PRECISION;   /* madeira-bcd: both are hints only */
  
      MESSAGE("Generating a MSL shader. This is unsupported; you get to keep all the pieces if it breaks.\n");
  
-@@ -2261,7 +2475,8 @@
-     vkd3d_string_buffer_printf(gen->buffer, "#include <metal_stdlib>\n");
-     vkd3d_string_buffer_printf(gen->buffer, "using namespace metal;\n\n");
- 
--    if (gen->program->global_flags & ~(VKD3DSGF_REFACTORING_ALLOWED | VKD3DSGF_FORCE_EARLY_DEPTH_STENCIL))
-+    if (gen->program->global_flags & ~(VKD3DSGF_REFACTORING_ALLOWED | VKD3DSGF_FORCE_EARLY_DEPTH_STENCIL
-+            | VKD3DSGF_SKIP_OPTIMIZATION | VKD3DSGF_ENABLE_MINIMUM_PRECISION))   /* madeira-bcd: both are hints only */
-         msl_compiler_error(gen, VKD3D_SHADER_ERROR_MSL_INTERNAL,
-                 "Internal compiler error: Unhandled global flags %#"PRIx64".", (uint64_t)gen->program->global_flags);
- 
-@@ -2301,6 +2516,34 @@
+@@ -2355,6 +2571,23 @@
      msl_generate_output_struct_declarations(gen);
      msl_generate_immediate_constant_buffers(gen);
  
 +    /* madeira-bcd: thread group shared memory, declared in the kernel (MSL allows it there only) */
-+    it = vsir_program_iterator(&gen->program->instructions);
-+    for (ins = vsir_program_iterator_head(&it); ins; ins = vsir_program_iterator_next(&it))
++    for (i = 0; i < gen->program->tgsm_count; ++i)
 +    {
-+        if (ins->opcode != VSIR_OP_DCL_TGSM_RAW && ins->opcode != VSIR_OP_DCL_TGSM_STRUCTURED)
-+            continue;
++        const struct vsir_tgsm *t = &gen->program->tgsms[i];
++
 +        if (gen->tgsm_count == ARRAY_SIZE(gen->tgsm))
 +        {
 +            msl_compiler_error(gen, VKD3D_SHADER_ERROR_MSL_INTERNAL,
 +                    "Internal compiler error: Too many thread group shared memory declarations.");
 +            break;
 +        }
-+        if (ins->opcode == VSIR_OP_DCL_TGSM_RAW)
-+        {
-+            gen->tgsm[gen->tgsm_count].id = ins->declaration.tgsm_raw.reg.reg.idx[0].offset;
-+            gen->tgsm[gen->tgsm_count].words = ins->declaration.tgsm_raw.byte_count / 4;
-+            gen->tgsm[gen->tgsm_count].stride = 4;
-+        }
-+        else
-+        {
-+            gen->tgsm[gen->tgsm_count].id = ins->declaration.tgsm_structured.reg.reg.idx[0].offset;
-+            gen->tgsm[gen->tgsm_count].words = ins->declaration.tgsm_structured.byte_stride
-+                    * ins->declaration.tgsm_structured.structure_count / 4;
-+            gen->tgsm[gen->tgsm_count].stride = ins->declaration.tgsm_structured.byte_stride;
-+        }
++        gen->tgsm[gen->tgsm_count].id = t->id;
++        gen->tgsm[gen->tgsm_count].words = (unsigned int)(t->byte_count / 4);
++        gen->tgsm[gen->tgsm_count].stride = t->structure_stride ? (unsigned int)t->structure_stride : 4;
 +        ++gen->tgsm_count;
 +    }
 +
      vkd3d_string_buffer_printf(gen->buffer,
              "static void %s_main(thread vkd3d_vec4 *v, "
              "thread vkd3d_vec4 *o",
-@@ -2322,6 +2565,8 @@
-         vkd3d_string_buffer_printf(gen->buffer, ", thread vkd3d_vec4 &v_local_thread_index");
-     if (gen->program->descriptors.descriptor_count)
+@@ -2378,6 +2611,8 @@
+         vkd3d_string_buffer_printf(gen->buffer, ", thread vkd3d_scalar &o_stencil_ref");
+     if (gen->program->descriptors.count)
          vkd3d_string_buffer_printf(gen->buffer, ", constant descriptor *descriptors");
 +    for (i = 0; i < gen->tgsm_count; ++i)
 +        vkd3d_string_buffer_printf(gen->buffer, ", threadgroup uint *g%u", gen->tgsm[i].id);   /* madeira-bcd */

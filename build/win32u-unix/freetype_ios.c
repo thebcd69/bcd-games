@@ -1,3 +1,4 @@
+/* Modified by BCD on 2026-12-16 for the Wine 12 iOS port. */
 /* iOS override for dlls/win32u/freetype.c.
  *
  * On iOS freetype is linked statically (build/freetype-ios/libfreetype.a is
@@ -43,24 +44,15 @@ static CPTABLEINFO *ios_ft_get_cptable( WORD cp )
  * system fonts via CoreText crashed AddFontToList on a font wine can't
  * parse (2026-07-06 log: NULL-name deref → unhandled-fault cascade that
  * corrupted the thread and hung font_init in add_gdi_font_subst). We only
- * want the prefix's C:\windows\fonts anyway. Renaming the collection
- * constructor to a NULL-returning stub makes load_mac_fonts bail on its
- * existing !col early-out; the header's declaration is renamed too, so
- * the stub definition below just implements that prototype. */
-#define CTFontCollectionCreateFromAvailableFonts ios_ft_null_collection
+ * want the prefix's C:\windows\fonts anyway. CoreText's URL enumeration
+ * is macOS-only. Include its declarations before replacing the call. */
+#include <CoreText/CoreText.h>
+#define CTFontManagerCopyAvailableFontURLs() ((CFArrayRef)NULL)
 
 #include "freetype.c"
 
 #undef get_cptable
-
-CTFontCollectionRef ios_ft_null_collection( CFDictionaryRef options )
-{
-    (void)options;
-    return NULL;
-}
-
-#undef CTFontCollectionCreateFromAvailableFonts
-
+#undef CTFontManagerCopyAvailableFontURLs
 #undef dlopen
 #undef dlsym
 #undef dlclose

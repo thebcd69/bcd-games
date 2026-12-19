@@ -406,9 +406,11 @@ int main( int argc, char **argv )
 
 i_patch = CI.find("python3 tools/patch-wine-file-xattr-one-list.py wine/dlls/ntdll/unix/file.c")
 i_build = CI.find("- name: Build ntdll-unix")
-check(0 <= i_patch < i_build, "CI patches wine's file.c before ntdll-unix is built")
+baked_xattr = bool(real_src and "madeira-bcd: madeira_xattr_pair" in real_src)
+check(baked_xattr or (0 <= i_patch < i_build), "xattr-one-list is baked in Wine 12 or patched before ntdll-unix is built")
 check("python3 tests/host/check-file-xattr-one-list.py" in CI and
-      CI.find("python3 tests/host/check-file-xattr-one-list.py") < i_patch, "CI runs this check, before the patch step")
+      CI.find("python3 tests/host/check-file-xattr-one-list.py") < (i_build if baked_xattr else i_patch),
+      "CI runs this check before ntdll-unix is built")
 check(re.search(r'key: "env.MADEIRA_XATTR_ONE_LIST", title: "[^"]+", kind: \.bool, defaultValue: "1"', CAT) is not None,
       "the catalog documents env.MADEIRA_XATTR_ONE_LIST (default 1)")
 

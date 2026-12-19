@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright 2026 thebcd69 (BCD)
+# BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+# Manual macOS harness only. Do not include in iOS preparation.
+--- a/build/ntdll-unix/virtual_ios.c
++++ b/build/ntdll-unix/virtual_ios.c
+@@ -29436,6 +29436,13 @@
+         }
+         dprintf( 2, "[layerkit-range] rev=ml898 %s: %u x 256MB tag-51 chunks before kr=%d; span 0x%llx..0x%llx (%llu MB) -- guest views must stay OUT of this\n",
+                  when, n, kr, (unsigned long long)lo, (unsigned long long)hi, (unsigned long long)((hi - lo) >> 20) );
++#if defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__) && defined(BCD_HOST_ARENA_TEST)
++        /* BCD 2026-12-16. A capped, unbounded sample scattered across
++         * hundreds of GiB is not a measured CoreAnimation range. */
++        if (n == ARRAY_SIZE(got) && kr == KERN_SUCCESS && hi - lo > (256ULL << 30))
++            dprintf( 2, "[host-arena] Mac sparse sample, no measured bound\n" );
++        else
++#endif
+         if (n && !ios_layerkit_hi) { ios_layerkit_lo = lo; ios_layerkit_hi = hi; }   /* ml900: first measurement wins */
+         while (n) { n--; mach_vm_deallocate( mach_task_self(), got[n], 256ULL << 20 ); }
+     }
+@@ -41780,6 +41787,21 @@
+         /* ml802: 64KiB alignment mask. Wine's allocation granularity is 64KiB and
+          * FEX asks with Alignment=0x10000; a base that is merely page-aligned
+          * would make the first granule unusable and silently shrink the arena. */
++#if defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__) && defined(BCD_HOST_ARENA_TEST)
++        /* BCD 2026-12-16. Only the macOS comparison host randomizes the
++         * 16 GiB hint across the WOW64 ceiling. Request the exact vacant
++         * range first, with no replacement. Keep the old fallback intact. */
++        kr = KERN_FAILURE;
++        if (!i && arena_task_max > 0x8000000000ull &&
++            !(ios_layerkit_hi && addr + size > ios_layerkit_lo && addr < ios_layerkit_hi))
++        {
++            kr = mach_vm_map( mach_task_self(), &addr, (mach_vm_size_t)size, 0xffff, VM_FLAGS_FIXED,
++                              MEMORY_OBJECT_NULL, 0, 0, PROT_NONE, VM_PROT_ALL, VM_INHERIT_COPY );
++            dprintf( 2, "[host-arena] fixed kr=%d base=0x%llx\n", (int)kr, (unsigned long long)addr );
++            if (kr != KERN_SUCCESS) addr = (mach_vm_address_t)plan[i].lo;
++        }
++        if (kr != KERN_SUCCESS)
++#endif
+         kr = mach_vm_map( mach_task_self(), &addr, (mach_vm_size_t)size, 0xffff, VM_FLAGS_ANYWHERE,
+                           MEMORY_OBJECT_NULL, 0, 0, PROT_NONE, VM_PROT_ALL, VM_INHERIT_COPY );
+         if (kr != KERN_SUCCESS)

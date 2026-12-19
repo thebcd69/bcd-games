@@ -1,0 +1,61 @@
+--- a/build/ntdll-unix/signal_arm64_ios.c
++++ b/build/ntdll-unix/signal_arm64_ios.c
+@@ -9509,7 +9509,7 @@
+                                  ctx64_ok ? "0x" : "UNREADABLE 0x",
+                                  (unsigned long long)ctx64_rip );
+                     }
+-                    dprintf( 2, "[ec-bounce] ml944 #%d requested pc=%p sp=%p flags=%08x | "
++                    dprintf( 2, "[ec-bounce] ml944 #%d requested pc=%p sp=%p flags=%08x bcd12-vector-halves | "
+                              "frame pc=%p sp=%p | handoff ctx=%p pc=%p sp=%p flags=%08x | is_ec=%d\n",
+                              ml944_shots, (void *)ml944_req_pc, (void *)ml944_req_sp,
+                              (unsigned int)ml944_req_flags,
+@@ -9605,12 +9605,23 @@
+         frame->pc    = context->Pc;
+         frame->cpsr  = context->Cpsr;
+     }
+-    if (flags & CONTEXT_FLOATING_POINT)
++    /* BCD 2026-12-16. Split flags from Wine 12 unix/signal_arm64.c,
++     * Copyright 2010-2013 André Hentschel, LGPL-2.1-or-later. */
++    if (flags & (CONTEXT_FLOATING_POINT | CONTEXT_ARM64_FLOATING_POINT_LOW))
+     {
+         frame->fpcr = context->Fpcr;
+         frame->fpsr = context->Fpsr;
+-        memcpy( frame->v, context->V, sizeof(frame->v) );
+-    }
++        memcpy( frame->v, context->V, 16 * sizeof(frame->v[0]) );
++    }
++    if (flags & (CONTEXT_FLOATING_POINT | CONTEXT_ARM64_FLOATING_POINT_HIGH))
++    {
++        memcpy( &frame->v[16], &context->V[16], 16 * sizeof(frame->v[0]) );
++    }
++    /* BCD 2026-12-16. The iOS entry saves q0..q31. The return
++     * assembler tests bit 2 for the entire vector file. Leave untouched
++     * lanes in the frame and restore that merged file for a split write. */
++    if (flags & (CONTEXT_ARM64_FLOATING_POINT_LOW | CONTEXT_ARM64_FLOATING_POINT_HIGH))
++        frame->restore_flags |= CONTEXT_FLOATING_POINT & ~CONTEXT_ARM64;
+     if (flags & CONTEXT_ARM64_X18)
+     {
+         frame->x[18] = context->X[18];
+@@ -9737,12 +9748,19 @@
+         context->Cpsr = frame->cpsr;
+         context->ContextFlags |= CONTEXT_CONTROL;
+     }
+-    if (needed_flags & CONTEXT_FLOATING_POINT)
++    /* BCD 2026-12-16. Split flags from Wine 12 unix/signal_arm64.c,
++     * Copyright 2010-2013 André Hentschel, LGPL-2.1-or-later. */
++    if (needed_flags & (CONTEXT_FLOATING_POINT | CONTEXT_ARM64_FLOATING_POINT_LOW))
+     {
+         context->Fpcr = frame->fpcr;
+         context->Fpsr = frame->fpsr;
+-        memcpy( context->V, frame->v, sizeof(context->V) );
+-        context->ContextFlags |= CONTEXT_FLOATING_POINT;
++        memcpy( context->V, frame->v, 16 * sizeof(context->V[0]) );
++        context->ContextFlags |= CONTEXT_ARM64 | (needed_flags & (CONTEXT_FLOATING_POINT | CONTEXT_ARM64_FLOATING_POINT_LOW));
++    }
++    if (needed_flags & (CONTEXT_FLOATING_POINT | CONTEXT_ARM64_FLOATING_POINT_HIGH))
++    {
++        memcpy( &context->V[16], &frame->v[16], 16 * sizeof(frame->v[0]) );
++        context->ContextFlags |= CONTEXT_ARM64 | (needed_flags & CONTEXT_ARM64_FLOATING_POINT_HIGH);
+     }
+     if (needed_flags & CONTEXT_DEBUG_REGISTERS) FIXME( "debug registers not supported\n" );
+     set_context_exception_reporting_flags( &context->ContextFlags, CONTEXT_SERVICE_ACTIVE );

@@ -299,6 +299,34 @@ void OpDispatchBuilder::UnhandledOp(OpcodeArgs) {"""),
 }
 
 
+def edits_for(texts):
+    # BCD, 2026-12-17. From FEX 2612 the decoder is acquired before IR
+    # generation. Cover both compile entries and the independent cache probe.
+    if "Thread->FrontendDecoder->SetupDecodeInstructionsAtEntry(" not in texts[CORE]:
+        return EDITS
+    edits = dict(EDITS)
+    edits[CORE] = [EDITS[CORE][0]]
+    for count in ("MaxInst", "1"):
+        setup = f"  Thread->FrontendDecoder->SetupDecodeInstructionsAtEntry(Thread, GuestRIP, {count});\n"
+        edits[CORE].append((setup, setup + """  if (Thread->FrontendDecoder->AllocFailed()) {
+    static std::atomic<unsigned> Failures {0};
+    if (Failures.fetch_add(1, std::memory_order_relaxed) < 12) {
+      LogMan::Msg::EFmt("[ir-alloc] no decoder buffer for guest RIP {:#x}", GuestRIP);
+    }
+    return 0;
+  }
+"""))
+    probe = "  SetupDecodeInstructionsAtEntry(&Thread, PC, MaxInst);\n"
+    edits[FRONTC] = [*EDITS[FRONTC], (probe, probe + """  if (AllocFailed()) {
+    return false;
+  }
+""")]
+    edits[JIT] = [(old.replace("TempAllocator.", "TempCodeBufferAllocator."),
+                   new.replace("TempAllocator.", "TempCodeBufferAllocator."))
+                  for old, new in EDITS[JIT]]
+    return edits
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__.strip().splitlines()[-1])
@@ -315,7 +343,7 @@ def main():
     if any(MARKER in t for t in texts.values()):
         sys.exit("patch-fex-ios-pool-alloc-null: some files carry the patch and some do not (partial state)")
     out = {}
-    for rel, edits in EDITS.items():
+    for rel, edits in edits_for(texts).items():
         t = texts[rel]
         for old, new in edits:
             n = t.count(old)

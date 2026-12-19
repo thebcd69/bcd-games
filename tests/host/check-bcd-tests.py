@@ -637,7 +637,16 @@ try:
     check("sound: XAudio2 (2.9, then 2.8) and DirectSound, the tone from bt_tone_stereo, real-time playback measured, DirectSound pan checked with GetPan",
           all(x in s for x in ('"xaudio2_9.dll"', '"xaudio2_8.dll"', "XAudio2Create", "CreateMasteringVoice", "CreateSourceVoice", "SubmitSourceBuffer", "IXAudio2SourceVoice_Start", "GetState", "DirectSoundCreate8",
                                "CreateSoundBuffer", "IDirectSoundBuffer_Lock", "IDirectSoundBuffer_Play", "GetCurrentPosition", "SetPan", "GetPan", "bt_tone_stereo", "bt_tone_mono")))
+    xaudio = s.partition("static void test_xaudio2(")[2].partition("static void test_dsound(")[0]
+    check("the XAudio2 test preserves SamplesPlayed until the queue drains and keeps both timing limits",
+          re.findall(r"\bbuf\.Flags\s*=\s*([^;]+);", xaudio) == ["0"]
+          and "played = st.SamplesPlayed;" in xaudio and "st.BuffersQueued == 0" in xaudio
+          and "finished && played >= 143000 && el >= 2.5 && el <= 5.5" in xaudio)
     s = srcs["video_test.c"]
+    # BCD 2026-12-17. RC2 handles 32-bit ASF. The stable engine still needs the 64-bit route.
+    check("video: give the correct ASF requirements for each process type",
+          "32-bit WMV in ASF" in s and "WoW64 ASF bridge" in s and "64-bit WMV in ASF needs env.MADEIRA_WG_64BIT" in s
+          and "64-bit only today" not in s)
     check("video: Media Foundation source reader on the two embedded clips, raw output types asked for in turn, every picture measured (bar, order, colours, upside down), the audio level and length checked",
           all(x in s for x in ("MFCreateSourceReaderFromURL", "clip_mp4", "clip_wmv", "MFVideoFormat_NV12", "bt_bgra_bar_length", "bt_bgra_hue", "bt_clip_expected_bar", "MFAudioFormat_Float", "IMF2DBuffer_Lock2D", "pictures decoded",
                                "upside down")))

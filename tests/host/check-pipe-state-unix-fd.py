@@ -83,6 +83,7 @@ typedef struct { ULONG DeviceType; ULONG Characteristics; } FILE_FS_DEVICE_INFOR
 #define STATUS_INVALID_PARAMETER_3 ((NTSTATUS)0xc00000f1)
 #define STATUS_INVALID_HANDLE ((NTSTATUS)0xc0000008)
 #define STATUS_OBJECT_TYPE_MISMATCH ((NTSTATUS)0xc0000024)
+#define STATUS_NOT_IMPLEMENTED ((NTSTATUS)0xc0000002)
 #define FILE_DEVICE_NAMED_PIPE 0x11
 #define FILE_DEVICE_DISK 0x07
 #define FileFsDeviceInformation 4
@@ -94,6 +95,15 @@ struct req { int handle; int flags; };
 #define SERVER_END_REQ }
 static int wine_server_obj_handle( HANDLE h ) { return 1; }
 static NTSTATUS wine_server_call( struct req *req ) { server_calls++; server_flags = req->flags; return server_status; }
+static NTSTATUS server_set_file_info( HANDLE h, IO_STATUS_BLOCK *io, void *ptr, ULONG len, int cls )
+{
+    const FILE_PIPE_INFORMATION *info = ptr;
+    (void)h; (void)io; (void)len; (void)cls;
+    server_calls++;
+    server_flags = (info->CompletionMode ? NAMED_PIPE_NONBLOCKING_MODE : 0) |
+                   (info->ReadMode ? NAMED_PIPE_MESSAGE_STREAM_READ : 0);
+    return server_status;
+}
 static NTSTATUS NtQueryVolumeInformationFile( HANDLE h, IO_STATUS_BLOCK *io, void *buf, ULONG len, int cls )
 {
     volume_calls++;
@@ -104,7 +114,10 @@ static NTSTATUS NtQueryVolumeInformationFile( HANDLE h, IO_STATUS_BLOCK *io, voi
 }
 static NTSTATUS set_pipe_information( HANDLE handle, void *ptr, ULONG len )
 {
+    IO_STATUS_BLOCK io_local = {0}, *io = &io_local;
+    int class = 23;
     NTSTATUS status = 0x7777;
+    (void)io; (void)class;
     switch (1)
     {
     case 1:
@@ -127,10 +140,13 @@ int main( int argc, char **argv )
 if wine:
     print('Wine source: %s (%s)' % (wine, git('rev-parse', '--short=12', 'HEAD', cwd=wine)))
     start = file_c.index('    case FilePipeInformation:\n        if (len >= sizeof(FILE_PIPE_INFORMATION))')
-    body = file_c[file_c.index('\n', start) + 1:file_c.index('    case FileMailslotSetInformation:', start)]
-    check('the case is the one cut (it ends with its own break)', body.rstrip().endswith('break;') and body.count('SERVER_START_REQ( set_named_pipe_info )') == 1)
+    end_marker = '    case FileMailslotSetInformation:' if '    case FileMailslotSetInformation:' in file_c[start:] else '    default:\n'
+    body = file_c[file_c.index('\n', start) + 1:file_c.index(end_marker, start)]
+    wine12_pipe = 'server_set_file_info(' in body
+    check('the case is the one cut (it ends with its own break)',
+          body.rstrip().endswith('break;') and (body.count('server_set_file_info(') == 1 if wine12_pipe else body.count('SERVER_START_REQ( set_named_pipe_info )') == 1))
     check('BCD\'s follow-up is there: only byte reads and the blocking mode are accepted for a unix pipe',
-          '(status == STATUS_INVALID_HANDLE || status == STATUS_OBJECT_TYPE_MISMATCH) &&\n                !info->CompletionMode && !info->ReadMode)' in body)
+          'madeira-pipe-state-fd-backed' in body and '!info->CompletionMode && !info->ReadMode)' in body)
     cc = os.environ.get('CC', 'cc')
     tmp = Path(tempfile.mkdtemp(prefix='pipe-state-unix-fd-'))
     try:
@@ -140,7 +156,9 @@ if wine:
         if r.returncode == 0:
             bad = []
             n = changed = 0
-            for server in (0, 0xc0000008, 0xc0000024, 0xc0000022):
+            statuses = (0, 0xc0000008, 0xc0000024, 0xc0000002, 0xc0000022) if wine12_pipe else (0, 0xc0000008, 0xc0000024, 0xc0000022)
+            rejected_set = (0xc0000008, 0xc0000024, 0xc0000002) if wine12_pipe else (0xc0000008, 0xc0000024)
+            for server in statuses:
                 for read_mode in (0, 1, 2):
                     for completion in (0, 1, 2):
                         for device, vfail in ((0x11, 0), (0x07, 0), (0x11, 1)):
@@ -154,7 +172,7 @@ if wine:
                                 elif (read_mode | completion) & ~1:
                                     want = (0xc000000d, 0, 0)
                                 else:
-                                    rejected = server in (0xc0000008, 0xc0000024)
+                                    rejected = server in rejected_set
                                     accept = rejected and not read_mode and not completion and device == 0x11 and not vfail
                                     changed += accept
                                     want = (0 if accept else server, 1, 1 if (rejected and not read_mode and not completion) else 0)
@@ -164,7 +182,7 @@ if wine:
                                     bad.append((hex(server), read_mode, completion, device, vfail, length, out, want))
             check('%d combinations: the answer is the server\'s except for a rejected handle that is a pipe by device type and is asked for byte reads and '
                   'blocking (%d cases, now success); the device type is asked only then; invalid modes and short buffers never reach the server'
-                  % (n, changed), not bad and changed == 2, str(bad[:3]))
+                  % (n, changed), not bad and changed == len(rejected_set), str(bad[:3]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

@@ -91,8 +91,10 @@ int main(int argc, char **argv)
             ru = subprocess.run([str(t / "u")], capture_output=True, text=True)
             check("the unpatched function calls through the NULL pane (this check fails without the patch)", "NULL CALL" in ru.stdout and ru.returncode == 7, ru.stdout)
 
-    mingw = Path.home() / "madeira-bcd/toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin"
-    bd = Path.home() / "madeira-bcd/wine/build-i386"
+    mingw = next((c for c in (root / "toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin",
+                              Path.home() / "madeira-bcd/toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin")
+                  if (c / "i686-w64-mingw32-gcc").is_file()), Path("/nonexistent"))
+    bd = wine / "build-i386"
     if not (mingw / "i686-w64-mingw32-gcc").is_file() or not (bd / "include").is_dir():
         print("SKIP: the PE compile needs llvm-mingw and the full tree's wine/build-i386 (the Mac)")
     else:

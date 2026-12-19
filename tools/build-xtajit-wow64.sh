@@ -39,7 +39,8 @@ B="${FEX_WOW64_BUILD:-$R/FEX/build-wow64}"
 SHIP="$R/app/Madeira/aarch64-windows/xtajit.dll"
 CPUIDF="FEXCore/Source/Interface/Core/CPUID.cpp"
 OPDISPF="FEXCore/Source/Interface/Core/OpcodeDispatcher.cpp"
-JOBS="$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
+# Modified by BCD 2026-12-16. Honour the selected number of compile workers.
+JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc)}"
 
 git -C FEX diff --name-only | while read -r f; do git -C FEX checkout -- "$f"; done
 python3 "$R/tools/patch-fex-ios-cpuid-index.py" "$R/FEX/$CPUIDF"
@@ -72,7 +73,9 @@ python3 "$R/tools/patch-fex-ios-pool-alloc-null.py" "$R/FEX" || echo "::warning:
 python3 "$R/tools/patch-fex-ios-dep-promote-stale.py" "$R/FEX" || echo "::warning::the stale DEP-promotion fix was not applied (FEX anchor changed); xtajit.dll is built without it"
 # night round 2026-11-11 (G2 S9; Blur 43HNJX): REPNE/REP-prefixed BSF/BSR/BTC/MOVSX/CMOVcc decode like the unprefixed forms (a protector's junk prefix was "invalid instruction")
 python3 "$R/tools/patch-fex-ios-repne-bit-ops.py" "$R/FEX" || echo "::warning::the REP/REPNE bit-op decode entries were not applied (FEX anchor changed); xtajit.dll is built without them"
-restore() { git -C "$R/FEX" checkout -- "$CPUIDF" Source/Windows/Common/Priv.h Source/Windows/WOW64/Module.cpp "$OPDISPF" FEXCore/Source/Interface/Core/Core.cpp FEXCore/Source/Interface/Core/JIT/MiscOps.cpp FEXCore/Source/Interface/Core/JIT/AtomicOps.cpp FEXCore/include/FEXCore/Utils/ThreadPoolAllocator.h FEXCore/Source/Interface/IR/IntrusiveIRList.h FEXCore/Source/Interface/IR/IREmitter.h FEXCore/Source/Interface/Core/OpcodeDispatcher.h FEXCore/Source/Interface/Core/OpcodeDispatcher.cpp FEXCore/Source/Interface/Core/Frontend.h FEXCore/Source/Interface/Core/Frontend.cpp FEXCore/Source/Interface/Core/JIT/JIT.cpp Source/Windows/Common/InvalidationTracker.cpp FEXCore/Source/Interface/Core/X86Tables/SecondaryTables.cpp; }
+# Wine 12 WoW64 relocated arena handover (verifies relocated high arena if ordinary candidate bands are occupied)
+python3 "$R/build/wine12/wow64_arena.py" "$R/FEX"
+restore() { git -C "$R/FEX" checkout -- "$CPUIDF" Source/Windows/Common/Priv.h Source/Windows/WOW64/Module.cpp "$OPDISPF" FEXCore/Source/Interface/Core/Core.cpp FEXCore/Source/Interface/Core/JIT/MiscOps.cpp FEXCore/Source/Interface/Core/JIT/AtomicOps.cpp FEXCore/include/FEXCore/Utils/ThreadPoolAllocator.h FEXCore/Source/Interface/IR/IntrusiveIRList.h FEXCore/Source/Interface/IR/IREmitter.h FEXCore/Source/Interface/Core/OpcodeDispatcher.h FEXCore/Source/Interface/Core/OpcodeDispatcher.cpp FEXCore/Source/Interface/Core/Frontend.h FEXCore/Source/Interface/Core/Frontend.cpp FEXCore/Source/Interface/Core/JIT/JIT.cpp Source/Windows/Common/InvalidationTracker.cpp FEXCore/Source/Interface/Core/X86Tables/SecondaryTables.cpp; git -C "$R/FEX/External/rpmalloc" checkout -- rpmalloc/rpmalloc.c; }
 trap restore EXIT
 
 cmake -S "$R/FEX" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release \

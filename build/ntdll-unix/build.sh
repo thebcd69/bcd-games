@@ -255,6 +255,12 @@ for src in $WINE_SRC/dlls/ntdll/unix/*.c; do
         thread)
             compile_one "$BUILD_DIR/thread_ios.c" "thread"
             ;;
+        socket)
+            # BCD 2026-12-16. Both engines use the same pinned iOS socket
+            # source. Apply only to build output and reject version drift.
+            /usr/bin/patch -s -f -F 0 -o "$OBJ_DIR/socket-ios.c" "$src" < "$BUILD_DIR/socket-ios.patch"
+            compile_one "$OBJ_DIR/socket-ios.c" "socket"
+            ;;
         sync)
             # MADEIRA_THREAD_QOS (thread_ios.c): ios_eco_apply_self sets a guest
             # thread's QoS through madeira_guest_qos_self, which picks the class
@@ -284,7 +290,7 @@ ar rcs "$OBJ_DIR/libntdll_unix.a" \
     "$OBJ_DIR/winevulkan_vulkan.o" "$OBJ_DIR/winevulkan_thunks.o" \
     "$OBJ_DIR/winegstreamer_unixlib.o" "$OBJ_DIR/wg_parser_apple_ios.o" "$OBJ_DIR/winedmo_unixlib.o" \
     "$OBJ_DIR/bcd_midi_ios.o" "$OBJ_DIR/bcd_midi_synth_ios.o" \
-    "$OBJ_DIR/cdrom.o" "$OBJ_DIR/debug.o" "$OBJ_DIR/env.o" "$OBJ_DIR/file.o" \
+    "$OBJ_DIR/alpc.o" "$OBJ_DIR/cdrom.o" "$OBJ_DIR/debug.o" "$OBJ_DIR/env.o" "$OBJ_DIR/file.o" \
     "$OBJ_DIR/loader.o" "$OBJ_DIR/loadorder.o" "$OBJ_DIR/process.o" "$OBJ_DIR/registry.o" \
     "$OBJ_DIR/security.o" "$OBJ_DIR/serial.o" "$OBJ_DIR/server.o" \
     "$OBJ_DIR/signal_arm.o" "$OBJ_DIR/signal_arm64.o" "$OBJ_DIR/signal_i386.o" "$OBJ_DIR/signal_x86_64.o" \

@@ -45,8 +45,10 @@ check("the 64-bit create asks h264_wanted() and aac_wanted() before the WMV and 
       lib_c.index("if (h264_wanted( params )) return h264_transform_create( params );")
       < lib_c.index("if (aac_wanted( params )) return aac_transform_create( params );")
       < lib_c.index("return wmv_transform_create( params );"))
+wow64_fn = lib_c[lib_c.index("static NTSTATUS wow64_wma_transform_create("):]
+wow64_fn = wow64_fn[:wow64_fn.index("\n}\n")]
 check("the wow64 create does not reach them (32-bit callers are as before)",
-      "status = vproc_wanted( &params ) ? vproc_transform_create( &params ) : transform_create( &params );" in lib_c)
+      "vproc_wanted( &params )" in wow64_fn and "h264_wanted" not in wow64_fn and "aac_wanted" not in wow64_fn)
 for name in ("destroy", "get_output_type", "set_output_type", "push_data", "read_data", "get_status", "drain", "flush"):
     check("the shared %s entry tells an H.264 and an AAC handle apart" % name,
           ("h264_%s(" % name) in lib_c and ("aac_%s(" % name) in lib_c)

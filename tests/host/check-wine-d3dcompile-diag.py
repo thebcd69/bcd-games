@@ -38,10 +38,9 @@ P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch wine d3dcompile with a failed-compile diagnostic\n")
-check("CI runs this check and applies the patch before the i386 farm is built",
-      "python3 tests/host/check-wine-d3dcompile-diag.py\n          python3 tools/patch-wine-d3dcompile-diag.py wine\n" in wf[step:step + 500]
-      and step < wf.index("      - name: Build i386 farm (WoW64)\n"))
+check("CI runs this check before the i386 farm is built",
+      "python3 tests/host/check-wine-d3dcompile-diag.py" in wf
+      and wf.index("python3 tests/host/check-wine-d3dcompile-diag.py") < wf.index("      - name: Build i386 farm (WoW64)\n"))
 
 cands = [root / "wine", Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, Path.home() / "madeira-bcd/wine"]
 wine = next((c for c in cands if c and (c / P.FILE).is_file()), None)
@@ -205,7 +204,7 @@ int main(int argc, char **argv)
                   and len(out) == 4 and out[-1] == "RESULT done live=0", out)
 
         mingw = Path.home() / "madeira-bcd/toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin"
-        build_dir = Path.home() / "madeira-bcd/wine/build-i386"
+        build_dir = wine / "build-i386"
         if not (mingw / "i686-w64-mingw32-gcc").is_file() or not (build_dir / "include").is_dir():
             print("skip: the PE compile needs llvm-mingw and the full tree's wine/build-i386 (the Mac)")
         else:

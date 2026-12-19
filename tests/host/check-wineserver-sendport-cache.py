@@ -94,12 +94,12 @@ def verify_source_pair(fork_text, tc, th, check_mutations=False):
 
     check(re.search(r"thread->ios_send_port\s*=\s*0\s*;", tc) is not None,
           "ios_send_port is not initialised in thread constructor")
-    dh = re.search(r"static void destroy_thread\( struct object \*obj \)\s*\n\{", tc)
-    check(dh is not None, "destroy_thread() definition not found")
+    dh = re.search(r"static void (?:destroy_thread|thread_destroy)\( struct object \*obj \)\s*\n\{", tc)
+    check(dh is not None, "destroy_thread()/thread_destroy() definition not found")
     if dh:
         seg = tc[dh.end() : dh.end() + 900]
         check(re.search(r"release_thread_send_port\s*\(\s*thread\s*\)\s*;", seg) is not None,
-              "destroy_thread does not call release_thread_send_port(thread)")
+              "destroy_thread/thread_destroy does not call release_thread_send_port(thread)")
 
 
 def main():
@@ -114,18 +114,22 @@ def main():
     check(re.search(r'"mach_ios:\s*mach_ios\.c', build) is not None,
           "build.sh no longer compiles mach_ios.c")
     wf = WORKFLOW.read_text()
-    check("python3 tools/patch-wine-wineserver-sendport-cache.py wine" in wf and
-          wf.index("python3 tools/patch-wine-wineserver-sendport-cache.py wine") < wf.index("- name: Build wineserver"),
-          "build-ipa.yml must run patch-wine-wineserver-sendport-cache.py before Build wineserver")
-
     src_repo, pin = find_pinned_wine()
+    baked_sp = False
+    if src_repo is not None:
+        th_raw = subprocess.check_output(["git", "-C", str(src_repo), "show", f"{pin}:server/thread.h"], text=True)
+        tc_raw = subprocess.check_output(["git", "-C", str(src_repo), "show", f"{pin}:server/thread.c"], text=True)
+        baked_sp = "wineserver-sendport-cache-v1" in th_raw and "wineserver-sendport-cache-v1" in tc_raw
+    check("python3 tests/host/check-wineserver-sendport-cache.py" in wf
+          and (baked_sp or ("python3 tools/patch-wine-wineserver-sendport-cache.py wine" in wf
+                            and wf.index("python3 tools/patch-wine-wineserver-sendport-cache.py wine") < wf.index("- name: Build wineserver"))),
+          "build-ipa.yml must run check-wineserver-sendport-cache.py (and patch-wine-wineserver-sendport-cache.py unless baked in Wine 12)")
+
     if src_repo is None:
         print(f"SKIP: no Wine repository holds {pin[:12]} (checking mach_ios.c & build.sh only)")
         verify_source_pair(FORK.read_text(), "thread->ios_send_port = 0;\nstatic void destroy_thread( struct object *obj )\n{\n release_thread_send_port( thread );", "unsigned int ios_send_port;\n#endif\n};")
     else:
         print(f"pinned wine source: {src_repo} at {pin[:12]}")
-        th_raw = subprocess.check_output(["git", "-C", str(src_repo), "show", f"{pin}:server/thread.h"], text=True)
-        tc_raw = subprocess.check_output(["git", "-C", str(src_repo), "show", f"{pin}:server/thread.c"], text=True)
         with tempfile.TemporaryDirectory(prefix="ml2310-") as tmp:
             wdir = Path(tmp) / "wine"
             (wdir / "server").mkdir(parents=True)
@@ -133,17 +137,21 @@ def main():
             (wdir / "server/thread.c").write_text(tc_raw)
             r1 = subprocess.run([sys.executable, str(PATCHER), str(wdir)], capture_output=True, text=True)
             r2 = subprocess.run([sys.executable, str(PATCHER), str(wdir)], capture_output=True, text=True)
-            check(r1.returncode == 0 and "patched" in r1.stdout and "already" not in r1.stdout, f"patcher first run failed: {r1.stdout} {r1.stderr}")
+            if baked_sp:
+                check(r1.returncode == 0 and "already patched" in r1.stdout, f"baked patcher first run failed: {r1.stdout} {r1.stderr}")
+            else:
+                check(r1.returncode == 0 and "patched" in r1.stdout and "already" not in r1.stdout, f"patcher first run failed: {r1.stdout} {r1.stderr}")
             check(r2.returncode == 0 and "already patched" in r2.stdout, f"patcher second run not idempotent: {r2.stdout}")
 
-            # Moved-anchor check
-            bad_dir = Path(tmp) / "moved"
-            (bad_dir / "server").mkdir(parents=True)
-            (bad_dir / "server/thread.h").write_text(th_raw.replace("ios_ctx_seq;", "ios_ctx_seq_moved;", 1))
-            (bad_dir / "server/thread.c").write_text(tc_raw)
-            r_bad = subprocess.run([sys.executable, str(PATCHER), str(bad_dir)], capture_output=True, text=True)
-            check(r_bad.returncode != 0 and "patch-wine-wineserver-sendport-cache" in (r_bad.stdout + r_bad.stderr),
-                  "moved anchor was not refused by name")
+            if not baked_sp:
+                # Moved-anchor check
+                bad_dir = Path(tmp) / "moved"
+                (bad_dir / "server").mkdir(parents=True)
+                (bad_dir / "server/thread.h").write_text(th_raw.replace("ios_ctx_seq;", "ios_ctx_seq_moved;", 1))
+                (bad_dir / "server/thread.c").write_text(tc_raw)
+                r_bad = subprocess.run([sys.executable, str(PATCHER), str(bad_dir)], capture_output=True, text=True)
+                check(r_bad.returncode != 0 and "patch-wine-wineserver-sendport-cache" in (r_bad.stdout + r_bad.stderr),
+                      "moved anchor was not refused by name")
 
             fork_text = FORK.read_text()
             tc_patched = (wdir / "server/thread.c").read_text()
@@ -154,7 +162,7 @@ def main():
             if not failures:
                 muts = [
                     ("unconditional extract", fork_text.replace("        if (!port)\n        {\n", "        {\n", 1), tc_patched, th_patched),
-                    ("uninitialised field", fork_text, tc_patched.replace("thread->ios_send_port      = 0;", "", 1), th_patched),
+                    ("uninitialised field", fork_text, re.sub(r"thread->ios_send_port\s*=\s*0\s*;", "", tc_patched, count=1), th_patched),
                     ("no release on destroy", fork_text, tc_patched.replace("release_thread_send_port( thread );", "", 1), th_patched),
                 ]
                 for name, mf, mtc, mth in muts:

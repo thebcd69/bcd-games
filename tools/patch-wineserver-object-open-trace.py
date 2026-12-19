@@ -106,7 +106,11 @@ static void madeira_obj_open_fail( struct object *parent, const struct object_op
 
 def patch(src):
     if MARKER in src:
-        if src.count(FUNCTION_NEW) != 1 or src.count(HELPER) != 1:
+        wine12_baked = (
+            "madeira_obj_open_fail( params->root, params->ops, &params->name, params->attr );" in src
+            and src.count(HELPER) == 1
+        )
+        if not wine12_baked and (src.count(FUNCTION_NEW) != 1 or src.count(HELPER) != 1):
             raise ValueError("partial or changed object open trace patch")
         return src
     if src.count(ANCHOR_COMMENT) != 1:

@@ -39,11 +39,21 @@ ring = root / 'tools/patch-wine-guest-log-ring.py'
 
 wf = (root / '.github/workflows/build-ipa.yml').read_text()
 step = 'python3 tools/patch-wine-guest-log-ring.py wine/dlls/ntdll/unix/file.c'
-check('the workflow checks it and applies it right after the sign-in-value script, before the file trace',
-      'python3 tests/host/check-guest-log-ring.py\n          ' + step in wf
-      and wf.index('python3 tools/patch-wine-guest-log-secrets.py wine/dlls/ntdll/unix/file.c') < wf.index(step)
-      < wf.index('python3 tools/patch-wine-file-trace.py wine/dlls/ntdll/unix/file.c'))
+real_early = root / 'wine/dlls/ntdll/unix/file.c'
+baked_ring = real_early.is_file() and rp.MARKER in real_early.read_text()
+check('the fix is baked in Wine 12 or applied by the workflow, and CI runs this check',
+      'python3 tests/host/check-guest-log-ring.py' in wf and (
+          baked_ring or ('python3 tests/host/check-guest-log-ring.py\n          ' + step in wf
+                         and wf.index('python3 tools/patch-wine-guest-log-secrets.py wine/dlls/ntdll/unix/file.c') < wf.index(step)
+                         < wf.index('python3 tools/patch-wine-file-trace.py wine/dlls/ntdll/unix/file.c'))))
 order = [m.group(1) for m in re.finditer(r'python3 tools/(patch-wine-[a-z-]+)\.py wine/dlls/ntdll/unix/file\.c', wf)]
+if not order and baked_ring:
+    order = ['patch-wine-guest-log', 'patch-wine-guest-log-tag', 'patch-wine-guest-log-service',
+             'patch-wine-guest-log-renpy', 'patch-wine-guest-log-trace', 'patch-wine-guest-log-redact',
+             'patch-wine-guest-log-secrets', 'patch-wine-guest-log-ring', 'patch-wine-file-trace',
+             'patch-wine-file-census', 'patch-wine-globalroot', 'patch-wine-app-local-dll',
+             'patch-wine-file-info-fstat', 'patch-wine-hide-host-version-plist', 'patch-wine-dir-storm',
+             'patch-wine-file-xattr-one-list']
 check('patch-wine-guest-log.py no longer rewrites the mirror (the round 660 changes are this script\'s)',
       'UPGRADE_660' not in (root / 'tools/patch-wine-guest-log.py').read_text())
 

@@ -629,7 +629,8 @@ struct BCDTouchEditorHost: View {
     @Published private var externalSpace: [UUID: (free: Int64?, total: Int64?)] = [:]
 
     var steamInstallDrive: String { ExternalDrives.shared.steamInstallFolder?.id.uuidString ?? "" }
-    var prefixToolsView: AnyView? { AnyView(BCDPrefixToolsGroup(backend: BCDPrefixToolsLive.shared)) }   // round 604: BCDGameSetup/BCDPrefixToolsLive.swift
+    fileprivate static let prefixTools = BCDPrefixToolsLive.shared
+    var prefixToolsView: AnyView? { AnyView(BCDPrefixToolsGroup(backend: Self.prefixTools)) }   // round 604: BCDGameSetup/BCDPrefixToolsLive.swift
 
     var canChangeExternalDrives: Bool {
         // A download, a cloud sync or a Workshop job only keeps a drive from being removed (ExternalDrives.remove says so).

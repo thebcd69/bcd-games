@@ -84,7 +84,7 @@ patched = overlay.patch(before)
 assert written == patched, 'the script writes what patch() returns, and a second run changes nothing'
 assert all(patched[rel] != before[rel] for rel in overlay.EDITS)
 assert overlay.patch(patched) == patched, 'not idempotent'
-for rel, edits in overlay.EDITS.items():
+for rel, edits in overlay.edits_for(before).items():
     for old, new in edits:
         moved = dict(before)
         moved[rel] = moved[rel].replace(old, old.replace('\n', '\n ', 1) if '\n' in old else old + ' ', 1)
@@ -107,7 +107,8 @@ assert overlay.MARKER in patched[MODULE]
 
 # 2. The stub's text.
 asm, old_asm = patched[ASM], before[ASM]
-assert asm.replace(overlay.STUB, '', 1).replace('#define IOS_FRAME_ALIAS_POOL_HINT 4104\n', '', 1) == old_asm, \
+pool_define, = re.findall(r'^#define IOS_FRAME_ALIAS_POOL_HINT \d+\n', asm, re.M)
+assert asm.replace(overlay.STUB, '', 1).replace(pool_define, '', 1) == old_asm, \
     'only the define and the new stub are added'
 DEFINES = dict((m.group(1), int(m.group(2), 0)) for m in re.finditer(r'#define (IOS_FRAME_\w+) (\w+)', asm))
 assert DEFINES['IOS_FRAME_ALIAS_POOL_HINT'] == DEFINES['IOS_FRAME_ALIAS_HINT'] + 8
@@ -180,10 +181,10 @@ with tempfile.TemporaryDirectory() as tmp:
                                                          check=True).stdout.split()]
 assert results['old'] == results['new'][:len(FIELDS) + 1], 'a field moved or the frame grew'
 offsets = dict(zip(FIELDS, results['new']))
-pool_hint = results['new'][-1]
-assert pool_hint == offsets['IosAliasHint'] + 8 == DEFINES['IOS_FRAME_ALIAS_POOL_HINT'] == 4104, pool_hint
-assert 'static_assert(offsetof(FEXCore::Core::CpuStateFrame, IosAliasPoolHint) == 4104, "IOS_FRAME_ALIAS_POOL_HINT in Module.S");' \
-    in patched[MODULE]
+frame_pool_offset = results['new'][-1]
+assert frame_pool_offset == offsets['IosAliasHint'] + 8 == DEFINES['IOS_FRAME_ALIAS_POOL_HINT'], frame_pool_offset
+assert (f'static_assert(offsetof(FEXCore::Core::CpuStateFrame, IosAliasPoolHint) == {frame_pool_offset}, '
+        '"IOS_FRAME_ALIAS_POOL_HINT in Module.S");') in patched[MODULE]
 ev = load('fexpatch_eval', root / 'tests/host/fexpatch_eval.py')
 for macros in ({'FEX_IOS_HOST': 1}, {'ARCHITECTURE_arm64ec': 1}, {}):
     assert 'IosAliasPoolHint' not in ev.preprocess(ev.strip_comments(patched[CORE_STATE]), macros)
@@ -407,6 +408,6 @@ assert '"env.MADEIRA_FEX_EC_EXIT_POOL"' in catalog and '"tools/patch-fex-ios-ec-
 assert 'key: "env.MADEIRA_FEX_EC_EXIT_POOL"' in (root / 'app/Madeira/ConfigCatalog.generated.swift').read_text()
 
 print(f'pool-target exit hint: overlay idempotent after {len(applied)} build overlays, drift refused; stub text, frame offset '
-      f'4104 (no field moved) checked; {emulated} states run through ExitFunctionECJit and ExitFunctionECJitPool agree '
+      f'{frame_pool_offset} (no field moved) checked; {emulated} states run through ExitFunctionECJit and ExitFunctionECJitPool agree '
       f'({"unicorn" if engine is None else "a64mini"}), 130 calls counted alike; only with the lean exit and '
       f'MADEIRA_FEX_EC_EXIT_POOL=1')

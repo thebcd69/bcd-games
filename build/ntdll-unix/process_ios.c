@@ -4721,9 +4721,12 @@ NTSTATUS WINAPI NtTerminateProcess( HANDLE handle, LONG exit_code )
         req->exit_code = exit_code;
         ret = wine_server_call( req );
         self = reply->self;
+        if (self) exit_code = reply->exit_code;
     }
     SERVER_END_REQ;
 #ifdef WINE_IOS
+    /* BCD 2026-12-16. RC2 keeps the first exit code on a repeated NULL request. */
+    if (!ret && self && !handle && *exiting_flag) exit_process( exit_code );
     if (reap_peb && !ret && !self && reap_peb != NtCurrentTeb()->Peb)
     {   /* madeira-bcd kill-reap: release what the ended process held, as its exit would have (a live child only: the call
          * claims it, so a racing exit is not torn down twice; never the owner of the fixed-base image) */

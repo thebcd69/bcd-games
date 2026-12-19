@@ -338,16 +338,15 @@ struct BCDHomeView: View {
                 }
                 if let width {
                     if width < 520 {
-                        ScrollViewReader { reader in
-                            ScrollView(.horizontal, showsIndicators: true) {
-                                desktopActions(desktop).buttonStyle(BCDDesktopCommandStyle())
-                            }
-                            .onChange(of: focus.focused) { _, id in
-                                if focus.controllerActive, let id, id.hasPrefix("home.windows") {
-                                    reader.scrollTo(id, anchor: .center)
-                                }
-                            }
+                        // BCD 2026-12-16. Keep the two sets of desktop commands
+                        // visible on a folded Duo. Use the card's measured width
+                        // so the side rail cannot cover the Options button.
+                        BCDArcadeFlow(gap: 7, rowGap: 8) {
+                            HStack(spacing: 7) { desktopSessionButtons(desktop) }
+                            HStack(spacing: 7) { desktopSystemButtons(desktop, spaced: false) }
                         }
+                        .font(BCDStyle.label(14))
+                        .buttonStyle(BCDDesktopCommandStyle())
                     } else {
                         desktopActions(desktop).buttonStyle(BCDDesktopCommandStyle())
                     }
@@ -367,35 +366,43 @@ struct BCDHomeView: View {
 
     private func desktopActions(_ desktop: BCDGame) -> some View {
         HStack(spacing: BCDInterfaceDesign.isEdition ? 7 : 18) {
-            Button("Start") {
-                if store.windowsRunning { store.showWindows?() } else { store.actions?.play(desktop) }
-            }
-            .disabled(store.windowsRunning || store.windowsClosing || store.windowsNeedsRestart)
-            .bcdFocusable("home.windows", enabled: !store.windowsRunning && !store.windowsClosing && !store.windowsNeedsRestart) {
-                guard !store.windowsClosing && !store.windowsNeedsRestart else { return }
-                if store.windowsRunning { store.showWindows?() } else { store.actions?.play(desktop) }
-            }
-            .id("home.windows")
-            Button("Open") { store.showWindows?() }
-                .disabled(!store.windowsRunning || store.windowsStarting || store.windowsClosing)
-                .bcdFocusable("home.windows.open", enabled: store.windowsRunning && !store.windowsStarting && !store.windowsClosing) { store.showWindows?() }
-                .id("home.windows.open")
-            Button("Stop", role: .destructive, action: askToStopWindows)
-                .disabled(!store.windowsRunning || store.windowsStarting || store.windowsClosing)
-                .bcdFocusable("home.windows.stop", enabled: store.windowsRunning && !store.windowsStarting && !store.windowsClosing, action: askToStopWindows)
-                .id("home.windows.stop")
-            Button("Restart BCD") { store.restartWindows?() }
-                .disabled(store.windowsError == nil && (store.windowsRunning || !store.windowsNeedsRestart))
-                .bcdFocusable("home.windows.restart", enabled: store.windowsError != nil || (!store.windowsRunning && store.windowsNeedsRestart)) { store.restartWindows?() }
-                .id("home.windows.restart")
-            Spacer()
-            Button { opened = desktop } label: { Image(systemName: "slider.horizontal.3") }
-                .accessibilityLabel("\(desktop.title) options")
-                .disabled(store.windowsRunning)
-                .bcdFocusable("home.windows.options", enabled: !store.windowsRunning) { opened = desktop }
-                .id("home.windows.options")
+            desktopSessionButtons(desktop)
+            desktopSystemButtons(desktop, spaced: true)
         }
         .font(BCDStyle.label(14))
+    }
+
+    @ViewBuilder private func desktopSessionButtons(_ desktop: BCDGame) -> some View {
+        Button("Start") {
+            if store.windowsRunning { store.showWindows?() } else { store.actions?.play(desktop) }
+        }
+        .disabled(store.windowsRunning || store.windowsClosing || store.windowsNeedsRestart)
+        .bcdFocusable("home.windows", enabled: !store.windowsRunning && !store.windowsClosing && !store.windowsNeedsRestart) {
+            guard !store.windowsClosing && !store.windowsNeedsRestart else { return }
+            if store.windowsRunning { store.showWindows?() } else { store.actions?.play(desktop) }
+        }
+        .id("home.windows")
+        Button("Open") { store.showWindows?() }
+            .disabled(!store.windowsRunning || store.windowsStarting || store.windowsClosing)
+            .bcdFocusable("home.windows.open", enabled: store.windowsRunning && !store.windowsStarting && !store.windowsClosing) { store.showWindows?() }
+            .id("home.windows.open")
+        Button("Stop", role: .destructive, action: askToStopWindows)
+            .disabled(!store.windowsRunning || store.windowsStarting || store.windowsClosing)
+            .bcdFocusable("home.windows.stop", enabled: store.windowsRunning && !store.windowsStarting && !store.windowsClosing, action: askToStopWindows)
+            .id("home.windows.stop")
+    }
+
+    @ViewBuilder private func desktopSystemButtons(_ desktop: BCDGame, spaced: Bool) -> some View {
+        Button("Restart BCD") { store.restartWindows?() }
+            .disabled(store.windowsError == nil && (store.windowsRunning || !store.windowsNeedsRestart))
+            .bcdFocusable("home.windows.restart", enabled: store.windowsError != nil || (!store.windowsRunning && store.windowsNeedsRestart)) { store.restartWindows?() }
+            .id("home.windows.restart")
+        if spaced { Spacer() }
+        Button { opened = desktop } label: { Image(systemName: "slider.horizontal.3") }
+            .accessibilityLabel("\(desktop.title) options")
+            .disabled(store.windowsRunning)
+            .bcdFocusable("home.windows.options", enabled: !store.windowsRunning) { opened = desktop }
+            .id("home.windows.options")
     }
 
     // MARK: Recent games
@@ -439,6 +446,10 @@ struct BCDHomeView: View {
         let desktop = desktopAsUtility ? desktopFocusIDs : []
         let rows = [hero] + recent + ["home.downloads"] + desktop.prefix(1)
         if let i = desktop.firstIndex(of: current) {
+            if let next = BCDHomeNavigation.adjacentDesktopRow(from: current, direction: direction,
+                                                               desktop: desktop, frame: focus.frame(of:)) {
+                return next
+            }
             switch direction {
             case .left: return desktop[max(0, i - 1)]
             case .right: return desktop[min(desktop.count - 1, i + 1)]

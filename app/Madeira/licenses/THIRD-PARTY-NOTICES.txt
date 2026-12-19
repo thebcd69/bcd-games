@@ -115,6 +115,10 @@ Statically linked into the application binary:
 - Wine (fork branch madeira-lgpl, from upstream wine-11.4): LGPL-2.1-or-later
   (LGPL-2.1.txt). Madeira's modifications: LGPL-2.1-or-later, (C) 2026 Will
   Faust. BCD's modifications: LGPL-2.1-or-later. Source: the wine submodule.
+- Experimental Wine 12.0-rc2 from WineHQ (LGPL-2.1-or-later), the Wine
+  contributors. BCD's iOS changes, 2026-12-16, use the Wine iOS submodule
+  and contributions by Will Faust and the Madeira contributors, including
+  125hz's FX2 support. See legal/THIRD-PARTY-NOTICES.md and build/wine12/.
 - FreeType 2.13.3 (Wine's font rendering), under the FreeType License (FTL),
   chosen from its FTL / GPL-2.0 dual licence. Portions of this software are
   copyright (C) 2024 The FreeType Project (www.freetype.org). All rights
@@ -156,13 +160,14 @@ Separate Windows DLLs built from unmodified third-party source (opt-in per game;
   Vandevenne; legal/LICENSES/zlib-lodepng.txt) and DetourEnumerateModules from Microsoft Detours (MIT, (c) Microsoft
   Corporation; legal/LICENSES/MIT-Detours.txt).
 
-A separate Windows DLL built from third-party source with one patch (opt-in per game; nothing runs without it):
+A separate Windows DLL built from patched third-party source (opt-in per game):
 - DirectX Shader Compiler 1.9.2609 (https://github.com/microsoft/DirectXShaderCompiler), University of Illinois/NCSA licence,
   (C) 2003-2015 University of Illinois at Urbana-Champaign and (C) Microsoft Corporation, with miniz (MIT) and the other parts its
   licence lists (legal/LICENSES/DirectXShaderCompiler-LICENSE.txt, DirectXShaderCompiler-ThirdPartyNotices.txt):
-  arm64ec-windows/dxcompiler-optin.dll, an x86-64 Windows DLL built from the tag v1.9.2609 with Raed Rizqie's MinGW-w64 port
-  (DXC pull request #8265, adapted by BCD: build/dxc-win), offered under the project's licence. Used only by a game whose file
-  says env.MADEIRA_OPTIN_DLLS = dxcompiler.
+  arm64ec-windows/dxcompiler-optin.dll, an ARM64EC Windows DLL built from the tag v1.9.2609 with Raed Rizqie's MinGW-w64 port
+  (DXC pull request #8265, adapted by BCD: build/dxc-win and build/wine12/native_dxc.py using LLVM's generic CPU queries in
+  lib/Support/Host.cpp on ARM64EC, BCD modification on 2026-12-17), offered under the project's licence. Used only by a game whose
+  file says env.MADEIRA_OPTIN_DLLS = dxcompiler.
 
 A separate Windows DLL pair built from third-party source without a patch (opt-in per game; nothing runs without it):
 - ICU 78.3 (https://icu.unicode.org/), Unicode License V3, (c) 2016-2025 Unicode, Inc. and others, with the third-party notices its licence lists
@@ -221,7 +226,7 @@ BSD-style), compiler-rt (University of Illinois/NCSA or MIT), FAudio (zlib),
 FluidSynth (LGPL-2.1-or-later), GSM 06.10, libjpeg (this software is based in
 part on the work of the Independent JPEG Group), jxrlib (BSD-2-Clause), Little
 CMS (MIT), OpenLDAP (OpenLDAP Public License), mpg123 (LGPL-2.1), musl (MIT),
-libpng, libtiff, LibTomCrypt (public domain or WTFPL), vkd3d
+libpng, libtiff, SymCrypt (MIT), vkd3d
 (LGPL-2.1-or-later), zlib, libxml2 and libxslt (MIT). More in
 legal/THIRD-PARTY-NOTICES.md.
 

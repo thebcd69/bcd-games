@@ -126,8 +126,9 @@ check('CI restores, builds (continue-on-error) and saves build/dxc-win/out after
       -1 < i_mingw < i_restore < i_build < i_save < i_verify and wf.count(key) == 2
       and 'run: bash tools/build-dxcompiler.sh' in wf[i_build:i_save] and 'continue-on-error: true' in wf[i_build:i_save]
       and "if: env.MINGW_OK == '1'" in wf[i_build:i_save] and 'path: build/dxc-win/out' in wf[i_restore:i_build])
+key_lines = '\n'.join(l for l in wf.splitlines() if 'key:' in l)
 check('the cache key hashes the inputs only, never build/dxc-win/out or the work tree',
-      "hashFiles('build/dxc-win/**" not in wf and 'build/dxc-win/work' not in wf)
+      "hashFiles('build/dxc-win/**" not in key_lines and 'build/dxc-win/work' not in key_lines)
 check('CI runs this check', 'run: python3 tests/host/check-dxcompiler-optin.py' in wf)
 
 # ---------------------------------------------------------------- the app: policy, bridge, catalog
@@ -181,7 +182,8 @@ named = [r['id'] for r in recs['rules'] if 'dxcompiler' in json.dumps(r.get('con
 check('no other list names dxcompiler (every other game is as before)', named == ['skate2-pc'])
 
 # ---------------------------------------------------------------- a built DLL, when there is one
-dll = Path(os.environ.get('BCD_DXC_DLL') or (root / 'build/dxc-win/out/dxcompiler.dll'))
+ec_dll = root / 'build/dxc-win/out-ec/dxcompiler.dll'
+dll = Path(os.environ.get('BCD_DXC_DLL') or (ec_dll if ec_dll.exists() else (root / 'build/dxc-win/out/dxcompiler.dll')))
 shipped = root / 'app/Madeira/arm64ec-windows/dxcompiler-optin.dll'
 spec2 = importlib.util.spec_from_file_location('check_dxcompiler_shipped', root / 'tools/check-dxcompiler-shipped.py')
 cds = importlib.util.module_from_spec(spec2)
@@ -217,6 +219,10 @@ if wine and dll.exists() and (mingw / 'x86_64-w64-mingw32-clang').exists():
     check("host Wine: FXC stops on naga's sampler heap exactly as in JQ0202 (12:14 E5017, 13:52 E5000/E5008)",
           rc != 0 and ':12:14: E5017: Aborting due to not yet implemented feature: Shader model 5.1+ resource array.' in out
           and ':13:52: E5008: Array size is not a positive integer constant.' in out)
+    (work / 'invalid.hlsl').write_text('float4 main(float4 p:SV_Position):SV_Target { return bcd_unknown(p); }\n')
+    rc, out = run('dxc-probe.exe', 'dxcompiler.dll', 'invalid.hlsl', 'main', 'ps_6_6', 'invalid.dxil')
+    check('DXC reports an invalid shader without writing a provisional or empty object',
+          rc == 8 and 'error:' in out and 'bcd_unknown' in out and not (work / 'invalid.dxil').exists())
     native = os.environ.get('BCD_NATIVE_DXC')
     for name, ep, target in (('naga-textured-wgpu.hlsl', 'fs_main', 'ps_6_6'), ('naga-textured-wgpu.hlsl', 'vs_main', 'vs_6_6'),
                              ('sm51-array-test.hlsl', 'main', 'ps_6_6')):

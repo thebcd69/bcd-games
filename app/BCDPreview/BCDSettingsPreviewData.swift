@@ -6,6 +6,8 @@
 // under GPL-3.0-or-later with the Madeira Converter Exception and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 // Modified by BCD on 2026-12-03 to match the About screen’s notice height.
 
+// Modified by BCD on 2026-12-16 to exercise the account, JIT, Dock, graphics and storage controls.
+
 import Foundation
 import SwiftUI
 
@@ -15,10 +17,21 @@ import SwiftUI
 
 extension BCDSettingsBackends {
     static func make() -> BCDSettingsBackends {
-        BCDSettingsBackends(memory: BCDPreviewMemory(), graphics: BCDPreviewGraphics(), controls: BCDPreviewControls(),
+        // Keep the sample state when the user goes back to the same page.
+        // Use the live navigation contract without touching a real account.
+        let accounts = BCDPreviewAccountsBackend(variant: "")
+        let jit = BCDPreviewJITBackend(variant: "")
+        let dock = BCDPreviewDockBackend(variant: "")
+        return BCDSettingsBackends(memory: BCDPreviewMemory(), graphics: BCDPreviewGraphics(), controls: BCDPreviewControls(),
                             storage: BCDPreviewStorage(), dotNet: BCDPreviewDotNet(), logs: BCDPreviewLogs(), feedback: BCDPreviewFeedback(),
                             allSettings: BCDPreviewAllSettings(), about: BCDPreviewAbout(), developer: BCDPreviewDeveloper(),
-                            vcRuntime: BCDPreviewVCRuntime(), gecko: BCDPreviewGecko(), vcRuntime32: BCDPreviewVCRuntime())
+                            vcRuntime: BCDPreviewVCRuntime(), gecko: BCDPreviewGecko(), vcRuntime32: BCDPreviewVCRuntime(),
+                            custom: [
+                                .accounts: { AnyView(BCDAccountsSection(backend: accounts, backHook: BCDSettingsSectionBack.shared.hook)) },
+                                .jit: { AnyView(BCDJITSection(backend: jit, backHook: BCDSettingsSectionBack.shared.hook)) },
+                                .dock: { AnyView(BCDDockSection(backend: dock, backHook: BCDSettingsSectionBack.shared.hook,
+                                                               signIn: { print("[preview] Dock: sign in to Steam") })) },
+                            ])
     }
 }
 
@@ -48,6 +61,10 @@ extension BCDSettingsBackends {
     }
     func value(_ key: BCDMemoryKey) -> String { values[key] ?? "" }
     func set(_ key: BCDMemoryKey, _ value: String) { values[key] = value; restartNeeded = true }
+    @Published private(set) var schedHints = ""
+    @Published private(set) var backgroundCPU = ""
+    func setSchedHints(_ value: String) { schedHints = value }
+    func setBackgroundCPU(_ percent: String) { backgroundCPU = percent }
     func setEco(_ on: Bool) { eco = on; restartNeeded = true }
     func setBackgroundGame(_ minutes: String) { backgroundGame = minutes }
     func setBackgroundDownload(_ minutes: String) { backgroundDownload = minutes }
@@ -82,6 +99,36 @@ extension BCDSettingsBackends {
     func setMetalFX(_ value: String) { metalFX = value }
     func setDirect3D9(_ value: String) { direct3D9 = value }
     func setOrientation(_ value: String) { orientation = value }
+
+    // Keep the preview entirely in memory. A probe or a store action must
+    // neither perform a real test nor contact a store from a simulator.
+    @Published private(set) var hudEveryGame = ""
+    @Published private(set) var presentFX = false
+    @Published private(set) var postFXPreset = ""
+    @Published private(set) var postFXLUT = ""
+    @Published private(set) var postFXLive = false
+    @Published private(set) var postFXMessage: String?
+    @Published private(set) var postFXLUTs: [String] = UserDefaults.standard.bool(forKey: "BCDPreviewWine12") ? ["Sample.cube"] : []
+    @Published private(set) var vtProbe = BCDVTInterp.Probe()
+    @Published private(set) var lossless = BCDLossless.Setup(signedIn: UserDefaults.standard.bool(forKey: "BCDPreviewWine12"))
+
+    func setHUDEveryGame(_ value: String) { hudEveryGame = value }
+    func setPresentFX(_ on: Bool) { presentFX = on }
+    func setPostFXPreset(_ value: String) { postFXPreset = value }
+    func setPostFXLUT(_ value: String) { postFXLUT = value }
+    func setPostFXLive(_ on: Bool) { postFXLive = on }
+    func vtProbeRun() { vtProbe.text = "Preview only. No GPU test was run." }
+    func losslessCheck() { lossless.message = "Sample account." }
+    func losslessDownload() { lossless.message = "Preview only. No files were downloaded." }
+    func losslessRemove() { lossless.installed = false }
+    func importPostFXLUT(from url: URL) {
+        if !postFXLUTs.contains(url.lastPathComponent) { postFXLUTs.append(url.lastPathComponent) }
+        postFXLUT = url.lastPathComponent
+    }
+    func removePostFXLUT(named name: String) {
+        postFXLUTs.removeAll { $0 == name }
+        if postFXLUT == name { postFXLUT = "" }
+    }
 }
 
 @MainActor final class BCDPreviewControls: BCDControlsBackend {
@@ -277,7 +324,10 @@ extension BCDSettingsBackends {
     @Published private(set) var addGamesMessage: String?
     var savesBusy: Bool { false }
     var addingGames: Bool { false }
-    func backupSaves(_ done: @escaping (URL?) -> Void) { done(nil) }
+    func backupSaves(_ done: @escaping (URL?) -> Void) {
+        savesMessage = "Sample backup complete."
+        done(nil)
+    }
     func discardBackup(_ url: URL) {}
     func restoreSaves(from url: URL) { savesMessage = "412 files put back." }
     func addEveryGame() { addGamesMessage = "2 games added to your library." }
@@ -291,25 +341,61 @@ extension BCDSettingsBackends {
     var canChangeExternalDrives: Bool { true }
     @Published private(set) var steamInstallDrive = "e"
     func setSteamInstallDrive(_ id: String) { steamInstallDrive = id }
+    @Published private(set) var externalGamesMessage: String?
+    func addExternalDrive(_ url: URL) { externalGamesMessage = "Sample drive added." }
+    func reconnectExternalDrive(_ id: String, chooseAgain: @escaping () -> Void) { chooseAgain() }
+    func findGames(onDrive id: String) { externalGamesMessage = "Sample scan complete." }
+    func testSpeed(ofDrive id: String) { externalGamesMessage = "Sample only. No files were written." }
+    func removeExternalDrive(_ id: String) { externalGamesMessage = "Sample drive disconnected." }
+    func noteExternalPicker(_ what: String) { externalGamesMessage = what }
+    @Published private(set) var driveFolders: [BCDDriveFolderEntry] =
+        UserDefaults.standard.bool(forKey: "BCDPreviewWine12")
+        ? [BCDDriveFolderEntry(id: "sample", name: "Example", relativePath: "Example",
+                               windowsPath: "C:\\Example", bytes: 2048, fileCount: 3, linkedGames: [])] : []
+    func deleteDriveFolder(_ relativePath: String) { driveFolders.removeAll { $0.relativePath == relativePath } }
 }
 
 /// Round 604: Settings › Storage › Windows prefix, with a few sample copies.
 @MainActor final class BCDPreviewPrefix: BCDPrefixBackend {
     static let shared = BCDPreviewPrefix()
     var busy: Bool { false }
-    @Published private(set) var message: String? = "Copy made: 312 files, 14.2 MB, in Files › BCD › Prefix Copies › 2026-10-25 14.32.07."
+    // BCD 2026-12-16. Keep the sample messages on the same route as the selected registry.
+    @Published private(set) var message: String? = UserDefaults.standard.bool(forKey: "BCDPreviewWine12")
+        ? "Sample Wine 12 registry copy in Files › BCD › Wine 12 Copies."
+        : "Copy made: 312 files, 14.2 MB, in Files › BCD › Prefix Copies › 2026-10-25 14.32.07."
     @Published private(set) var copies = [BCDPrefixCopyItem(id: "2026-10-25 14.32.07", made: Date() - 3600),
                                           BCDPrefixCopyItem(id: "2026-10-24 21.05.41 Before reconfigure", made: Date() - 86_400)]
     var blocked: String? { nil }
+    var wine12: Bool { UserDefaults.standard.bool(forKey: "BCDPreviewWine12") }
     func refresh() {}
-    func makeCopy() {}
-    func putBack(_ id: String) {}
+    func makeCopy() {
+        guard wine12 else { return }
+        let id = "Sample Wine 12 registry"
+        copies.removeAll { $0.id == id }
+        copies.insert(BCDPrefixCopyItem(id: id, made: Date()), at: 0)
+        message = "Wine 12 registry verified and saved in Files › BCD › Wine 12 Copies."
+    }
+    func putBack(_ id: String) {
+        if wine12 { message = "Restored the Wine 12 registry. The next start uses it." }
+    }
     func deleteCopy(_ id: String) { copies.removeAll { $0.id == id } }
-    func exportKit() { message = "Exported 312 files (14.2 MB) to Files › BCD › Prefix Exports › 2026-10-25 15.00.00 Prefix.zip." }
-    func describeImport(_ url: URL) -> String { "Made 2026-10-25 15:00:00 UTC; 312 files, Windows user mythic." }
-    func importKit(from url: URL) {}
-    func reconfigure() {}
-    func reinstallSystemFiles() {}
+    func exportKit() {
+        message = wine12
+            ? "Exported and verified the registry in Files › BCD › Wine 12 Exports."
+            : "Exported 312 files (14.2 MB) to Files › BCD › Prefix Exports › 2026-10-25 15.00.00 Prefix.zip."
+    }
+    func describeImport(_ url: URL) -> String? {
+        wine12 ? "Wine 12 export with 4 system files." : "Made 2026-10-25 15:00:00 UTC; 312 files, Windows user mythic."
+    }
+    func importKit(from url: URL) {
+        if wine12 { message = "Imported the Wine 12 registry. The next start uses it." }
+    }
+    func reconfigure() {
+        if wine12 { message = "Reset the Wine 12 registry and saved a copy in Files › BCD › Wine 12 Copies." }
+    }
+    func reinstallSystemFiles() {
+        if wine12 { message = "Nothing was missing." }
+    }
 }
 
 @MainActor final class BCDPreviewDeveloper: BCDDeveloperBackend {
@@ -373,6 +459,15 @@ extension BCDSettingsBackends {
         if liveLogState.isOn { setLiveLogAccess(true) }
     }
     func setLiveLogHistoryMB(_ count: Int) { liveLogPreferences.historyMB = count }
+    func setLiveLogKeepKey(_ keep: Bool) { liveLogPreferences.keepKeyAcrossRestarts = keep }
+    @Published private(set) var asksAfterUnexpectedClose = true
+    @Published private(set) var screenshotsToPhotos = true
+    @Published private(set) var asksBeforeFix = false
+    @Published private(set) var thinsLogs = false
+    func setAsksAfterUnexpectedClose(_ on: Bool) { asksAfterUnexpectedClose = on }
+    func setScreenshotsToPhotos(_ on: Bool) { screenshotsToPhotos = on }
+    func setAsksBeforeFix(_ on: Bool) { asksBeforeFix = on }
+    func setThinsLogs(_ on: Bool) { thinsLogs = on }
     func setExtendedLogging(_ on: Bool) { extendedLogging = on }
     func setPerfTrace(_ on: Bool) { perfTrace = on }
     func diagnostic(_ item: BCDDiagnostic) -> Bool { diagnostics.contains(item) }

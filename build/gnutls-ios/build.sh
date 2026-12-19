@@ -42,7 +42,8 @@ export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
 export PKG_CONFIG_LIBDIR="$PREFIX/lib/pkgconfig"
 
 HOST=aarch64-apple-darwin
-JOBS=$(sysctl -n hw.ncpu)
+# Modified by BCD 2026-12-16. Respect the local build job limit when supplied.
+JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
 
 mkdir -p "$OBJ_DIR" "$PREFIX"
 

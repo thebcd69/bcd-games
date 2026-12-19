@@ -32,9 +32,12 @@ def check(what, cond, detail=""):
 # ---- 1. the two handlers ----------------------------------------------------------------------------------------
 create = re.search(r"^DECL_HANDLER\(create_mapping\)\n\{.*?^}\n", src, re.M | re.S).group(0)
 opn = re.search(r"^DECL_HANDLER\(open_mapping\)\n\{.*?^}\n", src, re.M | re.S).group(0)
+alloc_pos = create.find("alloc_handle")
+if alloc_pos < 0:
+    alloc_pos = create.index("create_named_obj_handle")
 check("create_mapping logs its name once, after the mapping is made and its handle allocated",
-      create.count("ws_map_name_log(") == 1 and create.index("alloc_handle") < create.index("ws_map_name_log(")
-      and create.index("ws_map_name_log(") < create.index("release_object( root )"), create)
+      create.count("ws_map_name_log(") == 1 and alloc_pos < create.index("ws_map_name_log(")
+      and create.index("ws_map_name_log(") < create.rindex("release_object( params.root )"), create)
 check("open_mapping logs its name once, after open_object",
       opn.count("ws_map_name_log(") == 1 and opn.index("open_object") < opn.index("ws_map_name_log("), opn)
 check("neither handler's reply is touched by the log",

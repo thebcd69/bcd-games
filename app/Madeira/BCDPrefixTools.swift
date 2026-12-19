@@ -2,6 +2,7 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
+// Modified by BCD on 2026-12-16 for Wine 12 system backups.
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -30,7 +31,7 @@ struct BCDPrefixCopyItem: Identifiable, Equatable {
     func deleteCopy(_ id: String)
     func exportKit()
     /// What the zip holds ("made on ..., 1 user, 312 files"), or why it is not one BCD's export made.
-    func describeImport(_ url: URL) -> String
+    func describeImport(_ url: URL) -> String?
     func importKit(from url: URL)
     func reconfigure()
     func reinstallSystemFiles()
@@ -65,7 +66,8 @@ struct BCDPrefixToolsGroup<Backend: BCDPrefixBackend>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            BCDSettingsGroup(title: "Windows prefix", footer: BCDPrefixWords.groupFooter) {
+            BCDSettingsGroup(title: "Windows prefix",
+                             footer: BCDPrefixWords.groupFooter) {
                 BCDSettingsActionRow(id: BCDSettingsID.control(.storage, "prefix-copy"), title: backend.busy ? "Working…" : "Make a copy now",
                                      note: backend.blocked ?? backend.message, symbol: "doc.on.doc", enabled: enabled) { backend.makeCopy() }
                 ForEach(backend.copies) { item in copyRow(item) }
@@ -90,7 +92,12 @@ struct BCDPrefixToolsGroup<Backend: BCDPrefixBackend>: View {
         .onAppear { backend.refresh() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.zip]) { result in
             guard case .success(let url) = result else { return }
-            let summary = backend.describeImport(url)
+            guard let summary = backend.describeImport(url) else {
+                model.ask(BCDSettingsConfirm(title: "Could not read this prefix export",
+                    message: "Only a zip created by BCD's prefix export can be imported here. Your current settings are unchanged.",
+                    choices: []))
+                return
+            }
             let q = BCDPrefixWords.importQuestion(summary)
             model.ask(BCDSettingsConfirm(title: q.title, message: q.message, choices: [.init(title: "Import", destructive: true) { backend.importKit(from: url) }]))
         }

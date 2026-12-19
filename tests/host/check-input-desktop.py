@@ -21,6 +21,7 @@ desktop still takes the input in winstation.c (full tree).
 """
 from pathlib import Path
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -44,11 +45,13 @@ check('both creation paths call it (CreateWindowEx auto-create, get_desktop_wind
       < source.rindex('ios_desktop_window_made( desktop );'))
 check('nothing else in window_ios.c moves the input desktop',
       source.count('->input_desktop = desktop;') == 1 and 'desktop->winstation->input_desktop = desktop;' in helper)
-winstation = Path.home() / 'madeira-bcd/wine/server/winstation.c'
+winstation = root / 'wine/server/winstation.c'
+if not winstation.exists():
+    winstation = Path.home() / 'madeira-bcd/wine/server/winstation.c'
 if winstation.exists():
     w = winstation.read_text()
     check("explorer's virtual desktop still takes the input in winstation.c (set_input_desktop, forced)",
-          'set_input_desktop( winstation, desktop );\n                fprintf( stderr, "[srv-desktop] virtual desktop created' in w)
+          bool(re.search(r'set_input_desktop\( winstation, desktop \);\s+fprintf\( stderr, "\[srv-desktop\] virtual desktop created', w)))
 wf = (root / '.github/workflows/build-ipa.yml').read_text()
 check('CI runs this check', 'python3 tests/host/check-input-desktop.py' in wf)
 

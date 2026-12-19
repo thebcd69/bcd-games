@@ -883,33 +883,26 @@ final class DepotDownloader {
                                                   payload: SteamLANPeer.discoveryPacket(clientID: localID, sequence: 1)))
 
             // Candidates: the address set in Settings, then the account's PCs on
-            // this network (the last one used first).
-            var candidates: [(name: String, hosts: [String])] = []
+            // this network (the last one used first), deduplicated by address.
             let fixed = SteamLANSetting.host
-            if !fixed.isEmpty { candidates.append(("set in Settings", [fixed])) }
+            var relayed: [SteamLANPeerStatus] = []
             for _ in 0..<6 {
                 let found = relay.recent(excluding: localID).filter { $0.users.isEmpty || $0.users.contains(steamID) }
                 if found.contains(where: { $0.addresses.contains { Self.sameNetwork($0, lan.ip) } }) || !fixed.isEmpty {
-                    let last = SteamLANSetting.peerClientID
-                    for status in found.filter({ $0.clientID == last }) + found.filter({ $0.clientID != last }) {
-                        let hosts = status.addresses.filter { Self.sameNetwork($0, lan.ip) }
-                        if !hosts.isEmpty { candidates.append((status.hostname, hosts)) }
-                    }
+                    relayed = found
                     break
                 }
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }
-            let lastHost = SteamLANSetting.lastHost
-            if !lastHost.isEmpty, lastHost != fixed, Self.sameNetwork(lastHost, lan.ip),
-               !candidates.contains(where: { $0.hosts.contains(lastHost) }) {
-                candidates.append(("last used", [lastHost]))
-            }
+            let candidates = Self.lanCandidates(fixed: fixed, relayed: relayed, lastClientID: SteamLANSetting.peerClientID,
+                                                lastHost: SteamLANSetting.lastHost, localIP: lan.ip)
             guard !candidates.isEmpty else {
                 SteamLog.event("[steam-lan] skip: no PC of this account on this network (\(lanText))")
                 return nil
             }
             SteamLog.event("[steam-lan] candidates: " + candidates.map { "\($0.name)=\($0.hosts.joined(separator: ","))" }.joined(separator: " "))
 
+            var triedClients = Set<UInt64>()
             for candidate in candidates {
                 for host in candidate.hosts {
                     let report = await Task.detached(priority: .userInitiated) {
@@ -919,6 +912,7 @@ final class DepotDownloader {
                         SteamLog.event("[steam-lan] no answer from \(candidate.name) at \(host) (\(report.note))")
                         continue
                     }
+                    guard triedClients.insert(status.clientID).inserted else { break }
                     // current_build_id is the build this device has (0: none, or
                     // a resumed install of the same build). The PC denies its own
                     // build ("Content Version").
@@ -928,7 +922,7 @@ final class DepotDownloader {
                     let server = try SteamLANPeer.parsePeerServerResponse(reply)
                     let served = server.depots.isEmpty ? depots : server.depots.intersection(depots)
                     guard server.port != 0, server.accessToken != 0, !served.isEmpty else {
-                        SteamLog.event("[steam-lan] \(status.hostname) did not open app=\(appID) (bytes=\(reply.count) depots=\(served.count))")
+                        SteamLog.event("[steam-lan] \(Self.lanRefusalNote(hostname: status.hostname, appID: appID, server: server, replyBytes: reply.count, served: served, needed: depots))")
                         break
                     }
                     SteamLANSetting.peerClientID = status.clientID
@@ -945,6 +939,40 @@ final class DepotDownloader {
             SteamLog.event("[steam-lan] skip: request failed (\(Self.failureReason(error)))")
             return nil
         }
+    }
+
+    /// Deduplicates candidate PC addresses in priority order (fixed Settings address,
+    /// last-used PC first among relayed statuses on this /24, then last-used address)
+    /// so the same IP is never probed or requested twice.
+    nonisolated static func lanCandidates(fixed: String, relayed: [SteamLANPeerStatus], lastClientID: UInt64,
+                                          lastHost: String, localIP: UInt32) -> [(name: String, hosts: [String])] {
+        var candidates: [(name: String, hosts: [String])] = []
+        var seenHosts = Set<String>()
+        if !fixed.isEmpty {
+            candidates.append(("set in Settings", [fixed]))
+            seenHosts.insert(fixed)
+        }
+        for status in relayed.filter({ $0.clientID == lastClientID }) + relayed.filter({ $0.clientID != lastClientID }) {
+            let hosts = status.addresses.filter { Self.sameNetwork($0, localIP) && seenHosts.insert($0).inserted }
+            if !hosts.isEmpty { candidates.append((status.hostname, hosts)) }
+        }
+        if !lastHost.isEmpty, Self.sameNetwork(lastHost, localIP), seenHosts.insert(lastHost).inserted {
+            candidates.append(("last used", [lastHost]))
+        }
+        return candidates
+    }
+
+    /// Explains why a PC's RequestPeerContentServer answer was not usable: either the
+    /// PC opened its server with incompatible depots (e.g. a Linux/macOS native build
+    /// when BCD needs the Windows depot), or Steam/the PC did not open a server.
+    nonisolated static func lanRefusalNote(hostname: String, appID: UInt32, server: SteamLANPeer.PeerServer,
+                                           replyBytes: Int, served: Set<UInt32>, needed: Set<UInt32>) -> String {
+        if server.port != 0, server.accessToken != 0, served.isEmpty {
+            let pcDepots = server.depots.sorted().map(String.init).joined(separator: ",")
+            let needDepots = needed.sorted().map(String.init).joined(separator: ",")
+            return "\(hostname) opened app=\(appID) at port=\(server.port) with different depots (pc=\(pcDepots) need=\(needDepots))"
+        }
+        return "\(hostname) did not open app=\(appID) (bytes=\(replyBytes) port=\(server.port) depots=\(served.count))"
     }
 
     private nonisolated static func dotted(_ ip: UInt32) -> String {

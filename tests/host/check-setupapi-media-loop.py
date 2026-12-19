@@ -286,18 +286,15 @@ if wine:
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
-    # BCD's device-node-lock script (setupapi-optin.dll) on the changed tree: devinst.c is a different file, and it must still apply
-    tmp = Path(tempfile.mkdtemp(prefix='setupapi-media-loop-lock-'))
-    try:
-        (tmp / 'dlls/setupapi').mkdir(parents=True)
-        for name in os.listdir(wine / 'dlls/setupapi'):
-            if name.endswith(('.c', '.h', '.spec', '.in')):
-                shutil.copy(wine / 'dlls/setupapi' / name, tmp / 'dlls/setupapi' / name)
-        r = subprocess.run([sys.executable, str(root / 'tools/patch-wine-setupapi-devinst-lock.py'), str(tmp)], capture_output=True, text=True)
-        check('BCD\'s setupapi device-node-lock script still applies to the tree', r.returncode == 0, (r.stdout + r.stderr)[-300:])
-        check('and it leaves queue.c alone', (tmp / 'dlls/setupapi/queue.c').read_text() == queue_c)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+    # Wine 12 removed setupapi's devinst_table and moved device notification validation into sechost/service.c.
+    devinst_c = (wine / 'dlls/setupapi/devinst.c').read_text()
+    check('Wine 12 setupapi has no devinst_table (validation moved to sechost)',
+          'devinst_table' not in devinst_c and 'get_devinst_for_device_id' not in devinst_c)
+    sechost_c = (wine / 'dlls/sechost/service.c').read_text().split('BOOL WINAPI I_ScUnregisterDeviceNotification(', 1)[-1]
+    guard = sechost_c.find('EnterCriticalSection( &service_cs )')
+    check('sechost validates notification handles under service_cs',
+          0 < guard < sechost_c.find('notify->magic != DEVICE_NOTIFY_MAGIC') <
+          sechost_c.find('list_remove( &notify->entry )') < sechost_c.find('LeaveCriticalSection(&service_cs)'))
 
     # the whole file, for the two targets that get it (the i386 farm, and x86_64 as the stand-in for the ARM64EC setupapi-optin.dll)
     tc = root / 'toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin'

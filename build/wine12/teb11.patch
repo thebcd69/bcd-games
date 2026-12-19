@@ -1,0 +1,106 @@
+--- a/build/ntdll-unix/virtual_ios.c
++++ b/build/ntdll-unix/virtual_ios.c
+@@ -8459,13 +8459,57 @@
+ 
+ int ios_x18_patch_stores( const void *image, size_t image_size )
+ {
+-    return ios_gl_session_on() && !strcasecmp( ios_pe_module_name( image, image_size ), "opengl32.dll" );
++    /* Modified by BCD 2026-12-16. Bit 0 remains the original GL switch.
++     * The private 11.4 build uses bits 1/2 only for the seven 1014 PEs. */
++    int mode = ios_gl_session_on() && !strcasecmp( ios_pe_module_name( image, image_size ), "opengl32.dll" );
++    if (image_size == 0x160000 || image_size == 0x2f0000 || image_size == 0x300000)
++    {
++        char buf[32];
++        const char *name = ios_pe_module_name_safe( image, image_size, buf, sizeof(buf) );
++        if (image_size == 0x160000 && !strcasecmp( name, "opengl32.dll" )) mode |= 4;
++        if (image_size != 0x160000 && !strcasecmp( name, "kernelbase.dll" )) mode |= 2;
++    }
++    return mode;
++}
++
++/* 11.4 ARM64EC only. Match the complete straight-line sequence from the
++ * MOV of the TEB offset until the Q0 access, before the normal x18 pass
++ * rewrites the intervening scalar stores. A bare opcode is insufficient. */
++struct bcd_q0_site { uint32_t pos, offset; };
++static int bcd_q0_sites( const char *text, size_t size, int mode, const unsigned char *map,
++                         struct bcd_q0_site sites[2] )
++{
++    static const uint32_t registry[] = {0xd63f0120,0x35000160,0x52824b08,0x910003e2,0xaa1303e0,0x3ce86a40};
++    static const uint32_t context[] = {0xeb08027f,0x540000a1,0x6f00e400,0x52822708,0xf909225f,0x3ca86a40};
++    static const uint32_t formats[] = {0xf9400fe0,0x52822b08,0xf908a653,0x2f20a400,0xf908aa40,0x3ca86a40};
++    static const struct { int flag; uint32_t pos, offset; const uint32_t *words; } known[] = {
++        /* Offsets in .text (RVA 0x10000), including the optional DLLs. */
++        {2,0x468a4,0x1258,registry}, {2,0x469a4,0x1258,registry},
++        {2,0x46bc0,0x1258,registry}, {2,0x46c44,0x1258,registry},
++        {4,0x8bbc4,0x1138,context},  {4,0x8cf10,0x1158,formats}
++    };
++    int count = 0;
++    mode &= ~1;
++    if (!map || (mode != 2 && mode != 4)) return 0;
++    for (unsigned k = 0; k < sizeof(known)/sizeof(known[0]); k++)
++    {
++        uint32_t pos = known[k].pos;
++        if (known[k].flag != mode || size < pos + 4 ||
++            memcmp( text + pos - 20, known[k].words, 24 )) continue;
++        for (uint32_t p = pos - 20; p <= pos; p += 4)
++            if (IOS_X18_DATA_WORD( map, p )) return 0;
++        if (count == 2) return 0;
++        if (sites) sites[count] = (struct bcd_q0_site){pos, known[k].offset};
++        count++;
++    }
++    return count == (mode == 2 ? 1 : 2) ? count : 0;
+ }
+ 
+ size_t ios_jit_x18_tramp_need( const char *text, size_t text_size, int stores )
+ {
+     unsigned char *data_map = ios_x18_build_data_map( text, text_size );
+-    size_t need = 0;
++    size_t need = 28 * bcd_q0_sites( text, text_size, stores, data_map, NULL );
++    stores &= 1;
+     for (size_t i = 0; i < text_size; i += 4)
+     {
+         uint32_t insn = *(const uint32_t *)(text + i);
+@@ -8526,6 +8570,9 @@
+      * — an unpatched real instruction degrades to a recoverable runtime
+      * fault, while a patched literal is fatal. Asymmetry favors skipping. */
+     data_map = ios_x18_build_data_map( text_rw, text_size );
++    struct bcd_q0_site q0[2];
++    int q0_count = bcd_q0_sites( text_rw, text_size, stores, data_map, q0 );
++    stores &= 1;
+ 
+     /* Pass 0: retarget hand-written TEB-from-TSD reads.
+      *
+@@ -8856,6 +8903,33 @@
+         }
+ 
+         count++;
++    }
++
++    /* Append so all pre-existing trampoline addresses stay unchanged.
++     * Each matched MOV zero-extends a constant into x8. Borrow x8 for
++     * the TSD/TEB lookup, perform the original single 128-bit access,
++     * then restore x8 exactly. No access to x18, SP or the flags. */
++    if (q0_count && ios_teb_tls_slot_offset > 0 && ios_teb_tls_slot_offset <= 0x7ff8 &&
++        !(ios_teb_tls_slot_offset & 7) && tramp_off + q0_count * 28 <= tramp_size)
++    {
++        for (int j = 0; j < q0_count; j++)
++        {
++            uint32_t pos = q0[j].pos, offset = q0[j].offset;
++            uint32_t *op = (uint32_t *)(text_rw + pos), *t = (uint32_t *)(tramp_rw + tramp_off);
++            intptr_t delta = (intptr_t)(tramp_rx + tramp_off) - (intptr_t)(text_rx + pos);
++            t[0] = 0xd53bd068;  /* mrs x8, TPIDRRO_EL0 */
++            t[1] = 0x927df108;  /* and x8, x8, #~7 */
++            t[2] = 0xf9400108 | ((ios_teb_tls_slot_offset / 8) << 10);
++            t[3] = 0x91002108;  /* add x8, x8, #8, all three offsets are 8 mod 16 */
++            t[4] = (*op == 0x3ce86a40 ? 0x3dc00100 : 0x3d800100) | ((offset >> 4) << 10);
++            t[5] = 0x52800008 | (offset << 5);  /* mov w8, #offset */
++            t[6] = 0x14000000 | (((4 - delta - 24) >> 2) & 0x3ffffff);
++            *op = 0x14000000 | ((delta >> 2) & 0x3ffffff);
++            tramp_off += 28;
++        }
++        count += q0_count;
++        ldr_scratch += q0_count;
++        dprintf( 2, "[teb-q0] Wine 11.4 text=%p patched=%d\n", text_rx, q0_count );
+     }
+ 
+     /* ml1005: dprintf, not ERR. The `virtual` channel is muted -- rdr73 has

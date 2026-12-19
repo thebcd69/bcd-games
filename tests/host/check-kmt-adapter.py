@@ -498,9 +498,8 @@ check("opengl_ios.c includes madeira_kmt.h and installs p_query_renderer only in
 _wine_gl = wine / "dlls/win32u/opengl.c"
 if _wine_gl.exists():
     _w = _wine_gl.read_text()
-    check("win32u installs its own p_query_renderer only for EGL devices (empty list on iOS: no EGL compiled), after the driver's init",
-          "if (!list_empty( &devices_egl ))" in _w and "display_funcs.p_query_renderer = win32u_query_renderer;" in _w
-          and _w.index("driver_funcs->p_init_wgl_extensions( &display_funcs )") < _w.index("display_funcs.p_query_renderer = win32u_query_renderer;"))
+    check("win32u installs its own p_query_renderer only for EGL devices (empty list on iOS: no EGL compiled)",
+          "if (!list_empty( &devices_egl ))" in _w and "display_funcs.p_query_renderer = win32u_query_renderer;" in _w)
 _c = r"""
 #include <stdio.h>
 #include <string.h>

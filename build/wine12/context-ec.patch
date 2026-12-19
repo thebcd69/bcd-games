@@ -1,0 +1,86 @@
+--- a/dlls/ntdll/exception.c
++++ b/dlls/ntdll/exception.c
+@@ -902,6 +902,45 @@
+ 
+ static const ULONG context_ex_size = 0x20; /* XState functions use a 0x20-byte CONTEXT_EX even on 32-bit */
+ 
++#ifdef __arm64ec__
++/* BCD 2026-12-16. FEX can emulate YMM registers without the host having
++ * an x86 XSAVE area. Describe only its 16 upper lanes. Use the standard
++ * non-compacted layout so the guest and init_xcontext agree. Keep this
++ * private to this PE process and never edit the shared host or i386 view. */
++static XSTATE_CONFIGURATION bcd_avx_config =
++{
++    .EnabledFeatures = 3 | XSTATE_MASK_AVX,
++    .EnabledVolatileFeatures = 3 | XSTATE_MASK_AVX,
++    .Size = sizeof(XSAVE_FORMAT) + sizeof(XSTATE),
++    .AllFeatureSize = sizeof(XSAVE_FORMAT) + sizeof(XSTATE),
++    .Features = {
++        { 0, offsetof(XSAVE_FORMAT, XmmRegisters) },
++        { offsetof(XSAVE_FORMAT, XmmRegisters), sizeof(M128A) * 16 },
++        { sizeof(XSAVE_FORMAT) + sizeof(XSAVE_AREA_HEADER), sizeof(YMMCONTEXT) }
++    },
++    .AllFeatures = { offsetof(XSAVE_FORMAT, XmmRegisters), sizeof(M128A) * 16, sizeof(YMMCONTEXT) }
++};
++C_ASSERT( sizeof(XSTATE) == sizeof(XSAVE_AREA_HEADER) + sizeof(YMMCONTEXT) );
++C_ASSERT( offsetof(XSTATE, YmmContext) == sizeof(XSAVE_AREA_HEADER) );
++static BOOL bcd_use_avx_state;
++
++void bcd_init_avx_state(void)
++{
++    UNICODE_STRING name, value;
++    WCHAR buffer[2];
++
++    /* Process initialization precedes user code. Do not query the
++     * environment, allocate memory or call the emulator on a fault. */
++    if (user_shared_data->XState.EnabledFeatures) return;
++    RtlInitUnicodeString( &name, L"MADEIRA_WINE12_AVX_STATE" );
++    value.Buffer = buffer;
++    value.Length = 0;
++    value.MaximumLength = sizeof(buffer);
++    bcd_use_avx_state = (!RtlQueryEnvironmentVariable_U( NULL, &name, &value ) &&
++                         value.Length == sizeof(WCHAR) && buffer[0] == '1');
++}
++#endif
++
+ static const struct context_parameters *context_get_parameters( ULONG context_flags, const XSTATE_CONFIGURATION **xstate_config )
+ {
+     unsigned int i;
+@@ -913,6 +952,9 @@
+             const struct context_parameters *p = &arch_context_parameters[i];
+             if (context_flags & ~p->supported_flags) return NULL;
+             if (p->arch_flag == CONTEXT_ARM64) *xstate_config = &user_shared_data->XStateArm64;
++#ifdef __arm64ec__
++            else if (p->arch_flag == CONTEXT_AMD64 && bcd_use_avx_state) *xstate_config = &bcd_avx_config;
++#endif
+             else *xstate_config = &user_shared_data->XState;
+             return p;
+         }
+@@ -922,7 +964,9 @@
+ 
+ static XSTATE_CONFIGURATION *get_xstate_config(void)
+ {
+-#if defined(__aarch64__)
++#if defined(__arm64ec__)
++    return bcd_use_avx_state ? &bcd_avx_config : &user_shared_data->XState;
++#elif defined(__aarch64__)
+     return &user_shared_data->XStateArm64;
+ #elif defined(__arm__)
+     static XSTATE_CONFIGURATION empty_config;
+--- a/dlls/ntdll/signal_arm64ec.c
++++ b/dlls/ntdll/signal_arm64ec.c
+@@ -907,6 +907,14 @@
+         for (unsigned int i = 0; i < PROCESSOR_FEATURE_MAX; i++)
+             emulated_processor_features[i] = pBTCpu64IsProcessorFeaturePresent( i );
+ 
++        /* BCD 2026-12-16. Trust the initialized emulator, including
++         * the AVX-without-AVX2 mode. This option never enables AVX. */
++        if (emulated_processor_features[PF_XSAVE_ENABLED] &&
++            emulated_processor_features[PF_AVX_INSTRUCTIONS_AVAILABLE])
++        {
++            extern void bcd_init_avx_state(void);
++            bcd_init_avx_state();
++        }
+         status = create_cross_process_work_list( info );
+         ERR( "arm64ec_process_init: create_cross_process_work_list -> %lx\n", status );
+     }

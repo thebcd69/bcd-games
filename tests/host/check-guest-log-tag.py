@@ -69,13 +69,18 @@ with tempfile.TemporaryDirectory() as t:
             r = run(mirror, p)
             assert r.returncode == 0 and "mirror added" in r.stdout, (name, r)
         before = p.read_text()
+        baked = "madeira-bcd: [guest-log] tag" in before
         r1, r2 = run(tag, p), run(tag, p)
-        assert r1.returncode == 0 and "applied" in r1.stdout, (name, r1)
+        if baked:
+            assert r1.returncode == 0 and "already patched" in r1.stdout, (name, r1)
+        else:
+            assert r1.returncode == 0 and "applied" in r1.stdout, (name, r1)
         assert r2.returncode == 0 and "already patched" in r2.stdout, (name, r2)
         after = p.read_text()
         assert after.count("madeira-bcd: [guest-log] tag") == 1, name
         # Only the keyword function changed.
-        assert after.replace(keep_function(after), "") == before.replace(keep_function(before), ""), name
+        if not baked:
+            assert after.replace(keep_function(after), "") == before.replace(keep_function(before), ""), name
         patched = after
         print("ok   %s: applies once, only ios_guest_log_keep changes" % name)
 
@@ -90,6 +95,13 @@ with tempfile.TemporaryDirectory() as t:
 #include <string.h>
 #include <strings.h>
 #include <unistd.h>
+typedef unsigned short WCHAR;
+typedef struct { unsigned short Length, MaximumLength; WCHAR *Buffer; } UNICODE_STRING;
+typedef struct { UNICODE_STRING ImagePathName; } RTL_USER_PROCESS_PARAMETERS;
+typedef struct { RTL_USER_PROCESS_PARAMETERS *ProcessParameters; } PEB;
+typedef struct { PEB *Peb; } TEB;
+static TEB g_teb;
+static TEB *NtCurrentTeb(void) { return &g_teb; }
 static unsigned int GetCurrentThreadId(void) { return 0x24; }
 """ + region + r"""
 static int open_file( const char *dir, const char *name )

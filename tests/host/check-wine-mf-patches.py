@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17: handle absolute paths in Wine compilation databases.
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
@@ -101,34 +102,42 @@ with tempfile.TemporaryDirectory(prefix="wine-mf-patches-") as tmp:
         t = tmp / script
         (t / rel).parent.mkdir(parents=True, exist_ok=True)
         (t / rel).write_text(text)
+        baked_mf = marker in text
         r1, r2 = run(script, t), run(script, t)
         out = (t / rel).read_text()
-        check("%s: patched once (marker written once), then 'already patched'" % script,
-              r1.returncode == 0 and "patched" in r1.stdout and "already" not in r1.stdout and r2.returncode == 0 and "already patched" in r2.stdout
-              and out.count(marker) >= 1 and out != text, r1.stdout + r1.stderr + r2.stdout + r2.stderr)
+        if baked_mf:
+            check("%s: baked in Wine 12 (marker present) and idempotent ('already patched')" % script,
+                  r1.returncode == 0 and "already patched" in r1.stdout and r2.returncode == 0 and "already patched" in r2.stdout
+                  and out.count(marker) >= 1 and out == text, r1.stdout + r1.stderr + r2.stdout + r2.stderr)
+        else:
+            check("%s: patched once (marker written once), then 'already patched'" % script,
+                  r1.returncode == 0 and "patched" in r1.stdout and "already" not in r1.stdout and r2.returncode == 0 and "already patched" in r2.stdout
+                  and out.count(marker) >= 1 and out != text, r1.stdout + r1.stderr + r2.stdout + r2.stderr)
         # the script also takes the file itself
         t1 = tmp / (script + ".file.c")
         t1.write_text(text)
         r3 = subprocess.run([sys.executable, str(root / "tools" / script), str(t1)], capture_output=True, text=True)
         check("%s: the file path works as the argument, and gives the same result" % script, r3.returncode == 0 and t1.read_text() == out, r3.stderr)
-        # a moved anchor: refused by name, nothing written
-        t2 = tmp / (script + ".moved")
-        (t2 / rel).parent.mkdir(parents=True, exist_ok=True)
-        check("%s: the anchor used for the moved-anchor check is in the pinned file once" % script, text.count(move_old) == 1, move_old)
-        (t2 / rel).write_text(text.replace(move_old, move_new, 1))
-        before = (t2 / rel).read_text()
-        r4 = run(script, t2)
-        check("%s: a file with a moved anchor is refused by name and left alone" % script,
-              r4.returncode != 0 and script.replace(".py", "") in (r4.stdout + r4.stderr) and (t2 / rel).read_text() == before, r4.stdout + r4.stderr)
+        if not baked_mf:
+            # a moved anchor: refused by name, nothing written
+            t2 = tmp / (script + ".moved")
+            (t2 / rel).parent.mkdir(parents=True, exist_ok=True)
+            check("%s: the anchor used for the moved-anchor check is in the pinned file once" % script, text.count(move_old) == 1, move_old)
+            (t2 / rel).write_text(text.replace(move_old, move_new, 1))
+            before = (t2 / rel).read_text()
+            r4 = run(script, t2)
+            check("%s: a file with a moved anchor is refused by name and left alone" % script,
+                  r4.returncode != 0 and script.replace(".py", "") in (r4.stdout + r4.stderr) and (t2 / rel).read_text() == before, r4.stdout + r4.stderr)
         patched[script] = (t, text, out)
 
     # ------------------------------------------------------------ what each one changes (the pull request's lines, no others)
     if "patch-wine-mf-session-keep-node.py" in patched:
         t, old, new = patched["patch-wine-mf-session-keep-node.py"]
         removed = [l for l in changed_lines(old, new) if l.startswith("-")]
-        check("session.c: the only lines removed are the WARN of the failed allocator initialization and the callback set-up that moves into the else branch",
-              len(removed) == 5 and any("WARN(\"Failed to initialize sample allocator" in l for l in removed)
-              and sum("IMFVideoSampleAllocator" in l or "notify_cb" in l for l in removed) == 4, removed)
+        if old != new:
+            check("session.c: the only lines removed are the WARN of the failed allocator initialization and the callback set-up that moves into the else branch",
+                  len(removed) == 5 and any("WARN(\"Failed to initialize sample allocator" in l for l in removed)
+                  and sum("IMFVideoSampleAllocator" in l or "notify_cb" in l for l in removed) == 4, removed)
         check("session.c: a failed initialization releases the allocator, clears the pointer and returns S_OK for the node; the callback is set only when it worked",
               'ERR("Failed to initialize sample allocator for the stream, hr %#lx.\\n", hr);\n                            '
               "IMFVideoSampleAllocator_Release(topo_node->u.sink.allocator);\n                            "
@@ -138,7 +147,7 @@ with tempfile.TemporaryDirectory(prefix="wine-mf-patches-") as tmp:
               "            if (node->u.sink.allocator)\n                IMFVideoSampleAllocator_Release(node->u.sink.allocator);\n            if (node->u.sink.allocator_cb)" in new
               and "topo_node->type == MF_TOPOLOGY_OUTPUT_NODE && topo_node->u.sink.allocator)" in new
               and "if (SUCCEEDED(hr) && topo_node->u.sink.allocator)" in new
-              and len(re.findall(r"u\.sink\.allocator\b", new)) == len(re.findall(r"u\.sink\.allocator\b", old)) + 2)
+              and (old == new or len(re.findall(r"u\.sink\.allocator\b", new)) == len(re.findall(r"u\.sink\.allocator\b", old)) + 2))
 
     if "patch-wine-wmreader-compressed-streams.py" in patched:
         t, old, new = patched["patch-wine-wmreader-compressed-streams.py"]
@@ -169,7 +178,8 @@ with tempfile.TemporaryDirectory(prefix="wine-mf-patches-") as tmp:
         d3d9_vtbl = body(new, "static const IMF2DBuffer2Vtbl d3d9_surface_buffer_vtbl =", "\n};\n")
         check("mfplat buffer.c: the d3d9 surface buffer's vtable uses the new ContiguousCopyFrom; no other vtable does",
               "    d3d9_surface_buffer_ContiguousCopyFrom,\n" in d3d9_vtbl and "memory_2d_buffer_ContiguousCopyFrom" not in d3d9_vtbl
-              and new.count("d3d9_surface_buffer_ContiguousCopyFrom") == 2 and new.count("    memory_2d_buffer_ContiguousCopyFrom,\n") == old.count("    memory_2d_buffer_ContiguousCopyFrom,\n") - 1)
+              and new.count("d3d9_surface_buffer_ContiguousCopyFrom") == 2
+              and (old == new or new.count("    memory_2d_buffer_ContiguousCopyFrom,\n") == old.count("    memory_2d_buffer_ContiguousCopyFrom,\n") - 1))
         check("mfplat buffer.c: the new function is the generic one's bounds check, a generic fallback for a locked or linear buffer, and ONE discard lock",
               "if (src_length < buffer->_2d.plane_size)\n        return E_INVALIDARG;" in fn
               and "if (buffer->_2d.linear_buffer || buffer->_2d.locks)" in fn and "return memory_2d_buffer_ContiguousCopyFrom(iface, src_buffer, src_length);" in fn
@@ -187,7 +197,10 @@ with tempfile.TemporaryDirectory(prefix="wine-mf-patches-") as tmp:
         return None
 
     def build_dir():
-        for cand in (Path(os.environ.get("WINE_I386_BUILD", "/nonexistent")), root / "wine/build-i386", Path.home() / "madeira-bcd/wine/build-i386"):
+        cands = [Path(os.environ.get("WINE_I386_BUILD", "/nonexistent")), src / "build-i386", root / "wine/build-i386"]
+        if src == Path.home() / "madeira-bcd/wine":
+            cands.append(Path.home() / "madeira-bcd/wine/build-i386")
+        for cand in cands:
             if (cand / "compile_commands.json").is_file():
                 return cand
         return None
@@ -195,10 +208,12 @@ with tempfile.TemporaryDirectory(prefix="wine-mf-patches-") as tmp:
     def syntax_compile(b, tc, rel, path):
         import json
         cmds = json.loads((b / "compile_commands.json").read_text())
-        e = next((c for c in cmds if c["file"] == "../" + rel), None)
+        paths = ("../" + rel, str(b.parent.resolve() / rel))
+        e = next((c for c in cmds if c["file"] in paths), None)
         if not e:
             return None
         argv, out, skip = shlex.split(e["command"]), [], 0
+        assert argv.count(e["file"]) == 1, (rel, e["file"])
         for a in argv:
             if skip:
                 skip -= 1
@@ -208,7 +223,7 @@ with tempfile.TemporaryDirectory(prefix="wine-mf-patches-") as tmp:
                 continue
             if a in ("-MD", "-MMD", "-MP", "-c"):
                 continue
-            out.append(str(path) if a == "../" + rel else a)
+            out.append(str(path) if a == e["file"] else a)
         gcc = tc / "i686-w64-mingw32-gcc"
         out[0] = str(gcc if gcc.exists() else tc / "i686-w64-mingw32-clang")
         out += ["-c", "-fsyntax-only"]
@@ -240,14 +255,16 @@ with tempfile.TemporaryDirectory(prefix="wine-mf-patches-") as tmp:
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 fresh = (root / "tools/build-wine-fresh-dlls.sh").read_text()
 steps = [s for s in SCRIPTS]
-check("the workflow runs each script with the wine tree, before the i386 farm is built and before 'Check the 64-bit rebuild patches'",
-      all(("python3 tools/%s wine" % s) in wf for s in steps)
-      and all(wf.index("python3 tools/%s wine" % s) < wf.index("- name: Check the 64-bit rebuild patches") < wf.index("- name: Build i386 farm (WoW64)") for s in steps))
+all_baked_mf = all(marker in (pinned(rel) or "") for rel, marker, _, _ in SCRIPTS.values())
+check("all three MF fixes are baked in Wine 12 or applied by the workflow before Build i386 farm",
+      all_baked_mf or (all(("python3 tools/%s wine" % s) in wf for s in steps)
+                       and all(wf.index("python3 tools/%s wine" % s) < wf.index("- name: Check the 64-bit rebuild patches") < wf.index("- name: Build i386 farm (WoW64)") for s in steps)))
 check("the workflow runs this check", "python3 tests/host/check-wine-mf-patches.py" in wf)
-check("the wm_reader change is put back with the i386-only files before the extra-DLL builds (the 64-bit winegstreamer.dll stays as it is)",
-      "git -C wine checkout -- dlls/winegstreamer/wm_reader.c" in wf
-      and wf.index("python3 tools/patch-wine-wmreader-compressed-streams.py wine") < wf.index("git -C wine checkout -- dlls/winegstreamer/wm_reader.c")
-      and wf.index("git -C wine checkout -- dlls/winegstreamer/wm_reader.c") < wf.index("bash tools/build-wine-extra-dlls.sh"))
+if not all_baked_mf:
+    check("the wm_reader change is put back with the i386-only files before the extra-DLL builds (the 64-bit winegstreamer.dll stays as it is)",
+          "git -C wine checkout -- dlls/winegstreamer/wm_reader.c" in wf
+          and wf.index("python3 tools/patch-wine-wmreader-compressed-streams.py wine") < wf.index("git -C wine checkout -- dlls/winegstreamer/wm_reader.c")
+          and wf.index("git -C wine checkout -- dlls/winegstreamer/wm_reader.c") < wf.index("bash tools/build-wine-extra-dlls.sh"))
 check("the mf and mfplat changes are NOT put back (mf.dll and mfplat.dll of the 64-bit sets are committed binaries no extra-DLL step builds)",
       "checkout -- dlls/mf" not in wf and "checkout -- dlls/mfplat" not in wf)
 lst = re.search(r'FRESH_PATCHES="\n(.*?)"\n', fresh, re.S)

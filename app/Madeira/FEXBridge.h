@@ -15,9 +15,9 @@ bool fex_initialize(void);
 // Shut down FEXCore and free resources.
 void fex_shutdown(void);
 
-// Test FEXCore by translating and executing a trivial x86-64 program.
-// The test program does: mov eax, 42; ret
-// Returns 42 on success, negative on failure.
+// Modified by BCD 2026-12-17. Run the embedded x86-64 ELF self-test.
+// Returns the guest exit status (zero on success), or a negative error.
+// A concurrent request returns the last cached result, initially -999.
 int64_t fex_test_execute(void);
 
 // Log callback type (same as JIT allocator)

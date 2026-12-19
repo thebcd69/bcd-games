@@ -2271,9 +2271,9 @@ enum DesktopExitRules {
             + "gl=\(e.openGL ? 1 : 0)" + (e.helper ? " helper=1" : "") + (needsOpenGL(e) ? " notice=opengl" : "")
     }
 
-    /// What the session line says for an OpenGL program.
+    /// BCD 2026-12-17. A quick exit is a hint, not proof that OpenGL caused it.
     static func openGLWords(_ exe: String) -> String {
-        "\(exe) needs OpenGL, which BCD does not have yet, so it closes. This is not a setting."
+        "\(exe) closed after requesting OpenGL. In the game's Direct3D settings, try Desktop OpenGL."
     }
     /// What the session line says the first time the JIT pool refuses an image in a desktop session.
     static let poolWords = "The Windows desktop is out of room for programs: what runs on it now is too big for this device. "

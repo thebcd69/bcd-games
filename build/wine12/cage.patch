@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later OR GPL-3.0-only
+# Copyright 2026 thebcd69 (BCD)
+# BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+# Modified by BCD 2026-12-17. Apply to the isolated Wine 12 port only.
+--- a/build/ntdll-unix/virtual_ios.c
++++ b/build/ntdll-unix/virtual_ios.c
+@@ -12841,9 +12841,9 @@
+  * holdback is no longer contiguous and the grant path munmaps the whole range,
+  * which would now remove a live guest window.
+  *
+  * Returns the lowest slot carved, or 0.  Called with ios_wow_mutex held. */
+-static ULONG_PTR ios_wow_carve_holdback_slots(void)
++static ULONG_PTR ios_wow_carve_holdback_slots( int first_main )
+ {
+     ULONG_PTR floor  = ios_usable_va_floor;
+     ULONG_PTR ceil   = ios_furniture_ceiling ? ios_furniture_ceiling : (ULONG_PTR)user_space_limit;
+     ULONG_PTR guard  = ios_wow_guard_size();
+@@ -12851,9 +12851,9 @@
+     ULONG_PTR first  = 0;
+     ULONG_PTR cand;
+     unsigned made = 0;
+
+-    if (!ios_cage_holdback_live || !ios_wow_live_window_count()) return 0;
++    if (!ios_cage_holdback_live || (!first_main && !ios_wow_live_window_count())) return 0;
+     if (ceil > IOS_WOW_CEF_POOLS_START) ceil = IOS_WOW_CEF_POOLS_START;
+
+     for (cand = IOS_CAGE_BASE; cand + IOS_WOW_WINDOW_SIZE + guard <= hb_end;
+          cand += IOS_WOW_WINDOW_SIZE)
+@@ -13063,9 +13063,9 @@
+         if (ios_wow_window_try( cand, guard_owned )) return cand;
+
+     /* the band is out of slots: a concurrent 32-bit process may trade the
+      * [cage] holdback for one (see ios_wow_carve_holdback_slots) */
+-    if ((cand = ios_wow_carve_holdback_slots()) && ios_wow_window_try( cand, guard_owned ))
++    if ((cand = ios_wow_carve_holdback_slots( 0 )) && ios_wow_window_try( cand, guard_owned ))
+         return cand;
+     if ((cand = ios_wow_extend_holdback_tail( guard_owned ))) return cand;
+
+     /* Still nothing: a 32-bit client with several 32-bit helpers can need more
+@@ -13091,8 +13091,39 @@
+                     return cand;
+                 }
+             }
+             ios_wow_spill_walk = 0;
++        }
++    }
++
++    /* Modified by BCD 2026-12-16. A primary i386 image cannot continue
++     * without a window. Use only our own unused cage, and only after every
++     * ordinary candidate and spill attempt failed. Keep the original VA
++     * pressure limits, existing windows and explicit Chromium layouts. */
++    if (ios_main_image_i386 && !ios_wow_window_count && !ios_wow_placeholder_count &&
++        ios_sc_layout_mode <= 0 && IOS_CAGE_BASE == 0x7200000000ULL &&
++        IOS_CAGE_BASE >= floor && IOS_CAGE_BASE + IOS_WOW_WINDOW_SIZE <= ceil)
++    {
++        ULONG_PTR page = ios_wow_guard_size();
++        if ((cand = ios_wow_carve_holdback_slots( 1 )) && ios_wow_window_try( cand, guard_owned ))
++        {
++            dprintf( 2, "[wow-window] primary i386 used held cage rev=bcd12\n" );
++            return cand;
++        }
++        /* With release=2 our only existing allocation is one inaccessible
++         * page at the front of the slot. Acquire the remaining 4 GiB and
++         * the new trailing guard atomically. On failure leave it all alone. */
++        if (bcd_cage_boot_guard && !ios_cage_holdback_live && !ios_cage_window_tail_live &&
++            page && page < IOS_WOW_WINDOW_SIZE && !ios_wow_guard_inside() &&
++            ios_wow_band_ok( IOS_CAGE_BASE, IOS_WOW_WINDOW_SIZE + page ) &&
++            ios_wow_guard_neighbour_blocked( IOS_CAGE_BASE, page ) &&
++            bcd_cage_try_hold( IOS_CAGE_BASE + page, IOS_WOW_WINDOW_SIZE ))
++        {
++            bcd_cage_boot_guard = 0;
++            mmap_add_reserved_area( (void *)IOS_CAGE_BASE, IOS_WOW_WINDOW_SIZE + page );
++            *guard_owned = 1;
++            dprintf( 2, "[wow-window] primary i386 extended cage guard rev=bcd12\n" );
++            return IOS_CAGE_BASE;
+         }
+     }
+
+     if ((cand = bcd_wow_adjacent_child( floor, ceil, guard_owned ))) return cand;

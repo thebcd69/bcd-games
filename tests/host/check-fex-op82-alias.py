@@ -77,7 +77,8 @@ else:
             check('reg %d: the 0x82 label sits right before its 0x83 twin (the same IR op and atomic op)' % r,
                   a in fn and b in fn and fn.index(b) - fn.index(a) == len(a) + 2)
         check('nothing else of the function changes (the default still logs and fails the decode)',
-              'LogMan::Msg::EFmt("Unknown ALU Op: 0x{:x}", Op->OP);' in fn and 'ALUOp(Op, IROp, AtomicIROp, 1);' in once
+              'LogMan::Msg::EFmt("Unknown ALU Op: 0x{:x}", Op->OP);' in fn and 'DecodeFailure = true;' in fn
+              and re.search(r'ALUOp\(Op, IROp, AtomicIROp, 1(?:, false)?\);', once)
               and len(once) - len(orig) in (0, sum(len('  case OPD(FEXCore::X86Tables::TYPE_GROUP_1, OpToIndex(0x82), %d):\n' % r) for r in (0, 1, 4, 5, 6))
                                             + len("  // madeira-bcd: 0x82 is 0x80's 32-bit-only alias (tools/patch-fex-ios-op82-alias.py)\n")))
         bad = Path(td) / 'bad.cpp'

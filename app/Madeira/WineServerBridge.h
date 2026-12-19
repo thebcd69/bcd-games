@@ -34,6 +34,7 @@ void wineserver_inject_client_fd(int fd);
 // Suppress os_log output from wineserver (file logging continues).
 // Prevents os_log buffer contention from blocking the main thread.
 extern volatile int ws_log_quiet;
+static inline void bcd_wine_set_ws_log_quiet(int value) { ws_log_quiet = value; }
 
 #ifdef __cplusplus
 }

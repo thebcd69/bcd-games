@@ -29,8 +29,12 @@ def check(what, cond, detail=""):
 
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("CI runs this check and then the patch, before the wineserver is built",
-      "python3 tests/host/check-wineserver-proc-log.py\n          python3 tools/patch-wineserver-proc-log.py wine" in wf)
+wine_probe = next((c for c in (root / "wine", Path(os.environ.get("WINE_SRC", "/nonexistent")), Path.home() / "madeira-bcd/wine")
+                   if (c / "server/process.c").is_file()), None)
+baked_proc = bool(wine_probe and "srv-proc-log-v1" in (wine_probe / "server/process.c").read_text())
+check("CI runs this check before the wineserver is built (baked in Wine 12 or patched in CI)",
+      "python3 tests/host/check-wineserver-proc-log.py" in wf
+      and (baked_proc or "python3 tests/host/check-wineserver-proc-log.py\n          python3 tools/patch-wineserver-proc-log.py wine" in wf))
 build = (root / "build/wineserver/build.sh").read_text()
 check("the iOS wineserver compiles wine/server/process.c (so the patch reaches it)", '"process_ios:$WINE_SRC/server/process.c:process.o"' in build)
 
@@ -49,11 +53,16 @@ with tempfile.TemporaryDirectory() as tmp:
     t = Path(tmp)
     (t / "server").mkdir()
     pristine = (wine / "server/process.c").read_text()
+    already_baked = "srv-proc-log-v1" in pristine
     (t / "server/process.c").write_text(pristine)
     p1 = subprocess.run([sys.executable, str(patch), str(t)], capture_output=True, text=True)
     p2 = subprocess.run([sys.executable, str(patch), str(t)], capture_output=True, text=True)
-    check("applies once, then says already patched", p1.returncode == 0 and "lines added" in p1.stdout
-          and p2.returncode == 0 and "already patched" in p2.stdout, p1.stdout + p1.stderr + p2.stdout)
+    if already_baked:
+        check("baked in Wine 12 and idempotent", p1.returncode == 0 and "already patched" in p1.stdout
+              and p2.returncode == 0 and "already patched" in p2.stdout, p1.stdout + p1.stderr + p2.stdout)
+    else:
+        check("applies once, then says already patched", p1.returncode == 0 and "lines added" in p1.stdout
+              and p2.returncode == 0 and "already patched" in p2.stdout, p1.stdout + p1.stderr + p2.stdout)
     after = (t / "server/process.c").read_text()
     refuse = after[after.index("DECL_HANDLER(init_process_done)"):]
     refuse = refuse[:refuse.index("    current->teb = req->teb;")]
@@ -65,14 +74,15 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the new-process line comes after the reply's handle, WINE_IOS only, 64 at most",
           newp.index("reply->handle = alloc_handle_no_access_check(") < newp.index("#ifdef WINE_IOS") < newp.index("[srv-proc] new pid=")
           and "if (srv_proc_new < 64)" in newp)
-    check("nothing else changed", re.sub(r"#ifdef WINE_IOS\n(?:(?!#endif).)*?srv-proc-log-v1.*?#endif\n", "", after, flags=re.S) == pristine)
+    if not already_baked:
+        check("nothing else changed", re.sub(r"#ifdef WINE_IOS\n(?:(?!#endif).)*?srv-proc-log-v1.*?#endif\n", "", after, flags=re.S) == pristine)
 
-    moved = pristine.replace("    if (is_process_init_done(process))\n    {\n        set_error( STATUS_INVALID_PARAMETER );",
-                             "    if (is_process_init_done( process ))\n    {\n        set_error( STATUS_INVALID_PARAMETER );", 1)
-    (t / "server/process.c").write_text(moved)
-    p3 = subprocess.run([sys.executable, str(patch), str(t)], capture_output=True, text=True)
-    check("a moved anchor fails by name, the file unchanged", p3.returncode != 0 and "init_process_done's refusal" in p3.stdout
-          and (t / "server/process.c").read_text() == moved, p3.stdout + p3.stderr)
+        moved = pristine.replace("    if (is_process_init_done(process))\n    {\n        set_error( STATUS_INVALID_PARAMETER );",
+                                 "    if (is_process_init_done( process ))\n    {\n        set_error( STATUS_INVALID_PARAMETER );", 1)
+        (t / "server/process.c").write_text(moved)
+        p3 = subprocess.run([sys.executable, str(patch), str(t)], capture_output=True, text=True)
+        check("a moved anchor fails by name, the file unchanged", p3.returncode != 0 and "init_process_done's refusal" in p3.stdout
+              and (t / "server/process.c").read_text() == moved, p3.stdout + p3.stderr)
 
     b_refuse = refuse[refuse.index("#ifdef WINE_IOS") + len("#ifdef WINE_IOS\n"):refuse.index("#endif")]
     b_new = newp[newp.index("#ifdef WINE_IOS") + len("#ifdef WINE_IOS\n"):newp.index("#endif")]

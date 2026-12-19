@@ -26,29 +26,14 @@ B="${FEX_ARM64EC_BUILD:-$R/FEX/build-arm64ec}"
 SHIP="$R/app/Madeira/arm64ec-windows/xtajit64.dll"
 AVX="$R/app/Madeira/arm64ec-windows/xtajit64-avx.dll"
 CPUF="Source/Windows/Common/CPUFeatures.cpp"
-JOBS="$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
+# Modified by BCD 2026-12-16. Respect a caller's build concurrency limit.
+JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc)}"
 
 # The iOS static-library steps patch FEX sources in place; this module is
 # built from the pristine submodule, as the committed one was.
 git -C FEX diff --name-only | while read -r f; do git -C FEX checkout -- "$f"; done
 
-# The WoW64 series (125hz, upstream PR #28) ships an xtajit64.dll built from
-# its own FEX change, which the submodule does not pin. Its ARM64EC interface
-# is upstream's (same BTCpu64* exports; one extra, IosAliasStats, is a
-# diagnostic counter the unix side reads if present), so the AVX build stays
-# on the submodule's source and is checked against the module upstream built
-# from it -- the one that shipped before the merge, fetched by commit because
-# CI checks out one commit deep.
-WOW64_XTAJIT_SHA=2754e830663ea3f413622a1899a67ca8e33380be31d04ddfc68073ee99315c54
-UPSTREAM_XTAJIT_COMMIT=873fe25b010c43252407da79658daed0d06fa725
 REF="$SHIP"
-if [ "$( (sha256sum "$SHIP" 2>/dev/null || shasum -a 256 "$SHIP") | cut -d' ' -f1)" = "$WOW64_XTAJIT_SHA" ]; then
-    REF="$B.upstream-xtajit64.dll"
-    git cat-file -e "$UPSTREAM_XTAJIT_COMMIT^{commit}" 2>/dev/null \
-        || git fetch -q --depth=1 origin "$UPSTREAM_XTAJIT_COMMIT"
-    git show "$UPSTREAM_XTAJIT_COMMIT:app/Madeira/arm64ec-windows/xtajit64.dll" > "$REF"
-    echo "=== xtajit64.dll is the WoW64 series' build; comparing with upstream's (${UPSTREAM_XTAJIT_COMMIT:0:7}) ==="
-fi
 
 # TUNE_CPU: FEX's default "native" probes /proc/cpuinfo through a script that
 # needs pkg_resources; on a Linux x86 host it settles on cortex-a78, which is
@@ -269,6 +254,9 @@ python3 "$R/tools/patch-fex-ios-callret-lean.py" "$R/FEX" || echo "::warning::th
 # Opt-in, whichever pin (thebcd69/bcd-games#95, Ascension1634; Persona 5 Royal): MADEIRA_FEX_SMC_HOST_GRANULE=1 arms, lifts and invalidates
 # the SMC write trap per 16 KB host page so a 4 KB neighbour left writable no longer turns the trap off.
 python3 "$R/tools/patch-fex-ios-smc-host-granule.py" "$R/FEX" || echo "::warning::the SMC host-granule opt-in was not applied (FEX anchor changed); xtajit64.dll is built without it"
+# BCD (2026-12-16), ARM64EC only. A bounded monotone summary rules out
+# never-executable data, then a shared probe checks the exact SMC granules.
+python3 "$R/tools/patch-fex-ios-readfile-rwx.py" "$R/FEX"
 # Opt-in, whichever pin (thebcd69/bcd-games#95, Ascension1634): MADEIRA_FEX_APPLE_FEATURES=1 lets the JIT use CSSC, FRINTTS and RPRES when confirmed by sysctl probe.
 python3 "$R/tools/patch-fex-ios-apple-features.py" "$R/FEX" || echo "::warning::the Apple host-feature overlay was not applied (FEX anchor changed); xtajit64.dll is built without it"
 # Opt-in, whichever pin (thebcd69/bcd-games#95, Ascension1634): MADEIRA_FEX_PARK_RIP=<hex>,... puts endless spin threads starting at those addresses into Darwin background state.
@@ -276,13 +264,36 @@ python3 "$R/tools/patch-fex-ios-spin-park.py" "$R/FEX" || echo "::warning::the s
 # Whichever pin (thebcd69/bcd-games#112, Football Manager 27): flush/dirty callbacks skip self-deadlocking CodeInvalidationMutex re-entry when this thread already holds it shared (CompileCode -> NtFlushInstructionCache after nested SEH clears InSyscallCallback), and anchor #memmove$exit_thunk so #memmove cannot jump to ImageBase+0 ("MZ").
 python3 "$R/tools/patch-fex-ios-flush-selfshared.py" "$R/FEX" || echo "::warning::the flush self-shared guard was not applied (FEX anchor changed); xtajit64.dll is built without it"
 python3 "$R/tools/patch-fex-ios-memmove-exit-thunk.py" "$R/FEX" || echo "::warning::the #memmove exit-thunk anchor was not applied (FEX anchor changed); xtajit64.dll is built without it"
+# BCD (2026-12-16), build-only ARM64EC exception experiment. Unset/0 leaves sources untouched.
+# BCD_FEX_AVXHIGH=probe tags the x64 VEH control. 1 also commits dirty YMM high halves.
+python3 "$R/tools/patch-fex-ios-avx-high.py" "$R/FEX"
+# BCD (2026-12-16). Build-only reset observations. Does not enable the AVXHigh experiment.
+python3 "$R/tools/patch-fex-ios-rtcs-trace.py" "$R/FEX"
 # Opt-in, whichever pin (round 670; the owner's yes of 2026-11-18 to the engine review's I10): MADEIRA_FEX_EC_EXIT_POOL=1 installs
 # ExitFunctionECJitPool, the lean JIT exit with a per-thread hint for targets that are already pool addresses (method tables of an
 # image's pool copy), which ExitFunctionECJit walks the whole alias table for. Last, after every overlay that touches Module.cpp.
 python3 "$R/tools/patch-fex-ios-ec-exit-pool.py" "$R/FEX"
 build
-git -C FEX checkout -- "$CPUF" Source/Windows/ARM64EC/Module.cpp Source/Windows/ARM64EC/Module.S Source/Windows/Common/InvalidationTracker.h Source/Windows/Common/InvalidationTracker.cpp FEXCore/Source/Interface/IR/PassManager.cpp Source/Windows/Common/Priv.h FEXCore/Source/Interface/Core/CPUID.cpp Source/Windows/ARM64EC/IosJitAlias.cpp FEXCore/include/FEXCore/Core/CoreState.h FEXCore/Source/Interface/Core/JIT/BranchOps.cpp Source/Windows/ARM64EC/libarm64ecfex.def FEXCore/include/FEXCore/Debug/InternalThreadState.h FEXCore/Source/Interface/Core/Core.cpp FEXCore/Source/Interface/Core/LookupCache.cpp Source/Windows/Common/CallRetStack.h FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.h FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.cpp FEXCore/Source/Interface/Core/JIT/JIT.cpp FEXCore/Source/Interface/Core/JIT/MiscOps.cpp FEXCore/Source/Interface/Core/JIT/AtomicOps.cpp FEXCore/include/FEXCore/Utils/ThreadPoolAllocator.h FEXCore/Source/Interface/IR/IntrusiveIRList.h FEXCore/Source/Interface/IR/IREmitter.h FEXCore/Source/Interface/Core/OpcodeDispatcher.h FEXCore/Source/Interface/Core/OpcodeDispatcher.cpp FEXCore/Source/Interface/Core/Frontend.h FEXCore/Source/Interface/Core/Frontend.cpp FEXCore/Source/Interface/Core/X86Tables/SecondaryTables.cpp FEXCore/Source/Utils/AllocWatch.cpp FEXCore/Source/Interface/Core/JIT/JITClass.h
+git -C FEX checkout -- "$CPUF" Source/Windows/ARM64EC/Module.cpp Source/Windows/ARM64EC/Module.S Source/Windows/Common/InvalidationTracker.h Source/Windows/Common/InvalidationTracker.cpp FEXCore/Source/Interface/IR/PassManager.cpp Source/Windows/Common/Priv.h FEXCore/Source/Interface/Core/CPUID.cpp Source/Windows/ARM64EC/IosJitAlias.cpp FEXCore/include/FEXCore/Core/CoreState.h FEXCore/Source/Interface/Core/JIT/BranchOps.cpp Source/Windows/ARM64EC/libarm64ecfex.def FEXCore/include/FEXCore/Debug/InternalThreadState.h FEXCore/Source/Interface/Core/Core.cpp FEXCore/Source/Interface/Core/LookupCache.cpp Source/Windows/Common/CallRetStack.h FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.h FEXCore/Source/Interface/Core/ArchHelpers/Arm64Emitter.cpp FEXCore/Source/Interface/Core/JIT/JIT.cpp FEXCore/Source/Interface/Core/JIT/MiscOps.cpp FEXCore/Source/Interface/Core/JIT/AtomicOps.cpp FEXCore/include/FEXCore/Utils/ThreadPoolAllocator.h FEXCore/Source/Interface/IR/IntrusiveIRList.h FEXCore/Source/Interface/IR/IREmitter.h FEXCore/Source/Interface/Core/OpcodeDispatcher.h FEXCore/Source/Interface/Core/OpcodeDispatcher.cpp FEXCore/Source/Interface/Core/Frontend.h FEXCore/Source/Interface/Core/Frontend.cpp FEXCore/Source/Interface/Core/X86Tables/SecondaryTables.cpp FEXCore/Source/Utils/AllocWatch.cpp FEXCore/Source/Interface/Core/JIT/JITClass.h FEXCore/Source/Interface/Context/Context.h
 git -C FEX/External/rpmalloc checkout -- rpmalloc/rpmalloc.c
+# Refuse stale objects from a different experimental build before staging either DLL.
+python3 - "$B/Bin/libarm64ecfex.dll" <<'PY'
+import os, sys
+from pathlib import Path
+mode = os.environ.get("BCD_FEX_AVXHIGH", "0")
+dll = Path(sys.argv[1]).read_bytes()
+if (b"[rtcs-native]" in dll) != (os.environ.get("BCD_RTCS_TRACE", "0") == "1"):
+    sys.exit("xtajit64.dll reset observation mismatch")
+if b"[readfile-rwx]" in dll and b"[readfile-rwx] ARM64EC range history v2" not in dll:
+    sys.exit("xtajit64.dll has a stale ReadFile experiment")
+if (b"[readfile-rwx] ARM64EC range history v2" in dll) != (os.environ.get("BCD_FEX_READFILE_RWX", "0") == "1"):
+    sys.exit("xtajit64.dll ReadFile probe mismatch")
+markers = [m for m in ("probe", "1") if ("[avx-high] mode=" + m + " case=").encode() in dll]
+if (b"MADEIRA_WINE12_AVX_STATE" in dll) != (mode == "wine12"):
+    sys.exit("xtajit64.dll Wine 12 AVX state mismatch")
+if markers != ([] if mode in ("0", "wine12") else [mode]):
+    sys.exit(f"xtajit64.dll AVXHigh mismatch, build={mode}, DLL markers={markers}")
+PY
 cp "$B/Bin/libarm64ecfex.dll" "$SHIP"
 cp "$B/Bin/libarm64ecfex.dll" "$AVX"
 echo "::notice::xtajit64.dll (and xtajit64-avx.dll) built from FEX $(git -C FEX rev-parse --short HEAD) with the map-notification and IntervalsLock self-deadlock fixes, IRCapRIP out of the game's TLS, the TSD-slot TEB for the WinAPI shims, the CPUID index wrap, and the MADEIRA_FEX_AVX opt-in, and shipped"

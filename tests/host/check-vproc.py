@@ -39,7 +39,11 @@ check("the converter is included right after the WMV transform", '#include "wine
       and lib_c.index('#include "winegstreamer_wmv_ios.c"') < lib_c.index('#include "winegstreamer_vproc_ios.c"'))
 check("the 64-bit create asks vproc_wanted() before the WMV transform",
       "if (vproc_wanted( params )) return vproc_transform_create( params );" in lib_c)
-check("the wow64 create does too", "status = vproc_wanted( &params ) ? vproc_transform_create( &params ) : transform_create( &params );" in lib_c)
+wow64_fn = lib_c[lib_c.index("static NTSTATUS wow64_wma_transform_create("):]
+wow64_fn = wow64_fn[:wow64_fn.index("\n}\n")]
+check("the wow64 create does too",
+      "if (vproc_wanted( &params )) status = vproc_transform_create( &params );" in wow64_fn
+      or "status = vproc_wanted( &params ) ? vproc_transform_create( &params ) : transform_create( &params );" in wow64_fn)
 for entry in ("vproc_destroy", "vproc_get_output_type", "vproc_set_output_type", "vproc_push_data", "vproc_read_data",
               "vproc_get_status", "vproc_drain", "vproc_flush"):
     check("the shared entries reach %s for a converter handle" % entry, lib_c.count(entry + "(") >= 1)

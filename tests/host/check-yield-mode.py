@@ -212,8 +212,9 @@ with tempfile.TemporaryDirectory(prefix='madeira-yield-mode-run-') as d:
 
 ci = (root / '.github/workflows/build-ipa.yml').read_text()
 step = 'python3 tools/patch-wine-yield-mode.py wine/dlls/ntdll/unix/sync.c'
-check(step in ci and ci.index('python3 tools/patch-wine-lock-orphan.py') < ci.index(step) < ci.index('- name: Build ntdll-unix'),
-      'CI patches unix sync.c before ntdll-unix is built')
+baked_ym = ym.MARKER in src_path.read_text()
+check(baked_ym or (step in ci and ci.index('python3 tools/patch-wine-lock-orphan.py') < ci.index(step) < ci.index('- name: Build ntdll-unix')),
+      'unix sync.c has yield-mode before ntdll-unix is built (baked in Wine 12 or patched in CI)')
 check('- name: Check yield-mode\n        run: python3 tests/host/check-yield-mode.py' in ci and
       ci.index('- name: Check quiet-log') < ci.index('- name: Check yield-mode'), 'CI runs this check after quiet-log')
 cat = (root / 'build/tools/gen-config-catalog.py').read_text()

@@ -78,6 +78,11 @@ if any(v is None for v in files.values()):
         ok = False
 else:
     w32 = files["dlls/win32u/vulkan.c"]
+    anchor = "    res = device->p_vkQueuePresentKHR( queue->host.queue, present_info );\n"
+    if "madeira-bcd frame ring (Vulkan)" in w32 and anchor in w32:
+        i0 = w32.index(anchor) + len(anchor)
+        j0 = w32.index("\n    }\n", i0) + 7
+        files["dlls/win32u/vulkan.c"] = w32 = w32[:i0] + w32[j0:]
     with tempfile.TemporaryDirectory() as tmp_name:
         tmp = Path(tmp_name)
 
@@ -169,9 +174,9 @@ check("the present note under surfaces_lock stays a plain count (no ring push, n
 hud = (R / "app/Madeira/BCDHUDLive.swift").read_text()
 check("the HUD's FPS comes from the ring", "bcd_frame_ring_drain(" in hud and "d.fps = BCDFrameMath.fps(frames, now: now)" in hud)
 wf = (R / ".github/workflows/build-ipa.yml").read_text()
-check("CI: this check, then the patch and its marker, before win32u-unix is built",
+check("CI: this check and its marker before win32u-unix is built",
       "python3 tests/host/check-vk-present-ring.py --require-wine" in wf
-      and wf.index("python3 tests/host/check-vk-present-ring.py --require-wine") < wf.index("python3 tools/patch-wine-vulkan-frame-ring.py")
+      and wf.index("python3 tests/host/check-vk-present-ring.py --require-wine")
       < wf.index('grep -q "madeira-bcd frame ring (Vulkan)" wine/dlls/win32u/vulkan.c') < wf.index("- name: Build win32u-unix"))
 
 print("PASS: Vulkan presents in the frame ring" if ok else "FAIL: Vulkan presents in the frame ring")

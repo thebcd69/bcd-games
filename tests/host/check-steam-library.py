@@ -1481,6 +1481,29 @@ func packageBuffer(apps: [UInt32], depots: [UInt32]) -> Data {
         print("RESULT lanDone=\(events.contains("[steam-lan] done app=9000") ? 1 : 0) lanOff=\(events.contains("[steam-lan] off host=127.0.0.1 after") ? 1 : 0) pcName=\(lastProgress.pcName ?? "-") pcDropped=\(lastProgress.pcDropped ? 1 : 0)")
         require(lastProgress.pcName == "TEST-PC", "the progress names the PC the chunks came from")
         require(!events.contains("token") && !events.contains("1792925733377421794"), "the PC's access token is not in the log")
+        // WVS554 regression checks: deduplicate candidate IPs and distinguish incompatible depots from a closed peer server.
+        let localIP: UInt32 = (192 << 24) | (168 << 16) | (1 << 8) | 50
+        let relayed = [
+            SteamLANPeerStatus(clientID: 11, hostname: "linux-pc", users: [], addresses: ["192.168.1.10", "192.168.1.10", "10.0.0.9"]),
+            SteamLANPeerStatus(clientID: 22, hostname: "win-pc", users: [], addresses: ["192.168.1.20", "192.168.1.10"]),
+        ]
+        let deduped = DepotDownloader.lanCandidates(fixed: "192.168.1.10", relayed: relayed, lastClientID: 11, lastHost: "192.168.1.10", localIP: localIP)
+        require(deduped.count == 2 && deduped[0].name == "set in Settings" && deduped[0].hosts == ["192.168.1.10"]
+                && deduped[1].name == "win-pc" && deduped[1].hosts == ["192.168.1.20"],
+                "LAN candidates drop duplicate fixed/relayed/lastHost IPs and off-subnet addresses")
+        let mismatch = DepotDownloader.lanRefusalNote(
+            hostname: "b460m-d3h", appID: 1593030,
+            server: SteamLANPeer.PeerServer(port: 27040, depots: [2321930, 1593033], accessToken: 1792925733377421794),
+            replyBytes: 23, served: [], needed: [1593031])
+        require(mismatch == "b460m-d3h opened app=1593030 at port=27040 with different depots (pc=1593033,2321930 need=1593031)"
+                && !mismatch.contains("1792925733377421794"),
+                "LAN refusal log names the PC's depots and the needed depots on OS/branch mismatch without logging the token")
+        let closed = DepotDownloader.lanRefusalNote(
+            hostname: "b460m-d3h", appID: 1593030,
+            server: SteamLANPeer.PeerServer(port: 0, depots: [], accessToken: 0),
+            replyBytes: 0, served: [1593031], needed: [1593031])
+        require(closed == "b460m-d3h did not open app=1593030 (bytes=0 port=0 depots=1)",
+                "LAN refusal log keeps did-not-open when port or token is missing")
     }
     if beta {
         // The beta's manifest is requested under its branch (depot 9001 has one); a depot it does not change (the shared 9003) and every

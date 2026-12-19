@@ -504,7 +504,8 @@ check("NtProtectVirtualMemory notes a successful change of its own process, with
       < nvp.index("status = set_protection( view, base, size, new_prot );") < nvp.index(ok_block) < nvp.index(note)
       and "\n    }\n" not in nvp[nvp.index(ok_block) + len(ok_block):nvp.index(note)])
 check("the server still has no port for a pseudo-process and still refuses its writes",
-      "    return process->trace_data;\n}" in cut(mach, "static mach_port_t get_process_port( struct process *process )")
+      ("    return process->trace_data;\n}" in cut(mach, "static mach_port_t get_process_port( struct process *process )")
+       or "    return process->process_port;\n}" in cut(mach, "static mach_port_t get_process_port( struct process *process )"))
       and "    if (!process_port)\n    {\n        set_error( STATUS_ACCESS_DENIED );\n        return 0;\n    }"
       in cut(mach, "int write_process_memory( struct process *process, client_ptr_t ptr, data_size_t size, const char *src,"))
 check("CI runs this check", "run: python3 tests/host/check-self-write.py" in (root / ".github/workflows/build-ipa.yml").read_text())

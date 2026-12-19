@@ -252,7 +252,11 @@ else:
     with tempfile.TemporaryDirectory(prefix="madeira-fex-pool-") as tmp:
         tree = fex_chain.copy_sources(fex, Path(tmp) / "t")
         p = tree / "FEXCore/Source/Interface/Core/JIT/JIT.cpp"
-        p.write_text(p.read_text().replace("TempAllocator.ReownOrClaimBufferWithSize(DesiredBufferRange);", "TempAllocator.ReownOrClaimBufferWithSize(DesiredBufferRange + 0);"))
+        original = p.read_text()
+        allocators = ("TempAllocator", "TempCodeBufferAllocator")
+        anchors = [f"{name}.ReownOrClaimBufferWithSize(DesiredBufferRange);" for name in allocators]
+        anchor, = [anchor for anchor in anchors if original.count(anchor) == 1]
+        p.write_text(original.replace(anchor, anchor.replace("DesiredBufferRange", "DesiredBufferRange + 0")))
         snapshot = {q: q.read_text() for q in (tree / "FEXCore").rglob("*") if q.is_file() and q.suffix in (".h", ".cpp")}
         r = subprocess.run([sys.executable, str(patch), str(tree)], capture_output=True, text=True)
         check("a moved anchor refuses the patch and writes nothing", r.returncode != 0 and "not found once" in r.stderr and all(q.read_text() == t for q, t in snapshot.items()),

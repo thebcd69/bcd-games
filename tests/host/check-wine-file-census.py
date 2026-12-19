@@ -117,15 +117,18 @@ if file_c.is_file():
             subprocess.run([sys.executable, str(root / 'tools' / (prior + '.py')), str(f)], capture_output=True, text=True)
         r1 = subprocess.run([sys.executable, str(root / 'tools/patch-wine-file-census.py'), str(f)], capture_output=True, text=True)
         r2 = subprocess.run([sys.executable, str(root / 'tools/patch-wine-file-census.py'), str(f)], capture_output=True, text=True)
-        check('on the pinned Wine source it applies after the CI\'s earlier file.c patches, once',
-              r1.returncode == 0 and 'patched' in r1.stdout and r2.returncode == 0 and 'already patched' in r2.stdout, r1.stdout + r1.stderr)
+        baked = p.MARKER in base
+        check('on the pinned Wine source it is baked or applies once, and is idempotent',
+              r1.returncode == 0 and ('already patched' if baked else 'patched') in r1.stdout
+              and r2.returncode == 0 and 'already patched' in r2.stdout, r1.stdout + r1.stderr)
 else:
     print('SKIP: no wine sources (check out the submodule)')
 
 wf = (root / '.github/workflows/build-ipa.yml').read_text()
 step = 'python3 tools/patch-wine-file-census.py wine/dlls/ntdll/unix/file.c'
-check('the workflow checks it and applies it right after the file trace',
-      step in wf and 'python3 tests/host/check-wine-file-census.py' in wf
-      and wf.index('python3 tools/patch-wine-file-trace.py wine/dlls/ntdll/unix/file.c') < wf.index(step))
+baked_real = file_c.is_file() and p.MARKER in file_c.read_text()
+check('the fix is baked in Wine 12 or applied by the workflow, and CI runs this check',
+      'python3 tests/host/check-wine-file-census.py' in wf and (
+          baked_real or (step in wf and wf.index('python3 tools/patch-wine-file-trace.py wine/dlls/ntdll/unix/file.c') < wf.index(step))))
 print('PASS' if ok else 'FAIL')
 raise SystemExit(0 if ok else 1)

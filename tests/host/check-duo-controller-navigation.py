@@ -250,6 +250,24 @@ tests = r"""
    BCDHomeNavigation.target(from: id, direction: direction, recent: recent, desktop: desktop,
       hero: "home.start", downloadsBelow: portrait, remembered: recent[1])
   }
+  // BCD 2026-12-16. The compact Duo puts options below Start.
+  let desktopCommands = ["home.windows", "home.windows.options"]
+  let card = BCDFocus()
+  func acrossRows(_ id: String, _ direction: BCDMove, _ enabled: [String]) -> String? {
+    BCDHomeNavigation.adjacentDesktopRow(from: id, direction: direction,
+                                        desktop: enabled, frame: card.frame(of:))
+  }
+  card.register(desktopCommands[0], frame: CGRect(x: 32, y: 508, width: 52, height: 44))
+  card.register(desktopCommands[1], frame: CGRect(x: 140, y: 560, width: 44, height: 44))
+  card.register("home.windows.restart", frame: CGRect(x: 32, y: 560, width: 101, height: 44))
+  precondition(acrossRows(desktopCommands[0], .down, desktopCommands) == desktopCommands[1])
+  precondition(acrossRows(desktopCommands[1], .up, desktopCommands) == desktopCommands[0])
+  precondition(acrossRows(desktopCommands[0], .right, desktopCommands) == nil)
+  precondition(acrossRows(desktopCommands[0], .down, desktopCommands + ["home.windows.restart"]) == "home.windows.restart")
+  precondition(acrossRows(desktopCommands[0], .down, ["home.windows"]) == nil)
+  card.register(desktopCommands[1], frame: CGRect(x: 364, y: 508, width: 44, height: 44))
+  precondition(acrossRows(desktopCommands[0], .down, desktopCommands) == nil)
+  precondition(acrossRows(desktopCommands[1], .up, desktopCommands) == nil)
   let runningDesktop = ["home.windows.open", "home.windows.stop"]
   precondition(home(recent[0], .right, runningDesktop) == recent[1])
   precondition(home(recent[1], .left, runningDesktop) == recent[0])

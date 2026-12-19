@@ -117,8 +117,16 @@ static WND *get_win_ptr(HWND w) {
 }
 static void release_win_ptr(WND *w) { assert(w && w != WND_DESKTOP && w != WND_OTHER_PROCESS); }
 static void RtlSetLastWin32Error(UINT error) { assert(error == ERROR_INVALID_WINDOW_HANDLE); }
-static UINT get_win_monitor_dpi(HWND hwnd, UINT *raw) {
-    (void)hwnd; if (dpi_fail) return 0; *raw = raw_dpi; return 96;
+struct ratio { UINT num, den; };
+static UINT round_dpi(struct ratio dpi) {
+    if (!dpi.den) return 0;
+    return (dpi.num + dpi.den / 2) / dpi.den;
+}
+static UINT get_win_monitor_dpi(HWND hwnd) {
+    (void)hwnd; if (dpi_fail) return 0; return 96;
+}
+static struct ratio get_win_monitor_scale(HWND hwnd) {
+    (void)hwnd; if (dpi_fail) return (struct ratio){0, 0}; return (struct ratio){raw_dpi, 1};
 }
 static DWORD get_window_long(HWND w, int index) { assert(index == GWL_STYLE); return styles[w]; }
 static HWND NtUserGetAncestor(HWND w, UINT kind) { assert(kind == GA_PARENT); return parents[w]; }

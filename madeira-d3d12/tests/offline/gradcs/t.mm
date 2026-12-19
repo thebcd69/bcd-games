@@ -1,3 +1,4 @@
+/* Modified by BCD on 2026-12-16 to initialize the ARC-managed buffer view. */
 /* Which mip does a converted COMPUTE shader read for SampleGrad, SampleLevel
  * and an implicit (SM6.6 compute-derivative) Sample?  Converted the way the
  * runtime converts: IRCompatibilityFlagForceTextureArray, descriptor tables,
@@ -60,7 +61,7 @@ int main(int argc,char**argv){@autoreleasepool{
     IRDescriptorTableEntry *te=(IRDescriptorTableEntry*)tabs.contents;
     IRDescriptorTableSetTexture(&te[0],t,0.0f,0);
     IRDescriptorTableSetSampler(&te[1],smp,0.0f);
-    IRBufferView bv; memset(&bv,0,sizeof bv); bv.buffer=out; bv.bufferSize=64*16;
+    IRBufferView bv = {}; bv.buffer=out; bv.bufferSize=64*16;
     IRDescriptorTableSetBufferView(&te[2],&bv);
     uint64_t top3[3]={tabs.gpuAddress, tabs.gpuAddress+sizeof(IRDescriptorTableEntry), tabs.gpuAddress+2*sizeof(IRDescriptorTableEntry)};
     id<MTLBuffer> top=[dev newBufferWithBytes:top3 length:sizeof top3 options:MTLResourceStorageModeShared];

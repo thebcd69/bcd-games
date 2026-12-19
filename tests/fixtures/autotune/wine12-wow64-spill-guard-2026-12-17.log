@@ -1,0 +1,9 @@
+[wow-window] reserved B=0x7200000000..0x7300000000 (slot 0) guard=owned
+[Wine init_process] got request_fd=27, version=993 (expected 993)
+[lab-fit] exact=0x7e30000000 result=0
+[lab-occupied] host range filled until 0x7e30000000
+[fex-arena] ml793 PUBLISHED [0x7e30000000,0x8230000000) size=0x400000000 version=1 -- the emulator must CONSUME this range; it must not run its own selector
+[offline-document] init hr=00000000 arch=32 xul=0 mshtml=0
+[wow-window] B=0x7a00000000: window body after failed reservations (FREE: all 0x100000000 bytes from 0x7a00000000 are free, next region 0x7c00000000 (+0x100000000 past the end) <-- iOS REFUSED A FREE RANGE)
+[wow-window] B=0x7a00000000 REJECTED: 4GB+guard unavailable and the page at 0x7b00000000 is not an inaccessible neighbour (FREE: all 0x4000 bytes from 0x7b00000000 are free, next region 0x7c00000000 (+0xffffc000 past the end) <-- iOS REFUSED A FREE RANGE)
+[Wine child] BOOT FAILED at stage 'guest-window-reserve': guest window reserve returned 0xc0000017 — a 32-bit child cannot start without one (the furniture band holds very few 4GB-aligned slots; see [wow-window] lines above)

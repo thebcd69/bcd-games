@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by BCD 2026-12-16 for the shared iOS Metal Shader Converter 4.0 beta 4.
 # Stage Apple's Metal Shader Converter from a FRESH extraction of the
 # hash-verified installer package, after a converter update: the iOS dynamic
 # library into the app bundle source folder (verified against its pinned hash;
@@ -12,9 +13,9 @@
 set -eu
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$DIR/../.." && pwd)"
-MSC_PKG="$REPO_ROOT/research/GPTK/Metal Shader Converter 4.0 beta 2.pkg"
-MSC_PKG_SHA256="1acc33c87ea663933df89721a998d066106685473020bcbe007cee7a16155734"
-MSC_IOS_DYLIB_SHA256="073f903be98e973ff38f4d79f2c48d61ef938754a77b1caedda79c9f05a068c2"
+MSC_PKG="${MADEIRA_MSC_PACKAGE:-$REPO_ROOT/research/GPTK/Metal Shader Converter 4.0 beta 4.pkg}"
+MSC_PKG_SHA256="7501f6d25dac3d15b34cc3bdab955340d70672699c331fa18fa35984762dab05"
+MSC_IOS_DYLIB_SHA256="502e2fcd1b88dcf7de3e4f794cb834577db961b4089777bc7bbc30d2fe824179"
 [[ -f "$MSC_PKG" ]] || { echo "fetch-converter: missing $MSC_PKG (supply Apple's installer package)" >&2; exit 1; }
 have="$(shasum -a 256 "$MSC_PKG" | cut -d' ' -f1)"
 [[ "$have" == "$MSC_PKG_SHA256" ]] || { echo "fetch-converter: package hash mismatch ($have)" >&2; exit 1; }

@@ -51,9 +51,10 @@ MODULE = 'Source/Windows/ARM64EC/Module.cpp'
 assert set(overlay.EDITS) == {CORE_STATE, ASM, MODULE}
 
 # 1. The overlay on the output of the overlays before it.
-with tempfile.TemporaryDirectory() as tmp:
-    fex, applied = ev.chain_tree(root, tmp, stop_before='patch-fex-ios-ec-exit-lean.py')
-    before = {rel: (fex / rel).read_text() for rel in overlay.EDITS}
+# Keep the matching historical include tree through the layout compile.
+chain_dir = tempfile.TemporaryDirectory()
+fex, applied = ev.chain_tree(root, chain_dir.name, stop_before='patch-fex-ios-ec-exit-lean.py')
+before = {rel: (fex / rel).read_text() for rel in overlay.EDITS}
 assert 'patch-fex-ios-ec-bitmap-cache.py' in applied and 'patch-fex-ios-ec-ret.py' in applied
 patched = overlay.patch(before)
 assert all(patched[rel] != before[rel] for rel in overlay.EDITS)
@@ -133,7 +134,7 @@ with tempfile.TemporaryDirectory() as tmp:
         (inc / 'CoreState.h').write_text(text)
         (tmp / f'{label}.cpp').write_text(layout)
         subprocess.run([os.environ.get('CXX', 'c++'), '-std=c++20', '-w', '-DARCHITECTURE_arm64ec', '-DFEX_IOS_HOST=1', *extra,
-                        '-I', str(tmp / label), '-I', str(root / 'FEX/FEXCore/include'), '-I', str(root / 'FEX/FEXHeaderUtils'),
+                        '-I', str(tmp / label), '-I', str(fex / 'FEXCore/include'), '-I', str(root / 'FEX/FEXHeaderUtils'),
                         '-I', str(root / 'FEX/External/fmt/include'), str(tmp / f'{label}.cpp'), '-o', str(tmp / label / 'run')],
                        check=True)
         results[label] = [int(x) for x in subprocess.run([str(tmp / label / 'run')], capture_output=True, text=True,

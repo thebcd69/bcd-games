@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17 to check both the 2607 and 2612 native interfaces.
 """FEX WOW64 module: the CPU area is kept current and RESET_STATE is honoured; no Wine or JIT runs.
 
 The wineserver applies a cross-thread SetThreadContext to a 32-bit thread by writing its WoW64
@@ -24,7 +25,11 @@ def function(source, start):
     return source[a:c]
 
 # ---- Part A
-impl = function(mod, "static uint64_t HandleSyscallImpl(")
+frame_only = "void HandleSyscall(FEXCore::Core::CpuStateFrame* Frame) override" in mod
+impl = function(mod, "static void HandleSyscallImpl(" if frame_only else "static uint64_t HandleSyscallImpl(")
+if frame_only:
+    assert "SEHFrameTrampoline1Args(" in mod and "Frame->State.gregs[FEXCore::X86State::REG_RAX] = ReturnRAX;" in impl
+    assert "Frame->State.gregs[FEXCore::X86State::REG_RSP] = ReturnRSP;" in impl and "Frame->State.rip = ReturnRIP;" in impl
 for call in ["WineUnixCall(", "Wow64SystemServiceEx("]:
     before = impl[:impl.index(call)]
     flush = before.rindex("Context::FlushCpuAreaForExit(TLS);")

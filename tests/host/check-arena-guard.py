@@ -46,12 +46,15 @@ def check(what, cond, detail=""):
 a = src.index("static int ios_arena_guard_enabled(void)")
 b = src.index("/* madeira-bcd: [stack-spill] a 4 GB floor constrains nothing on iOS.")
 guard = src[a:b]
-f0 = src.index("static int fex_arena_covers( const void *limit_low, const void *limit_high )")
-covers = src[f0:src.index("\n}\n", f0) + 3]
+f0 = src.index("static int ios_fex_high_overlap( ULONG_PTR lo, ULONG_PTR hi )")
+f1 = src.index("static int fex_arena_covers( const void *limit_low, const void *limit_high )", f0)
+covers = src[f0:src.index("\n}\n", f1) + 3]
 
 # ---- the source
-check("round 630 (A2 S3): map_view retries exactly the WOW64 window with the overlap flag set, after the cage retry",
-      "if (!ptr && (char *)start == (char *)0xc00000000ULL && (char *)end == (char *)0xf00000000ULL)" in src
+check("map_view retries the low window or the exact high request in a live WOW64 process after the cage retry",
+      "if (!ptr && (((char *)start == (char *)0xc00000000ULL && (char *)end == (char *)0xf00000000ULL) ||" in src
+      and "(limit_low == 0x7c00000000ULL && limit_high == 0x7fffffffffULL &&" in src
+      and "ios_fex_high_overlap( (ULONG_PTR)start, (ULONG_PTR)end ) && ios_wow_base())))" in src
       and "ios_fex_overlap_retry = 1;\n                ptr = map_reserved_area( start, end, host_size, top_down, unix_prot, align_mask );\n                ios_fex_overlap_retry = 0;" in src
       and src.index("if (!ptr && ios_cage_release_on_exhaustion( start, end, view_size ))") < src.index("ios_fex_overlap_retry = 1;"))
 check("the switch is read once and only '1' turns the guard on",
@@ -178,12 +181,40 @@ int main( int argc, char **argv )
         areas( 0x7c40000000ull, 0x8000000000ull );
         expect( "in the retry: an arena that does not overlap the window", fex_arena_covers( (void *)0xc00000000ull, (void *)0xeffffffffull ), 0, lines );
         ios_fex_overlap_retry = 0;
+        /* Three shifted reservations observed on the Mac arm64 smoke test. */
+        {
+            const ULONG_PTR bases[] = { 0x7fb0000000ull, 0x7f2c000000ull, 0x7e56000000ull };
+            void *start = (void *)0x7c00000000ull, *end = (void *)0x8000000000ull;
+            for (i = 0; i < 3; ++i)
+            {
+                areas( bases[i], bases[i] + 0x400000000ull );
+                expect( "high band before retry", fex_arena_covers( start, end ), 0, lines );
+                ios_fex_overlap_retry = 1;
+                expect( "high band retry", fex_arena_covers( start, end ), 1, lines );
+                expect( "different start", fex_arena_covers( (void *)0x7c00010000ull, end ), 0, lines );
+                expect( "different end", fex_arena_covers( start, (void *)0x7fffff0000ull ), 0, lines );
+                expect( "generic allocation", fex_arena_covers( 0, end ), 0, lines );
+                ios_fex_overlap_retry = 0;
+            }
+            ios_fex_overlap_retry = 1;
+            areas( 0x7fc0000000ull, 0x83c0000000ull );
+            expect( "one GiB high intersection", fex_arena_covers( start, end ), 1, lines );
+            areas( 0x7fc0010000ull, 0x83c0010000ull );
+            expect( "small overlap cannot win on a probe", fex_arena_covers( start, end ), 0, lines );
+            ios_fex_overlap_retry = 0;
+            areas( 0x8000000000ull, 0x8400000000ull );
+            ios_fex_overlap_retry = 1;
+            expect( "touching is not overlap", fex_arena_covers( start, end ), 0, lines );
+            ios_fex_overlap_retry = 0;
+        }
     }
     else if (!strcmp( mode, "overlap-off" ))
     {
         areas( 0xb30000000ull, 0xd30000000ull );
         ios_fex_overlap_retry = 1;
         expect( "MADEIRA_WOW_FEX_BAND=0: not served", fex_arena_covers( (void *)0xc00000000ull, (void *)0xeffffffffull ), 0, lines );
+        areas( 0x7fb0000000ull, 0x83b0000000ull );
+        expect( "high-band retry disabled", fex_arena_covers( (void *)0x7c00000000ull, (void *)0x8000000000ull ), 0, lines );
     }
     if (!fails) printf( "harness ok\n" );
     return fails != 0;

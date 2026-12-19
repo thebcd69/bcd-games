@@ -169,17 +169,46 @@ def reduce_text(text):
 
 # 1. the source, switch off = the earlier text
 all_conds, kinds, texts = [], {}, {}
+# BCD 2026-12-17. The 2612 iOS merge has its own verified switch-off
+# sources. The vector dispatcher and x87 opcode handlers reduce to
+# the official FEX 2612.1 source. The other paths retain the iOS port.
+PIN_2612 = {
+    "FEXCore/include/FEXCore/Core/CoreState.h": "759ca5caeb8924da496663511067e97ab1a4fe295d826751175bc47e761eed87",
+    "FEXCore/include/FEXCore/Utils/FPState.h": "f557593351d798592cbb47118de0042cfad560cb1bb119bdc18c2715e8392954",
+    "FEXCore/Source/Interface/Core/OpcodeDispatcher.h": "a57467cac7ffcaf3d793c990806912670c5e556e731759961682f93dae21b022",
+    "FEXCore/Source/Interface/Core/OpcodeDispatcher/X87.cpp": "3bce4e039d87860d8109c06544006f11499e737495935823745abcf44eb81c3c",
+    "FEXCore/Source/Interface/Core/OpcodeDispatcher/X87F64.cpp": "14b95c218a5e59647b259020035086d3a5947eec1297d2eca103f39e33a8d31b",
+    "FEXCore/Source/Interface/Core/OpcodeDispatcher/Vector.cpp": "3bea3ebe3c2951c0ef7ce6b2d2bd99076bcb6cb01edb06d72104f701dd8197ff",
+    "FEXCore/Source/Interface/IR/Passes/x87StackOptimizationPass.cpp": "766f47b36a2de67fb892c11622d03f28a4f934b1266d2e041ae26938a8130a06",
+    "Source/Windows/WOW64/Module.cpp": "4fb57a5711d710c59bd34e499f347a3d4ea339df8401565ba56d178678de9319",
+    "Source/Windows/ARM64EC/Module.cpp": "91414fc35ab81b203ad4fa5ed87399216ba8bd3e2cb25ebb6fcdaa058a35b915",
+    "Source/Windows/ARM64EC/Module.S": "36fb6b6e00b34578d3aaf725b5caddcf6c1af05b1a666536e3b47caa96b3afdd",
+}
+PIN_OTHER_2612 = {
+    "FEXCore/Source/Interface/IR/IR.json": "3f784494ad3b98a1bda34de04777ebffa990c2641ee907be609e9e86e4c0ca04",
+    "FEXCore/Source/CMakeLists.txt": "f66a03af5a37f9169a36acf9b49f564f11fb0e4565427f0e17ddfe65975f1442",
+    "FEXCore/Source/Utils/Allocator.cpp": "3aa75251c7f54883abf484bba401ac477fc956c63f188cb591789b55462b5a2a",
+    "FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp": "5802088e02f24f9497b84b268f426260176494c9efea0ede5e55f114255170bc",
+}
+
+module_asm = (fex / "Source/Windows/ARM64EC/Module.S").read_text()
+modern = "#define IOS_FRAME_SUSPEND_DOORBELL 1328" in module_asm
+if modern:
+    PIN = PIN_2612
+    PIN_OTHER = PIN_OTHER_2612
+expected = "FEX 2612.1 iOS baseline" if modern else "FEX b3fc72588"
+print("Switch-off reference:", expected)
 for rel, want in PIN.items():
     text = (fex / rel).read_text()
     texts[rel] = text
     try:
         red, conds, kind = reduce_text(text)
     except AssertionError as e:
-        check("switch off, %s is FEX b3fc72588's text" % rel, False, e)
+        check("switch off, %s matches the selected baseline text" % rel, False, e)
         continue
     kinds[rel] = kind
     all_conds += [(rel, c) for c in conds]
-    check("switch off, %s is FEX b3fc72588's text (%d on parts, %d added lines)"
+    check("switch off, %s matches the selected baseline text (%d on parts, %d added lines)"
           % (rel, len(conds), sum(1 for k in kind if k == "added")), sha(red) == want)
 bad = [(rel, c) for rel, c in all_conds if "X87ExactInt64()" not in c and not (rel == "Source/Windows/WOW64/Module.cpp" and c == "WowReducedX87")]
 check("every `on` condition contains the switch (%d conditions; the WOW64 module's is its own flag)" % len(all_conds), not bad and len(all_conds) >= 20, bad)
@@ -225,6 +254,7 @@ if len(kinds) == len(PIN):
             if kinds[rel][n] == "added" and re.search(re.escape(M) + r" added( \(.*\))?$", ln):
                 code = ln.split("//")[0].strip()
                 if not re.fullmatch(r"(TopInt64(Valid)?Cache(\[[A-Za-z0-9]+\])? ?(= ?(nullptr|Exact\w*|Valid\w*)|\.fill\(nullptr\));"
+                                    r"|(?:Pop|Push)Container\(TopInt64(Valid)?Cache\);"
                                     r"|std::rotate\(TopInt64(Valid)?Cache\.begin\(\), std::(next|prev)\(TopInt64(Valid)?Cache\.(begin|end)\(\)\), TopInt64(Valid)?Cache\.end\(\)\);"
                                     r"|auto \[\w+, \w+\] = LoadExactInt_Slow\(\w+\);|Ref ExactMask \{\};|std::pair<Ref, Ref> LoadExactInt_Slow\(uint8_t Offset\);"
                                     r"|#include <utility>|#include <FEXCore/Utils/FPState.h>)", code):
@@ -280,8 +310,12 @@ check("their offsets are asserted to be within reach of the context loads and st
       and "offsetof(CpuStateFrame, x87_exact_int) + sizeof(CpuStateFrame::x87_exact_int) <= 32760," in cs
       and 'static_assert(offsetof(CpuStateFrame, State) == 0, "STATE is the frame and the CPU state");' in cs)
 ecm = (fex / "Source/Windows/ARM64EC/Module.cpp").read_text()
-check("ARM64EC: the frame offsets Module.S reads are the earlier ones (1512, 4080, 4088, 4096)",
-      all(s in ecm for s in ("SuspendDoorbell) == 1512,", "IosCpuArea) == 4080,", "IosXpCallCount) == 4088,", "IosAliasHint) == 4096,")))
+fields = ("SuspendDoorbell", "IosCpuArea", "IosXpCallCount", "IosAliasHint")
+defines = ("SUSPEND_DOORBELL", "CPU_AREA", "XP_COUNT", "ALIAS_HINT")
+offsets = (1328, 3920, 3928, 3936) if modern else (1512, 4080, 4088, 4096)
+check("ARM64EC: the assembly constants, C++ assertions and pinned layout agree",
+      all(f"{field}) == {off}," in ecm and f"#define IOS_FRAME_{name} {off}\n" in module_asm
+          for field, name, off in zip(fields, defines, offsets)))
 ctx32 = [ln for ln in "".join(texts.get(k, "") for k in ("FEXCore/Source/Interface/Core/OpcodeDispatcher.h", "FEXCore/Source/Interface/Core/OpcodeDispatcher/X87.cpp",
                                                          "FEXCore/Source/Interface/Core/OpcodeDispatcher/Vector.cpp",
                                                          "FEXCore/Source/Interface/IR/Passes/x87StackOptimizationPass.cpp")).split("\n")

@@ -20,9 +20,12 @@ script = root / "tools/patch-wine-rpc-assoc-rebind.py"
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 fresh = (root / "tools/build-wine-fresh-dlls.sh").read_text()
 
-check("CI checks and applies patch-wine-rpc-assoc-rebind.py",
+wine_probe = next((d for d in (root / "wine", Path.home() / "madeira-bcd/wine")
+                   if (d / "dlls/rpcrt4/rpc_assoc.c").is_file()), None)
+baked_rpc = bool(wine_probe and "madeira-bcd: rpc-assoc-rebind" in (wine_probe / "dlls/rpcrt4/rpc_assoc.c").read_text())
+check("CI checks patch-wine-rpc-assoc-rebind.py (baked in Wine 12 or applied in CI)",
       "python3 tests/host/check-rpc-assoc-rebind.py" in wf
-      and "python3 tools/patch-wine-rpc-assoc-rebind.py wine" in wf)
+      and (baked_rpc or "python3 tools/patch-wine-rpc-assoc-rebind.py wine" in wf))
 check("build-wine-fresh-dlls.sh includes patch-wine-rpc-assoc-rebind.py",
       "patch-wine-rpc-assoc-rebind.py @W@" in fresh)
 

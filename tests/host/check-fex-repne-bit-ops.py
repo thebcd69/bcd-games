@@ -80,9 +80,12 @@ else:
             check(kind + ": the scripts behind it still apply (" + str(len(res)) + ")", not fex_chain.failures(res), fex_chain.failures(res))
             if kind != "ec":
                 continue
+            nb, na = table_entries(before, *REPNE), table_entries(once, *REPNE)
+            modern = (0xBB, 5) not in nb
+            count = 6 if modern else 5
             a, b = before.splitlines(), once.splitlines()
             ops = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
-            check("exactly five lines are replaced by one line each, nothing else changes", len(ops) == 5 and all(o[0] == "replace" and o[2] - o[1] == 1 and o[4] - o[3] == 1 for o in ops), ops)
+            check("only the expected lines are replaced by one line each, nothing else changes", len(ops) == count and all(o[0] == "replace" and o[2] - o[1] == 1 and o[4] - o[3] == 1 for o in ops), ops)
             for old, new in zip((a[o[1]] for o in ops), (b[o[3]] for o in ops)):
                 if new.replace("TYPE_COPY_OTHER", "TYPE_INVALID").split("   // ")[0].split() != old.split():
                     check("a changed line differs from its old form only by TYPE_INVALID -> TYPE_COPY_OTHER and the comment", False, (old, new))
@@ -90,24 +93,35 @@ else:
             else:
                 check("every changed line differs from its old form only by TYPE_INVALID -> TYPE_COPY_OTHER and the trailing comment", True)
             rb, ra = table_entries(before, *REP), table_entries(once, *REP)
-            nb, na = table_entries(before, *REPNE), table_entries(once, *REPNE)
-            check("REPNE table: 0F BB..BF and 0F 40..4F were INVALID and are COPY_OTHER now; 0F B8 (JMPE) stays INVALID",
-                  nb[(0xBB, 5)][1] == "TYPE_INVALID" and na[(0xBB, 5)][1] == "TYPE_COPY_OTHER" and nb[(0x40, 16)][1] == "TYPE_INVALID" and na[(0x40, 16)][1] == "TYPE_COPY_OTHER"
+            repne = [(0x40, 16), (0xBB, 1), (0xBE, 2)] if modern else [(0x40, 16), (0xBB, 5)]
+            check("only the prefixed aliases are enabled and JMPE stays invalid",
+                  all(nb[k][1] == "TYPE_INVALID" and na[k][1] == "TYPE_COPY_OTHER" for k in repne)
                   and na[(0xB8, 1)][1] == "TYPE_INVALID", (nb, na))
+            if modern:
+                check("the FEX 2612 REPNE scans retain their specific decoding",
+                      na[(0xBC, 1)] == nb[(0xBC, 1)] == ("BSF", "TYPE_INST")
+                      and na[(0xBD, 1)] == nb[(0xBD, 1)] == ("BSR", "TYPE_INST"))
             check("REP table: 0F BB, 0F BE..BF and 0F 40..4F were INVALID and are COPY_OTHER now; POPCNT, TZCNT and LZCNT are untouched",
                   rb[(0xBB, 1)][1] == "TYPE_INVALID" and ra[(0xBB, 1)][1] == "TYPE_COPY_OTHER" and rb[(0xBE, 2)][1] == "TYPE_INVALID" and ra[(0xBE, 2)][1] == "TYPE_COPY_OTHER"
                   and rb[(0x40, 16)][1] == "TYPE_INVALID" and ra[(0x40, 16)][1] == "TYPE_COPY_OTHER"
                   and ra[(0xB8, 1)] == ("POPCNT", "TYPE_INST") and ra[(0xBC, 1)] == ("TZCNT", "TYPE_INST") and ra[(0xBD, 1)] == ("LZCNT", "TYPE_INST"), (rb, ra))
             changed = [k for k in nb if nb[k] != na[k]] + [k for k in rb if rb[k] != ra[k]]
-            check("no other entry of either table changed", len(changed) == 5, changed)
+            check("no other entry of either table changed", len(changed) == count, changed)
 
     with tempfile.TemporaryDirectory(prefix="madeira-fex-repne-") as tmp:
         tree = fex_chain.copy_sources(fex, Path(tmp) / "t")
         f = tree / FILE
-        f.write_text(f.read_text().replace("{0xBB, 5,  X86InstInfo{\"\",         TYPE_INVALID,", "{0xBB, 4,  X86InstInfo{\"\",         TYPE_INVALID,", 1))
+        original = f.read_text()
+        start, end = map(original.index, REPNE)
+        body = original[start:end]
+        rows = table_entries(original, *REPNE)
+        w = 5 if (0xBB, 5) in rows else 1
+        anchor = f"{{0xBB, {w},"
+        assert body.count(anchor) == 1
+        f.write_text(original[:start] + body.replace(anchor, "{0xBB, 4,") + original[end:])
         stale = f.read_text()
         r3 = subprocess.run([sys.executable, str(patch), str(tree)], capture_output=True, text=True)
-        check("a moved anchor refuses the patch and writes nothing", r3.returncode != 0 and "not one TYPE_INVALID line" in r3.stderr and f.read_text() == stale, r3.stdout + r3.stderr)
+        check("a moved anchor refuses the patch and writes nothing", r3.returncode != 0 and "patch-fex-ios-repne-bit-ops:" in r3.stderr and f.read_text() == stale, r3.stdout + r3.stderr)
 
 print("PASS: FEX REP/REPNE-prefixed bit operations" if ok else "FAILED: FEX REP/REPNE-prefixed bit operations")
 sys.exit(0 if ok else 1)

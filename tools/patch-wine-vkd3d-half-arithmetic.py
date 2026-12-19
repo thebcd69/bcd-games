@@ -21,7 +21,14 @@ def patch(source):
         new = old.replace('                case HLSL_TYPE_FLOAT:',
                           f'                case HLSL_TYPE_HALF: /* {MARKER} */\n'
                           '                case HLSL_TYPE_FLOAT:')
-        if source.count(new) == 1 and old not in source:
+        upstream_before = old.replace('                case HLSL_TYPE_FLOAT:',
+                                      '                case HLSL_TYPE_HALF:\n'
+                                      '                case HLSL_TYPE_FLOAT:')
+        upstream_after = old.replace('                case HLSL_TYPE_FLOAT:',
+                                     '                case HLSL_TYPE_FLOAT:\n'
+                                     '                case HLSL_TYPE_HALF:')
+        if (source.count(new) == 1 and old not in source) or (
+                (source.count(upstream_before) == 1 or source.count(upstream_after) == 1) and old not in source):
             continue
         if source.count(old) != 1 or new in source:
             raise ValueError(f'SM4 {op} anchor changed')

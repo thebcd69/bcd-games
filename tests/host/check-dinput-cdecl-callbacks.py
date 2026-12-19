@@ -26,10 +26,13 @@ wine = next((c for c in (R / "wine", Path(os.environ.get("WINE_SRC", "/nonexiste
              if (c / "dlls/dinput/ansi.c").is_file() and (c / ".git").exists()), None)
 FILES = ["dlls/dinput/dinput_private.h", "dlls/dinput/dinput.c", "dlls/dinput/ansi.c", "dlls/dinput/device.c", "dlls/dinput/joystick_hid.c"]
 wf = (R / ".github/workflows/build-ipa.yml").read_text()
-check("CI applies it for the i386 farm, after this check, and puts dlls/dinput back with the farm-only files",
-      "python3 tests/host/check-dinput-cdecl-callbacks.py\n          python3 tools/patch-wine-dinput-cdecl-callbacks.py wine" in wf
-      and "git -C wine checkout -- dlls/dinput" in wf
-      and wf.index("patch-wine-dinput-cdecl-callbacks.py wine") < wf.index("Put back the files patched for the i386 farm only"))
+baked_dinput = wine is not None and "madeira-bcd: dinput-cdecl-callbacks-v1" in (wine / "dlls/dinput/dinput_private.h").read_text()
+check("dinput cdecl callbacks are baked in Wine 12 or applied by CI, and CI runs this check",
+      "python3 tests/host/check-dinput-cdecl-callbacks.py" in wf and (
+          baked_dinput or (
+              "python3 tests/host/check-dinput-cdecl-callbacks.py\n          python3 tools/patch-wine-dinput-cdecl-callbacks.py wine" in wf
+              and "git -C wine checkout -- dlls/dinput" in wf
+              and wf.index("patch-wine-dinput-cdecl-callbacks.py wine") < wf.index("Put back the files patched for the i386 farm only"))))
 if not wine:
     print("SKIP: no pinned wine checkout (wine/, WINE_SRC or ~/madeira-bcd/wine)")
 else:
@@ -44,8 +47,13 @@ else:
             (t / rel).write_text(pinned(rel))
         r1 = subprocess.run([sys.executable, str(script), str(t)], capture_output=True, text=True)
         r2 = subprocess.run([sys.executable, str(script), str(t)], capture_output=True, text=True)
-        check("applies once, then says already", r1.returncode == 0 and "applied" in r1.stdout and r2.returncode == 0 and "already" in r2.stdout,
-              r1.stdout + r1.stderr + r2.stdout)
+        if baked_dinput:
+            check("Wine 12 already carries dinput cdecl callbacks and the script is idempotent",
+                  r1.returncode == 0 and "already" in r1.stdout and r2.returncode == 0 and "already" in r2.stdout,
+                  r1.stdout + r1.stderr + r2.stdout)
+        else:
+            check("applies once, then says already", r1.returncode == 0 and "applied" in r1.stdout and r2.returncode == 0 and "already" in r2.stdout,
+                  r1.stdout + r1.stderr + r2.stdout)
         txt = {rel: (t / rel).read_text() for rel in FILES}
         check("no program callback is called directly at the 18 sites",
               "params->callback(" not in txt["dlls/dinput/ansi.c"] and "params->callback(" not in txt["dlls/dinput/device.c"]
@@ -57,15 +65,16 @@ else:
         check("the five-argument twin exists for MSVC mode (the farm's) and GNU C, pushing 5 arguments and returning through leave",
               "__declspec(naked) BOOL enum_callback_wrapper5(" in d and "__ASM_GLOBAL_FUNC( enum_callback_wrapper5," in d
               and d.count("push [ebp+28]") == 1 and '"pushl 28(%ebp)\\n\\t"' in d)
-        t2 = Path(tmp) / "m"
-        for rel in FILES:
-            (t2 / rel).parent.mkdir(parents=True, exist_ok=True)
-            (t2 / rel).write_text(pinned(rel).replace("return params->callback( &info_a, params->ref );", "return params->callback(  &info_a, params->ref );"))
-        before = {rel: (t2 / rel).read_text() for rel in FILES}
-        r3 = subprocess.run([sys.executable, str(script), str(t2)], capture_output=True, text=True)
-        check("a moved anchor is refused by name and nothing is written",
-              r3.returncode != 0 and "patch-wine-dinput-cdecl-callbacks" in r3.stdout + r3.stderr
-              and all((t2 / rel).read_text() == before[rel] for rel in FILES), r3.stdout + r3.stderr)
+        if not baked_dinput:
+            t2 = Path(tmp) / "m"
+            for rel in FILES:
+                (t2 / rel).parent.mkdir(parents=True, exist_ok=True)
+                (t2 / rel).write_text(pinned(rel).replace("return params->callback( &info_a, params->ref );", "return params->callback(  &info_a, params->ref );"))
+            before = {rel: (t2 / rel).read_text() for rel in FILES}
+            r3 = subprocess.run([sys.executable, str(script), str(t2)], capture_output=True, text=True)
+            check("a moved anchor is refused by name and nothing is written",
+                  r3.returncode != 0 and "patch-wine-dinput-cdecl-callbacks" in r3.stdout + r3.stderr
+                  and all((t2 / rel).read_text() == before[rel] for rel in FILES), r3.stdout + r3.stderr)
         tc = next(iter(sorted((Path.home() / "madeira-bcd/toolchains").glob("llvm-mingw-*/bin"))), None)
         inc = wine / "build-i386/include"
         if not tc or not inc.is_dir():

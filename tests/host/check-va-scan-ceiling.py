@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Modified by BCD on 2026-12-16 to exercise the scanner with interior checks off.
 # Portions copyright 2026 Vugar: the host harness is that of tests/host/check-va-scan-floor.py, taken from https://github.com/willfaust/Madeira
 # (pull request #622, commit 3adceb56) under GPL-3.0-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 """env.MADEIRA_VA_SCAN_CEILING: the free-area scan does not try what lies at or above the address map's ceiling.
@@ -57,6 +58,8 @@ def function(signature):
 floor_fn = function("static uintptr_t ios_va_map_floor(void)")
 ceiling_fn = function("static uintptr_t ios_va_map_ceiling( int refresh )")
 region_fn = function("static int ios_va_no_region_in( uintptr_t lo, uintptr_t hi )")
+query_fn = function("static kern_return_t ios_va_scan_query(")
+interior = src[src.index("/* va-interior:begin */"):src.index("/* va-interior:end */")]
 skip_fn = function("static int ios_skip_occupied( void *addr, size_t size, size_t align_mask,")
 scan_fn = function("static void* try_map_free_area( void *base, void *end, ptrdiff_t step,")
 
@@ -104,6 +107,9 @@ typedef struct { uint64_t min_address, max_address; } task_vm_info_data_t;
 #define VM_REGION_BASIC_INFO_COUNT_64 1
 #define MACH_PORT_NULL 0
 #define mach_task_self() 0
+#define MACH_PORT_VALID(obj) ((obj) != MACH_PORT_NULL)
+#define mach_port_deallocate(task, obj) abort()
+static int ios_va_interior_clear( uintptr_t lo, uintptr_t hi ) { (void)lo; (void)hi; abort(); }
 
 /* the fake address map: nothing below kern_floor, nothing that ends above kern_max, regions between, and (some maps) a region of the
  * kernel's own above kern_max, which mach_vm_region reports and nothing can map over */
@@ -169,7 +175,7 @@ static int ios_in_layerkit( unsigned long long a, size_t size ) { (void)a; (void
 static unsigned int ios_va_scan_tries, ios_va_scan_skips, ios_va_scan_below_floor, ios_va_scan_above_ceiling;
 static void *ios_scan_fail_addr;
 static int ios_scan_fail_errno;
-''' + skip_fn + floor_fn + ceiling_fn + region_fn + scan_fn + r'''
+''' + query_fn + skip_fn + floor_fn + ceiling_fn + region_fn + interior + scan_fn + r'''
 static unsigned long long rng = 11;
 static uint64_t rnd( uint64_t n ) { rng = rng * 6364136223846793005ull + 1442695040888963407ull; return (rng >> 24) % n; }
 
@@ -185,7 +191,7 @@ static void scan( uint64_t base, uint64_t end, uint64_t g, uint64_t size, int di
     attempts = attempts_above = region_asks = 0;
     errno = 0;
     r = try_map_free_area( (void *)(uintptr_t)base, (void *)(uintptr_t)end, dir > 0 ? (ptrdiff_t)g : dir < 0 ? -(ptrdiff_t)g : 0,
-                           (void *)(uintptr_t)start, size, 0 );
+                           (void *)(uintptr_t)start, size, 0, NULL );
     e = r ? 0 : errno;     /* errno says something only after a failure */
     /* what every mode must agree on, then what differs */
     printf( "%d %llx %llx %llx %llx -> %p tries=%u skips=%u fail=%p/%d af=%d/%d/%llx/%llx errno=%d | attempts=%u above=%u counted=%u regions=%u\n",

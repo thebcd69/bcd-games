@@ -83,20 +83,32 @@ int main(int argc, char **argv)
     printf("probe: IDxcCompiler3::Compile hr=%#lx result=%p (%lu ms)\n", hr, result, GetTickCount() - t0);
     if (FAILED(hr) || !result) return 7;
     HRESULT status = 0;
-    ((GetStatus_t)SLOT(result, 3))(result, &status);
+    if (FAILED(((GetStatus_t)SLOT(result, 3))(result, &status))) return 7;
     void *errs = NULL;
     hr = ((GetOutput_t)SLOT(result, 7))(result, 2 /* DXC_OUT_ERRORS */, &IID_IDxcBlobUtf8_, &errs, NULL);
     SIZE_T elen = errs ? ((GetStringLength_t)SLOT(errs, 7))(errs) : 0;
     printf("probe: status=%#lx errors hr=%#lx length=%Iu\n", status, hr, elen);
     if (elen) { printf("probe: errors:\n%.*s\n", (int)elen, ((GetStringPointer_t)SLOT(errs, 6))(errs)); }
+    /* BCD 2026-12-17. DXC can return an empty blob or even provisional
+     * bytecode for invalid HLSL. Only the compile status decides success. */
+    if (FAILED(status)) {
+        if (errs) ((Rel_t)SLOT(errs, 2))(errs);
+        ((Rel_t)SLOT(result, 2))(result);
+        ((Rel_t)SLOT(compiler, 2))(compiler);
+        return elen ? 8 : 9;
+    }
     void *obj = NULL;
     hr = ((GetOutput_t)SLOT(result, 7))(result, 1 /* DXC_OUT_OBJECT */, &IID_IDxcBlob_, &obj, NULL);
     if (FAILED(hr) || !obj) { printf("probe: no object (hr=%#lx)\n", hr); return elen ? 8 : 9; }
     const unsigned char *p = ((GetBufferPointer_t)SLOT(obj, 3))(obj);
     SIZE_T size = ((GetBufferSize_t)SLOT(obj, 4))(obj);
-    int zero = 1; for (int i = 4; i < 20 && size >= 20; i++) if (p[i]) zero = 0;
+    if (!p || size < 32 || memcmp(p, "DXBC", 4)) return 9;
+    int zero = 1; for (int i = 4; i < 20; i++) if (p[i]) zero = 0;
     printf("probe: object %Iu bytes, magic %.4s, digest %s\n", size, (const char *)p, zero ? "ZERO (unsigned)" : "set (hashed)");
-    FILE *o = fopen(argv[5], "wb"); fwrite(p, 1, size, o); fclose(o);
+    FILE *o = fopen(argv[5], "wb");
+    if (!o) return 10;
+    size_t written = fwrite(p, 1, size, o);
+    if (fclose(o) || written != size) return 10;
     ((Rel_t)SLOT(obj, 2))(obj);
     if (errs) ((Rel_t)SLOT(errs, 2))(errs);
     ((Rel_t)SLOT(result, 2))(result);

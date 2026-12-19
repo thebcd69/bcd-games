@@ -9,7 +9,7 @@ slow in the background under BCD's 50 % cap).
      how every kind of bcd.cfg value reads back, and that the standard writes no line, which is exactly today's behaviour.
   2. Source: BackgroundRun.cpuPercent is still the rule BCDBackgroundCPU.effective copies (word for word), the default stays 50, the settings
      catalog already has the key (no new key), the row is in the In the background group between the downloads row and the sound row, the live
-     backend writes through MadeiraConfig with the key as a value, the preview's backend needs nothing new, the files are in the project.
+     backend writes through MadeiraConfig with the key as a value, the preview stores the selection only in memory, the files are in the project.
 
   check-background-cpu.py [--require-swift]
 """
@@ -73,7 +73,14 @@ check('static let backgroundCPU = BCDBackgroundCPU.key' in live
       and "MadeiraConfig.set(BCDLiveKey.backgroundCPU, stored)" in live and "let stored = BCDBackgroundCPU.stored(percent)" in live,
       "live: reads the key as the engine does and writes the standard as no line (the key is passed as a value, so the catalog scanner counts no new reader)")
 check('MadeiraConfig.get("background-cpu")' not in live and 'MadeiraConfig.set("background-cpu"' not in live, "live: no literal read or write of the key")
-check("backgroundCPU" not in preview, "the preview's own backend is untouched")
+# BCD 2026-12-16. The simulator now exercises the same choices. Compile the
+# real sample with no MadeiraConfig or Wine and check isolation below.
+sample = preview[preview.index("@MainActor final class BCDPreviewMemory:"):preview.index("@MainActor final class BCDPreviewGraphics:")]
+contract = sections[sections.index("enum BCDMemoryKey:"):sections.index("enum BCDBackgroundRows")]
+check('@Published private(set) var backgroundCPU = ""' in sample
+      and 'func setBackgroundCPU(_ percent: String) { backgroundCPU = percent }' in sample
+      and all(token not in sample for token in ('MadeiraConfig', 'UserDefaults', 'FileManager', 'BackgroundRun.')),
+      "the preview's choices are observable and isolated from the user's settings")
 check(project.count("/* BCDBackgroundCPU.swift in Sources */") == 2 and project.count("path = BCDBackgroundCPU.swift;") == 1, "BCDBackgroundCPU.swift is in the Xcode project")
 if "python3 tests/host/check-background-cpu.py" not in workflow:
     print("NOTE: .github/workflows/build-ipa.yml does not run this check yet (the step is in the hand-back)")
@@ -84,7 +91,23 @@ if not swiftc:
 else:
     with tempfile.TemporaryDirectory(prefix="bcd-bgcpu-") as t:
         tmp = Path(t)
-        shutil.copy(R / "tests/host/bcd_background_cpu_checks.swift", tmp / "main.swift")
+        program = (R / "tests/host/bcd_background_cpu_checks.swift").read_text()
+        probe = """
+MainActor.assumeIsolated {
+    let left = BCDPreviewMemory()
+    let right = BCDPreviewMemory()
+    check(left.backgroundCPU.isEmpty, "the sample starts at the standard limit")
+    for row in C.choices(current: "40") {
+        left.setBackgroundCPU(row.value)
+        check(left.backgroundCPU == row.value && right.backgroundCPU.isEmpty, "select the CPU limit in one preview")
+    }
+    left.setBackgroundCPU("")
+    check(left.backgroundCPU.isEmpty && !left.restartNeeded, "restore the sample default without restarting")
+}
+"""
+        start = program.index('print("background cpu:')
+        (tmp / "main.swift").write_text("import Combine\n" + contract + "\n" + sample + "\n" +
+                                        program[:start] + probe + program[start:])
         exe = tmp / "run"
         b = subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-o", str(exe), str(APP / "BCDBackgroundCPU.swift"), str(tmp / "main.swift")],
                            capture_output=True, text=True)

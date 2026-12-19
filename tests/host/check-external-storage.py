@@ -92,10 +92,16 @@ main_app = read("app/Madeira/MadeiraApp.swift")
 check("the app opens the saved drives when it appears", main_app.count("ExternalDrives.shared.mountAll()") == 1)
 content = read("app/Madeira/ContentView.swift")
 sequence = content[content.index("    private func runWineFullSequence("):content.index("    private func startWineserver() {")]
+before_queue, _, launch = sequence.partition("DispatchQueue.global(qos: .userInitiated).async {")
+after_mount = before_queue.partition("ExternalDrives.shared.mountAll()")[2]
 check("the drives are linked on the main thread before the launch sequence goes to the background and starts the wineserver",
-      re.search(r"ExternalDrives\.shared\.mountAll\(\)\n\s+DispatchQueue\.global\(qos: \.userInitiated\)\.async \{", sequence) is not None
-      and sequence.index("ExternalDrives.shared.mountAll()") < sequence.index("self.startWineserver()")
+      sequence.count("ExternalDrives.shared.mountAll()") == 1 and "ExternalDrives.shared.mountAll()" in before_queue
+      and not after_mount.strip() and "self.startWineserver()" in launch
+      and "self.startWineserver()" not in before_queue
       and "mountAll" not in body(content, "    private func startWineserver() {"))
+check("the Wine 12 zero-loss prefix upgrade runs after the main-thread mount and before Wine starts",
+      "let upgrade = try BCDWineUpgrade.prepareForLaunch()" in launch
+      and launch.index("BCDWineUpgrade.prepareForLaunch()") < launch.index("self.startWineserver()"))
 mount = body(drives, "    @MainActor func mountAll() {")
 check("mountAll does nothing while a game runs", "guard loadFailure == nil, wine_process_is_running() == 0 else { return }" in mount)
 check("mountAll first takes the earlier folder over (until it opens)", mount.index("migrateLegacyFolder()") < mount.index("var next = folders"))

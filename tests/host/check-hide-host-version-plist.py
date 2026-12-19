@@ -30,10 +30,13 @@ def check(what, cond, detail=""):
 
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("the workflow runs this check and applies the patch after the other file.c patches",
-      "python3 tests/host/check-hide-host-version-plist.py\n          python3 tools/patch-wine-hide-host-version-plist.py wine/dlls/ntdll/unix/file.c" in wf
-      and wf.index("tools/patch-wine-file-info-fstat.py wine/dlls") < wf.index("tools/patch-wine-hide-host-version-plist.py wine/dlls")
-      < wf.index("bash build/ntdll-unix/build.sh"))
+real_early = root / "wine/dlls/ntdll/unix/file.c"
+baked = real_early.exists() and "static BOOL ios_hidden_host_file(" in real_early.read_text()
+check("the fix is baked in Wine 12 or applied by the workflow, and CI runs this check",
+      "python3 tests/host/check-hide-host-version-plist.py" in wf and (
+          baked or ("python3 tests/host/check-hide-host-version-plist.py\n          python3 tools/patch-wine-hide-host-version-plist.py wine/dlls/ntdll/unix/file.c" in wf
+                    and wf.index("tools/patch-wine-file-info-fstat.py wine/dlls") < wf.index("tools/patch-wine-hide-host-version-plist.py wine/dlls")
+                    < wf.index("bash build/ntdll-unix/build.sh"))))
 
 candidates = [Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, root / "wine", Path.home() / "madeira-bcd/wine"]
 real = next((c / "dlls/ntdll/unix/file.c" for c in candidates if c and (c / "dlls/ntdll/unix/file.c").exists()), None)

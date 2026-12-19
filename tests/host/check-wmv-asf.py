@@ -103,16 +103,19 @@ check("the 64-bit create entry sends a video input to the WMV transform and ever
       create64.rstrip().endswith("return transform_create( params );"))
 wow = glue[glue.index("static NTSTATUS wow64_wma_transform_create( void *args )"):]
 wow = wow[:wow.index("\n}\n")]
-check("the wow64 (32-bit) create thunk never reaches the WMV transform", "wmv_" not in wow and "transform_create( &params )" in wow)
+check("the wow64 (32-bit) create thunk routes vproc first, WMV inputs only to wmv_transform_create, and everything else to transform_create",
+      "vproc_wanted( &params )" in wow and "wmv_codec_from_guid" in wow and "else status = transform_create( &params );" in wow
+      and wow.index("vproc_wanted") < wow.index("wmv_transform_create") < wow.index("else status = transform_create( &params );"))
 wow_table = glue[glue.index("const unixlib_entry_t __wine_unix_call_wow64_funcs[]"):]
 check("the wow64 table lists the unchanged WMA thunks (no wmv_ entry)", "wmv_" not in wow_table[:wow_table.index("};")]
       and "wow64_wma_transform_create," in wow_table)
 check("the stub-table rule for 64-bit callers is untouched (only MADEIRA_WG_64BIT=1 binds winegstreamer)",
       '} else if (match && strstr(match, "winegstreamer") && (wow || ios_wg_64bit_opted_in())) {' in virtual)
-check("winedmo is bound for 64-bit callers only, by name, in front of the generic fallback",
-      '} else if (match && strstr(match, "winedmo") && !wow) {' in virtual and
+check("winedmo is bound by name (64-bit + wow64 table) in front of the generic fallback",
+      '} else if (match && strstr(match, "winedmo")) {' in virtual and
       virtual.index('strstr(match, "winedmo")') < virtual.index("using stub table") and
       "funcs64 = (const void *)winedmo_unix_call_funcs;" in virtual and
+      "funcs_wow64 = (const void *)winedmo_unix_call_wow64_funcs;" in virtual and
       virtual.count("winedmo_unix_call_funcs") == 2)
 check("winedmo_unixlib_ios.c is compiled with its own unixlib.h and archived",
       'compile_unixlib "$BUILD_DIR/winedmo_unixlib_ios.c" "winedmo_unixlib" "winedmo"' in build_sh and

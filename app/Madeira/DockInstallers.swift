@@ -4,6 +4,7 @@
 // Portions copyright 2026 Russell Barton: DockInstallers.inside for opened external folders, taken from https://github.com/willfaust/Madeira (pull request #615, commit ecb4ecc1), November 2026.
 // Portions copyright 2026 Russell Barton: code taken from https://github.com/thebcd69/bcd-games (pull request #46 by rbarton124)
 // under GPL-3.0-or-later with the Madeira Converter Exception and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+// Modified by BCD 2026-12-16 for the shared Wine 12 library.
 
 import Foundation
 
@@ -1042,12 +1043,20 @@ enum DockInstallers {
         return machine == 0x14c && !has32Bit ? "32-bit installer" : nil
     }
 
+    nonisolated private static func systemDrive(_ drive: URL) -> URL {
+        return drive
+    }
+
+    nonisolated static var builtinRoot: URL? {
+        return Bundle.main.resourceURL
+    }
+
     nonisolated static var bundleHas32Bit: Bool { bundled("i386-windows") }
     nonisolated static var bundleHasMsiexec: Bool {
         ["aarch64-windows", "arm64ec-windows", "i386-windows"].contains { bundled($0 + "/msiexec.exe") }
     }
     nonisolated private static func bundled(_ relative: String) -> Bool {
-        guard let root = Bundle.main.resourceURL else { return false }
+        guard let root = builtinRoot else { return false }
         return FileManager.default.fileExists(atPath: root.appendingPathComponent(relative).path)
     }
 
@@ -1117,8 +1126,9 @@ enum DockInstallers {
             do { changed = try SteamInstallScripts.mark(runs, prefix: prefix) } catch { failure = error.localizedDescription }
         case .reset?, .resetSignOut?:
             if flag("MADEIRA_DOCK_RESET_CLEAN") {   // 0: Reset only forgets the records; installed files stay
-                cleaned = DockReset.clean(drive: drive, prefix: prefix, documents: prefix.deletingLastPathComponent(),
-                                          appID: app, signOut: request == .resetSignOut, baseline: DockReset.baselineProvider())
+                cleaned = DockReset.clean(drive: drive, prefix: prefix, documents: installDocuments(prefix),
+                                          appID: app, signOut: request == .resetSignOut, baseline: DockReset.baselineProvider(),
+                                          systemDrive: systemDrive(drive))
             }
             do { changed = try SteamInstallScripts.unmark(runs, prefix: prefix) } catch { failure = error.localizedDescription }
             if failure == nil {
@@ -1193,6 +1203,10 @@ enum DockInstallers {
         return result
     }
 
+    private static func installDocuments(_ prefix: URL) -> URL {
+        return prefix.deletingLastPathComponent()
+    }
+
     // MARK: A start
 
     /// Called right before a Dock start, while no session runs (the registry is on disk).
@@ -1202,20 +1216,21 @@ enum DockInstallers {
                         has32Bit: Bool = DockInstallers.bundleHas32Bit, hasMsiexec: Bool = DockInstallers.bundleHasMsiexec,
                         hasWineMono: Bool = WineMonoModel.available,
                         hasGecko: Bool = true,   // round 630 (A1 S20): the caller passes BCDGeckoFiles.ready; true holds nothing back
-                        fusionSource: URL? = Bundle.main.resourceURL?.appendingPathComponent("i386-windows/fusion.dll")) {
+                        fusionSource: URL? = DockInstallers.builtinRoot?.appendingPathComponent("i386-windows/fusion.dll")) {
         script = nil; serverSync = false; note = nil; finishedAt = nil; logged = []; runningSince = nil; installsOnly = false; launcherSessionEnv = [:]
         allSucceeded = false; sessionPrograms = []; skipsNextStart = false; failedDirectX = false; sessionAppID = 0; runsEAAppInstaller = false
         let app = game.id
         sessionAppID = app
-        let batchFile = drive.appendingPathComponent(scriptName)
+        let system = systemDrive(drive)
+        let batchFile = system.appendingPathComponent(scriptName)
         try? FileManager.default.removeItem(at: batchFile)
         let offeredAgain = absorbResults(reason: "next-start", drive: drive, prefix: prefix)
-        try? FileManager.default.removeItem(at: drive.appendingPathComponent(resultName))
+        try? FileManager.default.removeItem(at: system.appendingPathComponent(resultName))
         // madeira-bcd: a Vulkan loader an installer wrote into system32 goes back out, so the
         // session links Madeira's stand-in (DockReset.restoreStandIn).
         if flag("MADEIRA_DOCK_VULKAN_STANDIN"),   // 0: a Vulkan loader an installer wrote stays in system32
-           let moved = DockReset.restoreStandIn(drive: drive, documents: prefix.deletingLastPathComponent(),
-                                                standIn: Bundle.main.resourceURL?.appendingPathComponent("arm64ec-windows/vulkan-1.dll")) {
+           let moved = DockReset.restoreStandIn(drive: system, documents: installDocuments(prefix),
+                                                standIn: builtinRoot?.appendingPathComponent("arm64ec-windows/vulkan-1.dll")) {
             LogStore.shared.log("[dock-installers] C:\\" + moved.replacingOccurrences(of: "/", with: "\\") +
                                 " (an installer's Vulkan loader) moved to Documents/bcd-reset-backup; this session links BCD's stand-in")
         }
@@ -1421,7 +1436,7 @@ enum DockInstallers {
             LogStore.shared.log("[dock-installers] app=\(app) unfinished=\(stillUnfinished.joined(separator: ",")): the last batch started it and saw no exit status")
         }
         if script != nil && flag("MADEIRA_DOTNET_FUSION") {
-            LogStore.shared.log("[dock-installers] app=\(app) dotnet-fusion=\(placeDotNetFusion(drive: drive, source: fusionSource))")
+            LogStore.shared.log("[dock-installers] app=\(app) dotnet-fusion=\(placeDotNetFusion(drive: system, source: fusionSource))")
         }
         LogStore.shared.log("[dock-installers] app=\(app) scripts=\(scripts) programs=\(found.count) pending=\(pending.count) " +
                             "done=\(items.filter { $0.status == .done }.count) missing=\(items.filter { $0.status == .missing }.count) " +
@@ -1468,7 +1483,7 @@ enum DockInstallers {
         var ledger = DockInstallLedger.load(prefix: prefix)
         guard !ledger.session.isEmpty else { return false }
         let app = ledger.sessionApp
-        let file = drive.appendingPathComponent(resultName)
+        let file = systemDrive(drive).appendingPathComponent(resultName)
         var outcome = DockSessionOutcome.nothingRan
         if let contents = try? Data(contentsOf: file), contents.count <= 16384 {
             let results = DockInstallScripts.results(String(decoding: contents, as: UTF8.self))
@@ -1536,7 +1551,7 @@ enum DockInstallers {
     /// minutes in the text and one log line; nothing is stopped.
     static func poll(drive: URL, now: Date = Date()) -> String? {
         guard script != nil else { return nil }
-        let file = drive.appendingPathComponent(resultName)
+        let file = systemDrive(drive).appendingPathComponent(resultName)
         guard let contents = try? Data(contentsOf: file), contents.count <= 16384 else { return "Preparing this game's one-time installs…" }
         let results = DockInstallScripts.results(String(decoding: contents, as: UTF8.self))
         if let services = results.services, logged.insert("services").inserted {

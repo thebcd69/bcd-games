@@ -99,7 +99,7 @@ status = dock[dock.index('/// The Steam status Dock signs in to Friends with'):]
 stubs = r'''
 import Foundation
 import Combine
-enum MadeiraDock { static var drive = URL(fileURLWithPath: "/nonexistent"); static var friendsRequested = false }
+enum MadeiraDock { static var drive = URL(fileURLWithPath: "/nonexistent"); static var systemDrive: URL { drive }; static var friendsRequested = false }
 enum SteamLog { static var events: [String] = []; static func event(_ m: String) { events.append(m) } }
 enum BCDSessionTone: Equatable { case normal, soft, good, warm, hot }
 '''

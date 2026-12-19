@@ -246,10 +246,11 @@ wf = (root / ".github/workflows/build-ipa.yml").read_text()
 steps = re.findall(r"\n      - name: (.+)", wf)
 p = next((i for i, n in enumerate(steps) if n.startswith("Patch wine with the opt-in available memory")), None)
 b = steps.index("Build ntdll-unix") if "Build ntdll-unix" in steps else None
-check("workflow patches system.c (and runs this test) before ntdll-unix is built",
-      p is not None and b is not None and p < b
-      and "python3 tests/host/check-avail-phys.py" in wf
-      and "python3 tools/patch-wine-avail-phys.py wine/dlls/ntdll/unix/system.c" in wf)
+baked_avail = system.exists() and patch_mod.MARKER in system.read_text()
+check("workflow runs this test and system.c has avail-phys (baked in Wine 12 or patched before ntdll-unix)",
+      "python3 tests/host/check-avail-phys.py" in wf
+      and (baked_avail or (p is not None and b is not None and p < b
+                           and "python3 tools/patch-wine-avail-phys.py wine/dlls/ntdll/unix/system.c" in wf)))
 cat = (root / "app/Madeira/ConfigCatalog.generated.swift").read_text()
 check("catalog lists avail-phys, off by default",
       re.search(r'key: "avail-phys".*kind: \.bool, defaultValue: "0"', cat) is not None)

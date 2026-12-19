@@ -151,10 +151,12 @@ check("the committed baseline knows the three farms, each with required files, a
       set(baseline["farms"]) == {"arm64ec-windows", "aarch64-windows", "i386-windows"}
       and all(f["required"] and f["minFiles"] > 50 and "staticGaps" in f and "delayGaps" in f for f in baseline["farms"].values()))
 # icuin-optin.dll (build 708, M1-S10) imports icuuc.dll by its ICU name; the opt-in loader gives it icuuc-optin.dll, as for the others
+# amstream-optin.dll (Wine 12 single-engine) imports ddraw.dll, resolved via ddraw-optin.dll just like dxdiagn-optin.dll.
 # The x64 worker can be selected only when msi-optin.dll ships, and selecting it links that DLL as msi.dll.
 check("its accepted static gaps are the opt-in modules', the dual-architecture MSI worker's and the Bluetooth control panel's",
-      set(baseline["farms"]["arm64ec-windows"]["staticGaps"]) == {"bthprops.cpl", "dxdiagn-optin.dll", "evr-optin.dll", "icuin-optin.dll",
-                                                                  "msi-optin.dll", "msiexec-dual.exe"}
+      set(baseline["farms"]["arm64ec-windows"]["staticGaps"]) == {"amstream-optin.dll", "bthprops.cpl", "dxdiagn-optin.dll", "evr-optin.dll",
+                                                                  "icuin-optin.dll", "msi-optin.dll", "msiexec-dual.exe"}
+      and baseline["farms"]["arm64ec-windows"]["staticGaps"]["amstream-optin.dll"] == ["ddraw.dll"]
       and baseline["farms"]["arm64ec-windows"]["staticGaps"]["icuin-optin.dll"] == ["icuuc.dll"]
       and baseline["farms"]["arm64ec-windows"]["staticGaps"]["msiexec-dual.exe"] == ["msi.dll"]
       and baseline["farms"]["aarch64-windows"]["staticGaps"] == {} and baseline["farms"]["i386-windows"]["staticGaps"] == {})
@@ -168,13 +170,13 @@ check("CI runs the guard (warn-only for now) on all three farms after the last f
       and wf.index("- name: Report vcruntime contents") < step_at < wf.index("- name: Verify all linked archives exist"))
 for base in (root / "app/Madeira", Path.home() / "madeira-bcd/app/Madeira"):
     present = [f for f in ("arm64ec-windows", "aarch64-windows", "i386-windows") if (base / f).is_dir() and len(list((base / f).iterdir())) > 100]
-    if len(present) == 3:
+    if len(present) == 3 and (base / "arm64ec-windows/cabinet.dll").is_file():
         for f in present:
             rc, out = tool(base / f)
             check("the real %s farm (%s) passes the committed baseline" % (f, base.parent.parent.name), rc == 0, out)
         break
 else:
-    print("skip: no complete farms at hand (the build clone's app/Madeira)")
+    print("skip: no staged complete farms at hand yet (arm64ec-windows/cabinet.dll not staged)")
 
 print("PASS: farm completeness guard" if ok else "FAILED: farm completeness guard")
 sys.exit(0 if ok else 1)

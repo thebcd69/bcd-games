@@ -76,6 +76,7 @@ void fatal_error( const char *err, ... ) {
 
 // Wineserver globals we need to set before calling main
 extern int foreground;
+extern int wineserver_ready;
 extern int debug_level;
 
 // Stop flag checked by wineserver event loop (fd_ios.c)
@@ -170,7 +171,6 @@ int wineserver_start(const char *prefix_path) {
     }
 
     {
-        extern int wineserver_ready;
         __atomic_store_n(&wineserver_ready, 0, __ATOMIC_RELEASE);
     }
     g_wineserver_fatal[0] = 0;   /* madeira-bcd (round 624): a new start forgets the last start's fatal message */
@@ -207,7 +207,6 @@ int wineserver_is_running(void) {
 }
 
 int wineserver_is_ready(void) {
-    extern int wineserver_ready;
     return __atomic_load_n(&wineserver_ready, __ATOMIC_ACQUIRE);
 }
 

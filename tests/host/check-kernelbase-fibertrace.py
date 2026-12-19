@@ -95,7 +95,7 @@ with tempfile.TemporaryDirectory(prefix='madeira-fibertrace-') as directory:
                                     '    ft_created( fiber, stack_commit, stack_reserve );\n',
                                     '    ft_converted( fiber );\n    return fiber;\n',
                                     '    if (!fiber) return;\n    ft_gone( fiber, TRUE );\n',
-                                    '        ft_gone( fiber, FALSE );\n',
+                                    '    ft_gone( fiber, FALSE );\n',
                                     '    LONG                  ft_index;')))
     check('UnhandledExceptionFilter dumps the table first, with the exception\'s context',
           '    BOOL nested;\n\n    madeira_fibertrace_dump( rec, epointers->ContextRecord );' in after['dlls/kernelbase/debug.c'])

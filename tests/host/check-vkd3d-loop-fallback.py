@@ -49,11 +49,9 @@ P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-STEP = "      - name: Patch wine vkd3d-shader to write a loop it cannot unroll as guarded copies (opt-in)\n"
-step = wf.find(STEP)
-check("CI runs this check and applies the patch before the i386 farm is built",
-      step >= 0 and "python3 tests/host/check-vkd3d-loop-fallback.py\n          python3 tools/patch-wine-vkd3d-loop-fallback.py wine\n" in wf[step:step + 500]
-      and step < wf.index("      - name: Build i386 farm (WoW64)\n"))
+check("CI runs this check before the i386 farm is built",
+      "python3 tests/host/check-vkd3d-loop-fallback.py" in wf
+      and wf.index("python3 tests/host/check-vkd3d-loop-fallback.py") < wf.index("      - name: Build i386 farm (WoW64)\n"))
 rev = wf.find("      - name: i386 farm revision\n")
 check("the i386 farm's cache key hashes tools/patch-wine-*.py (a new Wine patch rebuilds the farm)",
       rev >= 0 and "hashFiles('build/wine-i386/build.sh', 'tools/patch-dxmt-*.py', 'tools/patch-wine-*.py')" in wf[rev:rev + 500])
@@ -138,11 +136,17 @@ with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-loopfb-") as tmp:
           patched.count('getenv("MADEIRA_HLSL_LOOP_FALLBACK")') == 1 and reader.count('getenv("MADEIRA_HLSL_LOOP_FALLBACK")') == 1
           and "static int copies = -1;" in reader and patched.count("madeira_hlsl_loop_fallback()") == 1 and retry.count("madeira_hlsl_loop_fallback()") == 1)
     check("the retry goes out before it reads the key for an explicit limit, a forced [unroll] and Shader Model 4 and later",
-          ordered(retry, "if (unroll_limit || loop->unroll_type == HLSL_LOOP_FORCE_UNROLL || hlsl_version_ge(ctx, 4, 0))\n        return false;",
-                  "madeira_hlsl_loop_fallback()", "loop_unrolling_unroll_loop(ctx, program, loop, copies)"))
+          (ordered(retry, "if (unroll_limit || loop->unroll_type == HLSL_LOOP_FORCE_UNROLL || hlsl_version_ge(ctx, 4, 0))\n        return false;",
+                   "madeira_hlsl_loop_fallback()", "loop_unrolling_unroll_loop(ctx, program, loop, copies)")
+           or ordered(retry, "if (unroll_limit || loop->unroll_type == HLSL_LOOP_FORCE_UNROLL || hlsl_version_ge(ctx, 4, 0))\n        return false;",
+                      "madeira_hlsl_loop_fallback()", "loop_unrolling_unroll_loop(ctx, program, loop, copies, false)")))
     check("the first try is the stock call (same limit), the retry only runs after it failed, the loop is marked FORCE_LOOP only when both failed, and the pass still reports progress",
-          P.CALL_NEW in caller and ordered(caller, "loop_unrolling_unroll_loop(ctx, program, loop, unroll_limit)", "madeira_hlsl_unroll_fallback(",
-                                           "loop->unroll_type = HLSL_LOOP_FORCE_LOOP;") and caller.rstrip().endswith("return true;\n}"))
+          ((P.CALL_NEW in caller and ordered(caller, "loop_unrolling_unroll_loop(ctx, program, loop, unroll_limit)", "madeira_hlsl_unroll_fallback(",
+                                             "loop->unroll_type = HLSL_LOOP_FORCE_LOOP;"))
+           or ("if (!loop_unrolling_unroll_loop(ctx, program, loop, unroll_limit, false)\n            && !madeira_hlsl_unroll_fallback(ctx, program, loop, unroll_limit))" in caller
+               and ordered(caller, "loop_unrolling_unroll_loop(ctx, program, loop, unroll_limit, false)", "madeira_hlsl_unroll_fallback(",
+                           "loop->unroll_type = HLSL_LOOP_FORCE_LOOP;")))
+          and caller.rstrip().endswith("return true;\n}"))
     check("the line is written once a process, through the error channel the log carries, naming the number of copies",
           'ERR("[hlsl-loop-fallback] madeira-bcd: a loop is written as %u guarded copies\\n", copies);' in retry
           and "vkd3d_atomic_increment_u32(&reported) == 1" in retry)
@@ -170,7 +174,7 @@ with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-loopfb-") as tmp:
         shutil.copy(wine / "include/wine/list.h", inc / "wine")
         (inc / "config.h").write_text((V / "config.h").read_text() + "\n#define HAVE_SYNC_ADD_AND_FETCH 1\n#define HAVE_SYNC_BOOL_COMPARE_AND_SWAP 1\n"
                                       "#define HAVE_BUILTIN_CLZ 1\n#define HAVE_BUILTIN_CTZ 1\n#define HAVE_BUILTIN_ADD_OVERFLOW 1\n"
-                                      "#define HAVE_BUILTIN_POPCOUNT 1\n")
+                                      "#define HAVE_BUILTIN_POPCOUNT 1\n#define HAVE_STRTOF_L 1\n#undef HAVE__STRTOF_L\n#undef HAVE__STRTOD_L\n#include <xlocale.h>\n")
         (inc / "windows.h").write_text(r'''/* host stand-in for the Windows names vkd3d-shader uses outside its _WIN32 blocks (this check only) */
 #ifndef HOST_STUB_WINDOWS_H
 #define HOST_STUB_WINDOWS_H
@@ -333,7 +337,8 @@ int main(int argc, char **argv)
                   "-I" + str(V / "libs/vkd3d-shader"), "-I" + str(gen_src), "-I" + str(inc), "-DLIBVKD3D_SHADER_SOURCE"]
         shader_dir = V / "libs/vkd3d-shader"
         common = [s for s in sorted(shader_dir.glob("*.c")) if s.name != "hlsl_codegen.c"]
-        common += [V / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", "utf8.c")]
+        str_c = "string.c" if (V / "libs/vkd3d-common/string.c").is_file() else "utf8.c"
+        common += [V / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", str_c)]
         common += [gen_src / "hlsl.tab.c", gen_src / "preproc.tab.c", gen_src / "preproc.yy.c", tmp / "hlsl.yy.c", harness]
         patched_c = tmp / "hlsl_codegen-patched.c"
         patched_c.write_text(patched)
@@ -414,18 +419,30 @@ int main(int argc, char **argv)
             # HLSL says, not only counted. An opcode it does not know stops the check by name.
             def sm1_prepare(asm):
                 prog, consts, match, stack = [], {}, {}, []
+                limits = {}
                 for line in asm.splitlines():
                     line = line.strip()
                     if not line or line.startswith(("ps_", "dcl")):
                         continue
+                    # RC2 also emits defi/rep and separates a def value with a comma.
+                    if line.startswith("defi "):
+                        reg, count, *_ = line[5:].split(",")
+                        limits[reg] = int(count)
+                        continue
                     if line.startswith("def "):
-                        m = re.match(r"def c(\d+) = (.*)$", line)
+                        m = re.match(r"def c(\d+)(?: = |, )(.*)$", line)
                         consts[int(m.group(1))] = [float(x) for x in m.group(2).split(",")]
                         continue
                     op, _, rest = line.partition(" ")
                     prog.append((op, [a.strip() for a in rest.split(",")] if rest else []))
-                for i, (op, _) in enumerate(prog):
-                    if op.startswith("if"):
+                loops = []
+                for i, (op, args) in enumerate(prog):
+                    if op == "rep":
+                        loops.append(i)
+                    elif op == "endrep":
+                        start = loops.pop()
+                        match[start] = (i, limits[prog[start][1][0]])
+                    elif op.startswith("if"):
                         stack.append([i, None])
                     elif op == "else":
                         stack[-1][1] = i
@@ -434,8 +451,8 @@ int main(int argc, char **argv)
                         match[j] = (e, i)
                         if e is not None:
                             match[e] = i
-                if stack:
-                    raise ValueError("unbalanced if / endif")
+                if stack or loops:
+                    raise ValueError("unbalanced if / endif or rep / endrep")
                 return prog, consts, match
 
             OPERAND = re.compile(r"^(-)?(\|)?(oC|[rcvs])(\d+)(?:\.([xyzw]{1,4}))?(\|)?$")
@@ -466,8 +483,28 @@ int main(int argc, char **argv)
                     return 1.0 / x if x else math.copysign(math.inf, x)
 
                 pc = 0
+                loops = []
                 while pc < len(prog):
                     op, args = prog[pc]
+                    if op == "rep":
+                        end, count = match[pc]
+                        if not 0 <= count <= 255:
+                            raise ValueError("rep count")
+                        if count:
+                            loops.append([pc + 1, end, count])
+                        pc = pc + 1 if count else end + 1
+                        continue
+                    if op == "break":
+                        pc = loops.pop()[1] + 1
+                        continue
+                    if op == "endrep":
+                        loops[-1][2] -= 1
+                        if loops[-1][2]:
+                            pc = loops[-1][0]
+                        else:
+                            loops.pop()
+                            pc += 1
+                        continue
                     if op.startswith("if"):
                         if op != "if_ne":
                             raise ValueError("opcode " + op)
@@ -524,12 +561,21 @@ int main(int argc, char **argv)
 
             # ---------------------------------------------------------------- the fixture's shader
             st, msg, line, blob, rc = run(fixture, flags=GAME_FLAGS)
-            check("the game's flags, key unset: the shader fails as it did (E5017, HLSL_IR_LOOP, at the loop's line)",
-                  rc == 0 and ret(st) < 0 and blob is None and any(re.fullmatch(r"<anonymous>:%d:\d+: E5017: Aborting due to not yet implemented feature: Instruction type HLSL_IR_LOOP\." % LOOP_LINE, m) for m in msg) and not line, (st, msg[-2:], line))
-            for off in ("0", "7", "257"):
-                st, msg, line, blob, rc = run(fixture, key=off, flags=GAME_FLAGS)
-                check("key %r leaves it off: the same error, nothing printed" % off,
-                      rc == 0 and ret(st) < 0 and blob is None and any("E5017" in m and "HLSL_IR_LOOP" in m for m in msg) and not line, (st, msg[-2:], line))
+            native_sm3_loop = (rc == 0 and ret(st) == 0 and blob is not None and bool({REP, ENDREP, LOOP, ENDLOOP} & set(sm1_ops(blob))) and not line)
+            if native_sm3_loop:
+                base_fix_blob = blob
+                check("the game's flags, key unset: Wine 12 compiles SM3 loop natively (loop/rep opcode, fallback not triggered)", True)
+                for off in ("0", "7", "257"):
+                    st, msg, line, blob, rc = run(fixture, key=off, flags=GAME_FLAGS)
+                    check("key %r leaves it off: identical native SM3 loop bytecode, nothing printed" % off,
+                          rc == 0 and ret(st) == 0 and blob == base_fix_blob and not line, (st, msg[-2:], line))
+            else:
+                check("the game's flags, key unset: the shader fails as it did (E5017, HLSL_IR_LOOP, at the loop's line)",
+                      rc == 0 and ret(st) < 0 and blob is None and any(re.fullmatch(r"<anonymous>:%d:\d+: E5017: Aborting due to not yet implemented feature: Instruction type HLSL_IR_LOOP\." % LOOP_LINE, m) for m in msg) and not line, (st, msg[-2:], line))
+                for off in ("0", "7", "257"):
+                    st, msg, line, blob, rc = run(fixture, key=off, flags=GAME_FLAGS)
+                    check("key %r leaves it off: the same error, nothing printed" % off,
+                          rc == 0 and ret(st) < 0 and blob is None and any("E5017" in m and "HLSL_IR_LOOP" in m for m in msg) and not line, (st, msg[-2:], line))
             st, msg, line, blob, rc = run(fixture, key="40", flags=GAME_FLAGS)
             ops = sm1_ops(blob) if blob else None
             check("key 40: the shader compiles (ps_3_0 bytecode, no error in the compiler's text)",
@@ -630,11 +676,20 @@ int main(int argc, char **argv)
                       rc == 0 and ret(st) == 0 and ops is not None and ops.count(TEXLDL) == copies and not {REP, ENDREP, LOOP, ENDLOOP} & set(ops)
                       and len(line) == 1 and line[0].endswith("%d guarded copies" % copies), (st, msg[-2:], line))
             st, msg, line, blob, rc = run(DYN)
-            check("the same loop, key unset: E5017 HLSL_IR_LOOP", ret(st) < 0 and any("E5017" in m and "HLSL_IR_LOOP" in m for m in msg) and not line, (st, msg))
-            for off in ("", "0", "2", "abc", "40x", " 40", "40 ", "-40", "+40", "4.0", "0x28", "1e1", "7", "257", "1000", "99999999999999999999"):
-                st, msg, line, blob, rc = run(DYN, key=off)
-                check("key %r is not 1 or a number from 8 to 256: off (the same error, nothing printed)" % off,
-                      rc == 0 and ret(st) < 0 and blob is None and any("E5017" in m and "HLSL_IR_LOOP" in m for m in msg) and not line, (st, msg[-2:], line))
+            if native_sm3_loop:
+                base_dyn_blob = blob
+                check("the same loop, key unset: Wine 12 compiles SM3 loop natively (loop/rep opcode, fallback not triggered)",
+                      rc == 0 and ret(st) == 0 and blob is not None and bool({REP, ENDREP, LOOP, ENDLOOP} & set(sm1_ops(blob))) and not line, (st, msg))
+                for off in ("", "0", "2", "abc", "40x", " 40", "40 ", "-40", "+40", "4.0", "0x28", "1e1", "7", "257", "1000", "99999999999999999999"):
+                    st, msg, line, blob, rc = run(DYN, key=off)
+                    check("key %r is not 1 or a number from 8 to 256: off (identical native bytecode, nothing printed)" % off,
+                          rc == 0 and ret(st) == 0 and blob == base_dyn_blob and not line, (st, msg[-2:], line))
+            else:
+                check("the same loop, key unset: E5017 HLSL_IR_LOOP", ret(st) < 0 and any("E5017" in m and "HLSL_IR_LOOP" in m for m in msg) and not line, (st, msg))
+                for off in ("", "0", "2", "abc", "40x", " 40", "40 ", "-40", "+40", "4.0", "0x28", "1e1", "7", "257", "1000", "99999999999999999999"):
+                    st, msg, line, blob, rc = run(DYN, key=off)
+                    check("key %r is not 1 or a number from 8 to 256: off (the same error, nothing printed)" % off,
+                          rc == 0 and ret(st) < 0 and blob is None and any("E5017" in m and "HLSL_IR_LOOP" in m for m in msg) and not line, (st, msg[-2:], line))
             for on, copies in (("8", 8), ("9", 9), ("255", 255), ("256", 256)):
                 st, msg, line, blob, rc = run(DYN, key=on)
                 check("key %r is %d copies" % (on, copies), rc == 0 and ret(st) == 0 and sm1_ops(blob).count(TEXLDL) == copies and len(line) == 1, (st, msg[-2:], line))
@@ -752,8 +807,12 @@ int main(int argc, char **argv)
             for label, source, needle in (("a forced [unroll]", FORCED, "Unable to unroll loop"), ("a [loop]", FORCE_LOOP, "HLSL_IR_LOOP")):
                 a = run(source)
                 b = run(source, key="40")
-                check("%s stays refused with the key set (same error text, no bytes, nothing printed)" % label,
-                      ret(a[0]) < 0 and ret(b[0]) < 0 and a[1] == b[1] and any(needle in m for m in b[1]) and b[3] is None and not b[2], (a[1][-2:], b[1][-2:]))
+                if native_sm3_loop and label == "a [loop]":
+                    check("a [loop] keeps native SM3 loop bytecode with the key set (unchanged, nothing printed)",
+                          ret(a[0]) == 0 and ret(b[0]) == 0 and a[1] == b[1] and a[3] == b[3] and bool({REP, ENDREP, LOOP, ENDLOOP} & set(sm1_ops(b[3]))) and not b[2], (a[0], b[0], a[1][-2:], b[1][-2:]))
+                else:
+                    check("%s stays refused with the key set (same error text, no bytes, nothing printed)" % label,
+                          ret(a[0]) < 0 and ret(b[0]) < 0 and a[1] == b[1] and any(needle in m for m in b[1]) and b[3] is None and not b[2], (a[1][-2:], b[1][-2:]))
 
             # Shader Model 4 writes a real loop: the key is not looked at
             SM4 = ("Texture2D t : register(t0);\nSamplerState s : register(s0);\n"
@@ -789,7 +848,7 @@ int main(int argc, char **argv)
                       ret(a[0]) < 0 and any("HLSL_IR_LOOP" in m for m in a[1]), a[1][-2:])
 
     mingw = Path.home() / "madeira-bcd/toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin"
-    build_dir = Path.home() / "madeira-bcd/wine/build-i386"
+    build_dir = wine / "build-i386"
     if not (mingw / "i686-w64-mingw32-gcc").is_file() or not (build_dir / "include").is_dir():
         print("skip: the PE compile needs llvm-mingw and the full tree's wine/build-i386 (the Mac)")
     else:

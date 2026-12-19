@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17 for the relocation-aware FEX 2612.1 byte validator.
 """Exercise the Launcher policy and actual FEX ARM64 code-byte validator.
 
 Requires C++20, pinned fmt headers and Python unicorn. This does not run the
@@ -11,6 +12,7 @@ import json
 import os
 import subprocess
 import tempfile
+import zlib
 
 from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM
 from unicorn.arm64_const import UC_ARM64_REG_X0, UC_ARM64_REG_NZCV, UC_ARM64_REG_SP
@@ -57,10 +59,22 @@ start = branch.index('DEF_OP(ValidateCode) {')
 validator = branch[start:branch.index('\n}\n', start)+2].split('{', 1)[1].rsplit('}', 1)[0]
 core = (root / 'FEX/FEXCore/Source/Interface/Core/Core.cpp').read_text()
 assert 'Config.SMCChecks == FEXCore::Config::CONFIG_SMC_FULL' in core
-assert 'Thread->OpDispatcher->_ThreadRemoveCodeEntry();' in core
+crc_mode = 'GetReg(Op->crc)' in validator
+if crc_mode:
+    assert 'GetGuestMemReg(Op->Address)' in validator
+    assert 'FEXCore::Utils::crc32(ExistingCodePtr, DecodedInfo->InstSize)' in core
+    assert '_ValidateCode(CRC, InstAddressReg, DecodedInfo->InstSize)' in core
+    assert 'EntryToInvalidate = Thread->OpDispatcher->_EntrypointOffset(GPRSize, 0);' in core
+    assert 'NewRIP = Thread->OpDispatcher->_EntrypointOffset(GPRSize, InstAddress - GuestRIP);' in core
+    assert 'Thread->OpDispatcher->_ThreadRemoveCodeEntry(EntryToInvalidate, NewRIP);' in core
+else:
+    assert 'Thread->OpDispatcher->_ThreadRemoveCodeEntry();' in core
 
 prefix = r'''
 #include <CodeEmitter/Emitter.h>
+#ifdef CHECK_FEX_CRC
+#include "Utils/crc32.h"
+#endif
 #include <array>
 #include <cassert>
 #include <cstdio>
@@ -101,6 +115,7 @@ void policy(const char* ExecutableName) {
 struct Operand { int unused; };
 struct OpType {
   struct { Operand Args[1]; } Header;
+  Operand Address, crc;
   alignas(8) std::array<uint8_t,16> CodeOriginal;
   unsigned CodeLength;
 };
@@ -108,15 +123,17 @@ namespace IR { using IROp_ValidateCode = OpType; }
 struct Wrap { OpType* Op; template<class T> T* C() { return Op; } };
 struct Reg { ARMEmitter::XRegister X() const { return ARMEmitter::XReg::x4; } };
 struct Fixture : ARMEmitter::Emitter {
-  static constexpr auto TMP1 = ARMEmitter::XReg::x10, TMP2 = ARMEmitter::XReg::x11;
+  static constexpr auto TMP1 = ARMEmitter::XReg::x10, TMP2 = ARMEmitter::XReg::x11, TMP3 = ARMEmitter::XReg::x12;
   Fixture(uint8_t* data, size_t size) : Emitter(data,size) {}
   Reg GetGuestMemReg(Operand) { return {}; }
+  ARMEmitter::XRegister GetReg(Operand) { return ARMEmitter::XReg::x6; }
   ARMEmitter::XRegister GetReg(unsigned) { return ARMEmitter::XReg::x5; }
   void LoadConstant(ARMEmitter::Size size, ARMEmitter::Register reg, uint64_t value) {
     const unsigned bits = size==ARMEmitter::Size::i64Bit ? 64 : 32;
     movz(size,reg,value & 0xffff);
     for (unsigned shift=16;shift<bits;shift+=16) movk(size,reg,(value>>shift)&0xffff,shift);
   }
+  void cbz_OrRestart(ARMEmitter::Size size, ARMEmitter::Register reg, ARMEmitter::ForwardLabel* label) { assert(cbz(size,reg,label)==ARMEmitter::BranchEncodeSucceeded::Success); }
   void cbnz_OrRestart(ARMEmitter::Size size, ARMEmitter::Register reg, ARMEmitter::ForwardLabel* label) { assert(cbnz(size,reg,label)==ARMEmitter::BranchEncodeSucceeded::Success); }
   void b_OrRestart(ARMEmitter::ForwardLabel* label) { assert(b(label)==ARMEmitter::BranchEncodeSucceeded::Success); }
   void BindOrRestart(ARMEmitter::ForwardLabel* label) { assert(Bind(label)); }
@@ -161,7 +178,17 @@ int main(int argc,char** argv) {
   uint8_t code[4096] {}; Fixture fixture(code,sizeof(code)); fixture.validate(&op);
   FILE* file=std::fopen(argv[2],"wb"); assert(file);
   std::fwrite(code,1,fixture.GetCursorOffset(),file); std::fclose(file);
-  std::printf("{\"bytes\":%zu}\n",fixture.GetCursorOffset()); return 0;
+  unsigned crc = 0;
+#ifdef CHECK_FEX_CRC
+  crc = FEXCore::Utils::crc32(op.CodeOriginal.data(), op.CodeLength);
+  // Guest instruction addresses have byte alignment. Exercise every offset.
+  for (unsigned skew = 1; skew < 8; ++skew) {
+    alignas(8) uint8_t bytes[24] {};
+    std::memcpy(bytes + skew, op.CodeOriginal.data(), op.CodeLength);
+    assert(FEXCore::Utils::crc32(bytes + skew, op.CodeLength) == crc);
+  }
+#endif
+  std::printf("{\"bytes\":%zu,\"crc\":%u}\n",fixture.GetCursorOffset(),crc); return 0;
 }
 '''
 
@@ -181,6 +208,9 @@ def verify(code, length):
         for reg in range(29):
             uc.reg_write(UC_ARM64_REG_X0+reg,0xABC000000+reg)
         uc.reg_write(UC_ARM64_REG_X0+4,source)
+        if crc_mode:
+            # ARM CRC32 uses seed 0 and no final complement.
+            uc.reg_write(UC_ARM64_REG_X0+6, zlib.crc32(original[:length], 0xffffffff) ^ 0xffffffff)
         uc.reg_write(UC_ARM64_REG_NZCV,0xB0000000)
         uc.reg_write(UC_ARM64_REG_SP,0x300000)
         before = [uc.reg_read(UC_ARM64_REG_X0+reg) for reg in range(29)]
@@ -190,7 +220,8 @@ def verify(code, length):
         assert uc.reg_read(UC_ARM64_REG_SP)==0x300000
         assert bytes(uc.mem_read(source,16))==bytes(current)
         for reg in range(29):
-            if reg not in (5,10,11): assert uc.reg_read(UC_ARM64_REG_X0+reg)==before[reg]
+            if reg not in ((5,10,11,12) if crc_mode else (5,10,11)):
+                assert uc.reg_read(UC_ARM64_REG_X0+reg)==before[reg]
 
 
 with tempfile.TemporaryDirectory(prefix='launcher-smc-') as directory:
@@ -201,16 +232,28 @@ with tempfile.TemporaryDirectory(prefix='launcher-smc-') as directory:
                '-fsanitize=address,undefined','-fno-sanitize-recover=all',
                '-I',str(root/'FEX/FEXCore/include'),'-I',str(root/'FEX/CodeEmitter'),'-I',str(root/'FEX/FEXHeaderUtils'),
                '-I',str(root/'FEX/External/fmt/include'),str(unit),'-o',str(binary)]
+    if crc_mode:
+        command.extend(['-DCHECK_FEX_CRC=1','-I',str(root/'FEX/FEXCore/Source')])
+        if os.uname().machine in ('arm64', 'aarch64'):
+            command.extend(['-DARCHITECTURE_arm64=1','-march=armv8-a+crc'])
     subprocess.run(command,check=True)
     subprocess.run([str(binary),'policy'],check=True)
     for length in range(1,16):
         result=json.loads(subprocess.check_output([str(binary),str(length),str(words)],text=True))
         assert result['bytes']==words.stat().st_size
+        if crc_mode:
+            sample = bytes(0x13+i*11 for i in range(length))
+            assert result['crc'] == zlib.crc32(sample, 0xffffffff) ^ 0xffffffff
         verify(words.read_bytes(),length)
     # If comparison is accidentally suppressed, changed bytes must catch it.
-    original = 'sub(ARMEmitter::Size::i64Bit, TMP1, TMP1, TMP2);'
+    if crc_mode:
+        original = 'sub(ARMEmitter::Size::i32Bit, Dst, TMP1, CRC32Reg);'
+        disabled = 'sub(ARMEmitter::Size::i32Bit, Dst, TMP1, TMP1);'
+    else:
+        original = 'sub(ARMEmitter::Size::i64Bit, TMP1, TMP1, TMP2);'
+        disabled = 'sub(ARMEmitter::Size::i64Bit, TMP1, TMP1, TMP1);'
     assert prefix.count(original)==1
-    unit.write_text(prefix.replace(original,'sub(ARMEmitter::Size::i64Bit, TMP1, TMP1, TMP1);')+suffix)
+    unit.write_text(prefix.replace(original,disabled)+suffix)
     subprocess.run(command,check=True)
     subprocess.check_output([str(binary),'15',str(words)],text=True)
     try:

@@ -39,10 +39,17 @@ P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch Wine's win32u NtGdiEnumFonts (a face name that does not fit)\n")
-check("CI runs this check and applies the patch before win32u-unix is built",
-      "python3 tests/host/check-wine-enumfonts-facename.py\n          python3 tools/patch-wine-enumfonts-facename.py wine\n" in wf[step:step + 500]
-      and step < wf.index("      - name: Build win32u-unix\n"))
+cands = [root / "wine", Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, Path.home() / "madeira-bcd/wine"]
+wine = next((c for c in cands if c and (c / P.FILE).is_file()), None)
+baked_enum = bool(wine and P.MARKER in (wine / P.FILE).read_text())
+if baked_enum:
+    check("CI runs this check and NtGdiEnumFonts clamp is baked in Wine 12",
+          "python3 tests/host/check-wine-enumfonts-facename.py" in wf and P.MARKER in (wine / P.FILE).read_text())
+else:
+    step = wf.index("      - name: Patch Wine's win32u NtGdiEnumFonts (a face name that does not fit)\n")
+    check("CI runs this check and applies the patch before win32u-unix is built",
+          "python3 tests/host/check-wine-enumfonts-facename.py\n          python3 tools/patch-wine-enumfonts-facename.py wine\n" in wf[step:step + 500]
+          and step < wf.index("      - name: Build win32u-unix\n"))
 rules = (root / "build/tools/autotune_rules.py").read_text()
 rb = rules[rules.index('"id": "win32u-enumfonts-facename-overflow"'):]
 rb = rb[:rb.index("\n    },\n")]
@@ -50,8 +57,6 @@ check("the auto-tune rule names the host frame (fixed in 652) and its fixture is
       '"fixedIn": 652' in rb and 's("[mach_exc] bt[1]", "NtGdiEnumFonts+0x")' in rb
       and (root / "tests/fixtures/autotune/ff7-2013-launcher-enumfonts-2026-11-07.expect").is_file())
 
-cands = [root / "wine", Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else None, Path.home() / "madeira-bcd/wine"]
-wine = next((c for c in cands if c and (c / P.FILE).is_file()), None)
 if not wine:
     print("skip: no Wine tree here (wine/, WINE_SRC or ~/madeira-bcd/wine); the CI and the Mac run the source part")
     print("PASS: NtGdiEnumFonts keeps its face name inside the LOGFONTW" if ok else "FAILED: NtGdiEnumFonts face name")

@@ -45,13 +45,15 @@ init = src[src.index("void virtual_init(void)\n{"):]
 init = init[:init.index("\n}\n")]
 blk = init[init.index("if (ios_cage_boot_skip())"):init.index('else dprintf( 2, "[cage] holdback reserve FAILED')]
 check("virtual_init: with 2 only the first host page is held, and the line says the 8 GB is free",
-      "anon_mmap_fixed( (void *)(uintptr_t)IOS_CAGE_BASE, host_page_size ? (size_t)host_page_size : 0x4000," in blk
+      "bcd_cage_boot_guard = bcd_cage_try_hold( IOS_CAGE_BASE, host_page_size ? (size_t)host_page_size : 0x4000 );" in blk
       and "[cage] holdback NOT reserved (MADEIRA_CAGE_RELEASE=2)" in blk
-      and blk.index("[cage] holdback NOT reserved") < blk.index("else if (anon_mmap_fixed( (void *)(uintptr_t)IOS_CAGE_BASE, IOS_CAGE_REAL_SIZE, PROT_NONE, 0 ) != MAP_FAILED)"))
-skip_part = blk[:blk.index("else if (anon_mmap_fixed(")]
+      and blk.index("[cage] holdback NOT reserved") < blk.index("else if (bcd_cage_try_hold( IOS_CAGE_BASE, IOS_CAGE_REAL_SIZE ))"))
+check("neither boot reservation may replace an object already using that address",
+      "anon_mmap_fixed" not in blk and blk.count("bcd_cage_try_hold(") == 2)
+skip_part = blk[:blk.index("else if (bcd_cage_try_hold(")]
 check("...ios_cage_holdback_live stays 0 with 2 (no cage grant, carve or tail); the 8 GB branch sets it as before",
       "ios_cage_holdback_live" not in skip_part and "ios_cage_window_tail_live" not in skip_part
-      and "ios_cage_holdback_live = 1;" in blk[blk.index("else if (anon_mmap_fixed("):])
+      and "ios_cage_holdback_live = 1;" in blk[blk.index("else if (bcd_cage_try_hold("):])
 check("virtual_init calls no ios_wow_ helper itself (only ios_wow_session_start)",
       "ios_wow_guard_size(" not in init)
 

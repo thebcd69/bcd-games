@@ -56,7 +56,7 @@ ftl = app / "legal" / "LICENSES" / "FTL-FreeType-2.13.3.txt"
 check(ftl.exists() and "The FreeType Project LICENSE" in ftl.read_text(), "FreeType's licence text is bundled")
 libs = app / "legal" / "LICENSES" / "wine-libs"
 expected = {"capstone", "compiler-rt", "faudio", "fluidsynth", "gsm", "jpeg", "jxr", "lcms2", "ldap", "mpg123",
-            "musl", "png", "tiff", "tomcrypt", "vkd3d", "zlib"}
+            "musl", "png", "symcrypt", "tiff", "vkd3d", "zlib"}
 have = {f.name.split("-")[0] if not f.name.startswith("compiler-rt") else "compiler-rt" for f in libs.glob("*.txt")}
 check(expected <= have, f"a licence file for each library inside Wine's modules ({len(have)} of {len(expected)})")
 wine_libs = root / "wine" / "libs"

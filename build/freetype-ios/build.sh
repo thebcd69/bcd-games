@@ -25,5 +25,6 @@ cmake -S "$SRC" -B "$BUILD_DIR/build" -G "Unix Makefiles" \
   -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON \
   -DCMAKE_C_FLAGS="-fno-stack-protector"
 
-cmake --build "$BUILD_DIR/build" -j8
+# Modified by BCD 2026-12-16. Respect the local build job limit when supplied.
+cmake --build "$BUILD_DIR/build" -j"${JOBS:-8}"
 echo "Done: $BUILD_DIR/build/libfreetype.a"

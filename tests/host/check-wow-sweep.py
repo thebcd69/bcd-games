@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17 to check both the 2607 and 2612 native interfaces.
 """Production-source regression for WOW64 syscall parking; no Wine, FEX JIT or guest runs.
 
 On a device, a desktop client's 32-bit processes kept 30 code-buffer generations
@@ -26,27 +27,53 @@ def function(source, start):
 
 # ---- Part A: invariants
 syscall_op = function(branch, "DEF_OP(Syscall)")
-tail = syscall_op[syscall_op.index("blr(ARMEmitter::Reg::r3)"):]
-assert "FillStaticRegs" in tail and "InSyscallInfo" in tail and "PopDynamicRegs" in tail, "emitted tail refills, clears, pops"
-assert "OS_GENERIC" in tail, "OS_GENERIC result is not written back"
+frame_only = "void HandleSyscall(FEXCore::Core::CpuStateFrame* Frame) override" in mod
+if frame_only:
+    dispatcher = (root / "FEX/FEXCore/Source/Interface/Core/Dispatcher/Dispatcher.cpp").read_text()
+    # The 2612 JIT spills and branches directly to the dispatcher. The return path
+    # belongs to the dispatcher now, and the register result belongs to the frame.
+    seq = ["SpillStaticRegs(", "ResetStack();", "Pointers.ThreadDispatchSyscallHandler", "br(TMP1);"]
+    order = [syscall_op.index(item) for item in seq]
+    assert order == sorted(order) and "blr(" not in syscall_op
+    assert "Ptrs.ThreadDispatchSyscallHandler = ThreadDispatchSyscallHandler;" in dispatcher
+    tail = dispatcher.split("ThreadDispatchSyscallHandler = GetCursorAddress<uint64_t>();", 1)[1].split(
+        "ThreadDispatchCPUIDHandler = GetCursorAddress<uint64_t>();", 1)[0]
+    seq = ["InSyscallInfo", "Pointers.SyscallHandlerObj", "Pointers.SyscallHandlerFunc", "ARMEmitter::Reg::r1, STATE.R()",
+           "blr(ARMEmitter::Reg::r3)", "FillStaticRegs(", "str(ARMEmitter::XReg::zr, STATE,", "EmitL1Lookup();"]
+    order = [tail.index(item) for item in seq]
+    assert order == sorted(order) and tail.count("InSyscallInfo") == 2
+    assert "Obj->HandleSyscall(Frame);" in mod
+else:
+    tail = syscall_op[syscall_op.index("blr(ARMEmitter::Reg::r3)"):]
+    assert "FillStaticRegs" in tail and "InSyscallInfo" in tail and "PopDynamicRegs" in tail, "emitted tail refills, clears, pops"
+    assert "OS_GENERIC" in tail, "OS_GENERIC result is not written back"
 tables = (root / "FEX/FEXCore/Source/Interface/Core/X86Tables/X86Tables.h").read_text()
 base = (root / "FEX/FEXCore/Source/Interface/Core/X86Tables/BaseTables.cpp").read_text()
 assert "*reinterpret_cast<uint32_t*>(Addr) = 0x2ecd2ecd;" in mod, "the WOW64 bridges are int 0x2e"
-assert re.search(r'\{0xCD, 1, X86InstInfo\{"INT",\s+TYPE_INST, DEFAULT_SYSCALL_FLAGS', base), "INT uses the syscall flags"
-win = tables[tables.index("#ifndef _WIN32\n  constexpr uint32_t DEFAULT_SYSCALL_FLAGS"):]
-assert "#else" in win and "FLAGS_BLOCK_END" in win[win.index("#else"):win.index("#endif")], "on Windows a syscall ends its block"
+if frame_only:
+    assert re.search(r'\{0xCD, 1, X86InstInfo\{"INT",\s+TYPE_INST, FLAGS_NO_OVERLAY \| FLAGS_BLOCK_END,', base)
+else:
+    assert re.search(r'\{0xCD, 1, X86InstInfo\{"INT",\s+TYPE_INST, DEFAULT_SYSCALL_FLAGS', base), "INT uses the syscall flags"
+    win = tables[tables.index("#ifndef _WIN32\n  constexpr uint32_t DEFAULT_SYSCALL_FLAGS"):]
+    assert "#else" in win and "FLAGS_BLOCK_END" in win[win.index("#else"):win.index("#endif")], "on Windows a syscall ends its block"
 intop = function(opd, "void OpDispatchBuilder::INTOp(")
 assert re.search(r"SYSCALL_LITERAL = 0x2E;\s*if \(Literal == SYSCALL_LITERAL\) \{[^}]*SyscallOp\(Op, false\);", intop), "int 0x2e is a syscall on WOW64"
-assert re.search(r"FLAGS_BLOCK_END\) \{\s*// RIP could have been updated.*?\n\s*NewRIP = _LoadContextGPR.*?\n\s*ExitFunction\(NewRIP\);", opd, re.S), \
-    "block-ending syscalls reload RIP from the context and exit to the dispatcher"
+if frame_only:
+    syscall = function(opd, "void OpDispatchBuilder::SyscallOp(")
+    assert "HostTypeEnum::Wow64" in intop
+    assert syscall.index("offsetof(FEXCore::Core::CPUState, rip)") < syscall.index("FlushRegisterCache();") < syscall.index("_Syscall();")
+    assert "Frame->State.rip = ReturnRIP;" in mod
+else:
+    assert re.search(r"FLAGS_BLOCK_END\) \{\s*// RIP could have been updated.*?\n\s*NewRIP = _LoadContextGPR.*?\n\s*ExitFunction\(NewRIP\);", opd, re.S), \
+        "block-ending syscalls reload RIP from the context and exit to the dispatcher"
 nonec = emit[emit.index("#ifndef ARCHITECTURE_arm64ec"):emit.index("#else", emit.index("#ifndef ARCHITECTURE_arm64ec"))]
 assert "TMP2 = ARMEmitter::XReg::x1;" in nonec and "ENTRY_FILL_SRA_SINGLE_INST_REG = TMP2" in emit, "single-inst flag is x1 on WOW64"
 stub = function(mod, 'extern "C" __attribute__((naked)) void IosWowSyscallEntry()')
-order = [s for s in ["mov x3, sp;", ".seh_nop;", "stp x29, x30, [sp, #-16]!;", "bl IosWowSyscallC;", "ldp x29, x30, [sp], #16;",
+order = [s for s in ["mov x2, sp;" if frame_only else "mov x3, sp;", ".seh_nop;", "stp x29, x30, [sp, #-16]!;", "bl IosWowSyscallC;", "ldp x29, x30, [sp], #16;",
                      "cbnz x0, 1f;", "ret;", "mov sp, x0;", "mov x16, x1;", "mov x1, #0;", "br x16;"]]
 pos = [stub.index(s) for s in order]
 assert pos == sorted(pos), "entry stub order"
-impl = function(mod, "static uint64_t HandleSyscallImpl(")
+impl = function(mod, "static void HandleSyscallImpl(" if frame_only else "static uint64_t HandleSyscallImpl(")
 for call in ["WineUnixCall(", "Wow64SystemServiceEx("]:
     i = impl.index(call)
     before, after = impl[:i], impl[i:]
@@ -73,6 +100,8 @@ code = r"""
 #include <cstdlib>
 #include <cassert>
 #include <functional>
+// A new scratch member in FrontendThreadData. The parking code must not use it.
+struct EXCEPTION_RECORD {};
 namespace LogMan::Msg { template <typename... T> void EFmt(const char*, T...) { std::fputs("log\n", stderr); } }
 namespace FEXCore::Core {
   struct InternalThreadState { void* FrontendPtr; };
@@ -162,6 +191,16 @@ int main(int argc, char** argv) {
   return 0;
 }
 """
+if frame_only:
+    # Use the real ABI for the synthetic caller and mock callee. Do not change
+    # the extracted production resume/parking logic.
+    code = code.replace("virtual uint64_t HandleSyscall(FEXCore::Core::CpuStateFrame*, SyscallArguments*)",
+                        "virtual void HandleSyscall(FEXCore::Core::CpuStateFrame*)")
+    code = code.replace("uint64_t HandleSyscall(FEXCore::Core::CpuStateFrame* F, FEXCore::HLE::SyscallArguments*)",
+                        "void HandleSyscall(FEXCore::Core::CpuStateFrame* F)")
+    code = code.replace("IosWowUnpark(TD);\n    return 0;", "IosWowUnpark(TD);")
+    code = code.replace("FEXCore::HLE::SyscallArguments A;", "").replace(", &F, &A, ", ", &F, ")
+    assert resume in code and "&A," not in code
 with tempfile.TemporaryDirectory() as tmp:
     c = Path(tmp)/"check.cpp"; exe = Path(tmp)/"check"; c.write_text(code)
     subprocess.run(["c++", "-std=c++20", "-O1", "-g", "-fsanitize=address,undefined", "-fno-omit-frame-pointer",

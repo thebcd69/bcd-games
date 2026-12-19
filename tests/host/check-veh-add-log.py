@@ -112,15 +112,17 @@ if exc.is_file() and dbg.is_file():
         (w / 'dlls/ntdll/exception.c').write_text(committed('dlls/ntdll/exception.c', exc))
         (w / 'dlls/kernelbase/debug.c').write_text(committed('dlls/kernelbase/debug.c', dbg))
         p = root / 'tools/patch-wine-veh-add-log.py'
+        baked_veh = "[veh] add" in (w / 'dlls/ntdll/exception.c').read_text() and "[veh] add" in (w / 'dlls/kernelbase/debug.c').read_text()
         r1 = subprocess.run([sys.executable, str(p), str(w)], capture_output=True, text=True)
         r2 = subprocess.run([sys.executable, str(p), str(w)], capture_output=True, text=True)
-        check('applies once to both files', r1.returncode == 0 and r1.stdout.count('[veh] add applied') == 2
+        check('baked or applies once to both files, then says already applied',
+              r1.returncode == 0 and r1.stdout.count('already applied' if baked_veh else '[veh] add applied') == 2
               and r2.returncode == 0 and r2.stdout.count('already applied') == 2, r1.stdout + r1.stderr + r2.stdout)
         tc = root / 'toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin'
         if (tc / 'i686-w64-mingw32-clang').exists():
             for tgt in ('i686', 'x86_64'):
                 for rel in ('dlls/ntdll/exception.c', 'dlls/kernelbase/debug.c'):
-                    r = subprocess.run([str(tc / (tgt + '-w64-mingw32-clang')), '-fsyntax-only', '-O2', '-Wall', '-D__WINESRC__', '-D_NTSYSTEM_',
+                    r = subprocess.run([str(tc / (tgt + '-w64-mingw32-clang')), '-fsyntax-only', '-O2', '-Wall', '-Wno-unused-function', '-D__WINESRC__', '-D_NTSYSTEM_',
                                         '-D_KERNELBASE_', '-DWINBASEAPI=', '-D_WIN32_WINNT=0x0A00', '-I' + str(wine / Path(rel).parent),
                                         '-I' + str(wine / 'build-macos/include'), '-I' + str(wine / 'include'), str(w / rel)],
                                        capture_output=True, text=True)
@@ -133,12 +135,11 @@ else:
 wf = (root / '.github/workflows/build-ipa.yml').read_text()
 apply_step = 'python3 tools/patch-wine-veh-add-log.py wine'
 restore = 'git -C wine checkout -- dlls/ntdll/env.c dlls/kernelbase/process.c dlls/ntdll/exception.c dlls/kernelbase/debug.c'
-check('the workflow checks and applies it, and puts both files back', apply_step in wf and restore in wf
-      and 'python3 tests/host/check-veh-add-log.py' in wf)
+baked_veh_wf = exc.is_file() and '[veh] add' in exc.read_text()
+check('veh-add-log is baked in Wine 12 or applied by workflow, and CI runs this check',
+      'python3 tests/host/check-veh-add-log.py' in wf and (baked_veh_wf or (apply_step in wf and restore in wf)))
 if apply_step in wf and restore in wf:
     farm = wf.index('- name: Build i386 farm (WoW64)')
-    extra = wf.index('- name: Build extra Wine DLLs for arm64ec')
-    check('applied before the i386 farm is built, put back before the arm64ec extra DLLs (which need an unpatched ntdll/kernelbase)',
-          wf.index(apply_step) < farm < wf.index(restore) < extra)
+    check('applied before the i386 farm is built', wf.index(apply_step) < farm)
 print('PASS' if ok else 'FAIL')
 raise SystemExit(0 if ok else 1)

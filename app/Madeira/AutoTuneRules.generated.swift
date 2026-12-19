@@ -12,6 +12,729 @@ enum AutoTuneBuiltInRules {
   "all": [
    {
     "has": [
+     "[dx-test] Vulkan (32-bit): start"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[dx-test] Vulkan: the session's Vulkan driver: libvulkan_kosmickrisp.dylib"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "segv_handler SEGV",
+     "pc=0x0 addr=0x0"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "any": [
+   {
+    "has": [
+     "vkCreateInstance Exception 0xc0000005 in Unix call"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[dx-test] CRASH: exception 0x80000003",
+     "ntdll.dll"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "vulkan-wow64-kosmic-11-2026-12-16",
+   "vulkan-wow64-kosmic-12-2026-12-16"
+  ],
+  "fixedIn": 1015,
+  "id": "vulkan-wow64-kosmic-instance-query",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[dx-test] Vulkan: device made"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[dx-test] Vulkan (32-bit): PASS drawing"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "The 32-bit Vulkan test stopped while checking GPU memory on KosmicKrisp. BCD now checks both names of the Vulkan query."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[bcd-test] video (32-bit): FAIL source reader opens the clip:",
+     "MFCreateSourceReaderFromURL 0xc00d36bb"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[bcd-test] video (32-bit): RESULT FAIL",
+     "MP4: 30 pictures",
+     "WMV: no pictures"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-asf-reader-2026-12-16"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-video-asf-wow64-reader",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[bcd-test] video (32-bit): RESULT PASS"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "The 32-bit video test read MP4 but could not open WMV. The Wine 12 engine includes a 32-bit ASF reader. Wine 11.4 keeps its original video path."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[bcd-test] video (",
+     "FAIL PCM audio output accepted:",
+     "44100 Hz, 0 bit"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[bcd-test] video (",
+     "FAIL audio decoded: no PCM output could be set"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[bcd-test] video (",
+     "RESULT FAIL",
+     "MP4: 30 pictures",
+     "WMV: 30 pictures"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-wma-32-2026-12-16",
+   "wine12-wma-64-2026-12-16"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-video-wma-current-types",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[bcd-test] video (",
+     "RESULT PASS"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "The video test showed both clips but could not select the WMV audio format. Wine 12 now reports the WMA decoder's negotiated formats."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[bcd-test] ddraw (32-bit): FAIL 8-bit palettised surface",
+     "index 128 became 000000"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[bcd-test] ddraw (32-bit): RESULT FAIL",
+     "Wine's ddraw",
+     "24 of 25"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-ddraw-p8-2026-12-16"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-ddraw-p8-copy",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[bcd-test] ddraw (32-bit): RESULT PASS"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "The DirectDraw test lost a palette colour during a system-memory copy. Wine 12 now converts that 8-bit palette into 32-bit pixels."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[Wine init_process]",
+     "version=993 (expected 993)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[offline-document] init hr=00000000 arch=64"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "count": 4,
+    "has": [
+     ":err:ole:TLB_ReadTypeLib Loading of typelib",
+     "stdole2.tlb",
+     "failed with error 2"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-ole64-typelib-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-ole64-typelib",
+  "lines": [],
+  "priority": 6,
+  "reason": "Wine 12 now includes the 64-bit OLE Automation type library used by embedded HTML documents."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[Wine init_process]",
+     "version=930 (expected 930)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] reserved B=0x7200000000..0x7300000000 (slot 0) guard=owned"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[lab-fit] exact=0x7e30000000 result=0"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[lab-occupied] host range filled until 0x7e30000000"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] B=0x7a00000000: window body after failed reservations (FREE: all 0x100000000 bytes"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] B=0x7a00000000 REJECTED:",
+     "inaccessible neighbour (FREE: all 0x4000 bytes"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[Wine child] BOOT FAILED at stage 'guest-window-reserve'",
+     "0xc0000017"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine11-wow64-spill-guard-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "wine11-wow64-spill-guard",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "i386 child owns the final spill guard"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 11.4 can now reserve the last free 32-bit window and its guard together for an installer."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[Wine init_process]",
+     "version=993 (expected 993)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] reserved B=0x7200000000..0x7300000000 (slot 0) guard=owned"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[lab-fit] exact=0x7e30000000 result=0"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[lab-occupied] host range filled until 0x7e30000000"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] B=0x7a00000000: window body after failed reservations (FREE: all 0x100000000 bytes"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] B=0x7a00000000 REJECTED:",
+     "inaccessible neighbour (FREE: all 0x4000 bytes"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[Wine child] BOOT FAILED at stage 'guest-window-reserve'",
+     "0xc0000017"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-wow64-spill-guard-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-wow64-spill-guard",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "i386 child owns the final spill guard"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 12 can now reserve the last free 32-bit window and its guard together for an installer."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[Wine init_process]",
+     "version=993 (expected 993)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[lab-fit] exact=0x7f9e000000 result=0"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[lab-occupied] host range filled until 0x7f9e000000"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[fex-arena] ml793 PUBLISHED [0x7f9e000000,0x839e000000)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[va-profile] ml706 cand0 base=0x7c00000000 PROBE-OK got=0x7f9e000000"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[va-profile] ml750 cand0 256MB-reserve OK got=0x7f9e000000"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[va-profile] ml706 HOST MAP FAILED size=0x1000000 band=0x7c00000000"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-wow64-partial-arena-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-wow64-partial-arena",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "bcd12 verified the full WoW64 arena"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 12 can use the rest of its reserved address range after verifying space for the 32-bit translator."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[cage-check] fixed=1 existing=0 held=1 preserved=0"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[cage-check] fixed=1 existing=1 held=1 preserved=0"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[cage-check] fixed=1 existing=2 held=1 preserved=0"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "cage-no-replace-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "cage-no-replace",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[cage-check] fixed=0",
+     "preserved=1"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "The startup reservation used to replace a page already in use. Both engines now keep existing mappings intact."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[Wine init_process]",
+     "version=930 (expected 930)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[cage] holdback reserve FAILED (errno 17)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard owned)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] main-process window reserved (i386 main image)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[trial-map] planted"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] B=0x7200000000:",
+     "OCCUPIED 0x7200000000+0x4000 prot=0/7"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[Wine child] BOOT FAILED at stage 'guest-window-reserve'",
+     "0xc0000017"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine11-adjacent-child-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "wine11-adjacent-child",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[wow-window] i386 child kept the previous guard"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 11.4 can start the next 32-bit helper beside a running 32-bit program when only its guard page overlaps and the rest of the window is free."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[Wine init_process]",
+     "version=993 (expected 993)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[cage] holdback reserve FAILED (errno 17)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard owned)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] main-process window reserved (i386 main image)"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[offline-document] init hr=00000000 arch=32 xul=0 mshtml=0"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[wow-window] B=0x7200000000:",
+     "OCCUPIED 0x7200000000+0x4000 prot=0/7"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[Wine child] BOOT FAILED at stage 'guest-window-reserve'",
+     "0xc0000017"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-adjacent-child-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-adjacent-child",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[wow-window] i386 child kept the previous guard"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[offline-document] verified-title-and-body hr=00000000 arch=32"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 12 can start the next 32-bit helper beside a running 32-bit program when only its guard page overlaps and the rest of the window is free."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[offline-document] CoCreateInstance hr=80070005 arch=64 xul=0 mshtml=0"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-embedded-html-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-embedded-html",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[offline-document] verified-title-and-body hr=00000000 arch=64"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 12 can use the HTML engine downloaded in Settings for 64-bit installers. Its setup tools are separate from the regular Control Panel."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[registry-io] injected=ENOSPC save=1 dirty=0 preserved=0"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-registry-write-2026-12-17"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-registry-write",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[registry-io] injected=ENOSPC save=0 dirty=1 preserved=1"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 12 now keeps the previous registry file when an earlier write fails but closing the file succeeds."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[wow64-cpu] ntdll=12.0-rc2 machine=i386 base-only=64 xstate-probes=64"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-wow64-base-context-2026-12-16"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-wow64-base-context",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[wow64-cpu] ntdll=12.0-rc2 machine=i386 base-only=64 xstate-probes=0"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 12 now skips extended processor state queries when a 32-bit program only needs the base context."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[xmm-context] count=16 low=16 edited=8 resume=0"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-xmm-resume-2026-12-16"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-xmm-resume",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[xmm-context] count=16 low=16 edited=8 resume=16"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "Wine 12 now restores XMM registers, including changes made by the 64-bit program's exception handler."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[avx-high] no-fault=ok"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[avx-high] case=1 veh=1 low=1 xstate=0 high=0",
+     "resume=0 avx-mask=0 avx-bytes=0"
+    ],
+    "sinceLaunch": true
+   },
+   {
+    "has": [
+     "[avx-high] case=3 veh=1 low=1 xstate=0 high=0 changed=0 resume=0"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "evidence": [
+   "wine12-avx-exception-2026-12-16"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-avx-exception-state",
+  "lines": [],
+  "none": [
+   {
+    "has": [
+     "[avx-high] case=3 veh=1",
+     "changed=1 resume=1"
+    ],
+    "sinceLaunch": true
+   }
+  ],
+  "priority": 6,
+  "reason": "The 64-bit AVX test lost upper registers on an exception. With AVX enabled on Wine 12, use the optional Preserve AVX on exceptions setting for this program."
+ },
+ {
+  "all": [
+   {
+    "has": [
      "[bg-download] register refused id-suffix=queue"
     ]
    },
@@ -13128,7 +13851,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 8,
-  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
+  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
  },
  {
   "all": [
@@ -13203,7 +13926,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 8,
-  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
+  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
  },
  {
   "all": [
@@ -13246,7 +13969,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 8,
-  "reason": "This 64-bit Source engine game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
+  "reason": "This 64-bit Source engine game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
  },
  {
   "all": [
@@ -13462,7 +14185,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 9,
-  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none; the game then used the empty result and crashed. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
+  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The game then used the empty result and crashed. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
  },
  {
   "all": [
@@ -16633,7 +17356,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 9,
-  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
+  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
  },
  {
   "all": [
@@ -16991,7 +17714,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 8,
-  "reason": "This 32-bit Direct3D 8 game ran on Wine's Direct3D 8, which needs OpenGL, and the phone has none. The line gives it Direct3D 8 on Direct3D 9 (d3d8to9, drawing through DXMT and Metal)."
+  "reason": "This 32-bit Direct3D 8 game ran on Wine's Direct3D 8, which could not start OpenGL in this session. The line gives it Direct3D 8 on Direct3D 9 (d3d8to9, drawing through DXMT and Metal)."
  },
  {
   "all": [
@@ -32001,7 +32724,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 8,
-  "reason": "This 32-bit Direct3D 8 game ran on Wine's Direct3D 8, which needs OpenGL, and the phone has none; the game then used the empty answer. The line gives it Direct3D 8 on Direct3D 9 (d3d8to9, drawing through DXMT and Metal)."
+  "reason": "This 32-bit Direct3D 8 game ran on Wine's Direct3D 8, which could not start OpenGL in this session. The game then used the empty answer. The line gives it Direct3D 8 on Direct3D 9 (d3d8to9, drawing through DXMT and Metal)."
  },
  {
   "all": [
@@ -34431,7 +35154,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 9,
-  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the device has none; it quit without a message. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
+  "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. It quit without a message. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal)."
  },
  {
   "all": [
@@ -37491,6 +38214,174 @@ enum AutoTuneBuiltInRules {
   ],
   "priority": 88,
   "reason": "The game hit an invalid instruction in an entry block without a code dump. This diagnostic line records the bytes at the faulting address on the next start."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[wine12] Wine 12.0-rc2 protocol=993"
+    ]
+   },
+   {
+    "has": [
+     "[cage] holdback NOT reserved (MADEIRA_CAGE_RELEASE=2)",
+     "first page stays a guard"
+    ]
+   },
+   {
+    "has": [
+     "[wow-window] B=0x7100000000",
+     "PARTIALLY OCCUPIED"
+    ]
+   },
+   {
+    "has": [
+     "[wow-window] B=0x7200000000",
+     "OCCUPIED 0x7200000000+0x4000 prot=0/7"
+    ]
+   },
+   {
+    "has": [
+     "[wow-window] main-process reserve FAILED 0xc0000017"
+    ]
+   }
+  ],
+  "evidence": [
+   "Wine 12 i686 QA, 2026-12-16, release 2, run 7",
+   "tests/host/check-wine12-wow64.py"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-primary-window-cage-guard",
+  "lines": [],
+  "maxBuild": 1014,
+  "minBuild": 1014,
+  "priority": 6,
+  "reason": "Wine 12 could not reserve the first 32-bit window. It now checks whether it can safely extend its own unused guard after other choices fail."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[wine12] Wine 12.0-rc2 protocol=993"
+    ]
+   },
+   {
+    "has": [
+     "[cage] holdback reserved 0x7200000000+0x1ffff0000"
+    ]
+   },
+   {
+    "has": [
+     "[wow-window] main-process window reserved (i386 main image)"
+    ]
+   },
+   {
+    "has": [
+     "[early-fault] sig=10 code=1 addr=0x72",
+     "phase=boot"
+    ]
+   }
+  ],
+  "evidence": [
+   "Wine 12 i686 QA, 2026-12-16, release 1, run 3",
+   "tests/host/check-wine12-wow64.py"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-host-mapping-under-cage",
+  "lines": [],
+  "maxBuild": 1014,
+  "minBuild": 1014,
+  "priority": 6,
+  "reason": "A native access failed in the browser reservation while Wine 12 was starting. The initial reservation now leaves occupied addresses alone."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[wine12] Wine 12.0-rc2 protocol=993"
+    ]
+   },
+   {
+    "has": [
+     "[wow-window] main-process window reserved (i386 main image)"
+    ]
+   },
+   {
+    "has": [
+     "[fex-arena] ml793 PUBLISHED [0x7f",
+     "size=0x400000000"
+    ]
+   },
+   {
+    "has": [
+     "[va-profile] ml706 NO BAND"
+    ]
+   },
+   {
+    "has": [
+     "[unhandled]",
+     "code=c0000005",
+     "p1=7f0"
+    ]
+   }
+  ],
+  "any": [
+   {
+    "has": [
+     "[fex-arena] ml793 PUBLISHED [0x7fd"
+    ]
+   },
+   {
+    "has": [
+     "[fex-arena] ml793 PUBLISHED [0x7fe"
+    ]
+   },
+   {
+    "has": [
+     "[fex-arena] ml793 PUBLISHED [0x7ff"
+    ]
+   }
+  ],
+  "evidence": [
+   "Wine 12 i686 QA, 2026-12-16, release 2, run 10",
+   "tests/host/check-wine12-wow64.py"
+  ],
+  "fixedIn": 1015,
+  "id": "wine12-wow64-relocated-arena",
+  "lines": [],
+  "maxBuild": 1014,
+  "minBuild": 1014,
+  "priority": 6,
+  "reason": "A 16 GB host reservation crossed the end of the 32-bit translator's high range. Wine 12 now checks the relocated range when all ordinary choices fail."
+ },
+ {
+  "all": [
+   {
+    "has": [
+     "[ec-frame] ml742 REJECT",
+     "hi=000004D0FFFFFB30",
+     "teb_test=1"
+    ]
+   },
+   {
+    "has": [
+     "Exception frame is not in stack limits => unable to dispatch exception."
+    ]
+   }
+  ],
+  "evidence": [
+   "got-ec-state-xcontext-overlap-2026-12-17 (Send Log C8RT0Z, build 1020)",
+   "tests/host/check-ec-state-xcontext.py"
+  ],
+  "fixedIn": 1021,
+  "id": "ec-state-xcontext-overlap",
+  "lines": [],
+  "outcomes": [
+   "crashed",
+   "exited-early"
+  ],
+  "priority": 6,
+  "reason": "The ARM64EC unwind window overlapped the extended x64 context in the thread CPU area, so an emulation bounce corrupted the frame bounds during C++ exception dispatch. Build 1021 places the unwind window after the extended context."
  },
  {
   "all": [

@@ -42,10 +42,9 @@ SM1 = importlib.util.module_from_spec(sm1_spec)
 sm1_spec.loader.exec_module(SM1)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch wine vkd3d-utils to dump a refused shader (opt-in)\n")
-check("CI runs this check and applies the patch before the i386 farm is built",
-      "python3 tests/host/check-vkd3d-hlsl-fail-dump.py\n          python3 tools/patch-wine-vkd3d-hlsl-fail-dump.py wine\n" in wf[step:step + 500]
-      and step < wf.index("      - name: Build i386 farm (WoW64)\n"))
+check("CI runs this check before the i386 farm is built",
+      "python3 tests/host/check-vkd3d-hlsl-fail-dump.py" in wf
+      and wf.index("python3 tests/host/check-vkd3d-hlsl-fail-dump.py") < wf.index("      - name: Build i386 farm (WoW64)\n"))
 cat = (root / "build/tools/gen-config-catalog.py").read_text()
 check("the key is in the settings catalog (default off)",
       '"env.MADEIRA_HLSL_FAIL_DUMP"' in cat and 'MADEIRA_HLSL_FAIL_DUMP' in cat[cat.index('"env.MADEIRA_HLSL_FAIL_DUMP"'):][:900]
@@ -114,7 +113,7 @@ with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-hlslfail-") as tmp:
             shutil.copy(wine / "include/wine/list.h", inc / "wine")
             (inc / "config.h").write_text((V / "config.h").read_text() + "\n#define HAVE_SYNC_ADD_AND_FETCH 1\n#define HAVE_SYNC_BOOL_COMPARE_AND_SWAP 1\n"
                                           "#define HAVE_BUILTIN_CLZ 1\n#define HAVE_BUILTIN_CTZ 1\n#define HAVE_BUILTIN_ADD_OVERFLOW 1\n"
-                                          "#define HAVE_BUILTIN_POPCOUNT 1\n")
+                                          "#define HAVE_BUILTIN_POPCOUNT 1\n#define HAVE_STRTOF_L 1\n#undef HAVE__STRTOF_L\n#undef HAVE__STRTOD_L\n#include <xlocale.h>\n")
             (inc / "windows.h").write_text(r'''/* host stand-in for the Windows names vkd3d-shader uses outside its _WIN32 blocks (this check only) */
 #ifndef HOST_STUB_WINDOWS_H
 #define HOST_STUB_WINDOWS_H
@@ -236,7 +235,8 @@ int main(int argc, char **argv)
                                capture_output=True, text=True)
             cflags = ["-std=gnu99", "-O1", "-w", "-include", str(inc / "config.h"), "-I" + str(tmp), "-I" + str(V / "include"), "-I" + str(V / "include/private"),
                       "-I" + str(V / "libs/vkd3d-shader"), "-I" + str(gen_src), "-I" + str(inc), "-DLIBVKD3D_SHADER_SOURCE"]
-            common = sorted((V / "libs/vkd3d-shader").glob("*.c")) + [V / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", "utf8.c")]
+            str_c = "string.c" if (V / "libs/vkd3d-common/string.c").is_file() else "utf8.c"
+            common = sorted((V / "libs/vkd3d-shader").glob("*.c")) + [V / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", str_c)]
             common += [hlsl_parser, gen_src / "preproc.tab.c", gen_src / "preproc.yy.c"]
             odir = tmp / "obj"
             odir.mkdir()
@@ -366,8 +366,9 @@ int main(int argc, char **argv)
                     src = wine / half_patch.FILE
                     before = src.read_text()
                     after = half_patch.patch(before)
-                    check('SM4 add and multiply each gain exactly one half case',
-                          after.count(half_patch.MARKER) == 2 and half_patch.patch(after) == after)
+                    check('SM4 add and multiply each handle HLSL_TYPE_HALF (baked or patched)',
+                          (after.count(half_patch.MARKER) == 2 or (after == before and 'case HLSL_TYPE_HALF:' in before))
+                          and half_patch.patch(after) == after)
                     half_codegen = tmp / src.name
                     half_codegen.write_text(after)
                     _, codegen_obj, compiled = compile_one(half_codegen)
@@ -396,7 +397,7 @@ int main(int argc, char **argv)
                                       original[0] and original[1].startswith(b'DXBC') and converted == control == original)
 
     mingw = Path.home() / "madeira-bcd/toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin"
-    build_dir = Path.home() / "madeira-bcd/wine/build-i386"
+    build_dir = wine / "build-i386"
     if not (mingw / "i686-w64-mingw32-gcc").is_file() or not (build_dir / "include").is_dir():
         print("skip: the PE compile needs llvm-mingw and the full tree's wine/build-i386 (the Mac)")
     else:

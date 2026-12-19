@@ -1,3 +1,4 @@
+/* Modified by BCD on 2026-12-16 for the Wine 12 iOS port. */
 /* Portions copyright 2026 alantangok, 125hz and intraducine: code taken from https://github.com/willfaust/Madeira (commit abca30a; pull requests #353 and #462)
  * under LGPL-2.1-or-later and modified for BCD in October and November 2026. See THIRD-PARTY-NOTICES.md. */
 /*
@@ -159,11 +160,11 @@ void winios_drv_post_mouse(int x, int y, unsigned int flags, unsigned int mouse_
      * which walks the desktop's children (where the game's window lives).
      * Passing the desktop handle goes through window_thread_from_point on
      * the detached desktop window and returns NULL, dropping the message.
-     * Call win32u's send_hardware_message directly (same library) instead
+     * Call win32u's server_send_hardware_message directly (same library) instead
      * of the NtUserCallHwndParam inline — we get the raw NTSTATUS and skip
      * a dispatch layer that can fail for its own reasons. */
     ios_foreground_if_none( "an injected mouse event" );
-    NTSTATUS st = send_hardware_message( NULL, 0, &input, 0 );
+    NTSTATUS st = server_send_hardware_message( NULL, 0, &input, 0 );
     {
         static unsigned cnt;
         if (cnt++ < 40)
@@ -247,7 +248,7 @@ void winios_drv_post_key(unsigned short vk, unsigned int flags)
     input.ki.dwExtraInfo = 0;
 
     ios_foreground_if_none( "an injected key" );
-    st = send_hardware_message( NULL, 0, &input, 0 );
+    st = server_send_hardware_message( NULL, 0, &input, 0 );
     {
         /* ml647: COUNT EVENTS, and never let a cap masquerade as absence. The
          * old "first 40 lines" cap was exhausted by arrow keys early in the
@@ -356,7 +357,7 @@ static void winios_text_key(unsigned short vk, unsigned int flags)
     input.ki.wVk = vk;
     input.ki.wScan = NtUserMapVirtualKeyEx( vk, MAPVK_VK_TO_VSC_EX, NtUserGetKeyboardLayout(0) ) & 0xff;
     input.ki.dwFlags = flags;
-    send_hardware_message( NULL, 0, &input, 0 );
+    server_send_hardware_message( NULL, 0, &input, 0 );
 }
 
 /* A complete pasted character is emitted on the Wine event-pump thread. */
@@ -392,9 +393,9 @@ void winios_drv_post_text(unsigned int scalar, unsigned short vk, int shift)
     {
         input.ki.wScan = units[i];
         input.ki.dwFlags = KEYEVENTF_UNICODE;
-        send_hardware_message( NULL, 0, &input, 0 );
+        server_send_hardware_message( NULL, 0, &input, 0 );
         input.ki.dwFlags |= KEYEVENTF_KEYUP;
-        send_hardware_message( NULL, 0, &input, 0 );
+        server_send_hardware_message( NULL, 0, &input, 0 );
     }
 }
 
@@ -1262,9 +1263,10 @@ static void winios_surface_destroy( struct window_surface *surface )
 
 static const struct window_surface_funcs winios_surface_funcs =
 {
-    winios_surface_set_clip,
-    winios_surface_flush,
-    winios_surface_destroy
+    .size = sizeof(struct window_surface),
+    .set_clip = winios_surface_set_clip,
+    .flush = winios_surface_flush,
+    .destroy = winios_surface_destroy,
 };
 
 static BOOL winios_CreateWindowSurface( HWND hwnd, BOOL layered, const RECT *surface_rect,
@@ -1298,7 +1300,7 @@ static BOOL winios_CreateWindowSurface( HWND hwnd, BOOL layered, const RECT *sur
     info->bmiHeader.biSizeImage   = surface_rect->right * surface_rect->bottom * 4;
     info->bmiHeader.biCompression = BI_RGB;
 
-    *window_surface = window_surface_create( sizeof(struct window_surface), &winios_surface_funcs,
+    *window_surface = window_surface_create( &winios_surface_funcs,
                                              hwnd, surface_rect, info, 0 );
     if (previous) window_surface_release( previous );
     if (previous) winios_note_recreated( hwnd );   /* madeira-bcd: G5 S4b */
@@ -1340,7 +1342,7 @@ static BOOL winios_drv_screen_rects( HWND hwnd, const struct window_rects *new_r
         *rects = *new_rects;
         return TRUE;
     }
-    if (!get_win_monitor_dpi( hwnd, &raw_dpi ) || !raw_dpi ||
+    if (!get_win_monitor_dpi( hwnd ) || !(raw_dpi = round_dpi( get_win_monitor_scale( hwnd ) )) ||
         !get_window_rects( hwnd, COORDS_SCREEN, &screen, raw_dpi )) return FALSE;
     if (!new_rects)
     {
@@ -1976,10 +1978,9 @@ static INT nulldrv_GetDeviceCaps( PHYSDEV dev, INT cap )
     }
 }
 
-static BOOL nulldrv_GetDeviceGammaRamp( PHYSDEV dev, void *ramp )
+static UINT nulldrv_GetDeviceGammaRamp( PHYSDEV dev, void *ramp )
 {
-    RtlSetLastWin32Error( ERROR_INVALID_PARAMETER );
-    return FALSE;
+    return -1; /* use default implementation */
 }
 
 static DWORD nulldrv_GetFontData( PHYSDEV dev, DWORD table, DWORD offset, LPVOID buffer, DWORD length )
@@ -2171,14 +2172,13 @@ static COLORREF nulldrv_SetDCPenColor( PHYSDEV dev, COLORREF color )
     return color;
 }
 
-static void nulldrv_SetDeviceClipping( PHYSDEV dev, HRGN rgn )
+static void nulldrv_SetDeviceClipping( PHYSDEV dev, HRGN rgn, HRGN monitor_rgn )
 {
 }
 
-static BOOL nulldrv_SetDeviceGammaRamp( PHYSDEV dev, void *ramp )
+static UINT nulldrv_SetDeviceGammaRamp( PHYSDEV dev, void *ramp )
 {
-    RtlSetLastWin32Error( ERROR_INVALID_PARAMETER );
-    return FALSE;
+    return -1; /* use default implementation */
 }
 
 static COLORREF nulldrv_SetPixel( PHYSDEV dev, INT x, INT y, COLORREF color )
@@ -2360,9 +2360,9 @@ static void nulldrv_ReleaseKbdTables( const KBDTABLES *tables )
 {
 }
 
-static UINT nulldrv_ImeProcessKey( HIMC himc, UINT wparam, UINT lparam, const BYTE *state )
+static UINT nulldrv_ImeToAsciiEx( UINT vkey, UINT vsc, const BYTE *state, void *update )
 {
-    return 0;
+    return STATUS_NOT_IMPLEMENTED;
 }
 
 static void nulldrv_NotifyIMEStatus( HWND hwnd, UINT status )
@@ -2502,7 +2502,7 @@ static BOOL nodrv_CreateWindow( HWND hwnd )
     HWND parent = NtUserGetAncestor( hwnd, GA_PARENT );
 
     /* HWND_MESSAGE windows don't need a graphics driver */
-    if (!parent || parent == UlongToHandle( NtUserGetThreadInfo()->msg_window )) return TRUE;
+    if (!parent || parent == get_user_thread_info()->msg_window) return TRUE;
     if (warned++) return FALSE;
 
     ERR_(winediag)( "Application tried to create a window, but no driver could be loaded.\n" );
@@ -2546,7 +2546,7 @@ static BOOL nulldrv_ScrollDC( HDC hdc, INT dx, INT dy, HRGN update )
                         hdc, rect.left - dx, rect.top - dy, SRCCOPY, 0, 0 );
 }
 
-static void nulldrv_SetCapture( HWND hwnd, UINT flags )
+static void nulldrv_SetCapture( HWND hwnd, UINT flags, HWND previous )
 {
 }
 
@@ -2616,9 +2616,54 @@ static BOOL nulldrv_GetWindowStateUpdates( HWND hwnd, UINT *state_cmd, UINT *swp
     return FALSE;
 }
 
+static void nulldrv_surface_destroy( struct client_surface *client )
+{
+}
+
+static void nulldrv_surface_detach( struct client_surface *client )
+{
+}
+
+static void nulldrv_surface_update( struct client_surface *client )
+{
+}
+
+static void nulldrv_surface_present( struct client_surface *client, HDC hdc )
+{
+}
+
+static const struct client_surface_funcs nulldrv_surface_funcs =
+{
+    .size = sizeof(struct client_surface),
+    .destroy = nulldrv_surface_destroy,
+    .detach = nulldrv_surface_detach,
+    .update = nulldrv_surface_update,
+    .present = nulldrv_surface_present,
+};
+
+static struct client_surface *nulldrv_CreateClientSurface( HWND hwnd, int pixel_format, BOOL raw )
+{
+    return client_surface_create( &nulldrv_surface_funcs, hwnd, pixel_format, raw );
+}
+
+/* Vulkan calls get_unused_client_surface(hwnd,0,FALSE). Only that
+ * path needs an extended client with a retained Metal layer. */
+extern struct client_surface *ios_vulkan_create_client( HWND hwnd, int format, BOOL raw );
+
+static struct client_surface *winios_CreateClientSurface( HWND hwnd, int format, BOOL raw )
+{
+    if (!format && !raw) return ios_vulkan_create_client( hwnd, format, raw );
+    return nulldrv_CreateClientSurface( hwnd, format, raw );
+}
+
 static BOOL nulldrv_CreateWindowSurface( HWND hwnd, BOOL layered, const RECT *surface_rect, struct window_surface **surface )
 {
     return FALSE;
+}
+
+static D3DKMT_HANDLE nulldrv_CreateD3DKMTResource( D3DDDIFORMAT format, SIZE size, D3DKMT_HANDLE *global )
+{
+    return -1; /* use default implementation */
 }
 
 static void nulldrv_MoveWindowBits( HWND hwnd, const struct window_rects *old_rects,
@@ -2828,6 +2873,7 @@ static void load_display_driver(void)
         if (getenv( "MADEIRA_GL_BACKEND" )) winios_user_driver.pOpenGLInit = winios_OpenGLInit;
         /* madeira-bcd: Vulkan surfaces on Metal (vulkan_surface_ios.c). win32u calls pVulkanInit only after a Vulkan library was loaded,
          * which needs MADEIRA_VULKAN_LIBRARY; without it nothing ever reaches this entry (vulkan_ios.c: Vulkan stays off, as before). */
+        winios_user_driver.pCreateClientSurface = winios_CreateClientSurface;
         winios_user_driver.pVulkanInit = madeira_ios_VulkanInit;
         __wine_set_user_driver( &winios_user_driver, WINE_GDI_DRIVER_VERSION );
 #else
@@ -2910,17 +2956,17 @@ static const KBDTABLES *loaderdrv_KbdLayerDescriptor( HKL layout )
 
 static void loaderdrv_ReleaseKbdTables( const KBDTABLES *tables )
 {
-    return load_driver()->pReleaseKbdTables( tables );
+    load_driver()->pReleaseKbdTables( tables );
 }
 
-static UINT loaderdrv_ImeProcessKey( HIMC himc, UINT wparam, UINT lparam, const BYTE *state )
+static UINT loaderdrv_ImeToAsciiEx( UINT vkey, UINT vsc,const BYTE *state, void *update )
 {
-    return load_driver()->pImeProcessKey( himc, wparam, lparam, state );
+    return load_driver()->pImeToAsciiEx( vkey, vsc, state, update );
 }
 
 static void loaderdrv_NotifyIMEStatus( HWND hwnd, UINT status )
 {
-    return load_driver()->pNotifyIMEStatus( hwnd, status );
+    load_driver()->pNotifyIMEStatus( hwnd, status );
 }
 
 static BOOL loaderdrv_SetIMECompositionRect( HWND hwnd, RECT rect )
@@ -3070,7 +3116,7 @@ static const struct user_driver_funcs lazy_load_driver =
     loaderdrv_VkKeyScanEx,
     loaderdrv_KbdLayerDescriptor,
     loaderdrv_ReleaseKbdTables,
-    loaderdrv_ImeProcessKey,
+    loaderdrv_ImeToAsciiEx,
     loaderdrv_NotifyIMEStatus,
     loaderdrv_SetIMECompositionRect,
     /* cursor/icon functions */
@@ -3118,6 +3164,8 @@ static const struct user_driver_funcs lazy_load_driver =
     nulldrv_WindowPosChanging,
     nulldrv_GetWindowStyleMasks,
     nulldrv_GetWindowStateUpdates,
+    nulldrv_CreateClientSurface,
+    nulldrv_CreateD3DKMTResource,
     nulldrv_CreateWindowSurface,
     nulldrv_MoveWindowBits,
     nulldrv_WindowPosChanged,
@@ -3174,7 +3222,7 @@ void __wine_set_user_driver( const struct user_driver_funcs *funcs, UINT version
     SET_USER_FUNC(VkKeyScanEx);
     SET_USER_FUNC(KbdLayerDescriptor);
     SET_USER_FUNC(ReleaseKbdTables);
-    SET_USER_FUNC(ImeProcessKey);
+    SET_USER_FUNC(ImeToAsciiEx);
     SET_USER_FUNC(NotifyIMEStatus);
     SET_USER_FUNC(SetIMECompositionRect);
     SET_USER_FUNC(DestroyCursorIcon);
@@ -3217,6 +3265,8 @@ void __wine_set_user_driver( const struct user_driver_funcs *funcs, UINT version
     SET_USER_FUNC(WindowPosChanging);
     SET_USER_FUNC(GetWindowStyleMasks);
     SET_USER_FUNC(GetWindowStateUpdates);
+    SET_USER_FUNC(CreateClientSurface);
+    SET_USER_FUNC(CreateD3DKMTResource);
     SET_USER_FUNC(CreateWindowSurface);
     SET_USER_FUNC(MoveWindowBits);
     SET_USER_FUNC(WindowPosChanged);
@@ -3254,35 +3304,6 @@ INT WINAPI NtGdiExtEscape( HDC hdc, WCHAR *driver, int driver_id, INT escape, IN
     ret = physdev->funcs->pExtEscape( physdev, escape, input_size, input, output_size, output );
     release_dc_ptr( dc );
     return ret;
-}
-
-static void nulldrv_surface_destroy( struct client_surface *client )
-{
-}
-
-static void nulldrv_surface_detach( struct client_surface *client )
-{
-}
-
-static void nulldrv_surface_update( struct client_surface *client )
-{
-}
-
-static void nulldrv_surface_present( struct client_surface *client, HDC hdc )
-{
-}
-
-static const struct client_surface_funcs nulldrv_surface_funcs =
-{
-    .destroy = nulldrv_surface_destroy,
-    .detach = nulldrv_surface_detach,
-    .update = nulldrv_surface_update,
-    .present = nulldrv_surface_present,
-};
-
-struct client_surface *nulldrv_client_surface_create( HWND hwnd )
-{
-    return client_surface_create( sizeof(struct client_surface), &nulldrv_surface_funcs, hwnd );
 }
 
 /* ml1920: same-task controller snapshots supplied by the app. */

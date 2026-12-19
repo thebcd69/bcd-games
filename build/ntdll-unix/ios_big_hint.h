@@ -62,6 +62,16 @@ static inline int ios_big_hint_wanted( uint64_t hint, uint64_t size, uint64_t sp
     return ios_big_hint_virtual( hint, space_limit, real_lo );
 }
 
+/* BCD 2026-12-16. Exact mode on a large address space. If an aligned
+ * reservation would fit but conflicts, return the real failure so the
+ * caller can try its next fixed base. Do not occupy the next candidate
+ * with an allocation at an address the caller will reject. */
+static inline int ios_big_hint_keep_conflict( int mode, uint64_t hint, uint64_t size, uint64_t limit )
+{
+    return mode == 1 && hint >= IOS_BIG_HINT_MIN_HINT && !(hint & 0xffff) &&
+           size >= IOS_BIG_HINT_MIN_SIZE && !(size & 0xfff) && hint <= limit && size <= limit - hint;
+}
+
 /* 0 when the range was added; -1 when the table is full or the range overlaps one that is in it. */
 static inline int ios_big_hint_add( struct ios_big_hint *t, unsigned *n, uint64_t base, uint64_t size, uint32_t prot, uintptr_t owner )
 {

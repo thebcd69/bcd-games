@@ -182,6 +182,27 @@ func dateChecks() {
 
 @main struct Main {
     @MainActor static func main() async {
+        // BCD 2026-12-16. Exercise the very same Vulkan row as the game page.
+        for shared in [false, true] {
+            for patched in [false, true] {
+                for kosmic in [false, true] {
+                    let expected = ["", "moltenvk"] + (patched ? ["moltenvk-patched"] : []) + (kosmic ? ["kosmickrisp"] : [])
+                    for saved in ["", "moltenvk", "moltenvk-patched", "kosmickrisp", "typed"] {
+                        let row = BCDVulkanOptions.row(value: saved, patched: patched, kosmic: kosmic, shared: shared)
+                        let whereTested = "shared \(shared) patched \(patched) metal4 \(kosmic) value [\(saved)]"
+                        let optional = ["kosmickrisp", "moltenvk-patched"].contains(saved)
+                        check("Vulkan switch or driver menu \(whereTested)", (row != nil) == (kosmic || (shared && (patched || optional))))
+                        guard let row else { continue }
+                        let custom = !expected.contains(saved) && (!shared || saved == "typed")
+                        check("Vulkan available drivers \(whereTested)", row.choices.map(\.value) == expected + (custom ? [saved] : []))
+                        check("Vulkan preserves the setting \(whereTested)", row.value == saved && row.id == "vulkan.driver")
+                        if shared && !expected.contains(saved) && !custom {
+                            check("Vulkan reports unavailable driver \(whereTested)", row.note?.contains("unavailable") == true)
+                        }
+                    }
+                }
+            }
+        }
         if CommandLine.arguments.contains("-datesOnly") {
             dateChecks()
             print(failures == 0 ? "dates: all passed" : "dates: \(failures) failed")

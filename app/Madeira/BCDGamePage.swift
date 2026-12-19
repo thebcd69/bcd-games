@@ -3,6 +3,7 @@
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 // Modified 2026-12-03: Edition presentation for game details and options.
 // Modified 2026-12-04: storefront install entry and compatibility reports.
+// Modified 2026-12-17: resolve Workshop App IDs the same way as Mods, including preview games.
 // Portions copyright 2026 Paulo Eduardo Correa (pauloec): the native iPhone Duo interface (Liquid Glass, system tabs, controller navigation, Windows desktop on Home), from thebcd69/bcd-games pull request #43; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 // Portions copyright 2026 creeper4004: colour profiles and Settings > Appearance, from thebcd69/bcd-games pull request #27; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 
@@ -122,6 +123,41 @@ struct BCDGameSetting: Identifiable, Equatable {
         case .info, .opens: return value
         case .action: return ""
         }
+    }
+}
+
+// BCD 2026-12-16. One driver row for the app and preview. Patched MoltenVK
+// uses the same hardware gate as MoltenVK. Only KosmicKrisp needs Metal 4.
+enum BCDVulkanOptions {
+    static func row(value: String, patched: Bool, kosmic: Bool, shared: Bool) -> BCDGameSetting? {
+        let optionalDriver = value == "kosmickrisp" || value == "moltenvk-patched"
+        guard kosmic || (shared && (patched || optionalDriver)) else { return nil }
+        var choices = [BCDGameChoice(value: "", label: "Off"), BCDGameChoice(value: "moltenvk", label: "MoltenVK")]
+        if patched { choices.append(BCDGameChoice(value: "moltenvk-patched", label: "MoltenVK (patched)")) }
+        if kosmic { choices.append(BCDGameChoice(value: "kosmickrisp", label: "KosmicKrisp")) }
+        let originalNote = "For a game that needs Vulkan, 64-bit (Detroit: Become Human) or 32-bit: Wine's Vulkan on Metal, drawn into the game's window. "
+            + "MoltenVK is the one to try first. MoltenVK (patched) is MoltenVK with later fixes and the changes made for Enshrouded; it is "
+            + "less tried, and OpenGL through Zink in the same game uses it too. KosmicKrisp is Mesa's newer driver (iOS 26): it has "
+            + "geometry shaders and transform feedback, which MoltenVK lacks, and is less tried. Off, the game finds no Vulkan driver, "
+            + "as before. Takes effect at the game's next start."
+        var note = originalNote
+        if shared {
+            note = "Vulkan for 32-bit and 64-bit games. Try MoltenVK first."
+            if patched { note += " The patched build includes fixes for Enshrouded and also applies to OpenGL through Zink." }
+            if kosmic { note += " KosmicKrisp uses Metal 4 and supports geometry shaders and transform feedback." }
+            note += " Changes take effect at the next launch."
+        }
+        if !choices.contains(where: { $0.value == value }) {
+            if shared && optionalDriver {
+                // A shared profile can come from another build or device.
+                // Keep its value visible without offering an unavailable driver.
+                note += " The saved driver is unavailable here. Choose another driver to replace it."
+            } else {
+                choices.append(BCDGameChoice(value: value, label: value))
+            }
+        }
+        return BCDGameSetting(id: "vulkan.driver", title: "Vulkan (experimental)", kind: .choice(choices),
+                              value: value, defaultValue: "", note: note)
     }
 }
 
@@ -1921,7 +1957,11 @@ struct BCDGamePage: View {
     private func optionsList(_ game: BCDGame, _ page: BCDGameOptionsPage) -> BCDGameOptionsList {
         BCDGameOptionsList(game: game, model: model, page: page,
                            show: { showOptions($0, focusing: $1) }, close: closeOptions,
-                           openWorkshop: { if let id = Int(game.id.dropFirst("steam.".count)), game.id.hasPrefix("steam.") { workshop = .game(id) } },
+                           openWorkshop: {
+                               if let steam = BCDAchievementRoute(game) {
+                                   workshop = .game(Int(steam.appID))
+                               }
+                           },
                            openCompatibility: { compatibilityGame = game },
                            openAchievements: { achievements = BCDAchievementRoute(game) },
                            openMods: { modsGame = game })

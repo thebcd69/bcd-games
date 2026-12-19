@@ -105,63 +105,110 @@ src = (wine / REL).read_text(encoding="utf-8", errors="replace")
 # ---- the source (upstream's structural part and BCD's)
 for refusal in ("Writing fx_2_0 state assignments is not implemented", "Writing fx_2_0 shader objects initializers is not implemented"):
     check("fx.c no longer has: " + refusal, refusal not in src)
-for piece in ("static uint32_t write_fx_2_sampler_initializer(", "static void write_fx_2_resource(", "static uint32_t write_fx_2_object_type(",
-              "static bool compile_shader(", "struct vkd3d_bytecode_buffer *fx_2_state_buffer;", "fx_2_bool_values[]",
-              "static void reset_effect_compile_state(struct hlsl_ctx *ctx)", "static bool fx_writer_enabled(void)"):
-    check("fx.c has " + piece, piece in src)
-sw = src[src.index("static bool fx_writer_enabled(void)"):] if "static bool fx_writer_enabled(void)" in src else ""
-sw = sw[:sw.index("\n}\n")] if sw else ""
-check("the switch reads MADEIRA_FX_WRITER once per process; only \"0\" turns the writer off",
-      "static int enabled = -1;" in sw and 'getenv("MADEIRA_FX_WRITER")' in sw
-      and "enabled = !(value && value[0] == '0' && !value[1]);" in sw and src.count('"MADEIRA_FX_WRITER"') == 1, sw)
-# The writer before, behind the switch: its three refusals, each once, and offset 0 for a value without an initializer.
-gates = {
-    "Write pass assignments.": "    if (!fx_writer_enabled())\n    {\n        if (var->state_block_count && var->state_blocks[0]->count)\n"
-                               "            hlsl_fixme(fx->ctx, &var->loc, \"Write pass assignments.\");",
-    "Writing fx_2_0 sampler objects initializers is not implemented.": "        if (fx_writer_enabled())\n            return write_fx_2_sampler_initializer(var, fx);\n"
-                               "        for (i = 0; i < elements_count; ++i)\n            hlsl_fixme(fx->ctx, &var->loc, \"Writing fx_2_0 sampler objects initializers is not implemented.\");",
-    "Write fx 2.0 parameter class %#x.": "            if (fx_writer_enabled())\n                return true;\n"
-                               "            hlsl_fixme(ctx, loc, \"Write fx 2.0 parameter class %#x.\", type->class);",
-    "offset 0": "        if (!fx_writer_enabled())\n            return 0;\n        /* A parameter without an initializer gets zeros",
-}
-for what, piece in gates.items():
-    check(f"the writer before, behind the switch: {what}", src.count(piece) == 1 and (what == "offset 0" or src.count(what) == 1))
-reset = src[src.index("static void reset_effect_compile_state(struct hlsl_ctx *ctx)"):] if "static void reset_effect_compile_state(" in src else ""
-reset = reset[:reset.index("\n}\n")] if reset else ""
-check("the reset gives back what a fresh context has: constant defs, sin/cos constants, counters, the variables' registers, bind "
-      "counts, use flags and object usage, the buffers' layout, and moves the lowering's globals out",
-      all(x in reset for x in ("ctx->constant_defs.count = 0;", "memset(&ctx->d3dsincosconst1, 0,", "memset(&ctx->d3dsincosconst2, 0,",
-                               "ctx->ssa_count = 0;", "ctx->temp_count = 0;", "ctx->indexable_temp_count = 0;",
-                               "LIST_FOR_EACH_ENTRY(scope, &ctx->scopes, struct hlsl_scope, entry)", "memset(var->regs, 0, sizeof(var->regs));",
-                               "memset(var->bind_count, 0, sizeof(var->bind_count));", "var->is_read = false;",
-                               "memset(var->objects_usage[k], 0, var->data_type->reg_size[k] * sizeof(*var->objects_usage[k]));",
-                               "buffer->size = 0;", "buffer->used_size = 0;", "memset(&buffer->reg, 0, sizeof(buffer->reg));",
-                               "if (!var->is_synthetic)", "list_add_tail(&ctx->dummy_scope->vars, &var->scope_entry);")), reset[:300])
-comp = src[src.index("static bool compile_shader("):] if "static bool compile_shader(" in src else ""
-comp = comp[:comp.index("\n}\n")] if comp else ""
-EVERY = "    if (fx_writer_enabled())\n        reset_effect_compile_state(ctx);\n"
-FX2_ONLY = "    if (fx_writer_enabled() && ctx->profile->major_version == 2)\n        reset_effect_compile_state(ctx);\n"
-reset_every = EVERY in comp
-check("compile_shader resets before hlsl_emit_vsir (every effect's shaders, or only fx_2_0's), and writes D3D bytecode only inside "
-      "an fx_2_0 effect", src.count("reset_effect_compile_state(ctx);") == 1 and (reset_every or FX2_ONLY in comp)
-      and 0 < comp.find("reset_effect_compile_state(ctx);") < comp.find("ret = hlsl_emit_vsir(")
-      and "bool d3dbc = fx->ctx->profile->major_version == 2 && compile->profile->major_version < 4;" in comp, comp[:400])
-if "static void write_fx_2_state_assignment(" in src and "static void write_fx_2_parameters(" in src and "static int hlsl_fx_2_write(" in src:
-    assign = src[src.index("static void write_fx_2_state_assignment("):]
-    assign = assign[:assign.index("\n}\n")]
-    check("write_fx_2_state_assignment writes constants, compiled shaders and <parameter> references",
-          all(c in assign for c in ("case HLSL_IR_CONSTANT:", "case HLSL_IR_COMPILE:", "case HLSL_IR_LOAD:")))
-    params = src[src.index("static void write_fx_2_parameters("):]
-    params = params[:params.index("\n}\n")]
-    check("write_fx_2_parameters walks the uniform globals, not the externs list, without the variables a compile adds",
-          "&ctx->globals->vars" in params and "extern_vars" not in params and "HLSL_STORAGE_UNIFORM" in params
-          and "if (var->is_synthetic)\n            continue;" in params)
-    trailer = src[src.index("static int hlsl_fx_2_write("):]
-    trailer = trailer[:trailer.index("\n}\n")]
-    check("hlsl_fx_2_write writes the object record count, the resource count and the resource records",
-          "fx.object_record_count" in trailer and "fx.resource_count" in trailer and "fx.resources.data" in trailer)
+wine12_fx = "static bool bcd_reset_effect_enabled(void)" in src
+if wine12_fx:
+    for piece in ("static uint32_t write_fx_2_sampler_initializer(", "static void write_fx_2_resource(", "static uint32_t write_fx_2_object_type(",
+                  "static bool compile_shader(", "struct vkd3d_bytecode_buffer *fx_2_state_buffer;",
+                  "static void bcd_reset_effect_shader(struct hlsl_ctx *ctx)", "static bool bcd_reset_effect_enabled(void)"):
+        check("fx.c has " + piece, piece in src)
+    sw = src[src.index("static bool bcd_reset_effect_enabled(void)\n"):]
+    sw = sw[:sw.index("\n}\n")]
+    check("the switch reads MADEIRA_FX_WRITER; only \"0\" turns the writer off",
+          'getenv("MADEIRA_FX_WRITER")' in sw and 'strcmp(mode, "0")' in sw and src.count('"MADEIRA_FX_WRITER"') == 1, sw)
+    check("fx.c gates sampler initializers and pass/parameter fallback on bcd_reset_effect_enabled()",
+          'if (!bcd_reset_effect_enabled()) return 0;' in src
+          and 'Writing fx_2_0 sampler objects initializers is not implemented.' in src
+          and 'if (bcd_reset_effect_enabled()) bcd_reset_effect_shader(ctx);' in src)
+    reset = src[src.index("static void bcd_reset_effect_shader(struct hlsl_ctx *ctx)"):]
+    reset = reset[:reset.index("\n}\n")]
+    check("the reset clears counters, variable registers, bind counts, use flags, object usage, buffers and synthetic globals",
+          all(x in reset for x in ("ctx->ssa_count = ctx->temp_count = ctx->indexable_temp_count = 0;",
+                                   "LIST_FOR_EACH_ENTRY(scope, &ctx->scopes, struct hlsl_scope, entry)",
+                                   "memset(var->regs, 0, sizeof(var->regs));",
+                                   "memset(var->bind_count, 0, sizeof(var->bind_count));",
+                                   "var->is_read = false;",
+                                   "buffer->size = buffer->used_size = 0;",
+                                   "memset(&buffer->reg, 0, sizeof(buffer->reg));",
+                                   "if (!var->is_synthetic) continue;",
+                                   "list_add_tail(&ctx->dummy_scope->vars, &var->scope_entry);")), reset[:300])
+    comp = src[src.index("static bool compile_shader("):]
+    comp = comp[:comp.index("\n}\n")]
+    reset_every = True
+    check("compile_shader resets before hlsl_emit_vsir and emits D3D bytecode for SM<4",
+          src.count("bcd_reset_effect_shader(ctx);") == 1
+          and 0 < comp.find("bcd_reset_effect_shader(ctx);") < comp.find("ret = hlsl_emit_vsir(")
+          and "bool d3dbc = compile->profile->major_version < 4;" in comp, comp[:400])
+    if "static void write_fx_2_state_assignment(" in src and "static void write_fx_2_parameters(" in src and "static int hlsl_fx_2_write(" in src:
+        assign = src[src.index("static void write_fx_2_state_assignment("):]
+        assign = assign[:assign.index("\n}\n")]
+        check("write_fx_2_state_assignment writes constants, compiled shaders and <parameter> references",
+              all(c in assign for c in ("case HLSL_IR_CONSTANT:", "case HLSL_IR_COMPILE:", "case HLSL_IR_LOAD:")))
+        params = src[src.index("static void write_fx_2_parameters("):]
+        params = params[:params.index("\n}\n")]
+        check("write_fx_2_parameters skips synthetic variables when the writer is enabled",
+              "if (var->is_synthetic && bcd_reset_effect_enabled()) continue;" in params)
+        trailer = src[src.index("static int hlsl_fx_2_write("):]
+        trailer = trailer[:trailer.index("\n}\n")]
+        check("hlsl_fx_2_write writes the object record count, the resource count and the resource records",
+              "fx.object_record_count" in trailer and "fx.resource_count" in trailer and "fx.resources.data" in trailer)
 else:
-    check("fx.c has the fx_2_0 writer's functions", False)
+    for piece in ("static uint32_t write_fx_2_sampler_initializer(", "static void write_fx_2_resource(", "static uint32_t write_fx_2_object_type(",
+                  "static bool compile_shader(", "struct vkd3d_bytecode_buffer *fx_2_state_buffer;", "fx_2_bool_values[]",
+                  "static void reset_effect_compile_state(struct hlsl_ctx *ctx)", "static bool fx_writer_enabled(void)"):
+        check("fx.c has " + piece, piece in src)
+    sw = src[src.index("static bool fx_writer_enabled(void)"):] if "static bool fx_writer_enabled(void)" in src else ""
+    sw = sw[:sw.index("\n}\n")] if sw else ""
+    check("the switch reads MADEIRA_FX_WRITER once per process; only \"0\" turns the writer off",
+          "static int enabled = -1;" in sw and 'getenv("MADEIRA_FX_WRITER")' in sw
+          and "enabled = !(value && value[0] == '0' && !value[1]);" in sw and src.count('"MADEIRA_FX_WRITER"') == 1, sw)
+    # The writer before, behind the switch: its three refusals, each once, and offset 0 for a value without an initializer.
+    gates = {
+        "Write pass assignments.": "    if (!fx_writer_enabled())\n    {\n        if (var->state_block_count && var->state_blocks[0]->count)\n"
+                                   "            hlsl_fixme(fx->ctx, &var->loc, \"Write pass assignments.\");",
+        "Writing fx_2_0 sampler objects initializers is not implemented.": "        if (fx_writer_enabled())\n            return write_fx_2_sampler_initializer(var, fx);\n"
+                                   "        for (i = 0; i < elements_count; ++i)\n            hlsl_fixme(fx->ctx, &var->loc, \"Writing fx_2_0 sampler objects initializers is not implemented.\");",
+        "Write fx 2.0 parameter class %#x.": "            if (fx_writer_enabled())\n                return true;\n"
+                                   "            hlsl_fixme(ctx, loc, \"Write fx 2.0 parameter class %#x.\", type->class);",
+        "offset 0": "        if (!fx_writer_enabled())\n            return 0;\n        /* A parameter without an initializer gets zeros",
+    }
+    for what, piece in gates.items():
+        check(f"the writer before, behind the switch: {what}", src.count(piece) == 1 and (what == "offset 0" or src.count(what) == 1))
+    reset = src[src.index("static void reset_effect_compile_state(struct hlsl_ctx *ctx)"):] if "static void reset_effect_compile_state(" in src else ""
+    reset = reset[:reset.index("\n}\n")] if reset else ""
+    check("the reset gives back what a fresh context has: constant defs, sin/cos constants, counters, the variables' registers, bind "
+          "counts, use flags and object usage, the buffers' layout, and moves the lowering's globals out",
+          all(x in reset for x in ("ctx->constant_defs.count = 0;", "memset(&ctx->d3dsincosconst1, 0,", "memset(&ctx->d3dsincosconst2, 0,",
+                                   "ctx->ssa_count = 0;", "ctx->temp_count = 0;", "ctx->indexable_temp_count = 0;",
+                                   "LIST_FOR_EACH_ENTRY(scope, &ctx->scopes, struct hlsl_scope, entry)", "memset(var->regs, 0, sizeof(var->regs));",
+                                   "memset(var->bind_count, 0, sizeof(var->bind_count));", "var->is_read = false;",
+                                   "memset(var->objects_usage[k], 0, var->data_type->reg_size[k] * sizeof(*var->objects_usage[k]));",
+                                   "buffer->size = 0;", "buffer->used_size = 0;", "memset(&buffer->reg, 0, sizeof(buffer->reg));",
+                                   "if (!var->is_synthetic)", "list_add_tail(&ctx->dummy_scope->vars, &var->scope_entry);")), reset[:300])
+    comp = src[src.index("static bool compile_shader("):] if "static bool compile_shader(" in src else ""
+    comp = comp[:comp.index("\n}\n")] if comp else ""
+    EVERY = "    if (fx_writer_enabled())\n        reset_effect_compile_state(ctx);\n"
+    FX2_ONLY = "    if (fx_writer_enabled() && ctx->profile->major_version == 2)\n        reset_effect_compile_state(ctx);\n"
+    reset_every = EVERY in comp
+    check("compile_shader resets before hlsl_emit_vsir (every effect's shaders, or only fx_2_0's), and writes D3D bytecode only inside "
+          "an fx_2_0 effect", src.count("reset_effect_compile_state(ctx);") == 1 and (reset_every or FX2_ONLY in comp)
+          and 0 < comp.find("reset_effect_compile_state(ctx);") < comp.find("ret = hlsl_emit_vsir(")
+          and "bool d3dbc = fx->ctx->profile->major_version == 2 && compile->profile->major_version < 4;" in comp, comp[:400])
+    if "static void write_fx_2_state_assignment(" in src and "static void write_fx_2_parameters(" in src and "static int hlsl_fx_2_write(" in src:
+        assign = src[src.index("static void write_fx_2_state_assignment("):]
+        assign = assign[:assign.index("\n}\n")]
+        check("write_fx_2_state_assignment writes constants, compiled shaders and <parameter> references",
+              all(c in assign for c in ("case HLSL_IR_CONSTANT:", "case HLSL_IR_COMPILE:", "case HLSL_IR_LOAD:")))
+        params = src[src.index("static void write_fx_2_parameters("):]
+        params = params[:params.index("\n}\n")]
+        check("write_fx_2_parameters walks the uniform globals, not the externs list, without the variables a compile adds",
+              "&ctx->globals->vars" in params and "extern_vars" not in params and "HLSL_STORAGE_UNIFORM" in params
+              and "if (var->is_synthetic)\n            continue;" in params)
+        trailer = src[src.index("static int hlsl_fx_2_write("):]
+        trailer = trailer[:trailer.index("\n}\n")]
+        check("hlsl_fx_2_write writes the object record count, the resource count and the resource records",
+              "fx.object_record_count" in trailer and "fx.resource_count" in trailer and "fx.resources.data" in trailer)
+    else:
+        check("fx.c has the fx_2_0 writer's functions", False)
 
 
 # ---- the host build
@@ -179,16 +226,16 @@ def find_bison():
 cc = os.environ.get("CC") or shutil.which("clang") or shutil.which("cc")
 bison, flex = find_bison(), shutil.which("flex")
 gen = next((g for g in ([Path(os.environ["WINE_GEN_INCLUDE"])] if os.environ.get("WINE_GEN_INCLUDE") else []) +
-            [wine / "build-native/include", Path.home() / "madeira-bcd/wine/build-native/include"]
+            [wine / "build-native/include"]
             if (g / "d3dcommon.h").is_file() and (g / "objidlbase.h").is_file()), None)
 if not (cc and bison and flex and gen):
     print("SKIP: the compiled part needs a C compiler, bison 3+, flex and Wine's generated headers (cc=%s bison=%s flex=%s headers=%s)"
           % (bool(cc), bool(bison), bool(flex), bool(gen)))
     finish()
 
-# BCD's build-time vkd3d patches, in the workflow's order (the farm builds the lexer and grammar they write).
+# BCD's build-time vkd3d patches, in the workflow's order (or baked directly into Wine 12's libs/vkd3d).
 vk_scripts = re.findall(r"python3 (tools/patch-wine-vkd3d-[\w-]+\.py) wine", wf)
-check("the workflow's vkd3d patch scripts are found", len(vk_scripts) >= 3, vk_scripts)
+check("vkd3d patches are either baked into Wine 12 or applied by the workflow", wine12_fx or len(vk_scripts) >= 3, vk_scripts)
 
 
 def old_fx():
@@ -295,8 +342,11 @@ def build(tmp):
     cflags = ["-O1", "-w", f"-I{o}", f"-I{vk}", f"-I{vk / 'include'}", f"-I{vk / 'include/private'}", f"-I{sh}", f"-I{gen}",
               f"-I{wine / 'include'}", "-DWINE_NO_NAMELESS_EXTENSION", "-DLIBVKD3D_SHADER_SOURCE", "-D__WINESRC__", "-DWINE_UNIX_LIB",
               "-DHAVE_SYNC_ADD_AND_FETCH=1", "-DHAVE_SYNC_BOOL_COMPARE_AND_SWAP=1"]
+    if sys.platform == "darwin":
+        cflags += ["-DHAVE_STRTOF_L=1", "-UHAVE__STRTOF_L", "-UHAVE__STRTOD_L", "-include", "xlocale.h"]
     sources = sorted(p for p in sh.glob("*.c") if p.name != "fx.c")
-    sources += [vk / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", "utf8.c")]
+    common_str = "string.c" if (vk / "libs/vkd3d-common/string.c").is_file() else "utf8.c"
+    sources += [vk / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", common_str)]
     sources += [o / "hlsl.tab.c", o / "hlsl.yy.c", o / "preproc.tab.c", o / "preproc.yy.c"]
     units = [(s, o / (s.stem.replace(".", "_") + ".o")) for s in sources]
     old = old_fx()
@@ -305,6 +355,9 @@ def build(tmp):
     units.append((o / "fx-new.c", o / "fx-new.o"))
     if tree.count("        reset_effect_compile_state(ctx);\n") == 1:
         (o / "fx-noreset.c").write_text(tree.replace("        reset_effect_compile_state(ctx);\n", "        (void)0;\n"))
+        units.append((o / "fx-noreset.c", o / "fx-noreset.o"))
+    elif tree.count("    if (bcd_reset_effect_enabled()) bcd_reset_effect_shader(ctx);\n") == 1:
+        (o / "fx-noreset.c").write_text(tree.replace("    if (bcd_reset_effect_enabled()) bcd_reset_effect_shader(ctx);\n", "    (void)0;\n"))
         units.append((o / "fx-noreset.c", o / "fx-noreset.o"))
     if old is not None:
         (o / "fx-old.c").write_text(old)
@@ -941,7 +994,9 @@ with tempfile.TemporaryDirectory(prefix="bcd-vkd3d-fx2-") as tmp:
             if not isinstance(bad, str) and (fx2 or reset_every):
                 caught += [f"{tag}: {fn} ({prof})" for fn, prof, eq in bad if not eq]
     if noreset:
-        must = ["two-techniques: VS (vs_2_0)", "literal-over-uniform: PS (ps_2_0)", "two-uniforms-one-register: PS (ps_2_0)"]
+        must = ["two-techniques: VS (vs_2_0)", "two-uniforms-one-register: PS (ps_2_0)"]
+        if not wine12_fx:
+            must.insert(1, "literal-over-uniform: PS (ps_2_0)")
         if reset_every:
             must += ["fx4-two-passes: VS (vs_4_0)", "fx4-two-passes: PSA (ps_4_0)", "fx5-two-passes: VS (vs_5_0)"]
         check("without the reset the comparison fails: " + "; ".join(must), all(m in caught for m in must), caught)
@@ -950,7 +1005,8 @@ with tempfile.TemporaryDirectory(prefix="bcd-vkd3d-fx2-") as tmp:
     for label, text in (("sample", SAMPLE), ("AstroTripper-like", ASTRO)):
         rc, data, err = compile_with(new, "fx_2_0", text, tmp, label.replace(" ", "_") + "-off", writer="0")
         check(f"{label}: MADEIRA_FX_WRITER=0 refuses it with the E5017 messages of the writer before",
-              rc != 0 and "Writing fx_2_0 sampler objects initializers is not implemented" in err and "Write pass assignments" in err,
+              rc != 0 and "Writing fx_2_0 sampler objects initializers is not implemented" in err
+              and ("Write pass assignments" in err or (wine12_fx and "Unsupported assignment type for state" in err)),
               err[-600:])
     rc_on, d_on, _ = compile_with(new, "fx_2_0", SAMPLE, tmp, "sample-on")
     for value in ("1", "", "00", " 0", "false"):

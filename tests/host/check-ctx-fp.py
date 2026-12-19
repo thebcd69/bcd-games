@@ -59,7 +59,7 @@ assert neon < fill.index("f + IOS_SCF_V") < fill.rindex("thread_resume( port );"
 assert "ctx_fp = ios_ctx_fp_enabled();" in fill[:fill.index("thread_suspend( port )")]
 assert "if (have_native && ctx_fp)" in fill[:neon]
 assert "(native->flags & SERVER_CTX_FLOATING_POINT)" in fill[neon:fill.index("f + IOS_SCF_V")]
-assert "native->flags |= SERVER_CTX_FLOATING_POINT;" in fill
+assert "native->flags |= SERVER_CTX_FLOATING_POINT" in fill
 print("PASS: the vector capture is gated by MADEIRA_CTX_FP, runs while the thread is halted, and the "
       "frame override only replaces a capture that happened")
 

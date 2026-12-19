@@ -8,7 +8,7 @@
  * printed, capped); no bitstream filter layer (libavcodec's bsf set is not built here and H.264 in
  * ASF is not supported); the demuxer is locked; the failure path of demuxer_create no longer reads
  * a freed context; an AVIO buffer is allocated.  The table is bound by name in
- * build/ntdll-unix/virtual_ios.c (load_builtin_unixlib), 64-bit callers only.  This file stays
+ * build/ntdll-unix/virtual_ios.c (load_builtin_unixlib), including WoW64 in BCD Wine 12.  This file stays
  * under the license above.
  *
  * WHY THIS EXISTS
@@ -85,8 +85,17 @@ static void dmo_log( const char *fmt, ... )
         else if (n__ == DMO_MAX_LOGS + 1) dmo_log( "further repeating lines suppressed\n" ); \
     } while (0)
 
-static UINT64 seek_callback;
-static UINT64 read_callback;
+/* Modified by BCD 2026-12-16. The guest callback addresses never
+ * contain the host's WoW64 window base. Snapshot them at open, so a
+ * later DLL attach for the other architecture cannot retarget a stream. */
+struct bcd_dmo_stream
+{
+    struct stream_context *context;
+    UINT64 guest, start;
+    struct process_attach_params callbacks;
+};
+static struct process_attach_params bcd_dmo_callbacks[2];
+static pthread_mutex_t bcd_dmo_callback_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static inline const char *averr( int err, char *buf, size_t size )
 {
@@ -99,82 +108,112 @@ static inline const char *averr( int err, char *buf, size_t size )
  */
 static int64_t unix_seek_callback( void *opaque, int64_t offset, int whence )
 {
-    struct seek_callback_params params = {.dispatch = {.callback = seek_callback}, .context = (UINT_PTR)opaque};
-    struct stream_context *context = opaque;
-    void *ret_ptr;
-    ULONG ret_len;
+    struct bcd_dmo_stream *io = opaque;
+    struct stream_context *context = io->context;
+    struct seek_callback_params params = {.dispatch = {.callback = io->callbacks.seek_callback}, .context = io->guest};
+    UINT64 actual;
+    void *ret_ptr = NULL;
+    ULONG ret_len = 0;
     int status;
+    INT64 base = 0;
 
-    whence &= ~AVSEEK_FORCE;   /* libavformat ORs it into a seek it insists on; the PE side has one kind of seek */
-    if (whence == AVSEEK_SIZE) return context->length;
-    if (whence == SEEK_END) offset += context->length;
-    if (whence == SEEK_CUR) offset += context->position;
+    whence &= ~AVSEEK_FORCE;
+    /* GetLength failure on the PE side is represented by UINT64_MAX. */
+    if (whence == AVSEEK_SIZE) return context->length > INT64_MAX ? -1 : (INT64)context->length;
+    if (whence == SEEK_END)
+    {
+        if (context->length > INT64_MAX) return AVERROR( EINVAL );
+        base = context->length;
+    }
+    else if (whence == SEEK_CUR)
+    {
+        if (context->position > INT64_MAX) return AVERROR( EINVAL );
+        base = context->position;
+    }
+    else if (whence != SEEK_SET) return AVERROR( EINVAL );
+    if (__builtin_add_overflow( base, offset, &offset ) || offset < 0) return AVERROR( EINVAL );
     if ((UINT64)offset > context->length) offset = context->length;
 
-    if (offset / context->capacity != context->position / context->capacity)
+    /* Preserve read-ahead, including a seek to the very next unread byte.
+     * A short successful IMFByteStream_Read need not end on a block boundary. */
+    if ((UINT64)offset < io->start || (UINT64)offset - io->start > context->size)
     {
-        for (;;)
+        params.offset = (offset / context->capacity) * context->capacity;
+        if (params.offset != (INT64)io->start || context->size)
         {
-            /* seek stream to multiples of buffer capacity */
-            params.offset = (offset / context->capacity) * context->capacity;
             status = KeUserDispatchCallback( &params.dispatch, sizeof(params), &ret_ptr, &ret_len );
-            if (status || ret_len != sizeof(UINT64))
+            if (status || !ret_ptr || ret_len != sizeof(actual))
             {
                 DMO_LOG_CAPPED( "seek callback failed: status %#x, %u bytes returned\n", status, (unsigned)ret_len );
                 return AVERROR( EINVAL );
             }
-            if (*(UINT64 *)ret_ptr == params.offset) break;
-            offset = *(UINT64 *)ret_ptr;
+            memcpy( &actual, ret_ptr, sizeof(actual) );
+            /* An imprecise seek must not spin forever or expose stale bytes. */
+            if (actual != (UINT64)params.offset)
+            {
+                context->size = 0;
+                io->start = context->position = min( actual, context->length );
+                return AVERROR( EINVAL );
+            }
+            io->start = actual;
+            context->size = 0;
         }
-        context->size = 0;
     }
-
     context->position = offset;
     return offset;
 }
 
-static int stream_context_read( struct stream_context *context )
+static int stream_context_read( const struct bcd_dmo_stream *io )
 {
-    struct read_callback_params params = {.dispatch = {.callback = read_callback}, .context = (UINT_PTR)context};
-    void *ret_ptr;
-    ULONG ret_len;
+    struct stream_context *context = io->context;
+    struct read_callback_params params = {.dispatch = {.callback = io->callbacks.read_callback}, .context = io->guest};
+    void *ret_ptr = NULL;
+    ULONG ret_len = 0, count;
     int status;
 
     params.size = context->capacity;
     status = KeUserDispatchCallback( &params.dispatch, sizeof(params), &ret_ptr, &ret_len );
-    if (status || ret_len != sizeof(ULONG))
+    if (status || !ret_ptr || ret_len != sizeof(count))
     {
-        DMO_LOG_CAPPED( "read callback failed: status %#x, %u bytes returned\n", status, (unsigned)ret_len );
+        DMO_LOG_CAPPED( "read callback failed: status %#x, %u bytes returned [bcd12-asf-v2]\n", status, (unsigned)ret_len );
         return AVERROR( EINVAL );
     }
-    context->size = *(ULONG *)ret_ptr;
+    memcpy( &count, ret_ptr, sizeof(count) );
+    if (count > context->capacity) return AVERROR( EINVAL );
+    context->size = count;
     return 0;
 }
 
 static int unix_read_callback( void *opaque, uint8_t *buffer, int size )
 {
-    struct stream_context *context = opaque;
+    struct bcd_dmo_stream *io = opaque;
+    struct stream_context *context = io->context;
     int ret, total = 0;
 
-    if (!(size = min( (UINT64)size, context->length - context->position ))) return AVERROR_EOF;
-
+    if (size <= 0 || context->position >= context->length) return AVERROR_EOF;
+    size = min( (UINT64)size, context->length - context->position );
     while (size)
     {
-        int step, buffer_offset = context->position % context->capacity;
-
-        if (!context->size && (ret = stream_context_read( context )) < 0) return ret;
-        if (!(step = min( size, context->size - buffer_offset ))) break;
-        memcpy( buffer, context->buffer + buffer_offset, step );
+        UINT64 skip = context->position - io->start;
+        int step;
+        if (skip >= context->size)
+        {
+            /* Keep the cursor of the underlying byte stream independent of
+             * the requested position while filling a partially read block. */
+            io->start += context->size;
+            context->size = 0;
+            if ((ret = stream_context_read( io )) < 0) return total ? total : ret;
+            if (!context->size) break;
+            continue;
+        }
+        step = min( (UINT64)size, context->size - skip );
+        memcpy( buffer, context->buffer + skip, step );
         buffer += step;
         total += step;
         size -= step;
-
         context->position += step;
-        if (!(context->position % context->capacity)) context->size = 0;
     }
-
-    if (!total) return AVERROR_EOF;
-    return total;
+    return total ? total : AVERROR_EOF;
 }
 
 /***********************************************************************
@@ -406,6 +445,7 @@ static NTSTATUS media_type_from_codec_params( const AVCodecParameters *params, c
  */
 struct demuxer
 {
+    struct bcd_dmo_stream io;
     pthread_mutex_t lock;
     AVFormatContext *ctx;
     AVIOContext *pb;            /* ours (custom I/O: avformat never frees it) */
@@ -481,7 +521,7 @@ static void demuxer_free( struct demuxer *demuxer )
     free( demuxer );
 }
 
-static NTSTATUS demuxer_create( void *arg )
+static NTSTATUS bcd_demuxer_create( void *arg, BOOL wow )
 {
     struct demuxer_create_params *params = arg;
     const char *ext = params->url ? strrchr( params->url, '.' ) : "";
@@ -491,12 +531,18 @@ static NTSTATUS demuxer_create( void *arg )
     unsigned char *buffer;
     int i, ret;
 
+    if (!params->context || !params->context->capacity) return STATUS_INVALID_PARAMETER;
     if (!ext) ext = "";
     if (!(demuxer = calloc( 1, sizeof(*demuxer) ))) return STATUS_NO_MEMORY;
+    demuxer->io.context = params->context;
+    demuxer->io.guest = wow ? ios_wow_guest_ptr32( params->context ) : (UINT_PTR)params->context;
+    pthread_mutex_lock( &bcd_dmo_callback_lock );
+    demuxer->io.callbacks = bcd_dmo_callbacks[!!wow];
+    pthread_mutex_unlock( &bcd_dmo_callback_lock );
     pthread_mutex_init( &demuxer->lock, NULL );
     if (!(demuxer->ctx = avformat_alloc_context())) goto failed;
     if (!(buffer = av_malloc( 64 * 1024 ))) goto failed;
-    if (!(demuxer->pb = avio_alloc_context( buffer, 64 * 1024, 0, params->context, unix_read_callback, NULL,
+    if (!(demuxer->pb = avio_alloc_context( buffer, 64 * 1024, 0, &demuxer->io, unix_read_callback, NULL,
                                             unix_seek_callback )))
     {
         av_free( buffer );
@@ -570,6 +616,11 @@ failed:
     return STATUS_UNSUCCESSFUL;
 }
 
+static NTSTATUS demuxer_create( void *arg )
+{
+    return bcd_demuxer_create( arg, FALSE );
+}
+
 static NTSTATUS demuxer_destroy( void *arg )
 {
     struct demuxer_destroy_params *params = arg;
@@ -579,7 +630,7 @@ static NTSTATUS demuxer_destroy( void *arg )
     UINT i;
 
     if (!demuxer) return STATUS_INVALID_HANDLE;
-    params->context = demuxer->pb->opaque;
+    params->context = demuxer->io.context;
     line[0] = 0;
     for (i = 0; i < min( demuxer->stream_count, ARRAY_SIZE(demuxer->packets) ) && len < sizeof(line) - 48; i++)
         len += snprintf( line + len, sizeof(line) - len, " %u=%llu (%llu bytes)", i,
@@ -733,18 +784,24 @@ static void dmo_av_log( void *avcl, int level, const char *fmt, va_list args )
     dprintf( 2, "[winedmo] av: %s%s", buf, buf[strlen(buf) - 1] == '\n' ? "" : "\n" );
 }
 
-static NTSTATUS process_attach( void *arg )
+static NTSTATUS bcd_process_attach( void *arg, BOOL wow )
 {
     struct process_attach_params *params = arg;
 
-    seek_callback = params->seek_callback;
-    read_callback = params->read_callback;
-    dmo_log( "process attached: libavformat %u.%u.%u, callbacks seek=%#llx read=%#llx\n",
+    if (!params || !params->seek_callback || !params->read_callback) return STATUS_INVALID_PARAMETER;
+    pthread_mutex_lock( &bcd_dmo_callback_lock );
+    bcd_dmo_callbacks[!!wow] = *params;
+    pthread_mutex_unlock( &bcd_dmo_callback_lock );
+    dmo_log( "process attached: libavformat %u.%u.%u (%s)\n",
              AV_VERSION_MAJOR( avformat_version() ), AV_VERSION_MINOR( avformat_version() ),
-             AV_VERSION_MICRO( avformat_version() ), (unsigned long long)seek_callback,
-             (unsigned long long)read_callback );
+             AV_VERSION_MICRO( avformat_version() ), wow ? "wow64" : "native" );
     av_log_set_callback( dmo_av_log );
     return STATUS_SUCCESS;
+}
+
+static NTSTATUS process_attach( void *arg )
+{
+    return bcd_process_attach( arg, FALSE );
 }
 
 /* The index layout is dlls/winedmo/unixlib.h `enum unix_funcs`, entry for entry. */
@@ -765,3 +822,106 @@ const unixlib_entry_t __wine_unix_call_funcs[] =
 };
 
 C_ASSERT( ARRAY_SIZE(__wine_unix_call_funcs) == unix_funcs_count );
+
+/* BCD 2026-12-16. Windows uses 8-byte alignment even on i386. Only
+ * create and destroy contain native-width pointers. The demuxer and
+ * its packet stay opaque. Do not rebase the handle or a timestamp. */
+struct bcd_create32
+{
+    UINT32 url, context;
+    struct winedmo_demuxer demuxer;
+    char mime_type[256];
+    UINT32 stream_count;
+    INT64 duration;
+};
+struct bcd_destroy32
+{
+    struct winedmo_demuxer demuxer;
+    UINT32 context;
+};
+C_ASSERT( sizeof(struct bcd_create32) == 288 );
+C_ASSERT( offsetof(struct bcd_create32, duration) == 280 );
+C_ASSERT( offsetof(struct bcd_destroy32, context) == 8 );
+C_ASSERT( sizeof(struct process_attach_params) == 16 );
+C_ASSERT( sizeof(struct stream_context) == 32 );
+C_ASSERT( sizeof(struct seek_callback_params) == 24 );
+C_ASSERT( sizeof(struct read_callback_params) == 24 );
+C_ASSERT( offsetof(struct demuxer_read_params, sample) == 16 );
+C_ASSERT( offsetof(struct sample, data) == 40 );
+C_ASSERT( sizeof(struct demuxer_read_params) == 64 );
+C_ASSERT( offsetof(struct demuxer_stream_type_params, media_type) == 16 );
+C_ASSERT( offsetof(struct media_type, format) == 24 );
+C_ASSERT( sizeof(struct demuxer_stream_type_params) == 48 );
+
+static NTSTATUS wow64_process_attach( void *arg )
+{
+    return bcd_process_attach( arg, TRUE );
+}
+
+static NTSTATUS wow64_demuxer_create( void *arg )
+{
+    struct bcd_create32 *in = arg;
+    struct demuxer_create_params params = {0};
+    NTSTATUS ret;
+    if (!in || !in->context) return STATUS_INVALID_PARAMETER;
+    params.url = ios_wow_host_ptr( in->url );
+    params.context = ios_wow_host_ptr( in->context );
+    if ((ret = bcd_demuxer_create( &params, TRUE ))) return ret;
+    in->demuxer = params.demuxer;
+    memcpy( in->mime_type, params.mime_type, sizeof(in->mime_type) );
+    in->stream_count = params.stream_count;
+    in->duration = params.duration;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS wow64_demuxer_destroy( void *arg )
+{
+    struct bcd_destroy32 *in = arg;
+    struct demuxer_destroy_params params = {0};
+    NTSTATUS ret;
+    if (!in) return STATUS_INVALID_PARAMETER;
+    params.demuxer = in->demuxer;
+    if (!(ret = demuxer_destroy( &params ))) in->context = ios_wow_guest_ptr32( params.context );
+    return ret;
+}
+
+static NTSTATUS wow64_demuxer_read( void *arg )
+{
+    struct demuxer_read_params *in = arg, params;
+    NTSTATUS ret;
+    if (!in || (in->sample.size && !(ULONG)in->sample.data)) return STATUS_INVALID_PARAMETER;
+    params = *in;
+    params.sample.data = (UINT_PTR)ios_wow_host_ptr( (ULONG)in->sample.data );
+    ret = demuxer_read( &params );
+    /* Also preserve the required size on STATUS_BUFFER_TOO_SMALL. */
+    params.sample.data = in->sample.data;
+    *in = params;
+    return ret;
+}
+
+static NTSTATUS wow64_demuxer_stream_type( void *arg )
+{
+    struct demuxer_stream_type_params *in = arg, params;
+    NTSTATUS ret;
+    if (!in) return STATUS_INVALID_PARAMETER;
+    params = *in;
+    params.media_type.format = ios_wow_host_ptr( (ULONG)(UINT_PTR)in->media_type.format );
+    ret = demuxer_stream_type( &params );
+    in->media_type.major = params.media_type.major;
+    in->media_type.format_size = params.media_type.format_size;
+    return ret;
+}
+
+const unixlib_entry_t __wine_unix_call_wow64_funcs[] =
+{
+    [unix_process_attach] = wow64_process_attach,
+    [unix_demuxer_check] = demuxer_check,
+    [unix_demuxer_create] = wow64_demuxer_create,
+    [unix_demuxer_destroy] = wow64_demuxer_destroy,
+    [unix_demuxer_read] = wow64_demuxer_read,
+    [unix_demuxer_seek] = demuxer_seek,
+    [unix_demuxer_stream_lang] = demuxer_stream_lang,
+    [unix_demuxer_stream_name] = demuxer_stream_name,
+    [unix_demuxer_stream_type] = wow64_demuxer_stream_type,
+};
+C_ASSERT( ARRAY_SIZE(__wine_unix_call_wow64_funcs) == unix_funcs_count );

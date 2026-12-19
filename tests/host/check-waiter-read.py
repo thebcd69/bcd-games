@@ -14,8 +14,10 @@ import tempfile
 
 root = Path(__file__).resolve().parents[2]
 workflow = (root / '.github/workflows/build-ipa.yml').read_text()
-assert workflow.index('python3 tools/patch-wine-waiter-read.py') < workflow.index(
-    'run: bash build/ntdll-unix/build.sh'), 'patch must run before ntdll compilation'
+sync_text = (root / 'wine/dlls/ntdll/unix/sync.c').read_text()
+assert ('static int ios_alert_waiter_read(' in sync_text) or (
+    workflow.index('python3 tools/patch-wine-waiter-read.py') < workflow.index('run: bash build/ntdll-unix/build.sh')
+), 'waiter-read must be baked into wine/ or patched before ntdll compilation'
 
 with tempfile.TemporaryDirectory(prefix='madeira-waiter-read-') as name:
     folder = Path(name)
@@ -30,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='madeira-waiter-read-') as name:
                                 capture_output=True, text=True)
         assert result.stdout.strip() == expected, result.stdout
     patched = source.read_text()
-    start = patched.index('static int ios_alert_waiter_read(')
+    start = patched.index('static int ios_alert_waiter_read( void *out, const void *addr, size_t size )\n{')
     helper = patched[start:patched.index('\n}', start) + 2]
     start = patched.index('void ios_alert_waiter_dump(void)')
     dump = patched[start:patched.index('\n}', start) + 2]

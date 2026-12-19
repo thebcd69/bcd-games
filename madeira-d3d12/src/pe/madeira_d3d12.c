@@ -1811,6 +1811,7 @@ struct mad_fence {
     UINT64 value;
     volatile LONG64 submitted;   /* ml1061: highest value a queue has been ASKED to signal */
     volatile LONG64 committed;   /* ml1120: highest value whose Signal batch has been COMMITTED to Metal (or signalled on the CPU) */
+    volatile LONG64 committed_serial;   /* madeira-bcd (build 1022): highest Metal batch serial covered by committed Signals on this fence */
     struct mad_queue *volatile sig_q; volatile LONG64 sig_value, sig_batch;   /* madeira-bcd vis-trace: the newest Signal, its queue and the batch it needs committed */
     struct { UINT64 value; HANDLE event; LONGLONG t_reg; } waiters[MAD_FENCE_WAITERS];   /* ml1109: t_reg = registration time */
     unsigned nwaiters;
@@ -11944,6 +11945,10 @@ static int mad_signal_async(struct mad_queue *q, ID3D12Fence *fence, UINT64 valu
         job = &d->fence_jobs[d->nfence_jobs++];
         memset(job, 0, sizeof *job);
         job->serial = q->last_serial; job->fence = fence; job->value = value;
+        if (job->serial) {   /* madeira-bcd (build 1022): record the serial before mad_fence_committed publishes committed */
+            struct mad_fence *sf = (struct mad_fence *)fence; LONG64 cur;
+            do { cur = sf->committed_serial; } while ((UINT64)cur < job->serial && InterlockedCompareExchange64(&sf->committed_serial, (LONG64)job->serial, cur) != cur);
+        }
         ID3D12Fence_AddRef(fence);
         job->ncbs = q->npending;
         memcpy(job->cbs, q->pending, q->npending * sizeof q->pending[0]);
@@ -11954,6 +11959,27 @@ static int mad_signal_async(struct mad_queue *q, ID3D12Fence *fence, UINT64 valu
     LeaveCriticalSection(&q->submit_lock);
     if (ok) SetEvent(d->fence_wake);
     return ok;
+}
+
+/* madeira-bcd (build 1022): cross-queue Wait -> Signal ordering.
+ * Every D3D queue feeds the single Metal command queue in commit order, and
+ * mad_signal_async waits on q->last_serial. If queue B calls Queue::Wait(F, v)
+ * for work submitted on queue A and then Queue::Signal(F2, v2) without opening
+ * a command buffer of its own, q->last_serial stayed stale (0 or an earlier
+ * batch) so mad_fence_worker advanced F2 while queue A's batch was still in
+ * flight on the GPU. Advance q->last_serial to cover the awaited committed
+ * batch unless F has already completed on the GPU. */
+static void mad_queue_note_wait(struct mad_queue *q, struct mad_fence *f, UINT64 value) {
+    UINT64 s;
+    if (!q || !q->device || !f) return;
+    if (__atomic_load_n(&f->value, __ATOMIC_ACQUIRE) >= value) return;
+    s = (UINT64)__atomic_load_n(&f->committed_serial, __ATOMIC_ACQUIRE);
+    if ((UINT64)__atomic_load_n(&f->committed, __ATOMIC_ACQUIRE) < value || !s)
+        s = (UINT64)__atomic_load_n(&q->device->gpu_serial_committed, __ATOMIC_ACQUIRE);
+    if (!s) return;
+    EnterCriticalSection(&q->submit_lock);
+    if (s > q->last_serial) q->last_serial = s;
+    LeaveCriticalSection(&q->submit_lock);
 }
 
 static HRESULT STDMETHODCALLTYPE queue_Wait(ID3D12CommandQueue *This, ID3D12Fence *fence, UINT64 value) {
@@ -12002,6 +12028,7 @@ static HRESULT STDMETHODCALLTYPE queue_Wait(ID3D12CommandQueue *This, ID3D12Fenc
                 d3d12_log("[fence-strict] Queue::Wait for %llu: the Signal was asked for but its batch was not committed yet; "
                           "waited %u ms for the commit (%ld so far)\n", (unsigned long long)value, waited, (long)n);
         }
+        mad_queue_note_wait((struct mad_queue *)This, f, value);
         return S_OK;
     }
     while (waited < 5000) {
@@ -12232,6 +12259,7 @@ static DWORD WINAPI mad_sub_worker(void *arg) {
         case MAD_SUB_WAIT:
             mad_device_flush_all(q->device);   /* as queue_Wait did: a CPU-side or other-path signal may sit in an open buffer */
             mad_wait_committed((struct mad_fence *)j->fence, j->value);
+            mad_queue_note_wait(q, (struct mad_fence *)j->fence, j->value);
             ID3D12Fence_Release(j->fence);
             break;
         case MAD_SUB_PRESENT:   /* ml1121 */

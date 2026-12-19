@@ -1,3 +1,4 @@
+// Modified by BCD 2026-12-16 for the isolated Wine engine trial.
 // Portions copyright 2026 Connor Gow: code taken from https://github.com/willfaust/Madeira (pull request #464)
 // under GPL-3.0-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 // Portions copyright 2026 creeper4004: colour profiles and Settings > Appearance, from thebcd69/bcd-games pull request #27; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
@@ -12,6 +13,9 @@ struct MadeiraApp: App {
     @UIApplicationDelegateAdaptor(BCDOrientationDelegate.self) private var orientationDelegate
 
     init() {
+        // Retire one-shot dual-Wine trial flags from 0.1.1015-1018 (Wine 12 is now the sole engine).
+        UserDefaults.standard.removeObject(forKey: "bcd.wine12.once")
+        UserDefaults.standard.removeObject(forKey: "bcd.wine12.library.once")
         // madeira-bcd: the Metal Performance HUD's performance insights (the
         // notes that stack up left of its panel: shader compiles, similar render
         // passes, blit encoders) cover the game. Off unless bcd.cfg says
@@ -45,6 +49,11 @@ struct MadeiraApp: App {
 
     var body: some Scene {
         WindowGroup {
+            application
+        }
+    }
+
+    private var application: some View {
             // BCD's interface (BCDLiveFrontEnd, shown by ContentView) is the app's only interface.
             ContentView()
                 .modifier(BCDSystemColorSchemeWatcher())
@@ -66,6 +75,5 @@ struct MadeiraApp: App {
                 // madeira://jit-network/... (the Madeira JIT shortcut returning, JITNetwork.swift),
                 // else madeira://play?exe=... (Home Screen shortcuts, SavesAndShortcuts.swift).
                 .onOpenURL { url in if !JITNetworkShortcut.shared.handle(url) { ShortcutRouter.shared.handle(url) } }
-        }
     }
 }

@@ -210,6 +210,24 @@ extern void* ExitFunctionECJitPool;
 }
 
 
+def edits_for(sources):
+    # BCD, 2026-12-17. Use the same frame layout in both the assembly and
+    # the C++ static assertions. Reject mixed or partial edits below.
+    asm = sources["Source/Windows/ARM64EC/Module.S"]
+    modern = "#define IOS_FRAME_XP_COUNT 3928\n" in asm
+    def layout(line):
+        if not modern:
+            return line
+        return (line.replace("IOS_FRAME_XP_COUNT 4088", "IOS_FRAME_XP_COUNT 3928")
+                    .replace("IOS_FRAME_ALIAS_HINT 4096", "IOS_FRAME_ALIAS_HINT 3936")
+                    .replace("IOS_FRAME_ALIAS_POOL_HINT 4104", "IOS_FRAME_ALIAS_POOL_HINT 3944")
+                    .replace("IosAliasHint) == 4096", "IosAliasHint) == 3936")
+                    .replace("IosAliasPoolHint) == 4104", "IosAliasPoolHint) == 3944"))
+
+    return {rel: [(layout(old), layout(new)) for old, new in edits]
+            for rel, edits in EDITS.items()}
+
+
 def patch(sources):
     """Patch {relative path: text}; returns the patched texts.
 
@@ -217,7 +235,7 @@ def patch(sources):
     anchor, raises ValueError. A replacement counts as present only where its anchor is gone or is part of it, so an
     insertion whose anchor survives inside it is not applied twice. (The same rules as tools/patch-fex-ios-ec-exit-lean.py.)"""
     results = {}
-    for rel, edits in EDITS.items():
+    for rel, edits in edits_for(sources).items():
         text = sources[rel]
         done = [text.count(new) == 1 and (old in new or old not in text) for old, new in edits]
         if all(done):

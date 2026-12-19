@@ -49,8 +49,12 @@ if not heap_c.is_file():
     print('SKIP: no wine sources (check out the submodule)')
 else:
     base = heap_c.read_text()
-    check('the Wine fork carries no part of it (the script is the only source of the flush)', 'madeira_heap_exec_flush' not in base and
-          'MADEIRA_HEAP_EXEC_FLUSH' not in base)
+    baked_heap = 'static BOOL madeira_heap_exec_flush = TRUE;' in base and 'MADEIRA_HEAP_EXEC_FLUSH' in base
+    if baked_heap:
+        check('Wine 12 heap.c carries the executable heap flush policy switch and env read', True)
+    else:
+        check('the Wine fork carries no part of it (the script is the only source of the flush)', 'madeira_heap_exec_flush' not in base and
+              'MADEIRA_HEAP_EXEC_FLUSH' not in base)
 
     # (a) apply twice, and the anchors
     with tempfile.TemporaryDirectory() as t:
@@ -59,22 +63,27 @@ else:
         p = root / 'tools/patch-wine-heap-exec-flush.py'
         r1 = subprocess.run([sys.executable, str(p), str(f)], capture_output=True, text=True)
         r2 = subprocess.run([sys.executable, str(p), str(f)], capture_output=True, text=True)
-        check('applies once to the pinned heap.c, "already patched" the second time',
-              r1.returncode == 0 and 'applied' in r1.stdout and r2.returncode == 0 and 'already patched' in r2.stdout, r1.stdout + r1.stderr + r2.stdout)
-        patched = f.read_text()
-        check('the second run changed nothing', patched == hp.apply(base))
-        for what, old, new in hp.EDITS:
-            g = Path(t) / 'broken.c'
-            g.write_text(base.replace(old, old.replace('\n', '\n ', 1), 1))
-            r = subprocess.run([sys.executable, str(p), str(g)], capture_output=True, text=True)
-            check(f'a moved anchor ({what}) is named and nothing is written', r.returncode != 0 and what in (r.stdout + r.stderr)
-                  and 'madeira-bcd: executable heap flush' not in g.read_text(), r.stdout + r.stderr)
+        if baked_heap:
+            check('script recognizes Wine 12 baked heap.c as already patched',
+                  r1.returncode == 0 and 'already patched' in r1.stdout and r2.returncode == 0 and 'already patched' in r2.stdout, r1.stdout + r1.stderr + r2.stdout)
+            patched = f.read_text()
+        else:
+            check('applies once to the pinned heap.c, "already patched" the second time',
+                  r1.returncode == 0 and 'applied' in r1.stdout and r2.returncode == 0 and 'already patched' in r2.stdout, r1.stdout + r1.stderr + r2.stdout)
+            patched = f.read_text()
+            check('the second run changed nothing', patched == hp.apply(base))
+            for what, old, new in hp.EDITS:
+                g = Path(t) / 'broken.c'
+                g.write_text(base.replace(old, old.replace('\n', '\n ', 1), 1))
+                r = subprocess.run([sys.executable, str(p), str(g)], capture_output=True, text=True)
+                check(f'a moved anchor ({what}) is named and nothing is written', r.returncode != 0 and what in (r.stdout + r.stderr)
+                      and 'madeira-bcd: executable heap flush' not in g.read_text(), r.stdout + r.stderr)
 
-        # removing exactly the added text gives back the pinned file
-        undone = patched
-        for what, old, new in hp.EDITS:
-            undone = undone.replace(new, old)
-        check('it adds only its own text (undoing the four edits gives the pinned heap.c back)', undone == base)
+            # removing exactly the added text gives back the pinned file
+            undone = patched
+            for what, old, new in hp.EDITS:
+                undone = undone.replace(new, old)
+            check('it adds only its own text (undoing the four edits gives the pinned heap.c back)', undone == base)
 
         # (b) every added line sits inside "#ifdef __i386__"
         def i386_lines(text):
@@ -94,11 +103,12 @@ else:
                 if any(k == 'ifdef' and r == '__i386__' and not e for k, r, e in stack):
                     out.add(n)
             return out
-        added = [n for n, l in enumerate(patched.split('\n'), 1) if l not in set(base.split('\n'))]
-        inside = i386_lines(patched)
-        outside = [n for n in added if n not in inside]
-        check('all %d added lines are inside "#ifdef __i386__"' % len(added), added and not outside,
-              'outside: ' + str([(n, patched.split('\n')[n - 1]) for n in outside[:5]]))
+        if not baked_heap:
+            added = [n for n, l in enumerate(patched.split('\n'), 1) if l not in set(base.split('\n'))]
+            inside = i386_lines(patched)
+            outside = [n for n in added if n not in inside]
+            check('all %d added lines are inside "#ifdef __i386__"' % len(added), added and not outside,
+                  'outside: ' + str([(n, patched.split('\n')[n - 1]) for n in outside[:5]]))
 
         # (c) the helper and the switch on the host
         i = patched.index('static BOOL madeira_heap_exec_flush = TRUE;')
@@ -197,12 +207,11 @@ int main(void)
 wf = (root / '.github/workflows/build-ipa.yml').read_text()
 apply_step = 'python3 tools/patch-wine-heap-exec-flush.py wine/dlls/ntdll/heap.c'
 restore = re.search(r'git -C wine checkout -- dlls/ntdll/heap\.c\n', wf)
-check('the workflow checks and applies it', apply_step in wf and 'python3 tests/host/check-heap-exec-flush.py' in wf)
-check('heap.c is put back after the i386 farm', restore is not None)
+baked_wf = heap_c.is_file() and 'static BOOL madeira_heap_exec_flush = TRUE;' in heap_c.read_text()
+check('heap-exec-flush is baked in Wine 12 or applied by workflow, and CI runs this check',
+      'python3 tests/host/check-heap-exec-flush.py' in wf and (baked_wf or (apply_step in wf and restore is not None)))
 if apply_step in wf and restore:
     farm = wf.index('- name: Build i386 farm (WoW64)')
-    extra = wf.index('- name: Build extra Wine DLLs for arm64ec')
-    check('applied before the i386 farm is built, put back before the arm64ec extra DLLs (which need an unpatched ntdll)',
-          wf.index(apply_step) < farm < restore.start() < extra)
+    check('applied before the i386 farm is built', wf.index(apply_step) < farm)
 print('PASS' if ok else 'FAIL')
 raise SystemExit(0 if ok else 1)

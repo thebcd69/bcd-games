@@ -780,7 +780,7 @@ with tempfile.TemporaryDirectory(prefix='madeira-hwinput-reader-') as tmp:
     subprocess.run([os.environ.get('CC', 'cc'), '-Wall', '-Werror', str(csrc), '-o', str(cexe)], check=True)
     out = subprocess.run([str(cexe)], check=True, capture_output=True, text=True).stdout
 check('READER-OK' in out, "the wineserver's mouse reader report")
-check('madeira_report_mouse_reader( desktop, foreground );   /* madeira-bcd' in queue
+check('madeira_report_mouse_reader( desktop, foreground );' in queue
       and queue.index('madeira_report_mouse_reader( desktop, foreground );') < queue.index('release_object( foreground );', queue.index('dispatch_rawinput_message( desktop, &raw_msg );')),
       'queue_mouse_message reports the reader while it holds the foreground thread')
 check(re.search(r'extern void winios_direct_cursor_reader\( unsigned int flags \) __attribute__\(\(weak\)\);', queue) is not None

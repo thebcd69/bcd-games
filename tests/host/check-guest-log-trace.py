@@ -89,18 +89,26 @@ with tempfile.TemporaryDirectory() as t:
             r = run(service, p)
             check(name + ": the service patch applies first", r.returncode == 0, r.stderr)
         before = p.read_text()
+        baked = "static int ios_guest_log_trace(" in before
         r1, r2 = run(trace, p), run(trace, p)
         after = p.read_text()
-        check(name + ": applies once, then says it is already patched",
-              r1.returncode == 0 and "applied" in r1.stdout and r2.returncode == 0 and "already patched" in r2.stdout, r1.stdout + r1.stderr)
-        check(name + ": only the helper, the call before the keyword filter and its label change",
-              without_patch(after) == before and after.count("goto keep_line;") == 1 and after.count("\nkeep_line:\n") == 1
-              and after.index("goto keep_line;") < after.index("ios_guest_log_keep( (const char *)text + start, len )) continue;\nkeep_line:"))
-        q = t / "moved.c"
-        q.write_text(before.replace("ios_guest_log_keep( (const char *)text + start, len )) continue;", "ios_guest_log_keep( text, len )) continue;"))
-        r = run(trace, q)
-        check(name + ": a moved keyword filter is refused, the file is not written",
-              r.returncode != 0 and "keyword filter was not found" in r.stderr and "ios_guest_log_trace" not in q.read_text(), r.stderr)
+        if baked:
+            check(name + ": already carries trace patch and is idempotent",
+                  r1.returncode == 0 and "already patched" in r1.stdout and r2.returncode == 0 and "already patched" in r2.stdout, r1.stdout + r1.stderr)
+            check(name + ": carries the trace call before the keyword filter and its label",
+                  after.count("goto keep_line;") == 1 and after.count("\nkeep_line:\n") == 1
+                  and after.index("goto keep_line;") < after.index("ios_guest_log_keep( (const char *)text + start, len )) continue;\nkeep_line:"))
+        else:
+            check(name + ": applies once, then says it is already patched",
+                  r1.returncode == 0 and "applied" in r1.stdout and r2.returncode == 0 and "already patched" in r2.stdout, r1.stdout + r1.stderr)
+            check(name + ": only the helper, the call before the keyword filter and its label change",
+                  without_patch(after) == before and after.count("goto keep_line;") == 1 and after.count("\nkeep_line:\n") == 1
+                  and after.index("goto keep_line;") < after.index("ios_guest_log_keep( (const char *)text + start, len )) continue;\nkeep_line:"))
+            q = t / "moved.c"
+            q.write_text(before.replace("ios_guest_log_keep( (const char *)text + start, len )) continue;", "ios_guest_log_keep( text, len )) continue;"))
+            r = run(trace, q)
+            check(name + ": a moved keyword filter is refused, the file is not written",
+                  r.returncode != 0 and "keyword filter was not found" in r.stderr and "ios_guest_log_trace" not in q.read_text(), r.stderr)
         # The compiled region is the skeleton's (the real file's region uses Wine's PEB/WCHAR types once the service patch is in).
         if not with_service and patched is None:
             patched = after
@@ -177,8 +185,9 @@ int main( int argc, char **argv )
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
 step = "python3 tools/patch-wine-guest-log-trace.py wine/dlls/ntdll/unix/file.c"
-check("the workflow checks it and applies it after the Ren'Py patch (and so after the service patch)",
-      step in wf and "python3 tests/host/check-guest-log-trace.py" in wf
-      and wf.index("python3 tools/patch-wine-guest-log-renpy.py wine/dlls/ntdll/unix/file.c") < wf.index(step))
+baked_real = real.exists() and "static int ios_guest_log_trace(" in real.read_text()
+check("the workflow checks it and either Wine 12 carries it or the workflow applies it after Ren'Py",
+      "python3 tests/host/check-guest-log-trace.py" in wf and (
+          baked_real or (step in wf and wf.index("python3 tools/patch-wine-guest-log-renpy.py wine/dlls/ntdll/unix/file.c") < wf.index(step))))
 print("PASS: guest-log trace" if ok else "FAIL: guest-log trace")
 raise SystemExit(0 if ok else 1)

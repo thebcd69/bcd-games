@@ -1189,11 +1189,15 @@ static void ios_guest_rip_profile( int gen )
                 && bb > 0x10000 && bb < 0x8000000000ull
                 && (teb_k = ios_ts_teb( pt )))   /* ml1116: a Wine thread (has a TEB); native threads passed the x28 test by accident */
             {
-                if (!rp_teb) rp_teb = teb_k;
-                tg[ntg] = tl[k];
-                tg_teb[ntg] = teb_k;
-                mach_port_mod_refs( mach_task_self(), tl[k], MACH_PORT_RIGHT_SEND, 1 ); /* keep it */
-                ntg++;
+                /* BCD, 2026-12-16. The task_threads right is dropped below.
+                 * Only enqueue a port if the sampler acquired its own right. */
+                if (mach_port_mod_refs( mach_task_self(), tl[k], MACH_PORT_RIGHT_SEND, 1 ) == KERN_SUCCESS)
+                {
+                    if (!rp_teb) rp_teb = teb_k;
+                    tg[ntg] = tl[k];
+                    tg_teb[ntg] = teb_k;
+                    ntg++;
+                }
             }
             thread_resume( tl[k] );
         }
@@ -5356,48 +5360,101 @@ static int server_connect(void)
 #include <mach/mach_error.h>
 #include <servers/bootstrap.h>
 
-/* send our task port to the server */
-static void send_server_task_port(void)
+/* Modified by BCD 2026-12-16. Wine RC2 file objects travel through
+ * queues owned by the in-process server. Never publish a service. */
+extern mach_port_t bcd_rc2_objects_port(void);
+extern mach_port_t bcd_rc2_reply_port;
+static pthread_mutex_t mach_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static void send_mach_port( mach_port_t port, obj_handle_t handle )
 {
-    mach_port_t bootstrap_port, wineserver_port;
-    kern_return_t kret;
-
-    struct {
-        mach_msg_header_t           header;
-        mach_msg_body_t             body;
-        mach_msg_port_descriptor_t  task_port;
-    } msg;
-
-    if (task_get_bootstrap_port(mach_task_self(), &bootstrap_port) != KERN_SUCCESS) return;
-
-    if (!server_dir)
+    struct
     {
-        struct stat st;
-        stat( config_dir, &st );
-        server_dir = init_server_dir( st.st_dev, st.st_ino );
-    }
-    kret = bootstrap_look_up(bootstrap_port, server_dir, &wineserver_port);
-    if (kret != KERN_SUCCESS)
-        fatal_error( "cannot find the server port: 0x%08x\n", kret );
+        mach_msg_header_t           header;
+        obj_handle_t                handle;
+        unsigned int                tid;
+    } msg = {0};
+    mach_msg_return_t ret;
 
-    mach_port_deallocate(mach_task_self(), bootstrap_port);
-
-    msg.header.msgh_bits        = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, 0) | MACH_MSGH_BITS_COMPLEX;
+    msg.header.msgh_bits        = MACH_MSGH_BITS_SET_PORTS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_COPY_SEND, 0);
     msg.header.msgh_size        = sizeof(msg);
-    msg.header.msgh_remote_port = wineserver_port;
-    msg.header.msgh_local_port  = MACH_PORT_NULL;
+    msg.header.msgh_remote_port = bcd_rc2_objects_port();
+    msg.header.msgh_local_port  = port;
+    msg.handle = handle;
+    msg.tid = GetCurrentThreadId();
 
-    msg.body.msgh_descriptor_count  = 1;
-    msg.task_port.name              = mach_task_self();
-    msg.task_port.disposition       = MACH_MSG_TYPE_COPY_SEND;
-    msg.task_port.type              = MACH_MSG_PORT_DESCRIPTOR;
-
-    kret = mach_msg_send(&msg.header);
-    if (kret != KERN_SUCCESS)
-        server_protocol_error( "mach_msg_send failed: 0x%08x\n", kret );
-
-    mach_port_deallocate(mach_task_self(), wineserver_port);
+    if ((ret = mach_msg_send( &msg.header ))) server_protocol_error( "mach_msg_send failed: 0x%08x\n", ret );
 }
+
+static mach_port_t receive_mach_port( obj_handle_t *handle )
+{
+    struct
+    {
+        mach_msg_header_t           header;
+        obj_handle_t                handle;
+        mach_msg_trailer_t          trailer;
+    } msg = {0};
+    mach_msg_return_t ret;
+
+    msg.header.msgh_bits        = 0;
+    msg.header.msgh_size        = sizeof(msg);
+    msg.header.msgh_remote_port = MACH_PORT_NULL;
+    msg.header.msgh_local_port  = bcd_rc2_reply_port;
+
+    if ((ret = mach_msg_receive( &msg.header )) != MACH_MSG_SUCCESS || msg.header.msgh_size != offsetof(typeof(msg), trailer))
+        fatal_error( "mach_msg_receive failed: 0x%08x, size %#x\n", ret, msg.header.msgh_size );
+
+    *handle = msg.handle;
+    return MACH_PORT_VALID(msg.header.msgh_remote_port) ? msg.header.msgh_remote_port : MACH_PORT_NULL;
+}
+
+void wine_server_send_mach_port( mach_port_t port )
+{
+    send_mach_port( port, port );
+}
+
+/***********************************************************************
+ *           wine_server_handle_to_mach_port
+ *
+ * Retrieve the mach port corresponding to a file handle.
+ */
+NTSTATUS wine_server_handle_to_mach_port( HANDLE handle, unsigned int wanted_access, mach_port_t *mach_port )
+{
+    unsigned int access = 0;
+    obj_handle_t token;
+    mach_port_t port;
+    sigset_t sigset;
+    NTSTATUS ret;
+
+    wanted_access &= FILE_READ_DATA | FILE_WRITE_DATA | FILE_APPEND_DATA;
+
+    server_enter_uninterrupted_section( &mach_mutex, &sigset );
+
+    SERVER_START_REQ( get_handle_mach_port )
+    {
+        req->handle = wine_server_obj_handle( handle );
+        if (!(ret = wine_server_call( req )))
+        {
+            access = reply->access;
+            if ((port = receive_mach_port( &token )))
+                assert( wine_server_ptr_handle( token ) == handle );
+            else
+                ret = STATUS_TOO_MANY_OPENED_FILES;
+        }
+    }
+    SERVER_END_REQ;
+
+    server_leave_uninterrupted_section( &mach_mutex, &sigset );
+
+    if (!ret && ((access & wanted_access) != wanted_access))
+    {
+        ret = STATUS_ACCESS_DENIED;
+        mach_port_deallocate( mach_task_self(), port );
+    }
+    if (!ret) *mach_port = port;
+    return ret;
+}
+
 #endif  /* __APPLE__ */
 
 
@@ -6240,8 +6297,9 @@ size_t server_init_process(void)
     unsigned int i;
     int ret, reply_pipe;
     struct sigaction sig_act;
-    size_t info_size;
-    DWORD pid, tid;
+    /* BCD 2026-12-16. An unsuccessful init_first_thread has no reply fields to log. */
+    size_t info_size = 0;
+    DWORD pid = 0, tid = 0;
 
     server_pid = -1;
     if (env_socket)
@@ -6341,6 +6399,7 @@ size_t server_init_process(void)
         req->reply_fd    = reply_pipe;
         req->wait_fd     = data->wait_fd[1];
         req->debug_level = (TRACE_ON(server) != 0);
+        req->page_size   = getpagesize();  /* RC2 checks view alignment in the server. */
         wine_server_set_reply( req, supported_machines, sizeof(supported_machines) );
         if (!(ret = wine_server_call( req )))
         {
@@ -6423,8 +6482,9 @@ size_t server_init_process_child( int child_fd_socket )
     struct ntdll_thread_data *data = ntdll_get_thread_data();
     obj_handle_t version;
     int ret, reply_pipe;
-    size_t info_size;
-    DWORD pid, tid;
+    /* BCD 2026-12-16. An unsuccessful init_first_thread has no reply fields to log. */
+    size_t info_size = 0;
+    DWORD pid = 0, tid = 0;
 
     /* Register this child's master socket keyed by its PEB (teb->Peb is
      * already the child's — set in wine_ios_child_main before this call).
@@ -6462,6 +6522,7 @@ size_t server_init_process_child( int child_fd_socket )
         req->reply_fd    = reply_pipe;
         req->wait_fd     = data->wait_fd[1];
         req->debug_level = (TRACE_ON(server) != 0);
+        req->page_size   = getpagesize();  /* RC2 checks view alignment in the server. */
         wine_server_set_reply( req, supported_machines, sizeof(supported_machines) );
         if (!(ret = wine_server_call( req )))
         {
@@ -6828,7 +6889,9 @@ void server_init_process_done(void)
                             for (k = 0; k < tcount; k++)
                                 if (tlist[k] != best) mach_port_deallocate(mach_task_self(), tlist[k]);
                             if (best != MACH_PORT_NULL) {
-                                if (prof_held != MACH_PORT_NULL && prof_held != best)
+                                /* BCD, 2026-12-16. Each successful enumeration
+                                 * transfers one new right even for the same name. */
+                                if (prof_held != MACH_PORT_NULL)
                                     mach_port_deallocate(mach_task_self(), prof_held);
                                 prof_held = best;
                                 prof_thread = best;

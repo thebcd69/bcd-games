@@ -60,7 +60,20 @@ def main():
         print("SecondaryTables.cpp: the REP/REPNE bit-op entries are already in; nothing to do")
         return
     out = src
-    for table, op, n, what in TARGETS:
+    targets = TARGETS
+    # BCD, 2026-12-17. FEX 2612 decodes the two REPNE scans directly.
+    # Keep their prefix handling, map only BTC and MOVSX in that range.
+    if src.count(REPNE_START) == 1:
+        a, b = region(src, REPNE_START, REPNE_END)
+        body = src[a:b]
+        if not entry_re(0xBB, 5).search(body):
+            for op, name in (("BC", "BSF"), ("BD", "BSR")):
+                expected = (r'(?m)^\s*\{0x' + op + r', 1, X86InstInfo\{"' + name +
+                            r'",\s+TYPE_INST, FLAGS_MODRM \| FLAGS_NO_PREFIX_ORDER \| FLAGS_NO_OVERLAY66,\s+0\}\},$')
+                if len(re.findall(expected, body)) != 1:
+                    sys.exit("patch-fex-ios-repne-bit-ops: unexpected REPNE " + name)
+            targets = [("REPNE", 0xBB, 1, "F2 0F BB"), ("REPNE", 0xBE, 2, "F2 0F BE..BF"), *TARGETS[1:]]
+    for table, op, n, what in targets:
         start, end = (REPNE_START, REPNE_END) if table == "REPNE" else (REP_START, REP_END)
         if out.count(start) != 1:
             sys.exit("patch-fex-ios-repne-bit-ops: the %s table not found once (FEX changed)" % table)

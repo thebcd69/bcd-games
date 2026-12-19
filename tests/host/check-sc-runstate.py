@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Portions copyright 2026 125hz: code taken from https://github.com/willfaust/Madeira (pull request #559)
 # under GPL-3.0-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
+# Modified by BCD 2026-12-17 for the Apple Silicon x86-64 host test.
 """Execute production RunState tracing hooks and fault-safe diagnostic reads.
 
 Tests nested runs, a controlled two-thread overwrite, bounded ring wrap and
@@ -211,11 +212,22 @@ int main(void)
     read_failure = 1; assert(!ios_sc_diag_read((uintptr_t)&p, out, sizeof(out)) && !memcmp(out, before, sizeof(out)));
     read_failure = 2; assert(!ios_sc_diag_read((uintptr_t)&p, out, sizeof(out)) && !memcmp(out, before, sizeof(out)));
     read_failure = 0;
-    char *none = mmap(NULL, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    assert(none != MAP_FAILED);
-    assert(!ios_sc_diag_read((uintptr_t)none, out, sizeof(out)) && !memcmp(out, before, sizeof(out)));
-    assert(!munmap(none, 4096));
-    assert(!ios_sc_diag_read((uintptr_t)none, out, sizeof(out)) && !memcmp(out, before, sizeof(out)));
+    // On Apple Silicon the first word of a released 4 KiB mapping can
+    // already be readable again under Rosetta and ASan. Probe the interior
+    // of a larger reservation so we actually test an unmapped address.
+#ifdef __APPLE__
+    const size_t span = 1024 * 1024;
+    const size_t offset = span / 2;
+#else
+    const size_t span = 4096;
+    const size_t offset = 0;
+#endif
+    char *mapping = mmap(NULL, span, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    assert(mapping != MAP_FAILED);
+    uintptr_t none = (uintptr_t)mapping + offset;
+    assert(!ios_sc_diag_read(none, out, sizeof(out)) && !memcmp(out, before, sizeof(out)));
+    assert(!munmap(mapping, span));
+    assert(!ios_sc_diag_read(none, out, sizeof(out)) && !memcmp(out, before, sizeof(out)));
     assert(!ios_sc_diag_read(UINT64_MAX - 4, out, sizeof(out)));
     image[0] = 'M'; image[1] = 'Z';
     *(uint32_t *)(image + 0x3c) = 0x80;

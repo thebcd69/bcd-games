@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17. Exercise guarded i386 spills in the full window registry.
 """Lazy WoW64 guest windows (virtual_ios.c); no Wine runs.
 
 Compiles the production guest-window registry and placement code against a fake address map
@@ -93,6 +94,9 @@ static struct region map[256]; static int nmap;
 static unsigned long long fake_max;
 static int mmap_calls, task_info_calls;
 static int ios_cage_holdback_live, ios_cage_window_tail_live;
+static int ios_sc_layout_mode, bcd_cage_boot_guard, test_spill;
+static ULONG_PTR ios_fex_arena_base_unix;
+static int fake_pebs[2];
 static const ULONG_PTR host_page_size = 0x4000;
 static ULONG_PTR ios_usable_va_floor = 0x7038000000ULL, ios_furniture_ceiling = 0x73ffff0000ULL;
 static void *user_space_limit = (void *)0x7fffffff0000ULL;
@@ -119,6 +123,12 @@ static void *anon_mmap_tryfixed( void *start, size_t size, int prot, int flags )
     ULONG_PTR lo = (ULONG_PTR)start, hi = lo + size; (void)flags;
     if (hi > fake_max || overlaps( lo, hi )) { errno = EEXIST; return MAP_FAILED; }
     mmap_calls++; add_region( lo, hi, prot ); return start; }
+/* The real Mach helper claims exactly one empty interval. Its live-kernel
+ * tests are in check-wine12-wow64.py. Keep this synthetic map disjoint. */
+static int bcd_cage_try_hold( ULONG_PTR lo, size_t size ) {
+    if (!size || lo > fake_max || size > fake_max - lo) return 0;
+    return anon_mmap_tryfixed( (void *)lo, size, PROT_NONE, 0 ) != MAP_FAILED;
+}
 static void *anon_mmap_fixed( void *start, size_t size, int prot, int flags ) {
     ULONG_PTR lo = (ULONG_PTR)start; (void)flags; mmap_calls++;
     if (!overlaps( lo, lo + size )) add_region( lo, lo + size, prot );
@@ -168,6 +178,7 @@ static void *proc( void *arg ) {                /* one 32-bit pseudo-process boo
         int before = mmap_calls;
         if (ios_wow_window_reserve() || ios_wow_base() != b || mmap_calls != before) { puts( "not idempotent" ); exit( 3 ); }
     }
+    if (test_spill && !last_status) ios_wow_window_bind( &fake_pebs[b == 0x7a00000000ULL] );
     last_base = b;
     if (release) ios_wow_window_release_current();
     pthread_mutex_lock( &gate ); done = 1; pthread_cond_broadcast( &cond );
@@ -188,7 +199,16 @@ int main( int argc, char **argv ) {
     /* "highside": Social Club's layout 2 (MADEIRA_SC_PA_POOLS = 2) as Steam for Windows has it: the floor is the lowest slot and
      * the [cage] holdback is elsewhere (0x7a00000000), so the band [0x7100000000, ceiling) is the 64-bit programs' whole band */
     if (!strcmp( mode, "highside" )) ios_usable_va_floor = 0x7100000000ULL;
-    if (fake_max > IOS_CAGE_BASE + IOS_CAGE_REAL_SIZE && strcmp( mode, "bias" ) && strcmp( mode, "highside" )) { add_region( IOS_CAGE_BASE, IOS_CAGE_BASE + IOS_CAGE_REAL_SIZE, 0 ); ios_cage_holdback_live = 1; }
+    test_spill = !strncmp( mode, "spill-", 6 );
+    if (test_spill) {
+        ios_main_image_i386 = 1;
+        ios_fex_arena_base_unix = 0x7c00000000ULL;
+        if (!strcmp( mode, "spill-shared" )) add_region( 0x7100000000ULL, 0x7900000000ULL, 1 );
+        else add_region( 0x7202000000ULL, 0x7a00000000ULL, 1 );
+        if (!strcmp( mode, "spill-busy" )) add_region( 0x7a01000000ULL, 0x7a01004000ULL, 1 );
+        if (!strcmp( mode, "spill-layout" )) ios_sc_layout_mode = 2;
+    }
+    if (!test_spill && fake_max > IOS_CAGE_BASE + IOS_CAGE_REAL_SIZE && strcmp( mode, "bias" ) && strcmp( mode, "highside" )) { add_region( IOS_CAGE_BASE, IOS_CAGE_BASE + IOS_CAGE_REAL_SIZE, 0 ); ios_cage_holdback_live = 1; }
     if (!strcmp( mode, "main-i386" )) ios_main_image_i386 = 1;
     ios_wow_session_start();                                   /* the virtual_init hook */
     printf( "start armed=%d mmap=%d taskinfo=%d windows=%u placeholders=%u\n", ios_wow_session_armed(),
@@ -197,6 +217,16 @@ int main( int argc, char **argv ) {
         void *end = ios_wow_bias_end( (void *)0x7038000000ULL, (void *)0x73ffff0000ULL );
         printf( "bias end=%llx taskinfo=%d base=%llx\n", (unsigned long long)(ULONG_PTR)end, task_info_calls,
                 (unsigned long long)ios_wow_base() );
+        return 0;
+    }
+    if (test_spill) {
+        int before;
+        run_proc( 0 );
+        printf( "parent status=%x base=%llx\n", (unsigned)last_status, (unsigned long long)last_base );
+        before = mmap_calls;
+        run_proc( 0 );
+        printf( "child status=%x base=%llx guard=%u new_mappings=%d\n", (unsigned)last_status,
+                (unsigned long long)last_base, ios_wow_windows[1].guard_owned, mmap_calls - before );
         return 0;
     }
     if (!strcmp( mode, "procs" )) {
@@ -281,6 +311,18 @@ with tempfile.TemporaryDirectory() as t:
     assert "start armed=1 mmap=1 taskinfo=1 windows=0 placeholders=1" in out, out + err
     assert re.search(r"main status=0 base=7100000000 new_mappings=0", out), out + err
     print("PASS: a published 32-bit main image reserves exactly one window at virtual_init, then adopts it")
+
+    for mode, parent, inherited in (("spill-first", "71", 0), ("spill-shared", "79", 1)):
+        out, err = run(exe, mode, BIG)
+        assert f"parent status=0 base={parent}00000000" in out, out + err
+        assert "child status=0 base=7a00000000 guard=1 new_mappings=1" in out, out + err
+        assert f"owns the final spill guard B=0x7a00000000 inherited={inherited}" in err, err
+    for mode, env in (("spill-first", {"MADEIRA_WOW_SPILL_CEF":"0"}), ("spill-layout", {}), ("spill-busy", {})):
+        out, err = run(exe, mode, BIG, env=env)
+        assert "parent status=0 base=7100000000" in out, out + err
+        assert "child status=c0000017 base=0 guard=0 new_mappings=0" in out, out + err
+        assert "owns the final spill guard" not in err, err
+    print("PASS: final child slot, owned adjacent guard, disabled spill, layout and collision")
 
     out, err = run(exe, "procs", TABLET, "3")
     assert re.search(r"proc0 status=0 base=[4-9a]00000000 new_mappings=1\n", out), out + err

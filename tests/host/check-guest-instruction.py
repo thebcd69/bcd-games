@@ -194,6 +194,19 @@ int main(int argc, char **argv)
         assert(!ios_va_is_x86_code(b + 0x2000) && !ios_va_is_x86_code(b + 0x3fff));
         assert(ios_va_is_x86_code(b + 0x4000) && ios_va_is_x86_code(b + 0x5fff));
         assert(!ios_va_is_x86_code(b + 0x6000));
+        /* BCD 2026-12-16. Native EC and ARM calls are translated into
+         * the child's copy, including the edges next to x64 thunks. */
+        m->ec_range_count = 2;
+        m->ec_ranges[0][0] = 0x1100; m->ec_ranges[0][1] = 8;
+        m->ec_ranges[1][0] = 0x4100; m->ec_ranges[1][1] = 16;
+        uint64_t ec[] = {b+0x10fc,b+0x1100,b+0x1104,b+0x1108,b+0x410c,b+0x4110};
+        assert(sync_slots(ec, 6, owner) == 3);
+        assert(ec[0] == b+0x10fc && ec[1] == (uintptr_t)child+0x1100 && ec[2] == (uintptr_t)child+0x1104);
+        assert(ec[3] == b+0x1108 && ec[4] == (uintptr_t)child+0x410c && ec[5] == b+0x4110);
+        assert(ios_va_is_x86_code(b+0x1101));
+        m->ec_range_count = IOS_JIT_MAX_CODE_RANGES + 1;
+        assert(ios_va_is_x86_code(b+0x1100));
+        m->ec_range_count = 0;
         m->machine_cached = 0xaa64;
         slots[0] = b + 0x1100;
         assert(sync_slots(slots, 1, owner) == 1 && slots[0] == (uintptr_t)child + 0x1100);

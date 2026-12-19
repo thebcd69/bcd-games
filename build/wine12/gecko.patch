@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Wine 12.0-rc2, dlls/mshtml/nsembed.c, Copyright 2005-2007 Jacek Caban for CodeWeavers
+# Modified by BCD on 2026-12-17. See LICENSE-BCD.md, section 1.
+
+--- a/dlls/mshtml/nsembed.c
++++ b/dlls/mshtml/nsembed.c
+@@ -410,10 +410,21 @@
+     LONG len;
+     BOOL ret;
+
++#ifdef __arm64ec__
++    /* BCD, 2026-12-17: keep the x64 MSI runtime private to Gecko setup.
++     * The regular control panel and its applets belong to WoW64. */
++    static const WCHAR controlW[] = L"\\sysx64\\bcd-gecko\\control.exe";
++#else
+     static const WCHAR controlW[] = L"\\control.exe";
++#endif
+     static const WCHAR argsW[] = L" appwiz.cpl install_gecko";
+
++#ifdef __arm64ec__
++    len = GetWindowsDirectoryW(app, ARRAY_SIZE(app));
++    if (!len || len > ARRAY_SIZE(app) - ARRAY_SIZE(controlW)) return FALSE;
++#else
+     len = GetSystemDirectoryW(app, MAX_PATH-ARRAY_SIZE(controlW));
++#endif
+     memcpy(app+len, controlW, sizeof(controlW));
+
+     args = malloc(len * sizeof(WCHAR) + sizeof(controlW) + sizeof(argsW));

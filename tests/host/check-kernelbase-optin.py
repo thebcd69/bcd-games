@@ -83,9 +83,8 @@ check('the bridge links any <name>-optin.dll the game lists as <name>.dll (sysx6
       and '[fm createSymbolicLinkAtPath:dst withDestinationPath:src error:nil];' in loop)
 
 wf = (root / '.github/workflows/build-ipa.yml').read_text()
-check('in CI the extra DLLs are built after the i386-only kernelbase patches are put back',
-      wf.index('- name: Put back the files patched for the i386 farm only') < wf.index('- name: Build extra Wine DLLs for arm64ec')
-      and 'dlls/kernelbase/process.c' in wf[wf.index('- name: Put back the files patched for the i386 farm only'):][:600])
+check('in CI the Wine 12 PE profiles (including kernelbase-optin.dll) are built and staged before verification',
+      wf.index('- name: Build Wine 12 PE modules and profiles (arm64ec, aarch64, i386)') < wf.index('- name: Stage Wine 12 PE farms, profiles, Vulkan, Gecko, spatial audio and NLS'))
 
 wine = Path(os.environ.get('WINE_SRC', root / 'wine'))
 pc = wine / 'dlls/kernelbase/process.c'
@@ -140,8 +139,8 @@ check('dbgcore is provided by the shipped dbghelp.dll (the bridge\'s link), not 
       _m.shipped_as('dbgcore') == 'dbghelp.dll' and _m.shipped_as('kernelbase') == 'kernelbase-optin.dll' and 'dbgcore' in names
       and r_dbg.returncode == 1 and 'dbghelp.dll is not in' in r_dbg.stdout and 'name dbgcore in' in r_dbg.stdout
       and 'kernelbase-optin.dll is not in' not in r_dbg.stdout, (r_dbg.stdout)[-600:])
-check('CI runs it after the extra DLLs are built (not continue-on-error)',
-      wf.index('- name: Build extra Wine DLLs for arm64ec') < wf.index('- name: Verify the opt-in DLLs the lists and rules name')
+check('CI runs it after the Wine 12 PE farms and profiles are staged (not continue-on-error)',
+      wf.index('- name: Stage Wine 12 PE farms, profiles, Vulkan, Gecko, spatial audio and NLS') < wf.index('- name: Verify the opt-in DLLs the lists and rules name')
       and 'run: python3 tools/check-optin-dlls-shipped.py app/Madeira/arm64ec-windows' in wf
       and 'continue-on-error' not in wf[wf.index('- name: Verify the opt-in DLLs the lists and rules name'):][:200])
 check('CI runs this check', 'python3 tests/host/check-kernelbase-optin.py' in wf)

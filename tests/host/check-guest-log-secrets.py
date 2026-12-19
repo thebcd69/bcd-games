@@ -48,10 +48,13 @@ chain = ['patch-wine-guest-log', 'patch-wine-guest-log-tag', 'patch-wine-guest-l
 secrets = root / 'tools/patch-wine-guest-log-secrets.py'
 wf = (root / '.github/workflows/build-ipa.yml').read_text()
 step = 'python3 tools/patch-wine-guest-log-secrets.py wine/dlls/ntdll/unix/file.c'
-check('the workflow checks it and applies it right after the account-name patch',
-      'python3 tests/host/check-guest-log-secrets.py\n          ' + step in wf
-      and wf.index('python3 tools/patch-wine-guest-log-redact.py wine/dlls/ntdll/unix/file.c') < wf.index(step)
-      < wf.index('python3 tools/patch-wine-file-trace.py wine/dlls/ntdll/unix/file.c'))
+real_early = root / 'wine/dlls/ntdll/unix/file.c'
+baked_secrets = real_early.is_file() and sp.MARKER in real_early.read_text()
+check('the fix is baked in Wine 12 or applied by the workflow, and CI runs this check',
+      'python3 tests/host/check-guest-log-secrets.py' in wf and (
+          baked_secrets or ('python3 tests/host/check-guest-log-secrets.py\n          ' + step in wf
+                            and wf.index('python3 tools/patch-wine-guest-log-redact.py wine/dlls/ntdll/unix/file.c') < wf.index(step)
+                            < wf.index('python3 tools/patch-wine-file-trace.py wine/dlls/ntdll/unix/file.c'))))
 
 real = root / 'wine/dlls/ntdll/unix/file.c'
 if not real.is_file():
@@ -130,7 +133,17 @@ with tempfile.TemporaryDirectory() as t:
 
     # (a) the scripts in the workflow's order on a copy of the fork's file.c
     f = t / 'file.c'
-    shutil.copy(real, f)
+    raw_real = real.read_text()
+    # Undo ring + secrets if already baked into Wine 12 so every apply/refuse/diff test runs cleanly.
+    rp_spec = importlib.util.spec_from_file_location('ring_p', root / 'tools/patch-wine-guest-log-ring.py')
+    rp_mod = importlib.util.module_from_spec(rp_spec); rp_spec.loader.exec_module(rp_mod)
+    start_text = raw_real
+    for _what, old_, new_ in reversed(rp_mod.EDITS):
+        start_text = start_text.replace(new_, old_)
+    start_text = start_text.replace(sp.HELPER, '')
+    for _what, old_, new_ in reversed(sp.EDITS):
+        start_text = start_text.replace(new_, old_)
+    f.write_text(start_text)
     bad = []
     for s_ in chain:
         r = subprocess.run([sys.executable, str(root / 'tools' / (s_ + '.py')), str(f)], capture_output=True, text=True)
@@ -139,10 +152,9 @@ with tempfile.TemporaryDirectory() as t:
     check('the base mirror, tag, service, Ren\'Py, trace and account-name scripts apply on the fork\'s file.c (or are in already)', not bad, bad)
     before = f.read_text()
 
-    # the fork's file.c as committed: in the build the working copy already carries the account-name patch (an earlier step)
+    # A file without the account-name patch must be refused by name.
     pre = t / 'pre.c'
-    pristine = subprocess.run(['git', '-C', str(root / 'wine'), 'show', 'HEAD:dlls/ntdll/unix/file.c'], capture_output=True, text=True)
-    pre_text = pristine.stdout if pristine.returncode == 0 and pristine.stdout else real.read_text()
+    pre_text = before.replace('madeira-bcd: [guest-log] account names redacted', 'madeira-bcd: [guest-log] redact absent')
     pre.write_text(pre_text)
     r = subprocess.run([sys.executable, str(secrets), str(pre)], capture_output=True, text=True)
     check('without the account-name patch it is refused by name and the file is not written',

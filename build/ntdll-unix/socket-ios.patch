@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Wine ntdll socket.c, modified by BCD 2026-12-16.
+# Copyright 2026 thebcd69 (BCD) for the modifications. See LICENSE-BCD.md.
+--- a/socket.c
++++ b/socket.c
+@@ -1302,16 +1302,18 @@
+ 
+     if (ret < 0)
+     {
++        int err = errno;
++
+         /* Unix-like systems return EINVAL when attempting to read OOB data from
+          * an empty socket buffer; Windows returns WSAEWOULDBLOCK. */
+-        if ((async->unix_flags & MSG_OOB) && errno == EINVAL)
+-            errno = EWOULDBLOCK;
+-
+-        if (errno != EWOULDBLOCK) WARN( "recvmsg: %s\n", strerror( errno ) );
+-        ios_sock_big_note( fd, 0, 0, errno );
+-        ios_sock_wire( fd, 0, NULL, 0, errno );
+-        ios_sock_tl( fd, 0, NULL, 0, errno );
+-        return sock_errno_to_status( errno );
++        if ((async->unix_flags & MSG_OOB) && err == EINVAL)
++            err = EWOULDBLOCK;
++
++        if (err != EWOULDBLOCK) WARN( "recvmsg: %s\n", strerror( err ) );
++        ios_sock_big_note( fd, 0, 0, err );
++        ios_sock_wire( fd, 0, NULL, 0, err );
++        ios_sock_tl( fd, 0, NULL, 0, err );
++        return sock_errno_to_status( err );
+     }
+     ios_sock_big_note( fd, 0, ret, 0 );
+     ios_sock_wire( fd, 0, (async->count && async->iov) ? async->iov[0].iov_base : NULL, ret, 0 );
+@@ -1447,7 +1449,7 @@
+ 
+     if (status == STATUS_ALERTED)
+     {
+-        ULONG_PTR information;
++        ULONG_PTR information = 0;
+ 
+         status = try_recv( fd, async, &information );
+         if (status == STATUS_DEVICE_NOT_READY && (force_async || !nonblocking))
+@@ -1544,7 +1546,7 @@
+     union unix_sockaddr unix_addr;
+     struct msghdr hdr;
+     int attempt = 0;
+-    int sock_type;
++    int sock_type = 0;
+     socklen_t len = sizeof(sock_type);
+     ssize_t ret;
+ 
+@@ -1599,22 +1601,24 @@
+         }
+         else if (errno != EINTR)
+         {
+-            if (errno != EWOULDBLOCK) WARN( "sendmsg: %s\n", strerror( errno ) );
++            int err = errno;
++
++            if (err != EWOULDBLOCK) WARN( "sendmsg: %s\n", strerror( err ) );
+ 
+             /* ECONNREFUSED may be returned if this is connected datagram socket and the system received
+              * ICMP "destination port unreachable" message from the peer. That is ignored
+              * on Windows. The first sendmsg() will clear the error in this case and the next
+              * call should succeed. */
+-            if (!attempt && errno == ECONNREFUSED)
++            if (!attempt && err == ECONNREFUSED)
+             {
+                 ++attempt;
+                 continue;
+             }
+ 
+-            ios_sock_big_note( fd, 1, 0, errno );
+-            ios_sock_wire( fd, 1, NULL, 0, errno );
+-            ios_sock_tl( fd, 1, NULL, 0, errno );
+-            return sock_errno_to_status( errno );
++            ios_sock_big_note( fd, 1, 0, err );
++            ios_sock_wire( fd, 1, NULL, 0, err );
++            ios_sock_tl( fd, 1, NULL, 0, err );
++            return sock_errno_to_status( err );
+         }
+     }
+ 
+@@ -1865,10 +1869,12 @@
+ {
+     ssize_t ret;
+     while ((ret = send( fd, buffer, len, flags )) < 0 && errno == EINTR);
+-    if (ret < 0 && errno != EWOULDBLOCK) WARN( "send: %s\n", strerror( errno ) );
++    const int err = ret < 0 ? errno : 0;
++    if (err && err != EWOULDBLOCK) WARN( "send: %s\n", strerror( err ) );
+     /* ml464: this is the TransmitFile data path — steam's HTTP server serving
+      * static steamui files lands here. */
+-    ios_sock_big_note( fd, 1, ret < 0 ? 0 : ret, ret < 0 ? errno : 0 );
++    ios_sock_big_note( fd, 1, ret < 0 ? 0 : ret, err );
++    if (ret < 0) errno = err;
+     return ret;
+ }
+ 
+@@ -1918,12 +1924,14 @@
+         if (ret < 0)
+         {
+             static int xmit_read_logs;
++            int err = errno;
+             if (xmit_read_logs < 16)
+             {
+                 xmit_read_logs++;
+                 dprintf( 2, "[sock-big] transmit FILE-READ ERROR file_fd=%d errno=%d read_size=%u file_cursor=%u rev=ml464\n",
+-                         file_fd, errno, read_size, (unsigned)async->file_cursor );
+-            }
++                         file_fd, err, read_size, (unsigned)async->file_cursor );
++            }
++            errno = err;
+         }
+ #endif
+         if (ret < 0) return errno_to_status( errno );
+@@ -1957,17 +1965,18 @@
+     int sock_fd, file_fd = -1, sock_needs_close = FALSE, file_needs_close = FALSE;
+     struct async_transmit_ioctl *async = user;
+ 
++    *info = 0;
+     TRACE( "%#x\n", *status );
+ 
+     if (*status == STATUS_ALERTED)
+     {
+         if ((*status = server_get_unix_fd( async->io.handle, 0, &sock_fd, &sock_needs_close, NULL, NULL )))
+-            return TRUE;
++            goto done;
+ 
+         if (async->file && (*status = server_get_unix_fd( async->file, 0, &file_fd, &file_needs_close, NULL, NULL )))
+         {
+             if (sock_needs_close) close( sock_fd );
+-            return TRUE;
++            goto done;
+         }
+ 
+         *status = try_transmit( sock_fd, file_fd, async );
+@@ -1980,6 +1989,8 @@
+             return FALSE;
+     }
+     *info = async->head_cursor + async->file_cursor + async->tail_cursor;
++done:
++    free( async->buffer );
+     release_fileio( &async->io );
+     return TRUE;
+ }
+@@ -1987,7 +1998,7 @@
+ static NTSTATUS sock_transmit( HANDLE handle, HANDLE event, PIO_APC_ROUTINE apc, void *apc_user,
+                                IO_STATUS_BLOCK *io, int fd, const struct afd_transmit_params *params )
+ {
+-    int file_fd, file_needs_close = FALSE;
++    int file_fd = -1, file_needs_close = FALSE;
+     struct async_transmit_ioctl *async;
+     enum server_fd_type file_type;
+     union unix_sockaddr addr;
+@@ -2004,22 +2015,25 @@
+     {
+         if ((status = server_get_unix_fd( ULongToHandle( params->file ), 0, &file_fd, &file_needs_close, &file_type, NULL )))
+             return status;
+-        if (file_needs_close) close( file_fd );
+-
+         if (file_type != FD_TYPE_FILE)
+         {
++            if (file_needs_close) close( file_fd );
+             FIXME( "unsupported file type %#x\n", file_type );
+             return STATUS_NOT_IMPLEMENTED;
+         }
+     }
+ 
+     if (!(async = (struct async_transmit_ioctl *)alloc_fileio( sizeof(*async), async_transmit_proc, handle )))
++    {
++        if (file_needs_close) close( file_fd );
+         return STATUS_NO_MEMORY;
++    }
+ 
+     async->file = ULongToHandle( params->file );
+     async->buffer_size = params->buffer_size ? params->buffer_size : 65536;
+     if (!(async->buffer = malloc( async->buffer_size )))
+     {
++        if (file_needs_close) close( file_fd );
+         release_fileio( &async->io );
+         return STATUS_NO_MEMORY;
+     }
+@@ -2061,8 +2075,13 @@
+         set_async_direct_result( &wait_handle, options, io, status, information, TRUE );
+     }
+ 
++    /* BCD 2026-12-16. The first attempt can still need the uncached file descriptor. */
++    if (file_needs_close) close( file_fd );
+     if (status != STATUS_PENDING)
++    {
++        free( async->buffer );
+         release_fileio( &async->io );
++    }
+ 
+     if (!status && !(options & (FILE_SYNCHRONOUS_IO_ALERT | FILE_SYNCHRONOUS_IO_NONALERT)))
+     {

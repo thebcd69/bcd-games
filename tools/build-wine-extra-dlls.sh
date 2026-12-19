@@ -26,7 +26,8 @@ export PATH="$MINGW:$PATH"
 TOOLS="${1:-}"
 B="${WINE_EC_BUILD:-$R/wine/build-arm64ec}"
 SHIP="${SHIP_DIR:-$R/app/Madeira/arm64ec-windows}"
-JOBS="$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
+# Modified by BCD 2026-12-16. Respect the local build job limit when supplied.
+JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc)}"
 
 WANT="msvcr70 msvcr71 msvcr80 msvcr90 msvcr100 msvcr110 msvcrt20 msvcrt40 msvcirt
       msvcp60 msvcp70 msvcp71 msvcp80 msvcp90 msvcp100 msvcp110 msvcp120

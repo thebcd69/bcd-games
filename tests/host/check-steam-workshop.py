@@ -158,9 +158,17 @@ check("Options › Steam gets a Steam Workshop row, only for an installed game S
       'kind: .opens(.workshop)' in page_live and "steam.game(appID)?.workshop != false || items > 0" in page_live
       and "SteamOwnedLibrary.workshopEnabled, steam.signedIn" in page_live and "case .workshop: row.run = { openWorkshop() }" in page)
 check("the game page opens the Workshop page over itself and gives it the controller's buttons",
-      ".bcdWorkshop($workshop)" in page and "guard !gameCoverOpen else { return }" in page and "workshop = .game(id)" in page
+      ".bcdWorkshop($workshop)" in page and "guard !gameCoverOpen else { return }" in page and "workshop = .game(Int(steam.appID))" in page
       and "private var gameCoverOpen: Bool { workshop != nil" in page)
 mods_view = read(APP / "BCDModsView.swift")
+# BCD 2026-12-16. Launching Mods directly still needs both Workshop dependencies.
+preview = read(R / "app/BCDPreview/BCDPreviewApp.swift")
+check("the standalone Mods preview supplies the Workshop store and controller focus",
+      "BCDModsView(game: game, close: {}).environmentObject(store).environmentObject(focus)" in preview)
+# BCD 2026-12-17. Both paths accept the numeric preview ID and the live Steam ID.
+check("Options and Mods resolve the same game instead of dropping the preview tap",
+      all("let steam = BCDAchievementRoute(game)" in source and "workshop = .game(Int(steam.appID))" in source
+          for source in (page, mods_view)))
 check("Mods opens the same per-game Workshop with a signed-in backend",
       "BCDWorkshopSource.backend?.available == true" in mods_view and "workshop = .game(Int(steam.appID))" in mods_view
       and ".bcdWorkshop($workshop)" in mods_view)

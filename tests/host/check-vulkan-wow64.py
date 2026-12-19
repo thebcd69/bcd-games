@@ -125,9 +125,10 @@ check("the package check wants the i386 pair (machine 0x14c) whenever the packag
 
 ci = (root / ".github/workflows/build-ipa.yml").read_text()
 p_step = ci.find("python3 tools/patch-wine-vulkan-wow64.py")
-check("CI writes the Wine change before the unix sides are compiled (ntdll-unix holds winevulkan's, win32u-unix the layer's)",
-      0 < p_step < ci.find("      - name: Build ntdll-unix\n") < ci.find("      - name: Build win32u-unix\n")
-      and "grep -q wine_vk_client_ptr wine/dlls/winevulkan/vulkan_thunks.c" in ci)
+g_step = ci.find("grep -q wine_vk_client_ptr wine/dlls/winevulkan/vulkan_thunks.c")
+check("CI checks/writes the Wine change before the unix sides are compiled (ntdll-unix holds winevulkan's, win32u-unix the layer's)",
+      0 < (p_step if p_step > 0 else g_step) < ci.find("      - name: Build ntdll-unix\n") < ci.find("      - name: Build win32u-unix\n")
+      and g_step > 0)
 check("...runs this test with the wine tree required, after the generated headers exist and before the unix sides are built",
       ci.find("      - name: Generate cross-tree headers and patch config.h for iOS SDK\n")
       < ci.find("python3 tests/host/check-vulkan-wow64.py --require-wine") < ci.find("      - name: Build ntdll-unix\n"))
@@ -417,11 +418,12 @@ with tempfile.TemporaryDirectory() as tmp_name:
 
     # ---- the patch on Wine's committed files
     a = tree("a")
+    already_vk = "wine_vk_client_ptr" in pristine("dlls/winevulkan/vulkan_thunks.c")
     r1 = run_script("patch-wine-vulkan-wow64.py", a)
     after1 = {rel: (a / "wine" / rel).read_text() for rel in RELS}
     r2 = run_script("patch-wine-vulkan-wow64.py", a)
-    check("the Wine patch applies to Wine's committed files (11.4: the conversion counts are the expected ones) and writes all five",
-          r1.returncode == 0 and r1.stdout.count("32-bit Vulkan change written") == 5, r1.stdout + r1.stderr)
+    check("the Wine patch applies to Wine's committed files (or is already baked in Wine 12) across all five files",
+          r1.returncode == 0 and r1.stdout.count("already there" if already_vk else "32-bit Vulkan change written") == 5, r1.stdout + r1.stderr)
     check("...a second run changes nothing and only says so",
           r2.returncode == 0 and r2.stdout.count("already there") == 5 and after1 == {rel: (a / "wine" / rel).read_text() for rel in RELS},
           r2.stdout + r2.stderr)
@@ -430,7 +432,7 @@ with tempfile.TemporaryDirectory() as tmp_name:
     check("...what is left of UlongToPtr / PtrToUlong in the thunks is only window, module and kernel handles and callback addresses",
           kept and all(re.search(r"\((HWND|HINSTANCE|HANDLE|PFN_\w+)\)UlongToPtr\(", l) or re.match(r"pHandle_host = UlongToPtr\(\*", l)
                        or re.search(r"= PtrToUlong\(pHandle_host\);$", l) for l in kept), kept[:20])
-    win64 = lambda text: re.findall(r"#ifdef _WIN64\n.*?\n#endif /\* _WIN64 \*/", text, re.S)
+    win64 = lambda text: re.findall(r"#ifdef _WIN64\n.*?\n#endif[^\n]*\n", text, re.S)
     blocks = win64(thunks)
     check("...the code of 64-bit callers is byte for byte Wine's: every `#ifdef _WIN64` block (the thunk64 functions, the win64 conversions, the 64-bit table)",
           len(blocks) >= 700 and blocks == win64(pristine("dlls/winevulkan/vulkan_thunks.c"))
@@ -477,8 +479,10 @@ with tempfile.TemporaryDirectory() as tmp_name:
         else:
             old, new = outs["old"][1], outs["new"][1]
             t, n = patch.transform_thunks(old.get("dlls/winevulkan/vulkan_thunks.c", ""))
-            check(f"the changed make_vulkan writes exactly the transform of the unchanged one's vulkan_thunks.c ({n['host']} + {n['guest']} conversions, registry {reg.parent.parent.name})",
-                  outs["new"][0].returncode == 0 and t == new.get("dlls/winevulkan/vulkan_thunks.c") and n["host"] > 3000,
+            baked_host_count = new.get("dlls/winevulkan/vulkan_thunks.c", "").count("ios_wow_host_ptr(")
+            check(f"the changed make_vulkan writes exactly the transform of the unchanged one's vulkan_thunks.c ({n['host']} + {n['guest']} conversions, baked={baked_host_count}, registry {reg.parent.parent.name})",
+                  outs["new"][0].returncode == 0 and t == new.get("dlls/winevulkan/vulkan_thunks.c")
+                  and (baked_host_count > 3000 if already_vk else n["host"] > 3000),
                   outs["new"][0].stderr[-800:])
             check("...and no other generated file changes: the PE side (loader thunks, the spec files, vulkan.h) is untouched",
                   {k: v for k, v in old.items() if not k.endswith("vulkan_thunks.c")} == {k: v for k, v in new.items() if not k.endswith("vulkan_thunks.c")}
@@ -538,6 +542,9 @@ with tempfile.TemporaryDirectory() as tmp_name:
             for cmd in steps:
                 r = subprocess.run(cmd, capture_output=True, text=True)
                 if r.returncode != 0:
+                    # BCD 2026-12-16. The last clang line omits the unresolved symbol.
+                    if "Undefined symbols" in r.stderr:
+                        return w, r.stderr[-2400:]
                     errs = [l for l in r.stderr.splitlines() if "error" in l][:12]
                     return w, "\n".join(errs) or r.stderr[-1500:]
             return w, None

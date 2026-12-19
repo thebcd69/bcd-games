@@ -98,7 +98,7 @@ if build_name and check_name:
     block = block[:block.index("\n      - name:", 10)]
     check("the build step runs after the DXMT patch steps, the i386 farm (built, cache saved) and its put-back, before the IPA is packaged",
           idx["Patch winemetal pause while inactive"] < idx[build_name] and idx["Save i386 farm"] < idx[build_name]
-          and idx["Put back the files patched for the i386 farm only (x64 machine answer)"] < idx[build_name]
+          and idx["Stage Wine 12 PE farms, profiles, Vulkan, Gecko, spatial audio and NLS"] < idx[build_name]
           and idx[build_name] < idx["Verify committed PE DLLs"])
     check("it never fails the run (continue-on-error) and runs the script", "continue-on-error: true" in block and "bash tools/build-d3d9-x64-dll.sh" in block)
     check("it hashes the d3d9, d3d11, dxgi, d3d10core and winemetal DLLs of both farms before and after, and fails when one differs",

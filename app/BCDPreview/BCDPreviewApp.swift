@@ -144,7 +144,9 @@ struct BCDPreviewApp: App {
         } else if tab == "compatibility", let game = store.games.first(where: { $0.id == "367520" }) {
             BCDCompatibilityView(game: game, close: {}).environmentObject(focus)
         } else if tab == "mods", let game = store.games.first(where: { $0.id == "367520" }) {
-            BCDModsView(game: game, close: {}).environmentObject(focus)
+            // BCD 2026-12-16. The standalone preview has no game page above
+            // Mods to supply the store to the nested Workshop presenter.
+            BCDModsView(game: game, close: {}).environmentObject(store).environmentObject(focus)
         } else if tab.hasPrefix("workshop") {
             BCDWorkshopPreviewRoot(spec: tab).environmentObject(store).environmentObject(focus)
         } else if tab.hasPrefix("add") {

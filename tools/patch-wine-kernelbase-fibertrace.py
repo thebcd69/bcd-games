@@ -767,14 +767,14 @@ EDITS = (
      "    init_fiber_context( fiber );\n    return fiber;\n",
      "    init_fiber_context( fiber );\n    ft_created( fiber, stack_commit, stack_reserve );\n    return fiber;\n"),
     ("dlls/kernelbase/thread.c",
-     "    if (fiber)\n    {\n        relocate_thread_actctx_stack( &NtCurrentTeb()->ActivationContextStack );\n"
-     "        NtCurrentTeb()->Tib.FiberData = NULL;\n",
-     "    if (fiber)\n    {\n        ft_gone( fiber, FALSE );\n"
-     "        relocate_thread_actctx_stack( &NtCurrentTeb()->ActivationContextStack );\n"
-     "        NtCurrentTeb()->Tib.FiberData = NULL;\n"),
+     "    relocate_thread_actctx_stack( &NtCurrentTeb()->ActivationContextStack );\n"
+     "    NtCurrentTeb()->Tib.FiberData = NULL;\n    NtCurrentTeb()->HasFiberData = FALSE;\n",
+     "    ft_gone( fiber, FALSE );\n"
+     "    relocate_thread_actctx_stack( &NtCurrentTeb()->ActivationContextStack );\n"
+     "    NtCurrentTeb()->Tib.FiberData = NULL;\n    NtCurrentTeb()->HasFiberData = FALSE;\n"),
     ("dlls/kernelbase/thread.c",
-     "    NtCurrentTeb()->Tib.FiberData = fiber;\n    return fiber;\n",
-     "    NtCurrentTeb()->Tib.FiberData = fiber;\n    ft_converted( fiber );\n    return fiber;\n"),
+     "    NtCurrentTeb()->Tib.FiberData = fiber;\n    NtCurrentTeb()->HasFiberData = TRUE;\n    return fiber;\n",
+     "    NtCurrentTeb()->Tib.FiberData = fiber;\n    NtCurrentTeb()->HasFiberData = TRUE;\n    ft_converted( fiber );\n    return fiber;\n"),
     ("dlls/kernelbase/thread.c",
      "    if (!fiber) return;\n    if (fiber == NtCurrentTeb()->Tib.FiberData)\n",
      "    if (!fiber) return;\n    ft_gone( fiber, TRUE );\n    if (fiber == NtCurrentTeb()->Tib.FiberData)\n"),
@@ -788,8 +788,8 @@ EDITS = (
      "    switch_fiber( &current_fiber->context, &new_fiber->context );\n}\n",
      "    switch_fiber( &current_fiber->context, &new_fiber->context );\n    ft_after_switch( current_fiber );\n}\n"),
     ("dlls/kernelbase/debug.c",
-     "    const EXCEPTION_RECORD *rec = epointers->ExceptionRecord;\n    BOOL nested;\n\n",
-     "    const EXCEPTION_RECORD *rec = epointers->ExceptionRecord;\n    BOOL nested;\n\n"
+     "    const EXCEPTION_RECORD *rec = epointers->ExceptionRecord;\n    ULONG_PTR debug_port;\n    BOOL nested;\n\n",
+     "    const EXCEPTION_RECORD *rec = epointers->ExceptionRecord;\n    ULONG_PTR debug_port;\n    BOOL nested;\n\n"
      "    madeira_fibertrace_dump( rec, epointers->ContextRecord );   /* madeira-bcd fiber trace */\n"),
     ("dlls/kernelbase/file.c",
      "    status = NtReadFile( file, event, NULL, cvalue, io_status, buffer, count, poffset, NULL);\n",

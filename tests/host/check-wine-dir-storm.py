@@ -37,10 +37,16 @@ P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch wine with the directory-listing census\n")
-check("CI runs this check and then the patch on file.c, after the other file.c patches and before the ntdll unix library is built",
-      "python3 tests/host/check-wine-dir-storm.py\n          python3 tools/patch-wine-dir-storm.py wine/dlls/ntdll/unix/file.c\n" in wf[step:step + 500]
-      and wf.index("python3 tools/patch-wine-hide-host-version-plist.py wine/dlls/ntdll/unix/file.c") < step < wf.index("      - name: Build ntdll-unix\n"))
+real_early = root / "wine" / P.FILE
+baked = real_early.is_file() and P.MARKER in real_early.read_text()
+if baked:
+    check("Wine 12 carries the directory-listing census and CI runs this check before Build ntdll-unix",
+          wf.index("python3 tests/host/check-wine-dir-storm.py") < wf.index("      - name: Build ntdll-unix\n"))
+else:
+    step = wf.index("      - name: Patch wine with the directory-listing census\n")
+    check("CI runs this check and then the patch on file.c, after the other file.c patches and before the ntdll unix library is built",
+          "python3 tests/host/check-wine-dir-storm.py\n          python3 tools/patch-wine-dir-storm.py wine/dlls/ntdll/unix/file.c\n" in wf[step:step + 500]
+          and wf.index("python3 tools/patch-wine-hide-host-version-plist.py wine/dlls/ntdll/unix/file.c") < step < wf.index("      - name: Build ntdll-unix\n"))
 cat = (root / "build/tools/gen-config-catalog.py").read_text()
 i = cat.find('"env.MADEIRA_DIR_STORM"')
 check("the switch is in the settings catalog (default on)", i > 0 and '"default": "1"' in cat[i:i + 700])

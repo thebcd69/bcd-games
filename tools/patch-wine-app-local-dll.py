@@ -12,7 +12,7 @@ MARKER = "madeira-bcd: opt-in app-local DLL reads"
 
 
 def patch(source):
-    if MARKER in source:
+    if MARKER in source or "static NTSTATUS madeira_dll_read_names(" in source:
         return source
     helper = (ROOT / "build/ntdll-unix/app_local_dll_ios.h").read_text()
     anchor = "/***********************************************************************\n *           get_full_path\n"

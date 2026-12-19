@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Wine 12.0-rc2, server/registry.c, Copyright (C) 1999 Alexandre Julliard
+# Modified by BCD on 2026-12-17. See LICENSE-BCD.md, section 1.
+
+--- a/server/registry.c
++++ b/server/registry.c
+@@ -273,20 +273,42 @@
+
+     if (value->type == REG_BINARY) count += fprintf( f, "hex:" );
+     else count += fprintf( f, "hex(%x):", value->type );
+-    for (i = 0; i < value->len; i++)
+-    {
+-        count += fprintf( f, "%02x", *((unsigned char *)value->data + i) );
+-        if (i < value->len-1)
+-        {
+-            fputc( ',', f );
+-            if (++count > 76)
++    /* BCD 2026-12-17. Keep the existing column count and escapes, but do
++     * not enter stdio for each byte while servicing other clients. */
++    {
++        static const char digits[] = "0123456789abcdef";
++        const unsigned char *data = value->data;
++        char buf[512];
++        unsigned int used = 0;
++
++        for (i = 0; i < value->len; i++)
++        {
++            /* At most two digits, a comma and four wrap characters. */
++            if (used > sizeof(buf) - 7)
+             {
+-                fprintf( f, "\\\n  " );
+-                count = 2;
++                if (fwrite( buf, 1, used, f ) != used) return;
++                used = 0;
+             }
+-        }
+-    }
+-    fputc( '\n', f );
++            buf[used++] = digits[data[i] >> 4];
++            buf[used++] = digits[data[i] & 15];
++            if (i < value->len - 1)
++            {
++                buf[used++] = ',';
++                count += 3;
++                if (count > 76)
++                {
++                    buf[used++] = '\\';
++                    buf[used++] = '\n';
++                    buf[used++] = ' ';
++                    buf[used++] = ' ';
++                    count = 2;
++                }
++            }
++        }
++        /* The last iteration can only append two digits. */
++        buf[used++] = '\n';
++        fwrite( buf, 1, used, f );
++    }
+ }
+
+ /* find the named child of a given key and return its index */
+@@ -340,8 +362,69 @@
+     return 1;
+ }
+
++/* BCD 2026-12-17. Most saved subkeys share the start of the previous
++ * path. Carry a bounded ASCII prefix down the existing traversal and
++ * let dump_path handle Unicode, control characters and long names. */
++#define BCD_REG_PATH 512
++static unsigned int append_key_name( const struct key *key, const struct key *parent,
++                                     char *path, unsigned int used )
++{
++    const WCHAR *p;
++    unsigned int count, i;
++
++    if (used >= BCD_REG_PATH || !key->obj.name || get_parent( key ) != parent) return BCD_REG_PATH;
++    p = key->obj.name->name;
++    count = key->obj.name->len / sizeof(*p);
++    if (used)
++    {
++        if (used > BCD_REG_PATH - 2) return BCD_REG_PATH;
++        path[used++] = '\\';
++        path[used++] = '\\';
++    }
++    for (i = 0; i < count; i++)
++    {
++        WCHAR c = p[i];
++
++        if (used > BCD_REG_PATH - 2 || c < 32 || c >= 127) return BCD_REG_PATH;
++        if (c == '\\' || c == '[' || c == ']') path[used++] = '\\';
++        path[used++] = c;
++    }
++    return count ? used : BCD_REG_PATH;
++}
++
++/* BCD 2026-12-17. A registry header always ends in an unsigned decimal
++ * timestamp, followed by the two halves of the Windows time in hex. */
++static void dump_key_time( const struct key *key, FILE *f )
++{
++    static const char digits[] = "0123456789abcdef";
++    unsigned int seconds = (key->modif - ticks_1601_to_1970) / TICKS_PER_SEC;
++    unsigned int high = key->modif >> 32, low = key->modif;
++    /* "] " + at most 10 digits + "\n#time=" + up to 16 digits + newline. */
++    char buffer[40], *end = buffer + sizeof(buffer), *p = end;
++    int i;
++
++    *--p = '\n';
++    for (i = 0; i < 8; i++, low >>= 4) *--p = digits[low & 15];
++    do
++    {
++        *--p = digits[high & 15];
++        high >>= 4;
++    } while (high);
++    p -= 7;
++    memcpy( p, "\n#time=", 7 );
++    do
++    {
++        *--p = '0' + seconds % 10;
++        seconds /= 10;
++    } while (seconds);
++    *--p = ' ';
++    *--p = ']';
++    fwrite( p, 1, end - p, f );
++}
++
+ /* save a registry and all its subkeys to a text file */
+-static void save_subkeys( const struct key *key, const struct key *base, FILE *f )
++static void save_subkeys( const struct key *key, const struct key *base, FILE *f,
++                          char *path, unsigned int used )
+ {
+     int i;
+
+@@ -351,9 +434,9 @@
+     if ((key->last_value >= 0) || (key->last_subkey == -1) || key->class || (key->flags & KEY_SYMLINK))
+     {
+         fprintf( f, "\n[" );
+-        if (key != base) dump_path( key, base, f );
+-        fprintf( f, "] %u\n", (unsigned int)((key->modif - ticks_1601_to_1970) / TICKS_PER_SEC) );
+-        fprintf( f, "#time=%x%08x\n", (unsigned int)(key->modif >> 32), (unsigned int)key->modif );
++        if (used == BCD_REG_PATH) dump_path( key, base, f );
++        else if (used) fwrite( path, 1, used, f );
++        dump_key_time( key, f );
+         if (key->class)
+         {
+             fprintf( f, "#class=\"" );
+@@ -363,7 +446,14 @@
+         if (key->flags & KEY_SYMLINK) fputs( "#link\n", f );
+         for (i = 0; i <= key->last_value; i++) dump_value( &key->values[i], f );
+     }
+-    for (i = 0; i <= key->last_subkey; i++) save_subkeys( key->subkeys[i], base, f );
++    for (i = 0; i <= key->last_subkey; i++)
++    {
++        const struct key *child = key->subkeys[i];
++        unsigned int len;
++        if (child->flags & KEY_VOLATILE) continue;
++        len = append_key_name( child, key, path, used );
++        save_subkeys( child, base, f, path, len );
++    }
+ }
+
+ static void dump_operation( const struct key *key, const struct key_value *value, const char *op )
+@@ -1969,6 +2059,8 @@
+ /* save a registry branch to a file */
+ static void save_all_subkeys( struct key *key, FILE *f )
+ {
++    char path[BCD_REG_PATH];
++
+     fprintf( f, "WINE REGISTRY Version 2\n" );
+     fprintf( f, ";; All keys relative to " );
+     dump_path( key, NULL, f );
+@@ -1984,7 +2076,18 @@
+     default:
+         break;
+     }
+-    save_subkeys( key, key, f );
++    save_subkeys( key, key, f, path, 0 );
++}
++
++/* BCD 2026-12-17. An earlier failed flush may be followed by a successful
++ * close. Do not replace a regular file or clear KEY_DIRTY in that case. */
++static int close_registry_file( FILE *f )
++{
++    int err = errno, failed = ferror( f );
++
++    if (fclose( f )) return 0;
++    if (failed) errno = err ? err : EIO;
++    return !failed;
+ }
+
+ /* save a registry branch to a file handle */
+@@ -2002,7 +2105,7 @@
+         if (f)
+         {
+             save_all_subkeys( key, f );
+-            if (fclose( f )) file_set_error();
++            if (!close_registry_file( f )) file_set_error();
+         }
+         else
+         {
+@@ -2068,7 +2171,7 @@
+     }
+
+     save_all_subkeys( key, f );
+-    ret = !fclose(f);
++    ret = close_registry_file( f );
+
+     if (tmp[0])
+     {

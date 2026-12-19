@@ -1,6 +1,7 @@
 /* LGPL-2.1-or-later: part of the Wine unix side (see docs/LICENSING.md). */
 /* Copyright 2026 Connor Gow and 125hz. This file was taken from https://github.com/willfaust/Madeira (pull request #462)
  * under LGPL-2.1-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md. */
+/* Modified by BCD on 2026-12-16 for the Wine 12 iOS port. */
 /*
  * winios OpenGL driver. Two backends, chosen at init by MADEIRA_GL_BACKEND
  * (set by WineProcessBridge.m from the `gl-backend` key of bcd.cfg or of the game's
@@ -476,7 +477,7 @@ static BOOL ios_surface_create( HWND hwnd, int format, struct opengl_drawable **
     TRACE( "hwnd %p, format %d\n", hwnd, format );
 
     if (!format_from_index( format )) return FALSE;
-    if (!(client = nulldrv_client_surface_create( hwnd ))) return FALSE;
+    if (!(client = user_driver->pCreateClientSurface( hwnd, format, FALSE ))) return FALSE;
     surface = opengl_drawable_create( sizeof(*surface), &ios_surface_funcs, format, client );
     client_surface_release( client );
     if (!surface) return FALSE;
@@ -1083,7 +1084,7 @@ static BOOL zink_surface_create( HWND hwnd, int format, struct opengl_drawable *
 
     perf_count( &perf_wgl_calls );
     if (!format_from_index( format )) return FALSE;
-    if (!(client = nulldrv_client_surface_create( hwnd ))) return FALSE;
+    if (!(client = user_driver->pCreateClientSurface( hwnd, format, FALSE ))) return FALSE;
     surface = opengl_drawable_create( sizeof(*surface), &zink_surface_funcs, format, client );
     client_surface_release( client );
     if (!surface) return FALSE;

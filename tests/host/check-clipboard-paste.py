@@ -90,6 +90,9 @@ static void ios_foreground_if_none(const char *reason) {}
 static int send_hardware_message(void *window, int flags, const INPUT *input, int unused) {
     assert(n < 8192); sent[n++] = *input; return 0;
 }
+static int server_send_hardware_message(void *window, int flags, const INPUT *input, int unused) {
+    return send_hardware_message(window, flags, input, unused);
+}
 '''+text_driver+queue+r'''
 static void winios_drv_post_key(unsigned short vk, unsigned int flags) { winios_text_key(vk, flags); }
 static void winios_drv_post_mouse(int x, int y, unsigned int flags, unsigned int data, void *hwnd) {}

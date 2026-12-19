@@ -39,10 +39,18 @@ P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch wine so the DNS wrapper refuses Valve's crash upload host (on by default)\n")
-check("CI runs this check and the patch after the DNS trace patch and before ntdll-unix is built",
-      "python3 tests/host/check-wine-dns-refuse-crash.py\n          python3 tools/patch-wine-dns-refuse-crash.py wine/dlls/ws2_32/unixlib.c\n" in wf[step:step + 500]
-      and wf.index("python3 tools/patch-wine-dns-trace.py wine/dlls/ws2_32/unixlib.c") < step < wf.index("run: bash build/ntdll-unix/build.sh"))
+wine_probe = next((c for c in (root / "wine", Path(os.environ.get("WINE_SRC", "/nonexistent")), Path.home() / "madeira-bcd/wine")
+                   if (c / P.FILE).is_file()), None)
+baked_dns = bool(wine_probe and P.MARKER in (wine_probe / P.FILE).read_text())
+if baked_dns:
+    check("CI runs this check and the refusal helper is baked in Wine 12",
+          "python3 tests/host/check-wine-dns-refuse-crash.py" in wf
+          and P.MARKER in (wine_probe / P.FILE).read_text())
+else:
+    step = wf.index("      - name: Patch wine so the DNS wrapper refuses Valve's crash upload host (on by default)\n")
+    check("CI runs this check and the patch after the DNS trace patch and before ntdll-unix is built",
+          "python3 tests/host/check-wine-dns-refuse-crash.py\n          python3 tools/patch-wine-dns-refuse-crash.py wine/dlls/ws2_32/unixlib.c\n" in wf[step:step + 500]
+          and wf.index("python3 tools/patch-wine-dns-trace.py wine/dlls/ws2_32/unixlib.c") < step < wf.index("run: bash build/ntdll-unix/build.sh"))
 check("the policy default is on (1, from build 674: the owner's test on 673, 2026-11-19)", P.DEFAULT_REFUSE == 1)
 cat = (root / "build/tools/gen-config-catalog.py").read_text()
 i = cat.find('"env.MADEIRA_DNS_REFUSE_CRASH"')
@@ -58,28 +66,33 @@ if not wine:
     print("PASS: the DNS wrapper can refuse the crash host (static part)" if ok else "FAIL: dns refuse crash")
     sys.exit(0 if ok else 1)
 pristine = (wine / P.FILE).read_text()
-if P.MARKER in pristine:
-    print("SKIP: the wine tree is already patched; the checks need the unpatched file")
-    print("PASS: the DNS wrapper can refuse the crash host (static part)" if ok else "FAIL: dns refuse crash")
-    sys.exit(0 if ok else 1)
+already_baked = P.MARKER in pristine
 with tempfile.TemporaryDirectory() as tmp:
     t = Path(tmp)
     f = t / "w" / P.FILE
     f.parent.mkdir(parents=True)
     f.write_text(pristine)
     script = str(root / "tools/patch-wine-dns-refuse-crash.py")
-    p1 = subprocess.run([sys.executable, script, str(t / "w")], capture_output=True, text=True)
-    patched = f.read_text()
-    p2 = subprocess.run([sys.executable, script, str(f)], capture_output=True, text=True)
-    check("applies once (the Wine directory or the file as argument), then says already patched",
-          p1.returncode == 0 and "patched" in p1.stdout and p2.returncode == 0 and "already patched" in p2.stdout and f.read_text() == patched,
-          p1.stdout + p1.stderr + p2.stdout + p2.stderr)
-    f.write_text(pristine.replace("static int madeira_dns_getaddrinfo( const char *node,", "static int madeira_dns_getaddrinfo2( const char *node,", 1))
-    moved = f.read_text()
-    p3 = subprocess.run([sys.executable, script, str(t / "w")], capture_output=True, text=True)
-    check("a moved wrapper fails by name and leaves the file alone", p3.returncode != 0 and "madeira_dns_getaddrinfo of ws2_32/unixlib.c" in p3.stderr
-          and f.read_text() == moved, p3.stdout + p3.stderr)
-    check("nothing else changed", patched.replace(P.HELPER, "").replace(P.CALL_NEW, P.CALL_OLD) == pristine)
+    if already_baked:
+        p1 = subprocess.run([sys.executable, script, str(t / "w")], capture_output=True, text=True)
+        p2 = subprocess.run([sys.executable, script, str(f)], capture_output=True, text=True)
+        patched = f.read_text()
+        check("baked in Wine 12 and idempotent (directory or file argument)",
+              p1.returncode == 0 and "already patched" in p1.stdout and p2.returncode == 0 and "already patched" in p2.stdout and patched == pristine,
+              p1.stdout + p1.stderr + p2.stdout + p2.stderr)
+    else:
+        p1 = subprocess.run([sys.executable, script, str(t / "w")], capture_output=True, text=True)
+        patched = f.read_text()
+        p2 = subprocess.run([sys.executable, script, str(f)], capture_output=True, text=True)
+        check("applies once (the Wine directory or the file as argument), then says already patched",
+              p1.returncode == 0 and "patched" in p1.stdout and p2.returncode == 0 and "already patched" in p2.stdout and f.read_text() == patched,
+              p1.stdout + p1.stderr + p2.stdout + p2.stderr)
+        f.write_text(pristine.replace("static int madeira_dns_getaddrinfo( const char *node,", "static int madeira_dns_getaddrinfo2( const char *node,", 1))
+        moved = f.read_text()
+        p3 = subprocess.run([sys.executable, script, str(t / "w")], capture_output=True, text=True)
+        check("a moved wrapper fails by name and leaves the file alone", p3.returncode != 0 and "madeira_dns_getaddrinfo of ws2_32/unixlib.c" in p3.stderr
+              and f.read_text() == moved, p3.stdout + p3.stderr)
+        check("nothing else changed", patched.replace(P.HELPER, "").replace(P.CALL_NEW, P.CALL_OLD) == pristine)
 
     start = patched.index("/* madeira-bcd: see tools/patch-wine-dns-trace.py. */")
     helper = patched[start:patched.index("#endif", start)]

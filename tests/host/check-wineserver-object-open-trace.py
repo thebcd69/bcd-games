@@ -32,9 +32,13 @@ def check(what, cond, detail=""):
 
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("CI runs this check and then the patch, before the wineserver is built",
-      "python3 tests/host/check-wineserver-object-open-trace.py\n          python3 tools/patch-wineserver-object-open-trace.py wine" in wf
-      and wf.index("python3 tools/patch-wineserver-object-open-trace.py wine") < wf.index("bash build/wineserver/build.sh"))
+wine_probe = next((c for c in (root / "wine", Path(os.environ.get("WINE_SRC", "/nonexistent")), Path.home() / "madeira-bcd/wine")
+                   if (c / "server/object.c").is_file()), None)
+baked_obj = bool(wine_probe and "obj-open-trace-v1" in (wine_probe / "server/object.c").read_text())
+check("CI runs this check before the wineserver is built (baked in Wine 12 or patched in CI)",
+      "python3 tests/host/check-wineserver-object-open-trace.py" in wf
+      and wf.index("python3 tests/host/check-wineserver-object-open-trace.py") < wf.index("bash build/wineserver/build.sh")
+      and (baked_obj or "python3 tests/host/check-wineserver-object-open-trace.py\n          python3 tools/patch-wineserver-object-open-trace.py wine" in wf))
 build = (root / "build/wineserver/build.sh").read_text()
 check("the iOS wineserver compiles wine/server/object.c (so the patch reaches it)", '"object:$WINE_SRC/server/object.c:object.o"' in build)
 cat = (root / "build/tools/gen-config-catalog.py").read_text()
@@ -53,31 +57,33 @@ if not wine:
 
 patch = root / "tools/patch-wineserver-object-open-trace.py"
 pristine = (wine / "server/object.c").read_text()
-if "obj-open-trace-v1" in pristine:
-    print("SKIP: the wine tree is already patched; the checks need the pristine file")
-    print("PASS: wineserver object open trace (static part)" if ok else "FAIL: wineserver object open trace")
-    sys.exit(0 if ok else 1)
+already_baked = "obj-open-trace-v1" in pristine
 with tempfile.TemporaryDirectory() as tmp:
     t = Path(tmp)
     (t / "server").mkdir()
     (t / "server/object.c").write_text(pristine)
     p1 = subprocess.run([sys.executable, str(patch), str(t)], capture_output=True, text=True)
     p2 = subprocess.run([sys.executable, str(patch), str(t)], capture_output=True, text=True)
-    check("applies once, then says already patched", p1.returncode == 0 and "line added" in p1.stdout
-          and p2.returncode == 0 and "already patched" in p2.stdout, p1.stdout + p1.stderr + p2.stdout)
+    if already_baked:
+        check("baked in Wine 12 and idempotent", p1.returncode == 0 and "already patched" in p1.stdout
+              and p2.returncode == 0 and "already patched" in p2.stdout, p1.stdout + p1.stderr + p2.stdout)
+    else:
+        check("applies once, then says already patched", p1.returncode == 0 and "line added" in p1.stdout
+              and p2.returncode == 0 and "already patched" in p2.stdout, p1.stdout + p1.stderr + p2.stdout)
     after = (t / "server/object.c").read_text()
     fn = after[after.index("void *open_named_object("):]
     fn = fn[:fn.index("\n}\n")]
     check("the hook is on the failure path only (after the object is released), WINE_IOS only; the successful return is unchanged",
           fn.index("            return obj;") < fn.index("        release_object( obj );") < fn.index("#ifdef WINE_IOS")
-          < fn.index("madeira_obj_open_fail( parent, ops, name, attributes );") < fn.index("#endif") < fn.index("    return NULL;"))
-    check("nothing else changed", re.sub(r"#ifdef WINE_IOS\n/\* madeira-bcd obj-open-trace-v1.*?#endif\n\n", "", after, flags=re.S).replace(
-              "#ifdef WINE_IOS\n    madeira_obj_open_fail( parent, ops, name, attributes );  /* madeira-bcd obj-open-trace-v1 */\n#endif\n", "") == pristine)
-    moved = pristine.replace("        else if (ops && obj->ops != ops)\n", "        else if (ops && obj->ops != ops )\n", 1)
-    (t / "server/object.c").write_text(moved)
-    p3 = subprocess.run([sys.executable, str(patch), str(t)], capture_output=True, text=True)
-    check("a moved anchor fails by name, the file unchanged", p3.returncode != 0 and "open_named_object in server/object.c" in p3.stdout
-          and (t / "server/object.c").read_text() == moved, p3.stdout + p3.stderr)
+          < fn.index("madeira_obj_open_fail(") < fn.index("#endif") < fn.rindex("\n    return NULL;"))
+    if not already_baked:
+        check("nothing else changed", re.sub(r"#ifdef WINE_IOS\n/\* madeira-bcd obj-open-trace-v1.*?#endif\n\n", "", after, flags=re.S).replace(
+                  "#ifdef WINE_IOS\n    madeira_obj_open_fail( parent, ops, name, attributes );  /* madeira-bcd obj-open-trace-v1 */\n#endif\n", "") == pristine)
+        moved = pristine.replace("        else if (ops && obj->ops != ops)\n", "        else if (ops && obj->ops != ops )\n", 1)
+        (t / "server/object.c").write_text(moved)
+        p3 = subprocess.run([sys.executable, str(patch), str(t)], capture_output=True, text=True)
+        check("a moved anchor fails by name, the file unchanged", p3.returncode != 0 and "open_named_object in server/object.c" in p3.stdout
+              and (t / "server/object.c").read_text() == moved, p3.stdout + p3.stderr)
 
     helper = after[after.index("#ifdef WINE_IOS\n/* madeira-bcd obj-open-trace-v1"):]
     helper = helper[:helper.index("#endif\n") + len("#endif\n")]

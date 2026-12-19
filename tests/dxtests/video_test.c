@@ -17,9 +17,8 @@
 // not played (the sound test plays).
 //
 // BCD's Media Foundation decoders: MP4/H.264/AAC works in 32-bit sessions (VideoToolbox and AudioToolbox behind winegstreamer,
-// docs/MEDIA.md); a 64-bit process needs env.MADEIRA_WG_64BIT = 1, and WMV/ASF needs that plus
-// env.MADEIRA_OPTIN_DLLS = mfasfsrcsnk,wmvdecod,wmadmod (the Resident Evil 2 and 7 lines). A FAIL here with those not set is
-// the state of the engine, not a broken test; the hint line says so.
+// docs/MEDIA.md). BCD 2026-12-17. A 64-bit process also needs env.MADEIRA_WG_64BIT = 1.
+// WMV/ASF uses the optional decoders. Its 32-bit path needs the WoW64 call table supplied by Wine 12.
 
 #define COBJMACROS
 #include "bcdtest.h"
@@ -49,7 +48,11 @@ static const clip_t clips[] = {
       "H.264 and AAC come from VideoToolbox/AudioToolbox through winegstreamer; 32-bit sessions have it, a 64-bit process needs env.MADEIRA_WG_64BIT = 1",
       clip_mp4, sizeof clip_mp4 },
     { "WMV (WMV8 + WMA2 in ASF)", ".wmv",
-      "WMV in ASF needs env.MADEIRA_WG_64BIT = 1 and env.MADEIRA_OPTIN_DLLS = mfasfsrcsnk,wmvdecod,wmadmod (64-bit only today)",
+#ifdef _WIN64
+      "64-bit WMV in ASF needs env.MADEIRA_WG_64BIT = 1 and env.MADEIRA_OPTIN_DLLS = mfasfsrcsnk,wmvdecod,wmadmod",
+#else
+      "32-bit WMV in ASF needs a runtime with the WoW64 ASF bridge and env.MADEIRA_OPTIN_DLLS = mfasfsrcsnk,wmvdecod,wmadmod",
+#endif
       clip_wmv, sizeof clip_wmv },
 };
 

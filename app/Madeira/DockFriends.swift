@@ -145,9 +145,9 @@ import Combine
     private var reportOffset: UInt64 = 0
     private var lastSequence: UInt32 = 0
 
-    private var feedURL: URL { MadeiraDock.drive.appendingPathComponent("madeira-friends.bin") }
-    private var commandURL: URL { MadeiraDock.drive.appendingPathComponent("madeira-friends-cmd.bin") }
-    private var reportURL: URL { MadeiraDock.drive.appendingPathComponent("madeira-dock.txt") }
+    private var feedURL: URL { MadeiraDock.systemDrive.appendingPathComponent("madeira-friends.bin") }
+    private var commandURL: URL { MadeiraDock.systemDrive.appendingPathComponent("madeira-friends-cmd.bin") }
+    private var reportURL: URL { MadeiraDock.systemDrive.appendingPathComponent("madeira-dock.txt") }
 
     /// Re-reads the feed and the pending command's result. A missing, stale or
     /// invalid feed empties the list and makes friends unavailable.
@@ -233,7 +233,7 @@ import Combine
     /// shows an old list or answers an old command.
     func endSession() {
         for name in ["madeira-friends.bin", "madeira-friends.tmp", "madeira-friends-cmd.bin", "madeira-friends-cmd.taken"] {
-            try? FileManager.default.removeItem(at: MadeiraDock.drive.appendingPathComponent(name))
+            try? FileManager.default.removeItem(at: MadeiraDock.systemDrive.appendingPathComponent(name))
         }
         reset()
     }

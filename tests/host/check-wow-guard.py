@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by BCD 2026-12-17. Require refusal of external guard sharing in inside mode.
 """Compile the production WoW reservation paths against a non-replacing VM model.
 
 Fault injection checks split guard/body reservations, cleanup and collisions;
@@ -402,15 +403,21 @@ with tempfile.TemporaryDirectory(prefix="madeira-wow-guard-") as tmp:
     for value in ("0", "", "11", "on", "yes"):
         subprocess.run([str(executable)], check=True, env=dict(clean, MADEIRA_WOW_GUARD_INSIDE=value))
 
-# the sources: the key sits in four places, one each, and the high side keeps its old order with the key off
+# All five paths read the key once. The high side keeps its old order with the key off.
 ceiling_fn = function("static ULONG_PTR ios_wow_ceiling_for_charact(")
 check_ok = ("if (laa && ios_wow_guard_inside()) return limit_4g - ios_wow_guard_size() - 1;" in ceiling_fn and
             ceiling_fn.rindex("ios_wow_guard_inside()") < ceiling_fn.rindex("return (laa ? limit_4g : limit_2g) - 1;"))
 assert check_ok, "the ceiling hook"
-assert source.count("ios_wow_guard_inside()") == 3, source.count("ios_wow_guard_inside()")   # the calls: ceiling, window_try, map_view
+adjacent = function("static ULONG_PTR bcd_wow_adjacent_child(")
+assert adjacent.count("ios_wow_guard_inside()") == 1
+assert adjacent.index("|| ios_wow_guard_inside() ||") < adjacent.index("return 0;") < adjacent.index("bcd_cage_try_hold(")
+spill = function("static ULONG_PTR bcd_wow_last_spill_child(")
+assert spill.count("ios_wow_guard_inside()") == 1
+assert spill.index("|| ios_wow_guard_inside() ||") < spill.index("return 0;") < spill.index("bcd_cage_try_hold(")
+assert source.count("ios_wow_guard_inside()") == 6, source.count("ios_wow_guard_inside()")
 hi = source[source.index("void *hs = wow_hi_start;"):]
 hi = hi[:hi.index("if (++hi_n <= 16")]
 assert "if (ios_wow_guard_inside() && ios_jumbo_aligned_enabled() && !((ULONG_PTR)hs & 0xffffffffULL) &&" in hi
 assert "hs = (char *)hs + 0x40000000ULL;" in hi and hi.count("map_reserved_area(") == 2 and hi.count("map_free_area(") == 2
 assert hi.index("ptr = map_reserved_area( hs, wow_hi_end") < hi.index("if (!ptr && hs != wow_hi_start)")
-print("PASS (sources): the key is read in the ceiling, the window reservation and the high-side placement only")
+print("PASS (sources): the key is read in the ceiling, the window reservation, child fallback and high-side placement only")

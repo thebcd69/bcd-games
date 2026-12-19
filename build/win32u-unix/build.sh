@@ -24,6 +24,7 @@ mkdir -p "$OBJ_DIR"
 SUCCEEDED=0
 FAILED=0
 FAILED_FILES=""
+OBJECTS=()
 
 FREETYPE_DIR="$REPO_ROOT/build/freetype-ios"
 
@@ -36,7 +37,7 @@ compile_one() {
     if xcrun -sdk iphoneos clang \
         -arch arm64 -isysroot "$SDK" -miphoneos-version-min=17.0 \
         -O2 -fPIC -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
-        -Wno-implicit-function-declaration -Wno-int-conversion \
+        -Werror=implicit-function-declaration -Werror=int-conversion -Werror=incompatible-pointer-types \
         -include "$BUILD_DIR/config_ios.h" \
         -include "$REPO_ROOT/build/ntdll-unix/shims/wine_ios_exit.h" \
         -I"$BUILD_DIR" \
@@ -58,6 +59,7 @@ compile_one() {
         "$@" \
         -c "$src" -o "$OBJ_DIR/$name.o" 2>"$OBJ_DIR/$name.err"; then
         echo "OK"
+        OBJECTS+=("$OBJ_DIR/$name.o")
         SUCCEEDED=$((SUCCEEDED + 1))
     else
         echo "FAILED"
@@ -70,7 +72,7 @@ echo "=== Building win32u unix (iOS) ==="
 
 # All *.c files except main.c (main.c is the PE side entry — lives in win32u.dll).
 # dibdrv/*.c compile as their own translation units.
-for src in $WINE_SRC/dlls/win32u/*.c $WINE_SRC/dlls/win32u/dibdrv/*.c; do
+for src in "$WINE_SRC"/dlls/win32u/*.c "$WINE_SRC"/dlls/win32u/dibdrv/*.c; do
     name=$(basename "$src" .c)
 
     # main.c is PE-side (DllMain, syscall PE wrappers) — skip.
@@ -83,6 +85,11 @@ for src in $WINE_SRC/dlls/win32u/*.c $WINE_SRC/dlls/win32u/dibdrv/*.c; do
 
     # Per-file iOS overrides (analogous to ntdll-unix's pattern).
     case "$name" in
+        opengl)
+            # Modified by BCD on 2026-12-16. Keep WiniosGL on its matching driver ABI.
+            compile_one "$BUILD_DIR/opengl_compat.c" "opengl"
+            continue
+            ;;
         class)
             compile_one "$BUILD_DIR/class_ios.c" "class"
             continue
@@ -165,16 +172,16 @@ fi
 
 echo ""
 echo "=== Building libwin32u_unix.a ==="
-ar rcs "$OBJ_DIR/libwin32u_unix.a" "$OBJ_DIR"/*.o
-
-# Merge the static freetype so the app link needs no project changes.
-if [ -f "$FREETYPE_DIR/build/libfreetype.a" ]; then
-    libtool -static -o "$OBJ_DIR/libwin32u_unix.a" \
-        "$OBJ_DIR/libwin32u_unix.a" "$FREETYPE_DIR/build/libfreetype.a" 2>/dev/null
-    echo "merged libfreetype.a"
-else
-    echo "WARNING: no libfreetype.a — fonts will be disabled"
+# Modified by BCD on 2026-12-16.
+# Build a fresh archive from this invocation's objects only. Updating the previous
+# merged archive with ar would retain all its FreeType members on every rebuild.
+# The iOS wrapper takes direct references to FT_* and requires the static library.
+if [ ! -f "$FREETYPE_DIR/build/libfreetype.a" ]; then
+    echo "Missing iOS FreeType library at $FREETYPE_DIR/build/libfreetype.a" >&2
+    exit 1
 fi
+ZERO_AR_DATE=1 libtool -static -o "$OBJ_DIR/libwin32u_unix.a" "${OBJECTS[@]}" "$FREETYPE_DIR/build/libfreetype.a"
+echo "merged libfreetype.a"
 
 echo "Copying to app..."
 cp "$OBJ_DIR/libwin32u_unix.a" "$APP_LIB"

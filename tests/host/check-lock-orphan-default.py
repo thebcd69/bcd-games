@@ -38,10 +38,15 @@ def load(name):
 
 wf = (root / '.github/workflows/build-ipa.yml').read_text()
 step = 'python3 tools/patch-wine-lock-orphan-default.py wine/dlls/ntdll/unix/sync.c'
-check('the workflow checks and applies it after the opt-in lock-orphan script and the waiter reads',
-      'python3 tests/host/check-lock-orphan-default.py\n          ' + step in wf
-      and wf.index('python3 tools/patch-wine-lock-orphan.py wine/dlls/ntdll/unix/sync.c') < wf.index(step)
-      and wf.index('python3 tools/patch-wine-waiter-read.py wine/dlls/ntdll/unix/sync.c') < wf.index(step))
+sync_text_early = (root / 'wine/dlls/ntdll/unix/sync.c').read_text() if (root / 'wine/dlls/ntdll/unix/sync.c').is_file() else ''
+baked = 'madeira-bcd lock-orphan default stamped' in sync_text_early
+check('the fix is baked in Wine 12 or applied by the workflow, and CI runs this check',
+      'python3 tests/host/check-lock-orphan-default.py' in wf and (
+          baked or (
+              'python3 tests/host/check-lock-orphan-default.py\n          ' + step in wf
+              and wf.index('python3 tools/patch-wine-lock-orphan.py wine/dlls/ntdll/unix/sync.c') < wf.index(step)
+              and wf.index('python3 tools/patch-wine-waiter-read.py wine/dlls/ntdll/unix/sync.c') < wf.index(step)
+          )))
 
 sync = root / 'wine/dlls/ntdll/unix/sync.c'
 if not sync.is_file():
@@ -98,6 +103,7 @@ harness = r'''
 typedef uintptr_t ULONG_PTR; typedef unsigned long long ULONGLONG;
 #define MS_ASYNC 1
 static int msync( void *p, size_t n, int f ) { (void)p; (void)n; (void)f; return 0; }
+static int ios_alert_waiter_read( void *out, const void *addr, size_t size ) { memcpy( out, addr, size ); return 1; }
 #define dprintf(fd, ...) printf(__VA_ARGS__)
 static unsigned long long reaped[16]; static int nreaped;
 static void ios_srw_reap_exclusive( unsigned long long lock, unsigned long long teb )

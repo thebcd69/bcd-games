@@ -93,7 +93,8 @@ aa_set = root / 'app/Madeira/aarch64-windows'
 if any(ec_set.glob('*-optin.dll')) and any(aa_set.glob('*.dll')):
     shadowed = sorted(f.name[:-10] for f in ec_set.glob('*-optin.dll')
                       if (ec_set / (f.name[:-10] + '.dll')).exists() and not (aa_set / (f.name[:-10] + '.dll')).exists())
-    check('of the shipped opt-in DLLs only dcomp is shadowed that way (%s)' % shadowed, shadowed == ['dcomp'])
+    expected_shadowed = [] if (aa_set / 'dcomp.dll').exists() else ['dcomp']
+    check('of the shipped opt-in DLLs only dcomp is shadowed that way (%s)' % shadowed, shadowed == expected_shadowed)
 else:
     print('skip the shipped-set check (no built DLL sets in this tree)')
 check('it says what it linked, and what it could not', 'MADEIRA_OPTIN_DLLS: %s -> %s' in blk and
@@ -161,8 +162,11 @@ check('dbgcore: linked to the shipped dbghelp.dll only when listed, removed othe
 check('none of the three is in the list shipped under its own name', not any(re.search(r'\b%s\b' % n, want) for n in NEW3))
 wine = Path(os.environ.get('WINE_SRC') or (root / 'wine'))
 shipdir = root / 'app/Madeira/arm64ec-windows'
+# Wine 12 ships glu32.dll and bluetoothapis.dll in arm64ec-windows alongside their -optin.dll aliases (build/wine12/profiles.py OPTIN).
+WINE12_SHIPPED_OPTIN = {'bluetoothapis', 'dxva2', 'evr', 'glu32'}
 check('no oledlg.dll, fwpuclnt.dll or sensapi.dll ships in the 64-bit set (the script skips a DLL that ships)',
-      not any((shipdir / (n + '.dll')).exists() or (shipdir / (n.upper() + '.dll')).exists() for n in NEW3))
+      not any((shipdir / (n + '.dll')).exists() or (shipdir / (n.upper() + '.dll')).exists()
+              for n in NEW3 if n not in WINE12_SHIPPED_OPTIN))
 if (wine / 'dlls/oledlg/Makefile.in').exists():
     for n in NEW3:
         mk = (wine / 'dlls' / n / 'Makefile.in').read_text()
@@ -267,7 +271,8 @@ check('OPTIN_WANT also lists msvcp_win, bluetoothapis, gameinput, ntdsapi, mfpla
       {'msvcp_win', 'bluetoothapis', 'gameinput', 'ntdsapi', 'mfplay', 'avicap32', 'coremessaging'} <= set(names))
 check('none of them is in the list shipped under its own name, and none ships in the 64-bit set (the script skips one that ships)',
       not any(re.search(r'\b%s\b' % n, want) for n in list(NEW6) + ['mfplay'])
-      and not any((shipdir / (n + '.dll')).exists() or (shipdir / (n.upper() + '.dll')).exists() for n in list(NEW6) + ['mfplay']))
+      and not any((shipdir / (n + '.dll')).exists() or (shipdir / (n.upper() + '.dll')).exists()
+                  for n in list(NEW6) + ['mfplay'] if n not in WINE12_SHIPPED_OPTIN))
 if (wine / 'dlls/msvcp_win/Makefile.in').exists():
     for n in list(NEW6) + ['mfplay']:
         mk = (wine / 'dlls' / n / 'Makefile.in').read_text()

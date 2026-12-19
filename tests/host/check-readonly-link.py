@@ -41,17 +41,17 @@ def require(condition, label):
 
 start = fd.index('#ifdef WINE_IOS\n/* An overwrite of a file that is a symbolic link')
 helpers = fd[start:fd.index('#endif\n', start) + len('#endif\n')]
-retry_start = fd.index('        if (ios_replace_readonly_link( name, flags, access, options ) &&')
+retry_start = fd.index('    if (fd->unix_fd == -1 && is_replace_file_disposition( disposition ) &&')
 retry = fd[retry_start:fd.index('#endif\n', retry_start)]
 open_fd = fd[fd.index('struct fd *open_fd('):]
 open_fd = open_fd[:open_fd.index('\n}\n')]
 
 # ------------------------------------------------------------------ static
-require('if ((fd->unix_fd = open( name, rw_mode | (flags & ~O_TRUNC), *mode )) == -1)\n    {\n#ifdef WINE_IOS\n'
-        '        if (ios_replace_readonly_link( name, flags, access, options ) &&' in open_fd,
+require('if (fd->unix_fd == -1 && is_replace_file_disposition( disposition ) &&\n'
+        '        ios_replace_readonly_link( name, O_TRUNC, access, options ))' in open_fd,
         'open_fd: the replacement runs only inside the failed-open branch, first')
-require(open_fd.index('ios_replace_readonly_link(') < open_fd.index('if (errno == EISDIR)'),
-        "open_fd: upstream's directory retry and error mapping follow unchanged")
+require(open_fd.index('ios_replace_readonly_link(') < open_fd.rindex('file_set_error();'),
+        "open_fd: upstream's error mapping follows unchanged")
 require(fd.count('ios_replace_readonly_link(') == 2 and helpers.count('unlink( name )') == 1,
         'one caller, one unlink')
 log_line = helpers[helpers.index('fprintf( stderr, "[readonly-link]'):helpers.index(');', helpers.index('fprintf( stderr, "[readonly-link]'))]
@@ -81,7 +81,24 @@ static void list_add_head( struct list *l, struct list *e ) { e->next = l->next;
 #define INODE_HASH_SIZE 17
 #define FILE_UNIX_WRITE_ACCESS 0x2
 #define FILE_UNIX_READ_ACCESS 0x1
+#define FILE_WRITE_DATA 0x2
+#define FILE_APPEND_DATA 0x4
+#define FILE_WRITE_EA 0x10
+#define FILE_WRITE_ATTRIBUTES 0x100
 #define FILE_DIRECTORY_FILE 0x1
+#define FILE_SUPERSEDE 0
+#define FILE_OPEN 1
+#define FILE_OVERWRITE 4
+#define FILE_OVERWRITE_IF 5
+static int is_replace_file_disposition( unsigned int disp )
+{
+    return disp == FILE_SUPERSEDE || disp == FILE_OVERWRITE || disp == FILE_OVERWRITE_IF;
+}
+static int open_file_or_dir( const char *name, unsigned int access, int flags, mode_t mode )
+{
+    int rw_mode = (access & (FILE_WRITE_DATA | FILE_APPEND_DATA)) ? O_WRONLY : O_RDONLY;
+    return open( name, rw_mode | flags, mode );
+}
 struct device { dev_t dev; struct list inode_hash[INODE_HASH_SIZE]; };
 struct inode { struct list entry; ino_t ino; struct list open; };
 static struct device test_device;
@@ -106,6 +123,7 @@ static int attempt( const char *name, int flags, unsigned int access, unsigned i
 {
     struct { int unix_fd; } fdobj, *fd = &fdobj;
     mode_t m = 0666, *mode = &m;
+    unsigned int disposition = (flags & O_TRUNC) ? FILE_OVERWRITE_IF : FILE_OPEN;
     int rw_mode = (access & FILE_UNIX_WRITE_ACCESS) ? O_WRONLY : O_RDONLY;
 
     if ((fd->unix_fd = open( name, rw_mode | (flags & ~O_TRUNC), *mode )) == -1 || forced_errno)

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
-
 import Foundation
 
 // Settings › Storage › Windows prefix, engine side (BCDPrefixTools.swift has the words and rows, BCDPrefixKit.swift the file work).
@@ -27,10 +26,18 @@ import Foundation
 
     func refresh() {
         let folder = Self.copiesFolder
-        DispatchQueue.global(qos: .utility).async {
-            let list = BCDPrefixKit.copies(in: folder).map { BCDPrefixCopyItem(id: $0.name, made: $0.made) }
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let list = Self.list(folder)
             DispatchQueue.main.async { [weak self] in self?.copies = list }
         }
+    }
+
+    private nonisolated static func list(_ folder: URL) -> [BCDPrefixCopyItem] {
+        BCDPrefixKit.copies(in: folder).map { BCDPrefixCopyItem(id: $0.name, made: $0.made) }
+    }
+
+    private nonisolated static func copyURL(_ id: String) -> URL? {
+        BCDPrefixKit.copies(in: copiesFolder).first(where: { $0.name == id })?.url
     }
 
     // MARK: Work
@@ -40,7 +47,7 @@ import Foundation
         guard !busy, blocked == nil else { return }
         busy = true
         message = working
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result = Swift.Result { try work() }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
@@ -73,7 +80,7 @@ import Foundation
     }
 
     func putBack(_ id: String) {
-        guard let url = BCDPrefixKit.copies(in: Self.copiesFolder).first(where: { $0.name == id })?.url else { message = "That copy is not there any more."; return }
+        guard let url = Self.copyURL(id) else { message = "That copy is not there any more."; return }
         run("Putting the copy back…") {
             try Self.before("Before put back")
             let n = try BCDPrefixKit.putBack(url, prefix: Self.prefix)
@@ -82,7 +89,7 @@ import Foundation
     }
 
     func deleteCopy(_ id: String) {
-        guard let url = BCDPrefixKit.copies(in: Self.copiesFolder).first(where: { $0.name == id })?.url else { message = "That copy is not there any more."; return }
+        guard let url = Self.copyURL(id) else { message = "That copy is not there any more."; return }
         run("Deleting the copy…") {
             try FileManager.default.removeItem(at: url)
             return "Copy deleted."
@@ -98,7 +105,7 @@ import Foundation
         }
     }
 
-    func describeImport(_ url: URL) -> String {
+    func describeImport(_ url: URL) -> String? {
         let opened = url.startAccessingSecurityScopedResource()
         defer { if opened { url.stopAccessingSecurityScopedResource() } }
         guard let info = try? BCDPrefixKit.inspect(zip: url) else { return "This zip was not made by BCD's prefix export, so BCD cannot import it." }
@@ -107,6 +114,7 @@ import Foundation
     }
 
     func importKit(from url: URL) {
+        guard !busy, blocked == nil else { return }
         // The picked file is read in place only while access is open; a copy in the app's own temporary folder is what the work reads.
         let opened = url.startAccessingSecurityScopedResource()
         let local = FileManager.default.temporaryDirectory.appendingPathComponent("prefix-import-\(UUID().uuidString).zip")

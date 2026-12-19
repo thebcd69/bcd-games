@@ -1,3 +1,6 @@
+/* Modified by BCD 2026-12-16. Protocol 993 stores x18 and the high vectors separately. */
+#define IOS_NATIVE_REG(c,i) (*((i)<18 ? &(c)->integer.arm64_regs.x0[i] : ((i)==18 ? &(c)->tls.arm64_x18 : &(c)->integer.arm64_regs.x19[(i)-19])))
+#define IOS_NATIVE_VECTOR(c,i) (*((i)<16 ? &(c)->fp.arm64_regs.q[i] : (__typeof__(&(c)->fp.arm64_regs.q[0]))&(c)->vector.arm64_regs.q16[(i)-16]))
 // Portions copyright 2026 Paulo Eduardo Correa (pauloec): the native iPhone Duo interface (Liquid Glass, system tabs, controller navigation, Windows desktop on Home), from thebcd69/bcd-games pull request #43; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 /* Portions copyright 2026 ft7t8drgwf-wq, Henry Morin and 125hz: code taken from https://github.com/willfaust/Madeira (pull requests #469 and #556,
  * and commit 494274a) under LGPL-2.1-or-later and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md. */
@@ -81,7 +84,7 @@ static mach_port_t get_process_port( struct process *process )
      * ACTIVATE read/write_process_memory (they early-out on !process_port),
      * which regressed Steam boot into a guest SEGV + loader-lock deadlock —
      * some caller depends on the old ACCESS_DENIED no-op. Leave as-is. */
-    return process->trace_data;
+    return process->process_port;
 }
 
 static int is_rosetta( void )
@@ -103,85 +106,184 @@ static int is_rosetta( void )
     return rosetta_status;
 }
 
-extern kern_return_t bootstrap_register2( mach_port_t bp, name_t service_name, mach_port_t sp, uint64_t flags );
+/* Modified by BCD 2026-12-16. Two private queues, one iOS task. No bootstrap
+ * service or task port. The request lock serializes delivery to the client. */
+mach_port_t bcd_rc2_reply_port;
+mach_port_t bcd_rc2_objects_port(void) { return server_mach_port; }
 
-/* initialize the process control mechanism */
-void init_tracing_mechanism(void)
+static void init_object_port( mach_port_t *port )
 {
-#ifdef WINE_IOS
-    /* On iOS, skip bootstrap_register2 - no launchd access */
-    mach_port_allocate( mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &server_mach_port );
-#else
-    mach_port_t bp;
-
-    if (task_get_bootstrap_port( mach_task_self(), &bp ) != KERN_SUCCESS)
-        fatal_error( "Can't find bootstrap port\n" );
-    if (mach_port_allocate( mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &server_mach_port ) != KERN_SUCCESS)
-        fatal_error( "Can't allocate port\n" );
-    if  (mach_port_insert_right( mach_task_self(),
-                                 server_mach_port,
-                                 server_mach_port,
-                                 MACH_MSG_TYPE_MAKE_SEND ) != KERN_SUCCESS)
-            fatal_error( "Error inserting rights\n" );
-    if (bootstrap_register2( bp, server_dir, server_mach_port, 0 ) != KERN_SUCCESS)
-        fatal_error( "Can't check in server_mach_port\n" );
-    mach_port_deallocate( mach_task_self(), bp );
-#endif
+    if (mach_port_allocate( mach_task_self(), MACH_PORT_RIGHT_RECEIVE, port ) != KERN_SUCCESS ||
+        mach_port_insert_right( mach_task_self(), *port, *port, MACH_MSG_TYPE_MAKE_SEND ) != KERN_SUCCESS)
+        fatal_error( "Cannot create Wine object queue\n" );
 }
 
-/* initialize the per-process tracing mechanism */
+void init_tracing_mechanism(void)
+{
+    init_object_port( &server_mach_port );
+    init_object_port( &bcd_rc2_reply_port );
+}
+
 void init_process_tracing( struct process *process )
 {
-    int pid, ret;
+    set_process_base_priority( process, process->base_priority );
+}
+
+/* Wine 12.0-rc2 server/mach.c. Inflight object transfer within a single host. */
+static struct inflight_port *find_inflight_port( struct thread *thread, mach_port_t client )
+{
+    struct inflight_port *it, *ports = thread->inflight_ports;
+    for (it = ports; it < ports + MAX_INFLIGHT_PORTS; it++) if (it->client == client) return it;
+    return NULL;
+}
+
+/* add a mach port to the inflight list */
+static void thread_add_inflight_mach_port( struct thread *thread, mach_port_t client, mach_port_t server )
+{
+    struct inflight_port *port, new = { .client = client, .server = server };
+
+    if (!MACH_PORT_VALID(server)) return;
+    if (!MACH_PORT_VALID(client))
+    {
+        mach_port_deallocate( mach_task_self(), server );
+        return;
+    }
+
+    /* first check if we already have an entry for this port */
+    if ((port = find_inflight_port( thread, client )))
+    {
+        mach_port_deallocate( mach_task_self(), port->server );
+        *port = new;
+        return;
+    }
+
+    /* now find a free spot to store it */
+    if ((port = find_inflight_port( thread, MACH_PORT_NULL )))
+    {
+        *port = new;
+        return;
+    }
+
+    fatal_error( "%04x: inflight port array is full\n", thread->id );
+}
+
+/* send a mach port to a client process */
+int send_client_mach_port( struct process *process, mach_port_t port, obj_handle_t handle )
+{
+    struct
+    {
+        mach_msg_header_t header;
+        obj_handle_t      handle;
+    } msg = {0};
+    mach_msg_return_t ret;
+
+    msg.header.msgh_bits        = MACH_MSGH_BITS_SET_PORTS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_COPY_SEND, 0);
+    msg.header.msgh_size        = sizeof(msg);
+    msg.header.msgh_remote_port = bcd_rc2_reply_port;
+    msg.header.msgh_local_port  = port;
+    msg.handle = handle;
+
+    if ((ret = mach_msg_send( &msg.header )) != MACH_MSG_SUCCESS)
+    {
+        fprintf( stderr, "Protocol error: process %04x: ret 0x%08x", process->id, ret );
+        kill_process( process, 1 );
+        return -1;
+    }
+
+    return 0;
+}
+
+/* receive a mach port from a client process */
+static int receive_mach_port( struct process *process )
+{
     struct
     {
         mach_msg_header_t           header;
-        mach_msg_body_t             body;
-        mach_msg_port_descriptor_t  task_port;
+        obj_handle_t                handle;
+        unsigned int                tid;
         mach_msg_trailer_t          trailer; /* only present on receive */
-    } msg;
+    } msg = {0};
+    struct thread *thread;
+    mach_msg_return_t ret;
+    mach_port_t port;
 
-    for (;;)
+    msg.header.msgh_bits        = 0;
+    msg.header.msgh_size        = sizeof(msg);
+    msg.header.msgh_remote_port = MACH_PORT_NULL;
+    msg.header.msgh_local_port  = server_mach_port;
+
+    ret = mach_msg( &msg.header, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof(msg), server_mach_port, 0, 0 );
+    if (ret == MACH_RCV_TIMED_OUT) return -1;
+    if (ret != MACH_MSG_SUCCESS)
     {
-        ret = mach_msg( &msg.header, MACH_RCV_MSG|MACH_RCV_TIMEOUT, 0, sizeof(msg),
-                        server_mach_port, 0, 0 );
-        if (ret)
-        {
-            if (ret != MACH_RCV_TIMED_OUT && debug_level)
-                fprintf( stderr, "warning: mach port receive failed with %x\n", ret );
-            return;
-        }
-
-        /* if anything in the message is invalid, ignore it */
-        if (msg.header.msgh_size != offsetof(typeof(msg), trailer)) continue;
-        if (msg.body.msgh_descriptor_count != 1) continue;
-        if (msg.task_port.type != MACH_MSG_PORT_DESCRIPTOR) continue;
-        if (msg.task_port.disposition != MACH_MSG_TYPE_PORT_SEND) continue;
-        if (msg.task_port.name == MACH_PORT_NULL) continue;
-        if (msg.task_port.name == MACH_PORT_DEAD) continue;
-
-        if (!pid_for_task( msg.task_port.name, &pid ))
-        {
-            struct thread *thread = get_thread_from_pid( pid );
-
-            if (thread && !thread->process->trace_data)
-                thread->process->trace_data = msg.task_port.name;
-            else
-                mach_port_deallocate( mach_task_self(), msg.task_port.name );
-        }
+        fprintf( stderr, "Protocol error: process %04x: ret 0x%08x", process->id, ret );
+        kill_process( process, 1 );
+        return -1;
     }
-    /* On Mach thread priorities depend on having the process port available, so
-     * reapply all thread priorities here after process tracing is initialized */
-    set_process_base_priority( process, process->base_priority );
+
+    /* if anything in the message is invalid, ignore it */
+    if (msg.header.msgh_size != offsetof(typeof(msg), trailer)) return 0;
+    if (!MACH_PORT_VALID(port = msg.header.msgh_remote_port)) return 0;
+
+    if (!(thread = get_thread_from_id( msg.tid )) || thread->process != process || thread->state == TERMINATED)
+    {
+        if (debug_level) fprintf( stderr, "%04x: *port* %d <- %d bad thread id\n", msg.tid, msg.handle, port );
+        mach_port_deallocate( mach_task_self(), port );
+    }
+    else
+    {
+        if (debug_level) fprintf( stderr, "%04x: *port* %d <- %d\n", thread->id, msg.handle, port );
+        thread_add_inflight_mach_port( thread, msg.handle, port );
+    }
+    if (thread) release_object( thread );
+    return 0;
 }
+
+static void clear_inflight_port( struct inflight_port *port )
+{
+    port->client = port->server = MACH_PORT_NULL;
+}
+
+/* get an inflight mach port and purge it from the list */
+/* the mach port must be closed when no longer used */
+mach_port_t thread_get_inflight_mach_port( struct thread *thread, mach_port_t client )
+{
+    struct inflight_port *port;
+
+    if (!MACH_PORT_VALID(client)) return MACH_PORT_NULL;
+
+    do
+    {
+        if ((port = find_inflight_port( thread, client )))
+        {
+            mach_port_t ret = port->server;
+            clear_inflight_port( port );
+            return ret;
+        }
+    } while (!receive_mach_port( thread->process ));  /* in case it is still in the socket buffer */
+    return MACH_PORT_NULL;
+}
+
+/* close and reset any pending inflight mach port */
+void thread_clear_mach_ports( struct thread *thread )
+{
+    for (int i = 0; i < MAX_INFLIGHT_PORTS; i++)
+    {
+        mach_port_t port = thread->inflight_ports[i].server;
+        if (MACH_PORT_VALID(port)) mach_port_deallocate( mach_task_self(), port );
+        clear_inflight_port( thread->inflight_ports + i );
+    }
+}
+
+
 
 /* terminate the per-process tracing mechanism */
 void finish_process_tracing( struct process *process )
 {
-    if (process->trace_data)
+    if (process->process_port)
     {
-        mach_port_deallocate( mach_task_self(), process->trace_data );
-        process->trace_data = 0;
+        mach_port_deallocate( mach_task_self(), process->process_port );
+        process->process_port = 0;
     }
 }
 
@@ -824,9 +926,9 @@ int ios_apply_resume_context( struct thread *thread, const struct context_data *
         if (native->flags & SERVER_CTX_INTEGER)
         {
             for (i = 0; i < 29; i++)
-                if (i != 18) *(uint64_t *)(f + i * 8) = native->integer.arm64_regs.x[i];
-            *(uint64_t *)(f + IOS_SCF_FP) = native->integer.arm64_regs.x[29];
-            *(uint64_t *)(f + IOS_SCF_LR) = native->integer.arm64_regs.x[30];
+                if (i != 18) *(uint64_t *)(f + i * 8) = IOS_NATIVE_REG(native,i);
+            *(uint64_t *)(f + IOS_SCF_FP) = native->integer.arm64_regs.x19[10];
+            *(uint64_t *)(f + IOS_SCF_LR) = native->integer.arm64_regs.x19[11];
         }
         *(uint64_t *)(f + IOS_SCF_SP)   = native->ctl.arm64_regs.sp;
         *(uint64_t *)(f + IOS_SCF_PC)   = native->ctl.arm64_regs.pc;
@@ -975,9 +1077,9 @@ int ios_fill_thread_context( struct thread *thread,
         native->ctl.arm64_regs.sp     = arm.__sp;
         native->ctl.arm64_regs.pc     = arm.__pc;
         native->ctl.arm64_regs.pstate = arm.__cpsr;
-        for (i = 0; i < 29; i++) native->integer.arm64_regs.x[i] = arm.__x[i];
-        native->integer.arm64_regs.x[29] = arm.__fp;
-        native->integer.arm64_regs.x[30] = arm.__lr;
+        for (i = 0; i < 29; i++) IOS_NATIVE_REG(native,i) = arm.__x[i];
+        native->integer.arm64_regs.x19[10] = arm.__fp;
+        native->integer.arm64_regs.x19[11] = arm.__lr;
         have_native = 1;
     }
 
@@ -998,12 +1100,12 @@ int ios_fill_thread_context( struct thread *thread,
             unsigned int i;
             for (i = 0; i < 32; i++)
             {
-                native->fp.arm64_regs.q[i].low  = (uint64_t)neon.__v[i];
-                native->fp.arm64_regs.q[i].high = (uint64_t)(neon.__v[i] >> 64);
+                IOS_NATIVE_VECTOR(native,i).low  = (uint64_t)neon.__v[i];
+                IOS_NATIVE_VECTOR(native,i).high = (uint64_t)(neon.__v[i] >> 64);
             }
             native->fp.arm64_regs.fpcr = neon.__fpcr;
             native->fp.arm64_regs.fpsr = neon.__fpsr;
-            native->flags |= SERVER_CTX_FLOATING_POINT;
+            native->flags |= SERVER_CTX_FLOATING_POINT | SERVER_CTX_VECTOR_REGISTERS;
         }
     }
 
@@ -1024,6 +1126,7 @@ int ios_fill_thread_context( struct thread *thread,
             if (ios_safe_read( frame, f, sizeof(f) ))
             {
                 memcpy( native->fp.arm64_regs.q, f + IOS_SCF_V, sizeof(native->fp.arm64_regs.q) );
+                memcpy( native->vector.arm64_regs.q16, f + IOS_SCF_V + sizeof(native->fp.arm64_regs.q), sizeof(native->vector.arm64_regs.q16) );
                 native->fp.arm64_regs.fpcr = *(uint32_t *)(f + IOS_SCF_FPCR);
                 native->fp.arm64_regs.fpsr = *(uint32_t *)(f + IOS_SCF_FPSR);
             }
@@ -1076,9 +1179,9 @@ int ios_fill_thread_context( struct thread *thread,
                         unsigned int i;
                         static int n_sub;
                         for (i = 0; i < 29; i++)
-                            native->integer.arm64_regs.x[i] = *(uint64_t *)(f + i * 8);
-                        native->integer.arm64_regs.x[29] = *(uint64_t *)(f + IOS_SCF_FP);
-                        native->integer.arm64_regs.x[30] = *(uint64_t *)(f + IOS_SCF_LR);
+                            IOS_NATIVE_REG(native,i) = *(uint64_t *)(f + i * 8);
+                        native->integer.arm64_regs.x19[10] = *(uint64_t *)(f + IOS_SCF_FP);
+                        native->integer.arm64_regs.x19[11] = *(uint64_t *)(f + IOS_SCF_LR);
                         native->ctl.arm64_regs.sp     = fsp;
                         native->ctl.arm64_regs.pc     = fpc;
                         native->ctl.arm64_regs.pstate = *(uint32_t *)(f + IOS_SCF_CPSR);

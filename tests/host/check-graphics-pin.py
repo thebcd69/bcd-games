@@ -33,9 +33,16 @@ code = r'''
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#define GetLastError bcd_test_GetLastError
+#define SetLastError bcd_test_SetLastError
+#define GetProcessHeap bcd_test_GetProcessHeap
 #include "windows.h"
 #include "winternl.h"
 #include "ntstatus.h"
+#undef GetLastError
+#undef SetLastError
+#undef GetProcessHeap
+static DWORD last_error;
 #define TRACE(...) ((void)0)
 #define FIXME(...) ((void)0)
 typedef struct { LDR_DATA_TABLE_ENTRY ldr; } WINE_MODREF;
@@ -49,7 +56,6 @@ static unsigned lock_depth;
 static unsigned missing_mask, fail_mask;
 static int process_detaching;
 static const char *option_value;
-static DWORD last_error;
 static RTL_CRITICAL_SECTION loader_section;
 static PEB_LDR_DATA loader_data;
 static PEB peb;

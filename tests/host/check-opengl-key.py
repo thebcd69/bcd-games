@@ -394,8 +394,8 @@ with tempfile.TemporaryDirectory() as t:
         check(f"verify-opengl32-optin.py: {what} -> {'ships' if want else 'refused'}", (r.returncode == 0) == want, r.stdout + r.stderr)
 check("the shipped-DLL check wants opengl32-optin.dll for every list or rule line `gl-backend = zink|gles`",
       "GL_LINE = re.compile" in (R / "tools/check-optin-dlls-shipped.py").read_text() and "names.setdefault('opengl32', set()).add(who)" in (R / "tools/check-optin-dlls-shipped.py").read_text())
-check("CI: opengl32-optin.dll is checked with the other opt-in DLLs after the extra DLLs are built",
-      wf.index("- name: Build extra Wine DLLs for arm64ec") < wf.index("- name: Verify the opt-in DLLs the lists and rules name"))
+check("CI: opengl32-optin.dll is checked with the other opt-in DLLs after the Wine 12 PE staging",
+      wf.index("- name: Stage Wine 12 PE farms, profiles, Vulkan, Gecko, spatial audio and NLS") < wf.index("- name: Verify the opt-in DLLs the lists and rules name"))
 
 check("CI runs this check", "python3 tests/host/check-opengl-key.py" in wf)
 print("PASS: OpenGL key" if ok else "FAIL: OpenGL key")

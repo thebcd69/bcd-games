@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory() as tmp:
           p1.returncode == 0 and p2.returncode == 0 and "already in" in p2.stdout and after == {f: (a / f).read_text() for f in mod.FILES}
           and all(mod.MARKER in after[f] for f in mod.FILES), p1.stdout + p1.stderr)
     undone = dict(after)
-    for f, _, old, new in reversed(mod.HUNKS):
+    for f, _, old, new in reversed(mod.hunks_for(pristine)):
         undone[f] = undone[f].replace(new, old, 1)
     check("undoing its hunks gives the three files back byte for byte (nothing else was changed)", undone == pristine)
     for f, what, old, new in mod.HUNKS[2:3] + mod.HUNKS[-1:]:

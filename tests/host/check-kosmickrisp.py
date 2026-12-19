@@ -48,7 +48,7 @@ gate = body(bridge, "static const char *bcd_kosmickrisp_unusable(void)")
 check("the device question: iOS 26 and a GPU of the Metal 4 family, else a reason for the log",
       "if (@available(iOS 26.0, *)) {" in gate and "[device supportsFamily:MTLGPUFamilyMetal4]" in gate
       and gate.count("return NULL;") == 1 and gate.count('return "') == 2 and "#import <Metal/Metal.h>" in bridge, gate)
-i_word = setup.find('else if (!strcmp(want, "kosmickrisp")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libvulkan_kosmickrisp.dylib"];')
+i_word = setup.find('else if (!strcmp(want, "kosmickrisp")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libvulkan_kosmickrisp.dylib"];')
 i_gate = setup.find('if (lib && !strcmp(want, "kosmickrisp") && access(lib.fileSystemRepresentation, R_OK) == 0) {')
 i_off = setup.find("    if (!lib) {\n        unsetenv(\"MADEIRA_VULKAN_LIBRARY\");\n        return;\n    }")
 i_missing = setup.find("if (access(lib.fileSystemRepresentation, R_OK) != 0 ||")
@@ -59,7 +59,7 @@ check("a bundled KosmicKrisp this device cannot load turns the session's Vulkan 
       and 'dprintf(STDERR_FILENO, "[WineProc] vulkan=kosmickrisp: Vulkan stays off, %s\\n", why);\n            lib = nil;' in setup, setup[:2500])
 check("...and nothing else of the session function changed its shape: two off paths, MoltenVK's line as it was, no fallback to MoltenVK",
       setup.count('unsetenv("MADEIRA_VULKAN_LIBRARY");') == 2
-      and 'if (!strcmp(want, "moltenvk")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libMoltenVK.dylib"];' in setup
+      and 'if (!strcmp(want, "moltenvk")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libMoltenVK.dylib"];' in setup
       and setup.count("libMoltenVK.dylib") == 1)
 cache = setup[i_on:]
 check("the shader cache: only for kosmickrisp, in Library/Caches/KosmicKrisp, never over a value that is there, never with BCD's OpenGL on",
@@ -84,10 +84,15 @@ usable = body(page, "    static let kosmicKrispUsable: Bool = {", "\n    }()\n")
 check("the game page asks the same question once: the bundled file, iOS 26, a Metal 4 GPU",
       'appendingPathComponent("libvulkan_kosmickrisp.dylib")' in usable and "if #available(iOS 26.0, *) { return MTLCreateSystemDefaultDevice()?.supportsFamily(.metal4) ?? false }" in usable
       and usable.rstrip().endswith("return false\n    }()") and "import Metal\n" in page, usable)
-check("...the driver choice is offered only there; everywhere else the Direct3D group keeps build 646's switch, in its place",
-      'Self.kosmicKrispUsable ? Self.vulkanChoice(profile) :\n            Self.toggle("vulkan", "Vulkan (experimental)", profile.get("vulkan") == "moltenvk" || profile.get("vulkan") == "moltenvk-patched",' in d3d
-      and d3d.index("Self.line(BCDOpenGL.key") < d3d.index("Self.kosmicKrispUsable ?") < d3d.index('Self.toggle("nvidia"'))
-choice = body(page, "    private static func vulkanChoice(_ profile: GameProfile) -> BCDGameSetting {", "\n    }\n")
+# BCD 2026-12-16. Only Wine 12 can offer the two MoltenVK choices without Metal 4.
+common = (R / "app/Madeira/BCDGamePage.swift").read_text()
+choice = body(common, "    static func row(value: String, patched: Bool, kosmic: Bool, shared: Bool)", "\n    }\n")
+check("the driver gate restricts KosmicKrisp to Metal 4 and offers patched MoltenVK when bundled",
+      'BCDVulkanOptions.row(value: profile.get("vulkan") ?? "", patched: Self.patchedMoltenVKBundled,' in d3d
+      and 'kosmic: Self.kosmicKrispUsable, shared: true) ??\n            Self.toggle("vulkan"' in d3d
+      and 'guard kosmic || (shared && (patched || optionalDriver)) else { return nil }' in choice
+      and 'if kosmic { choices.append(BCDGameChoice(value: "kosmickrisp"' in choice
+      and d3d.index("Self.line(BCDOpenGL.key") < d3d.index("BCDVulkanOptions.row") < d3d.index('Self.toggle("nvidia"'))
 check("...the choice is Off, MoltenVK, KosmicKrisp (and, from build 669, MoltenVK (patched) where the build has it) on the game's own `vulkan` line, with an id of its own",
       'BCDGameChoice(value: "", label: "Off"), BCDGameChoice(value: "moltenvk", label: "MoltenVK")' in choice
       and 'BCDGameChoice(value: "kosmickrisp", label: "KosmicKrisp")' in choice and 'BCDGameSetting(id: "vulkan.driver"' in choice

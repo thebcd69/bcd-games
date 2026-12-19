@@ -122,6 +122,12 @@ import SwiftUI
                 choice("async-submit", "Direct3D 12 command encoding", "", [("", "On the game's thread"), ("1", "On a worker thread")]),
                 choice("fence-chain", "Direct3D 12 GPU sync", "", [("", "One pass after another"), ("6", "Where barriers allow")]),
                 choice(BCDOpenGL.key, "OpenGL", "", BCDOpenGL.choices, note: BCDOpenGL.pageNote),
+                // BCD 2026-12-16. Run the production choice builder against the preview device fixture.
+                BCDVulkanOptions.row(value: value(game, "vulkan.driver", ""),
+                                     patched: !UserDefaults.standard.bool(forKey: "BCDPreviewNoPatched"),
+                                     kosmic: UserDefaults.standard.bool(forKey: "BCDPreviewWine12")
+                                         && !UserDefaults.standard.bool(forKey: "BCDPreviewNoMetal4"),
+                                     shared: UserDefaults.standard.bool(forKey: "BCDPreviewWine12")) ??
                 toggle("vulkan", "Vulkan (experimental)",
                        note: "For a game that needs Vulkan, 64-bit (Detroit: Become Human) or 32-bit: Wine's Vulkan on Metal (MoltenVK), drawn into the game's window. Off, the game finds no Vulkan driver, as before. Takes effect at the game's next start."),
                 toggle("nvidia", "Show the game an NVIDIA card", game.id == "271590",
@@ -150,6 +156,47 @@ import SwiftUI
               + [choice("hud", "Performance HUD", "off", BCDHUDLayout.allCases.map { ($0.rawValue, $0.title) },
                         note: "What shows over the game while you play: 1 the frame rate, 2 one line, 3 adds the load and a graph, 4 everything for a bug report, Custom your own readings. Its position and the Custom readings are set in the in-game menu, under Display. Settings has the choice for every game.")]),
         ]
+        // BCD 2026-12-16. Simulator fixture only. Exercise the controls a
+        // real installation exposes without calling the engine or sensors.
+        if UserDefaults.standard.bool(forKey: "BCDPreviewWine12") {
+            func extend(_ group: String, _ extra: [BCDGameSetting]) {
+                guard let i = d.groups.firstIndex(where: { $0.id == group }) else { return }
+                for setting in extra {
+                    if let j = d.groups[i].settings.firstIndex(where: { $0.id == setting.id }) {
+                        d.groups[i].settings[j] = setting
+                    } else {
+                        d.groups[i].settings.append(setting)
+                    }
+                }
+            }
+            extend("display", [toggle("presentfx", BCDFrameGenMenu.switchTitle)])
+            let memory = BCDGPUCards.memoryChoices([0, 512, 1024, 1536, 2048, 3072, 4096, 4352, 4608, 5120, 6144])
+            extend("direct3d", [choice(BCDGPUCards.key, "Look like this GPU", "", BCDGPUCards.choices),
+                                choice(BCDGPUCards.memoryKey, "Video memory", "", memory)])
+            extend("compat", [toggle("japanese", "Japanese locale"),
+                              toggle("fastsync", "Fast synchronization", true),
+                              toggle("semaphores", "Fast semaphore waits (experimental)")])
+            let sizes: [(String, String)] = [("0.50", "50%"), ("0.75", "75%"), ("1.00", "100%"),
+                                              ("1.25", "125%"), ("1.50", "150%"), ("2.00", "200%")]
+            extend("controls", [choice("size", "Touch controls' size", "1.00", sizes),
+                                toggle("padauto", BCDPadAuto.title),
+                                toggle("sdl-no-rawinput", "SDL2 controller fix (disable raw input)"),
+                                toggle("livelogs", "Log over the game")])
+            func numbers(_ list: [Double], suffix: String) -> [(String, String)] {
+                list.map { let text = String(format: "%g", $0); return (text, text + suffix) }
+            }
+            let target = choice("gyro-aim", "Turn the phone to aim", "",
+                                [("", "Off"), ("mouse", "Moves the mouse"), ("stick", "Pushes the right stick")])
+            var gyro = [target]
+            if !target.value.isEmpty {
+                gyro.append(choice("gyro-sens", "Sensitivity", "1", numbers(BCDGyroSettings.sensitivityChoices, suffix: "×")))
+                gyro.append(choice("gyro-hold", "Only while this is held", "", BCDGyroHold.choices))
+                gyro.append(choice("gyro-invert", "Invert", "", [("", "None"), ("x", "Left-right"), ("y", "Up-down"), ("xy", "Both")]))
+                gyro.append(choice("gyro-deadzone", "Still below", "0.5", numbers(BCDGyroSettings.deadzoneChoices, suffix: "°/s")))
+                gyro.append(choice("gyro-turn", "Turn around", "", [("", "The world's vertical"), ("screen", "The screen's vertical")]))
+            }
+            d.groups.append(BCDGameSettingGroup(id: "gyro", title: "Gyro aim", symbol: "gyroscope", settings: gyro))
+        }
         if keys { d.groups.append(binds(game)) }
         d.groups += BCDInputPage.groups(inputProfile(game))   // round 604: turbo and macros, ...
         if steam {
@@ -233,6 +280,18 @@ import SwiftUI
                 start.plan = BCDStartPlan.read(["start.delay": "5", "start.second": "C:\\Tools\\mapper.exe", "window.1": "raise title \"Warcraft III\" 1000"])
             }
             d.groups.insert(contentsOf: BCDGameSetupPage.sections(setup) + [BCDGameStartPage.group(start)], at: min(3, d.groups.count))
+        }
+        if UserDefaults.standard.bool(forKey: "BCDPreviewWine12"), let edits = values[game.id] {
+            for i in d.groups.indices {
+                for j in d.groups[i].settings.indices {
+                    let row = d.groups[i].settings[j]
+                    guard let changed = edits[row.id] else { continue }
+                    switch row.kind {
+                    case .choice, .toggle, .text: d.groups[i].settings[j].value = changed
+                    case .info, .action, .opens: break
+                    }
+                }
+            }
         }
         if !settings { d.groups = [] }
         d.sizeOnDisk = game.size

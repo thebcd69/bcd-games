@@ -77,7 +77,10 @@ static struct { HWND hwnd; int x,y,w,h,visible,cx,cy,cw,ch; } last;
 static struct window_rects queried_rects;
 static BOOL IsRectEmpty(const RECT *r) { return r->left >= r->right || r->top >= r->bottom; }
 static void OffsetRect(RECT *r, int x, int y) { r->left += x; r->right += x; r->top += y; r->bottom += y; }
-static UINT get_win_monitor_dpi(HWND hwnd, UINT *raw_dpi) { (void)hwnd; *raw_dpi = 96; return 96; }
+struct ratio { int num, den; };
+static UINT get_win_monitor_dpi(HWND hwnd) { (void)hwnd; return 96; }
+static struct ratio get_win_monitor_scale(HWND hwnd) { (void)hwnd; return (struct ratio){96, 96}; }
+static UINT round_dpi(struct ratio scale) { return (UINT)(scale.num * 96 / scale.den); }
 static BOOL get_window_rects(HWND hwnd, enum coords_relative relative, struct window_rects *rects, UINT dpi) {
     (void)hwnd; (void)relative; assert(dpi == 96); *rects = queried_rects; return TRUE;
 }

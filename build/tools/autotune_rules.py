@@ -193,6 +193,230 @@ DEVICE_LIMIT_NONE = ([s("[device] address-map=", "increased-memory=0")]   # roun
                      + [s("[swap] ml1077 stats", "00 MB committed past it")])
 
 RULES = [
+    # BCD 2026-12-16. Confine diagnostics to the exact failed Start menu
+    # tests. A game's own null call or missing codec must not select these.
+    {
+        "id": "vulkan-wow64-kosmic-instance-query",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[dx-test] Vulkan (32-bit): start", since_launch=True),
+                s("[dx-test] Vulkan: the session's Vulkan driver: libvulkan_kosmickrisp.dylib", since_launch=True),
+                s("segv_handler SEGV", "pc=0x0 addr=0x0", since_launch=True)],
+        "any": [s("vkCreateInstance Exception 0xc0000005 in Unix call", since_launch=True),
+                s("[dx-test] CRASH: exception 0x80000003", "ntdll.dll", since_launch=True)],
+        "none": [s("[dx-test] Vulkan: device made", since_launch=True),
+                 s("[dx-test] Vulkan (32-bit): PASS drawing", since_launch=True)],
+        "reason": "The 32-bit Vulkan test stopped while checking GPU memory on KosmicKrisp. BCD now checks both names of the Vulkan query.",
+        "evidence": ["vulkan-wow64-kosmic-11-2026-12-16", "vulkan-wow64-kosmic-12-2026-12-16"],
+    },
+    {
+        "id": "wine12-video-asf-wow64-reader",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[bcd-test] video (32-bit): FAIL source reader opens the clip:", "MFCreateSourceReaderFromURL 0xc00d36bb", since_launch=True),
+                s("[bcd-test] video (32-bit): RESULT FAIL", "MP4: 30 pictures", "WMV: no pictures", since_launch=True)],
+        "none": [s("[bcd-test] video (32-bit): RESULT PASS", since_launch=True)],
+        "reason": "The 32-bit video test read MP4 but could not open WMV. The Wine 12 engine includes a 32-bit ASF reader. Wine 11.4 keeps its original video path.",
+        "evidence": ["wine12-asf-reader-2026-12-16"],
+    },
+    {
+        "id": "wine12-video-wma-current-types",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[bcd-test] video (", "FAIL PCM audio output accepted:", "44100 Hz, 0 bit", since_launch=True),
+                s("[bcd-test] video (", "FAIL audio decoded: no PCM output could be set", since_launch=True),
+                s("[bcd-test] video (", "RESULT FAIL", "MP4: 30 pictures", "WMV: 30 pictures", since_launch=True)],
+        "none": [s("[bcd-test] video (", "RESULT PASS", since_launch=True)],
+        "reason": "The video test showed both clips but could not select the WMV audio format. Wine 12 now reports the WMA decoder's negotiated formats.",
+        "evidence": ["wine12-wma-32-2026-12-16", "wine12-wma-64-2026-12-16"],
+    },
+    {
+        "id": "wine12-ddraw-p8-copy",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[bcd-test] ddraw (32-bit): FAIL 8-bit palettised surface", "index 128 became 000000", since_launch=True),
+                s("[bcd-test] ddraw (32-bit): RESULT FAIL", "Wine's ddraw", "24 of 25", since_launch=True)],
+        "none": [s("[bcd-test] ddraw (32-bit): RESULT PASS", since_launch=True)],
+        "reason": "The DirectDraw test lost a palette colour during a system-memory copy. Wine 12 now converts that 8-bit palette into 32-bit pixels.",
+        "evidence": ["wine12-ddraw-p8-2026-12-16"],
+    },
+    {
+        # Modified by BCD 2026-12-17. A successful document load can still
+        # hide repeated IDispatch type library lookups. No game setting.
+        "id": "wine12-ole64-typelib",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[Wine init_process]", "version=993 (expected 993)", since_launch=True),
+                s("[offline-document] init hr=00000000 arch=64", since_launch=True),
+                s(":err:ole:TLB_ReadTypeLib Loading of typelib", "stdole2.tlb", "failed with error 2",
+                  count=4, since_launch=True)],
+        "reason": "Wine 12 now includes the 64-bit OLE Automation type library used by embedded HTML documents.",
+        "evidence": ["wine12-ole64-typelib-2026-12-17"],
+    },
+    {
+        # Modified by BCD 2026-12-17. Match only the two empty regions
+        # and the exact recorded 32-bit failure, never an occupied slot.
+        "id": "wine11-wow64-spill-guard",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[Wine init_process]", "version=930 (expected 930)", since_launch=True),
+                s("[wow-window] reserved B=0x7200000000..0x7300000000 (slot 0) guard=owned", since_launch=True),
+                s("[lab-fit] exact=0x7e30000000 result=0", since_launch=True),
+                s("[lab-occupied] host range filled until 0x7e30000000", since_launch=True),
+                s("[wow-window] B=0x7a00000000: window body after failed reservations (FREE: all 0x100000000 bytes", since_launch=True),
+                s("[wow-window] B=0x7a00000000 REJECTED:", "inaccessible neighbour (FREE: all 0x4000 bytes", since_launch=True),
+                s("[Wine child] BOOT FAILED at stage 'guest-window-reserve'", "0xc0000017", since_launch=True)],
+        "none": [s("i386 child owns the final spill guard", since_launch=True)],
+        "reason": "Wine 11.4 can now reserve the last free 32-bit window and its guard together for an installer.",
+        "evidence": ["wine11-wow64-spill-guard-2026-12-17"],
+    },
+    {
+        # Modified by BCD 2026-12-17. Match only the two empty regions
+        # and the exact recorded 32-bit failure, never an occupied slot.
+        "id": "wine12-wow64-spill-guard",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[Wine init_process]", "version=993 (expected 993)", since_launch=True),
+                s("[wow-window] reserved B=0x7200000000..0x7300000000 (slot 0) guard=owned", since_launch=True),
+                s("[lab-fit] exact=0x7e30000000 result=0", since_launch=True),
+                s("[lab-occupied] host range filled until 0x7e30000000", since_launch=True),
+                s("[wow-window] B=0x7a00000000: window body after failed reservations (FREE: all 0x100000000 bytes", since_launch=True),
+                s("[wow-window] B=0x7a00000000 REJECTED:", "inaccessible neighbour (FREE: all 0x4000 bytes", since_launch=True),
+                s("[Wine child] BOOT FAILED at stage 'guest-window-reserve'", "0xc0000017", since_launch=True)],
+        "none": [s("i386 child owns the final spill guard", since_launch=True)],
+        "reason": "Wine 12 can now reserve the last free 32-bit window and its guard together for an installer.",
+        "evidence": ["wine12-wow64-spill-guard-2026-12-17"],
+    },
+    {
+        # The controlled host reserved a known 16 GiB arena. A real game's
+        # failed span alone cannot distinguish clipping from exhaustion.
+        "id": "wine12-wow64-partial-arena",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[Wine init_process]", "version=993 (expected 993)", since_launch=True),
+                s("[lab-fit] exact=0x7f9e000000 result=0", since_launch=True),
+                s("[lab-occupied] host range filled until 0x7f9e000000", since_launch=True),
+                s("[fex-arena] ml793 PUBLISHED [0x7f9e000000,0x839e000000)", since_launch=True),
+                s("[va-profile] ml706 cand0 base=0x7c00000000 PROBE-OK got=0x7f9e000000", since_launch=True),
+                s("[va-profile] ml750 cand0 256MB-reserve OK got=0x7f9e000000", since_launch=True),
+                s("[va-profile] ml706 HOST MAP FAILED size=0x1000000 band=0x7c00000000", since_launch=True)],
+        "none": [s("bcd12 verified the full WoW64 arena", since_launch=True)],
+        "reason": "Wine 12 can use the rest of its reserved address range after verifying space for the 32-bit translator.",
+        "evidence": ["wine12-wow64-partial-arena-2026-12-17"],
+    },
+    {
+        # Modified by BCD 2026-12-17. Only the controlled Mach probe proves
+        # a clobber. A lone SIGBUS in a game does not establish its cause.
+        "id": "cage-no-replace",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[cage-check] fixed=1 existing=" + pos + " held=1 preserved=0", since_launch=True)
+                for pos in ("0", "1", "2")],
+        "none": [s("[cage-check] fixed=0", "preserved=1", since_launch=True)],
+        "reason": "The startup reservation used to replace a page already in use. Both engines now keep existing mappings intact.",
+        "evidence": ["cage-no-replace-2026-12-17"],
+    },
+    {
+        # Match the recorded Wine 11.4 i386 installer probe only. A full
+        # address map or protected third-party allocation must stay closed.
+        "id": "wine11-adjacent-child",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[Wine init_process]", "version=930 (expected 930)", since_launch=True),
+                s("[cage] holdback reserve FAILED (errno 17)", since_launch=True),
+                s("[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard owned)", since_launch=True),
+                s("[wow-window] main-process window reserved (i386 main image)", since_launch=True),
+                s("[trial-map] planted", since_launch=True),
+                s("[wow-window] B=0x7200000000:", "OCCUPIED 0x7200000000+0x4000 prot=0/7", since_launch=True),
+                s("[Wine child] BOOT FAILED at stage 'guest-window-reserve'", "0xc0000017", since_launch=True)],
+        "none": [s("[wow-window] i386 child kept the previous guard", since_launch=True)],
+        "reason": "Wine 11.4 can start the next 32-bit helper beside a running 32-bit program when only its guard page overlaps and the rest of the window is free.",
+        "evidence": ["wine11-adjacent-child-2026-12-17"],
+    },
+    {
+        # Match the recorded Wine 12 i386 installer probe only. A full
+        # address map or protected third-party allocation must stay closed.
+        "id": "wine12-adjacent-child",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[Wine init_process]", "version=993 (expected 993)", since_launch=True),
+                s("[cage] holdback reserve FAILED (errno 17)", since_launch=True),
+                s("[wow-window] placeholder reserved B=0x7100000000..0x7200000000 (guard owned)", since_launch=True),
+                s("[wow-window] main-process window reserved (i386 main image)", since_launch=True),
+                s("[offline-document] init hr=00000000 arch=32 xul=0 mshtml=0", since_launch=True),
+                s("[wow-window] B=0x7200000000:", "OCCUPIED 0x7200000000+0x4000 prot=0/7", since_launch=True),
+                s("[Wine child] BOOT FAILED at stage 'guest-window-reserve'", "0xc0000017", since_launch=True)],
+        "none": [s("[wow-window] i386 child kept the previous guard", since_launch=True),
+                 s("[offline-document] verified-title-and-body hr=00000000 arch=32", since_launch=True)],
+        "reason": "Wine 12 can start the next 32-bit helper beside a running 32-bit program when only its guard page overlaps and the rest of the window is free.",
+        "evidence": ["wine12-adjacent-child-2026-12-17"],
+    },
+    {
+        # Require the local x64 HTML probe. A generic COM error alone says
+        # nothing about HTML, authorization or which engine was used.
+        "id": "wine12-embedded-html",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[offline-document] CoCreateInstance hr=80070005 arch=64 xul=0 mshtml=0", since_launch=True)],
+        "none": [s("[offline-document] verified-title-and-body hr=00000000 arch=64", since_launch=True)],
+        "reason": "Wine 12 can use the HTML engine downloaded in Settings for 64-bit installers. Its setup tools are separate from the regular Control Panel.",
+        "evidence": ["wine12-embedded-html-2026-12-17"],
+    },
+    {
+        # Captured with the prepared Wine 12 ntdll queries. Never match a slow game by timing alone.
+        "id": "wine12-registry-write",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[registry-io] injected=ENOSPC save=1 dirty=0 preserved=0", since_launch=True)],
+        "none": [s("[registry-io] injected=ENOSPC save=0 dirty=1 preserved=1", since_launch=True)],
+        "reason": "Wine 12 now keeps the previous registry file when an earlier write fails but closing the file succeeds.",
+        "evidence": ["wine12-registry-write-2026-12-17"],
+    },
+    {
+        "id": "wine12-wow64-base-context",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[wow64-cpu] ntdll=12.0-rc2 machine=i386 base-only=64 xstate-probes=64", since_launch=True)],
+        "none": [s("[wow64-cpu] ntdll=12.0-rc2 machine=i386 base-only=64 xstate-probes=0", since_launch=True)],
+        "reason": "Wine 12 now skips extended processor state queries when a 32-bit program only needs the base context.",
+        "evidence": ["wine12-wow64-base-context-2026-12-16"],
+    },
+    {
+        "id": "wine12-xmm-resume",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[xmm-context] count=16 low=16 edited=8 resume=0", since_launch=True)],
+        "none": [s("[xmm-context] count=16 low=16 edited=8 resume=16", since_launch=True)],
+        "reason": "Wine 12 now restores XMM registers, including changes made by the 64-bit program's exception handler.",
+        "evidence": ["wine12-xmm-resume-2026-12-16"],
+    },
+    {
+        "id": "wine12-avx-exception-state",
+        "priority": 6,
+        "lines": [],
+        "fixedIn": 1015,
+        "all": [s("[avx-high] no-fault=ok", since_launch=True),
+                s("[avx-high] case=1 veh=1 low=1 xstate=0 high=0", "resume=0 avx-mask=0 avx-bytes=0", since_launch=True),
+                s("[avx-high] case=3 veh=1 low=1 xstate=0 high=0 changed=0 resume=0", since_launch=True)],
+        "none": [s("[avx-high] case=3 veh=1", "changed=1 resume=1", since_launch=True)],
+        "reason": "The 64-bit AVX test lost upper registers on an exception. With AVX enabled on Wine 12, use the optional Preserve AVX on exceptions setting for this program.",
+        "evidence": ["wine12-avx-exception-2026-12-16"],
+    },
     {
         "id": "steam-background-task-registration",
         "priority": 86,
@@ -6442,7 +6666,7 @@ RULES = [
                 s("[win-name] #", "class='#32770'")],
         "none": [s("MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll"), s("[wow-window]"), s("wow64cpu"),
                  s("Load module d3d11.dll"), s("Load module D3D11.dll"), s("Load module DXGI.dll"), s("Load module dxgi.dll")],
-        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none. The line gives it BCD's "
+        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's "
                   "Direct3D 9 for 64-bit games (DXMT, drawing through Metal).",
         "evidence": ["umvc3-d3d9-64bit-2026-11-21 (Send Log 2GW99S, build 686)"],
     },
@@ -6452,7 +6676,7 @@ RULES = [
         "priority": 8,
         "noRetry": True,
         # A 64-bit Direct3D 9 game: a 64-bit program loads Wine's own d3d9.dll from sysx64, which draws through wined3d's OpenGL backend, and
-        # BCD has no OpenGL: "wined3d_adapter_gl_init Failed to get a GL context", "[d3d9-probe] ... Direct3DCreate9 called -> d3d9_init
+        # OpenGL context creation failed: "wined3d_adapter_gl_init Failed to get a GL context", "[d3d9-probe] ... Direct3DCreate9 called -> d3d9_init
         # FAILED". The game then says what it guesses (Darksiders II Deathinitive Edition, Steam 388410: "Could not initialize the graphics
         # subsystem, probably because the resolution 1112 x 832 is not supported for fullscreen display"; a Discord tester's iPad16,5, build
         # 592, Send Log 3F3TYX; earlier PICO PARK). Build 595 ships d3d9-dxmt.dll, DXMT's Direct3D 9 frontend (the one the 32-bit games run as
@@ -6471,7 +6695,7 @@ RULES = [
         # exits with code 0. The first wording joins the box texts below; it is in one log of the 1,232 of the intake, the one that matches.
         "any": [s("[win-name] #", "graphics subsystem"), s("[win-name] #", "Direct3D"), s("[win-name] #", "DirectX 9"), s("[win-name] #", "D3D9"), s("OutputDebugStringA: \"Failed to create D3D9!.\"")],
         "none": [s("MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll"), s("[wow-window]"), s("wow64cpu")],
-        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none. The line gives it BCD's "
+        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's "
                   "Direct3D 9 for 64-bit games (DXMT, drawing through Metal).",
         "evidence": ["darksiders-2-d3d9-64bit-2026-10-23 (Discord tester, build 592, iPad16,5, Send Log 3F3TYX)", "tests/host/check-d3d9-x64.py (build 595)",
                      "docs/OPENGL.md", "counter-strike-source-d3d9-64bit-2026-10-23 (38S4C1, build 592, iPad17,2)"],
@@ -6489,7 +6713,7 @@ RULES = [
                 s("OutputDebugStringA: \"Failed to create D3D9!.\""),
                 s("OutputDebugStringA: \"System (VMaterialSystem", ") failed during stage CONNECTION")],
         "none": [s("MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll")],
-        "reason": "This 64-bit Source engine game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none. The line gives it BCD's "
+        "reason": "This 64-bit Source engine game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's "
                   "Direct3D 9 for 64-bit games (DXMT, drawing through Metal).",
         "evidence": ["no-more-room-in-hell-2026-10-29 (8E0JH6, Z6VXH7, ZSY2WM, build 623, iPhone18,2)",
                      "counter-strike-source-d3d9-64bit-2026-10-23 (38S4C1, build 592)"],
@@ -6561,7 +6785,7 @@ RULES = [
         "any": [s("[session-log] Steam game MudRunner.exe:"), s("library launch MudRunner:"),
                 s("[session-log] Steam game Indivisible.exe:"), s("library launch Indivisible:")],
         "none": [s("MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll"), s("[wow-window]"), s("wow64cpu")],
-        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none; the game then used the "
+        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The game then used the "
                   "empty result and crashed. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal).",
         "evidence": ["mudrunner-d3d9-64bit-2026-10-23 (96X0F0, build 580)", "indivisible-d3d9-64bit-2026-10-23 (YE8TT0, build 592)",
                      "tests/host/check-d3d9-x64.py (build 595)", "docs/OPENGL.md"],
@@ -8026,7 +8250,7 @@ RULES = [
                 s("library launch Don't Starve Together:"), s("[session-log] Steam game dontstarve_steam_x64.exe:"), s("Session log: logs/dontstarve_steam_x64.exe-"),
                 s("library launch HatinTime:"), s("[session-log] Steam game HatinTimeGame.exe:"), s("Session log: logs/HatinTimeGame.exe-")],
         "none": [s("MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll"), s("[wow-window]"), s("wow64cpu")],
-        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the phone has none. The line gives it BCD's "
+        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's "
                   "Direct3D 9 for 64-bit games (DXMT, drawing through Metal).",
         "evidence": ["pico-park-d3d9-64bit-2026-10-20 (XF08D7, build 574)", "dont-starve-together-d3d9-64bit-2026-10-19 (75HZ4Q, build 574)",
                      "a-hat-in-time-d3d9-64bit-2026-10-17 (GBDT12, build 565)", "tests/host/check-d3d9-x64-default.py (build 602)", "docs/OPENGL.md"],
@@ -8081,7 +8305,7 @@ RULES = [
         "lines": ["env.MADEIRA_D3D8 = d3d9"],
         "priority": 8,
         "noRetry": True,
-        # A 32-bit Direct3D 8 game: Wine's d3d8.dll draws through wined3d's OpenGL backend and BCD has no OpenGL, so the game's first Direct3D 8
+        # A 32-bit Direct3D 8 game: Wine's d3d8.dll draws through wined3d's OpenGL backend. With OpenGL off, the game's first Direct3D 8
         # call finds no adapter ("wined3d_adapter_gl_init Failed to get a GL context" right after "Load module d3d8.dll") and the game stops
         # in its own way: POSTAL 2 (Unreal Engine 2.5, Steam 223470) throws and shows "Critical Error" (Send Logs EN0AAS, BE6HVZ); Max Payne 2
         # (Steam 12150) says "Max Payne 2 requires a Microsoft DirectX 9.0 compatible display adapter" (MWRBPS); Hotline Miami (Steam 219150,
@@ -8112,7 +8336,7 @@ RULES = [
                 s("library launch t3.exe:"), s("Session log: logs/t3.exe-"), s("[session-log] Steam game t3.exe:"), s("library launch Thief"),
                 s("library launch Hitman Contracts:"), s("[session-log] Steam game HitmanContracts.exe:"), s("Session log: logs/HitmanContracts.exe-")],
         "none": [s("MADEIRA_D3D8=d3d9: d3d8.dll -> d3d8to9.dll"), s("MADEIRA_D3D8=d3d9 but this build has no d3d8to9.dll")],
-        "reason": "This 32-bit Direct3D 8 game ran on Wine's Direct3D 8, which needs OpenGL, and the phone has none. The line gives it "
+        "reason": "This 32-bit Direct3D 8 game ran on Wine's Direct3D 8, which could not start OpenGL in this session. The line gives it "
                   "Direct3D 8 on Direct3D 9 (d3d8to9, drawing through DXMT and Metal).",
         "evidence": ["hotline-miami-d3d8-2026-11-12 (Send Log XNR28K, build 653)", "postal-2-d3d8-2026-10-24 (EN0AAS, build 592, iPhone15,4)", "hotline-miami-d3d8-2026-10-21 (339R82, build 576)",
                      "gta-iii-d3d8-2026-10-24 (AN4ETP, build 592)", "MWRBPS (Max Payne 2, build 592; no fixture: the session was still open)",
@@ -14825,7 +15049,7 @@ RULES = [
         "all": [s("wined3d_adapter_gl_init Failed to get a GL context"), s("(d3d8.dll-", "Load module"),
                 s("[wow-null32] rev=", "the 32-bit guest used the NULL page")],
         "none": [s("MADEIRA_D3D8=d3d9: d3d8.dll -> d3d8to9.dll"), s("MADEIRA_D3D8=d3d9 but this build has no d3d8to9.dll")],
-        "reason": "This 32-bit Direct3D 8 game ran on Wine's Direct3D 8, which needs OpenGL, and the phone has none; the game then used the empty answer. The line "
+        "reason": "This 32-bit Direct3D 8 game ran on Wine's Direct3D 8, which could not start OpenGL in this session. The game then used the empty answer. The line "
                   "gives it Direct3D 8 on Direct3D 9 (d3d8to9, drawing through DXMT and Metal).",
         "evidence": ["mafia-d3d8-null-adapter-2026-11-09 (0Q7VR3, build 634, iPad14,8)"],
     },
@@ -15708,7 +15932,7 @@ RULES = [
         "all": [s("wined3d_adapter_gl_init Failed to get a GL context"), s("Direct3DCreate9 called -> d3d9_init FAILED"),
                 s("class='prism3d' text=\"wgldetect\"")],
         "none": [s("MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll"), s("[wow-window]"), s("wow64cpu")],
-        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which needs OpenGL, and the device has none; it quit without a "
+        "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. It quit without a "
                   "message. The line gives it BCD's Direct3D 9 for 64-bit games (DXMT, drawing through Metal).",
         "evidence": ["ets2-d3d9-64bit-silent-exit-0dpmna-2026-11-16 (Send Log 0DPMNA, build 665; also 6GR8EN)"],
     },
@@ -16787,6 +17011,55 @@ RULES = [
         "none": [s("[madeira-env] game MADEIRA_X86_FAULT_DUMP=1"), s("[guest-code] rev=ml333"), s("[x86-fault]")],
         "reason": "The game hit an invalid instruction in an entry block without a code dump. This diagnostic line records the bytes at the faulting address on the next start.",
         "evidence": ["fifa11-ill-entry-block-dump-2026-12-08 (Send Log GPB30R, build 1000)"],
+    },
+    # Modified by BCD 2026-12-16. Private 1014 dual-engine QA only.
+    # Never prescribe different VA settings or change the 11.4 launch path.
+    {
+        "id": "wine12-primary-window-cage-guard",
+        "lines": [], "fixedIn": 1015, "priority": 6,
+        "minBuild": 1014, "maxBuild": 1014,
+        "all": [s("[wine12] Wine 12.0-rc2 protocol=993"),
+                s("[cage] holdback NOT reserved (MADEIRA_CAGE_RELEASE=2)", "first page stays a guard"),
+                s("[wow-window] B=0x7100000000", "PARTIALLY OCCUPIED"),
+                s("[wow-window] B=0x7200000000", "OCCUPIED 0x7200000000+0x4000 prot=0/7"),
+                s("[wow-window] main-process reserve FAILED 0xc0000017")],
+        "reason": "Wine 12 could not reserve the first 32-bit window. It now checks whether it can safely extend its own unused guard after other choices fail.",
+        "evidence": ["Wine 12 i686 QA, 2026-12-16, release 2, run 7", "tests/host/check-wine12-wow64.py"],
+    },
+    {
+        "id": "wine12-host-mapping-under-cage",
+        "lines": [], "fixedIn": 1015, "priority": 6,
+        "minBuild": 1014, "maxBuild": 1014,
+        "all": [s("[wine12] Wine 12.0-rc2 protocol=993"),
+                s("[cage] holdback reserved 0x7200000000+0x1ffff0000"),
+                s("[wow-window] main-process window reserved (i386 main image)"),
+                s("[early-fault] sig=10 code=1 addr=0x72", "phase=boot")],
+        "reason": "A native access failed in the browser reservation while Wine 12 was starting. The initial reservation now leaves occupied addresses alone.",
+        "evidence": ["Wine 12 i686 QA, 2026-12-16, release 1, run 3", "tests/host/check-wine12-wow64.py"],
+    },
+    {
+        "id": "wine12-wow64-relocated-arena",
+        "lines": [], "fixedIn": 1015, "priority": 6,
+        "minBuild": 1014, "maxBuild": 1014,
+        "all": [s("[wine12] Wine 12.0-rc2 protocol=993"),
+                s("[wow-window] main-process window reserved (i386 main image)"),
+                s("[fex-arena] ml793 PUBLISHED [0x7f", "size=0x400000000"),
+                s("[va-profile] ml706 NO BAND"), s("[unhandled]", "code=c0000005", "p1=7f0")],
+        "any": [s("[fex-arena] ml793 PUBLISHED [0x7f" + digit) for digit in "def"],
+        "reason": "A 16 GB host reservation crossed the end of the 32-bit translator's high range. Wine 12 now checks the relocated range when all ordinary choices fail.",
+        "evidence": ["Wine 12 i686 QA, 2026-12-16, release 2, run 10", "tests/host/check-wine12-wow64.py"],
+    },
+    {
+        "id": "ec-state-xcontext-overlap",
+        "lines": [],
+        "fixedIn": 1021,
+        "priority": 6,
+        "outcomes": ["crashed", "exited-early"],
+        "all": [s("[ec-frame] ml742 REJECT", "hi=000004D0FFFFFB30", "teb_test=1"),
+                s("Exception frame is not in stack limits => unable to dispatch exception.")],
+        "reason": "The ARM64EC unwind window overlapped the extended x64 context in the thread CPU area, so an emulation bounce corrupted the frame bounds during C++ exception dispatch. Build 1021 places the unwind window after the extended context.",
+        "evidence": ["got-ec-state-xcontext-overlap-2026-12-17 (Send Log C8RT0Z, build 1020)",
+                     "tests/host/check-ec-state-xcontext.py"],
     },
 ] + SWAP_RULES
 

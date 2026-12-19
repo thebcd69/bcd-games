@@ -42,6 +42,22 @@ enum BCDRailPosition {
 
 /// Home follows its visible sections rather than distances between moving scroll frames.
 enum BCDHomeNavigation {
+    // BCD 2026-12-16. The desktop card can wrap after the session buttons.
+    // Consult enabled controls in the current layout so a flat row keeps its
+    // existing navigation even after rotating or unfolding the device.
+    static func adjacentDesktopRow(from id: String, direction: BCDMove, desktop: [String],
+                                   frame: (String) -> CGRect?) -> String? {
+        guard direction == .up || direction == .down, let current = frame(id), !current.isEmpty else { return nil }
+        var nearest: (id: String, distance: CGFloat)?
+        for key in desktop where key != id {
+            guard let other = frame(key), !other.isEmpty else { continue }
+            guard direction == .up ? other.maxY <= current.minY : other.minY >= current.maxY else { continue }
+            let distance = abs(other.midX - current.midX)
+            if distance < (nearest?.distance ?? .infinity) { nearest = (key, distance) }
+        }
+        return nearest?.id
+    }
+
     static func target(from id: String, direction: BCDMove, recent: [String], desktop: [String],
                        hero: String, downloadsBelow: Bool, downloadsVisible: Bool = true, remembered: String?) -> String? {
         let returning = remembered.flatMap { recent.contains($0) ? $0 : nil } ?? recent.first

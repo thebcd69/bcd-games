@@ -51,6 +51,17 @@ for path in sorted((root / "app/Madeira").rglob("*")):
     if path.suffix not in (".swift", ".m", ".mm", ".c", ".h") or path.name == "ConfigCatalog.generated.swift":
         continue
     text = path.read_text(encoding="utf-8", errors="replace")
+    if path.name == "ContentView.swift" and "private func configureTrial(" in text:
+        # BCD 2026-12-16. A second, isolated desktop exists only in dual builds.
+        trial = text.index("private func configureTrial(")
+        block = text[trial:text.index("        guard program.hasPrefix", trial)]
+        check("only the dedicated Wine 12 desktop can set the two lab switches",
+              text.rfind("#if BCD_DUAL_WINE", 0, trial) > text.rfind("#endif", 0, trial)
+              and 'throws {\n        if program == "explorer.exe" {' in block
+              and 'setenv("MADEIRA_CONSOLE_WINDOW", "1", 1)\n            setenv("MADEIRA_DESKTOP_CWD", "1", 1)' in block
+              and block.count("MADEIRA_CONSOLE_WINDOW") == block.count("MADEIRA_DESKTOP_CWD") == 1
+              and block.endswith('            return\n        }\n'))
+        text = text.replace(block, '', 1)
     for name in ('"MADEIRA_CONSOLE_WINDOW"', '"MADEIRA_DESKTOP_CWD"'):
         n = text.count(name)
         if n != (2 if path.name == "ContentView.swift" else 0):

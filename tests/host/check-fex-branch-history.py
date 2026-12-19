@@ -181,8 +181,12 @@ with tempfile.TemporaryDirectory(prefix='fex-branch-history-') as directory:
         for hint in range(4):
             path = folder / 'words.bin'
             layout = json.loads(subprocess.check_output([str(binary),str(kind),str(path),str(hint)],text=True))
-            assert layout['state']==1472 and layout['callback']==3792  # pinned old ABI stays fixed
-            assert layout['history']==3800 and layout['size']>=3800+272 and layout['size']%8==0   # the frame has grown (later overlays append fields); the recorder only needs its own offset
+            module = (root / 'FEX/Source/Windows/ARM64EC/Module.S').read_text()
+            # Checked alongside the C++ static_asserts in the PE build.
+            modern = '#define IOS_FRAME_SUSPEND_DOORBELL 1328' in module
+            state, callback = (1280, 3632) if modern else (1472, 3792)
+            assert (layout['state'], layout['callback']) == (state, callback), layout
+            assert layout['history'] == callback + 8 and layout['size'] >= callback + 8 + 272 and layout['size'] % 8 == 0, layout
             code = path.read_bytes()
             if kind==3:
                 assert not code

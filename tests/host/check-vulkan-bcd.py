@@ -44,8 +44,13 @@ def body(text, start, end="\n}\n"):
 
 bridge = (root / "app/Madeira/WineProcessBridge.m").read_text()
 setup = body(bridge, "static void bcd_vulkan_session_setup(")
+check("single-engine Wine 12 uses bundlePath for both native drivers and PE libraries",
+      'NSString *driverRoot = bundlePath;' in setup
+      and 'BCD_DUAL_WINE' not in setup
+      and 'NSString *stack = [bundlePath stringByAppendingPathComponent:@"vulkan/arm64ec-windows"];' in setup
+      and 'bcd_vulkan32_session_links(fm, prefix, bundlePath, want);' in setup, setup[:2500])
 check("the session key turns Vulkan on only for moltenvk (and kosmickrisp when bundled); anything else leaves it off and unexported",
-      'if (!strcmp(want, "moltenvk")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libMoltenVK.dylib"];' in setup
+      'if (!strcmp(want, "moltenvk")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libMoltenVK.dylib"];' in setup
       and 'else if (!strcmp(want, "kosmickrisp"))' in setup
       and setup.count('unsetenv("MADEIRA_VULKAN_LIBRARY");') == 2
       and 'setenv("MADEIRA_VULKAN_LIBRARY", lib.UTF8String, 1);' in setup, setup[:1500])
@@ -108,12 +113,11 @@ check("the DLL folder is ignored, the folder's README is tracked, and the app bu
       and "A1000707 /* vulkan in Resources */" in pbx and 'A2000707 /* vulkan */ = {isa = PBXFileReference; lastKnownFileType = folder; path = vulkan;' in pbx)
 
 ci = (root / ".github/workflows/build-ipa.yml").read_text()
-patch_step = ci.find("python3 tools/patch-wine-vulkan-suboptimal.py")
-check("CI writes Madeira's Wine present change before win32u is built, and checks it is there",
-      0 < patch_step < ci.find("      - name: Build win32u-unix\n")
-      and "grep -q MADEIRA_VK_HOST_SUBOPTIMAL wine/dlls/win32u/vulkan.c" in ci)
-check("CI builds the two DLLs after the extra Wine DLLs, verifies the pieces after OpenGL's, and runs the Vulkan tests",
-      ci.find('run: bash tools/build-wine-extra-dlls.sh "$GITHUB_WORKSPACE/wine/build-native"') < ci.find("run: bash tools/build-vulkan-dlls.sh")
+subopt_check = ci.find("grep -q MADEIRA_VK_HOST_SUBOPTIMAL wine/dlls/win32u/vulkan.c")
+check("CI verifies Wine 12's baked present change before win32u is built",
+      0 < subopt_check < ci.find("      - name: Build win32u-unix\n"))
+check("CI builds and stages Wine 12 PE + Vulkan DLLs, verifies the pieces after OpenGL's, and runs the Vulkan tests",
+      0 < ci.find("bash build/wine12/build-single-engine-pe.sh all") < ci.find("python3 -B build/wine12/stage-single-engine-pe.py")
       and ci.find("run: python3 tools/check-opengl-shipped.py") < ci.find("run: python3 tools/check-vulkan-shipped.py")
       and all(("python3 tests/host/%s" % t) in ci for t in ("check-vulkan-opt-in.py", "check-vulkan-surface.py", "check-vk-surface-query.py",
                                                            "check-vulkan-layer-geometry.py", "check-vulkan-bcd.py", "check-unixlib-binder.py")))

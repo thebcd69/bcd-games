@@ -287,22 +287,6 @@ import UniformTypeIdentifiers
         return FileManager.default.isReadableFile(atPath: folder.appendingPathComponent("libMoltenVK_patched.dylib").path)
     }()
 
-    /// The Vulkan driver of a game, where there is a choice (kosmicKrispUsable): Off, MoltenVK, MoltenVK (patched, where this build has it), KosmicKrisp.
-    /// It is the game's `vulkan` line.
-    private static func vulkanChoice(_ profile: GameProfile) -> BCDGameSetting {
-        let value = profile.get("vulkan") ?? ""
-        var choices = [BCDGameChoice(value: "", label: "Off"), BCDGameChoice(value: "moltenvk", label: "MoltenVK"),
-                       BCDGameChoice(value: "kosmickrisp", label: "KosmicKrisp")]
-        if patchedMoltenVKBundled { choices.insert(BCDGameChoice(value: "moltenvk-patched", label: "MoltenVK (patched)"), at: 2) }
-        if !choices.contains(where: { $0.value == value }) { choices.append(BCDGameChoice(value: value, label: value)) }
-        return BCDGameSetting(id: "vulkan.driver", title: "Vulkan (experimental)", kind: .choice(choices), value: value, defaultValue: "",
-                              note: "For a game that needs Vulkan, 64-bit (Detroit: Become Human) or 32-bit: Wine's Vulkan on Metal, drawn into the game's window. "
-                                + "MoltenVK is the one to try first. MoltenVK (patched) is MoltenVK with later fixes and the changes made for Enshrouded; it is "
-                                + "less tried, and OpenGL through Zink in the same game uses it too. KosmicKrisp is Mesa's newer driver (iOS 26): it has "
-                                + "geometry shaders and transform feedback, which MoltenVK lacks, and is less tried. Off, the game finds no Vulkan driver, "
-                                + "as before. Takes effect at the game's next start.")
-    }
-
     /// A choice kept in the game's own file; a value typed into the file by hand is listed too.
     private static func line(_ key: String, _ title: String, _ profile: GameProfile, _ labels: [(String, String)],
                              note: String) -> BCDGameSetting {
@@ -429,9 +413,8 @@ import UniformTypeIdentifiers
                       note: BCDOpenGL.pageNote),
             // Windows Vulkan (docs/VULKAN.md; owner 2026-11-09: a switch on the game's page, not a typed line): on writes
             // `vulkan = moltenvk` into the game's own file, off takes the line out; the bridge reads it at the next start.
-            // madeira-bcd (KosmicKrisp): where this build bundles Mesa's KosmicKrisp and the device can run it (iOS 26, a Metal 4 GPU), the switch
-            // is a choice of the Vulkan driver instead (Self.vulkanChoice, the same line of the game's file). Everywhere else: the switch, as before.
-            Self.kosmicKrispUsable ? Self.vulkanChoice(profile) :
+            BCDVulkanOptions.row(value: profile.get("vulkan") ?? "", patched: Self.patchedMoltenVKBundled,
+                                 kosmic: Self.kosmicKrispUsable, shared: true) ??
             Self.toggle("vulkan", "Vulkan (experimental)", profile.get("vulkan") == "moltenvk" || profile.get("vulkan") == "moltenvk-patched",
                         note: "For a game that needs Vulkan, 64-bit (Detroit: Become Human) or 32-bit: Wine's Vulkan on Metal (MoltenVK), drawn into the game's window. Off, the game finds no Vulkan driver, as before. Takes effect at the game's next start."),
             Self.toggle("nvidia", "Show the game an NVIDIA card", LibraryPrefs.nvidia(entry.windowsPath),
@@ -1236,7 +1219,7 @@ import UniformTypeIdentifiers
             // Windows Vulkan (docs/VULKAN.md): the switch is the line `vulkan = moltenvk` in the game's own file.
             setLine(game, "vulkan", on ? "moltenvk" : "")
         case "vulkan.driver":
-            // madeira-bcd (KosmicKrisp): the driver choice (Self.vulkanChoice) writes the same line; anything but the three drivers takes it out.
+            // madeira-bcd (KosmicKrisp): the driver choice (BCDVulkanOptions) writes the same line; anything but the three drivers takes it out.
             setLine(game, "vulkan", value == "moltenvk" || value == "moltenvk-patched" || value == "kosmickrisp" ? value : "")
         case "framegen":
             if #available(iOS 26.0, *) {

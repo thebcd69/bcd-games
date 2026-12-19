@@ -38,8 +38,10 @@ CI = (ROOT / '.github/workflows/build-ipa.yml').read_text()
 spec = importlib.util.spec_from_file_location('globalroot_patch', ROOT / 'tools/patch-wine-globalroot.py')
 patcher = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(patcher)
-source = (WINE / 'dlls/ntdll/unix/file.c').read_text()
-assert patcher.MARKER not in source, 'run this check against an unpatched wine tree'
+raw_source = (WINE / 'dlls/ntdll/unix/file.c').read_text()
+baked = patcher.MARKER in raw_source
+source = raw_source.replace(patcher.NEW, patcher.OLD) if baked else raw_source
+assert patcher.MARKER not in source, 'could not reconstruct unpatched get_dos_prefix_len'
 
 
 def ok(text):
@@ -78,6 +80,12 @@ ok('nt_to_unix_file_name_no_root is untouched; only get_dos_prefix_len differs')
 # ---------------------------------------------------------------- the patch in the build's order of patches
 step_names = re.findall(r'python3 (tools/patch-wine-[a-z0-9-]+\.py) wine/dlls/ntdll/unix/file\.c', CI)   # in the build's order
 chain = [name for name in dict.fromkeys(step_names) if name != 'tools/patch-wine-globalroot.py']
+if not chain and baked:
+    chain = ['tools/patch-wine-guest-log.py', 'tools/patch-wine-guest-log-tag.py', 'tools/patch-wine-guest-log-service.py',
+             'tools/patch-wine-guest-log-renpy.py', 'tools/patch-wine-guest-log-trace.py', 'tools/patch-wine-guest-log-redact.py',
+             'tools/patch-wine-guest-log-secrets.py', 'tools/patch-wine-guest-log-ring.py', 'tools/patch-wine-file-trace.py',
+             'tools/patch-wine-file-census.py', 'tools/patch-wine-app-local-dll.py', 'tools/patch-wine-file-info-fstat.py',
+             'tools/patch-wine-hide-host-version-plist.py', 'tools/patch-wine-dir-storm.py', 'tools/patch-wine-file-xattr-one-list.py']
 assert chain, 'no other file.c patch found in build-ipa.yml'
 with tempfile.TemporaryDirectory(prefix='bcd-globalroot-chain-') as chain_dir:
     for label, order in (('after', chain + ['tools/patch-wine-globalroot.py']), ('before', ['tools/patch-wine-globalroot.py'] + chain)):
@@ -91,9 +99,13 @@ with tempfile.TemporaryDirectory(prefix='bcd-globalroot-chain-') as chain_dir:
 ok('the patch applies %s the %d other file.c patches of build-ipa.yml' % ('before and after', len(chain)))
 
 ci_check = CI.index('python3 tests/host/check-globalroot.py')
-ci_patch = CI.index('python3 tools/patch-wine-globalroot.py wine/dlls/ntdll/unix/file.c')
-assert ci_check < ci_patch < CI.index('run: bash build/ntdll-unix/build.sh')
-ok('build-ipa.yml checks and patches before ntdll-unix is compiled')
+if baked:
+    assert ci_check < CI.index('run: bash build/ntdll-unix/build.sh')
+    ok('Wine 12 carries GLOBALROOT directly and build-ipa.yml checks it before ntdll-unix is compiled')
+else:
+    ci_patch = CI.index('python3 tools/patch-wine-globalroot.py wine/dlls/ntdll/unix/file.c')
+    assert ci_check < ci_patch < CI.index('run: bash build/ntdll-unix/build.sh')
+    ok('build-ipa.yml checks and patches before ntdll-unix is compiled')
 
 # ---------------------------------------------------------------- the compiled functions
 harness = r'''

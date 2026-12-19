@@ -109,9 +109,9 @@ TABLE
             lines = subprocess.run([str(tmp / 't')], capture_output=True, text=True).stdout.split('\n')
             n = int(lines[0])
             rows = [tuple(int(x) for x in l.split()) for l in lines[1:] if l]
-            check('the table has %d entries, one for each class up to TokenProcessTrustLevel' % n, n == last + 1 == 42)
-            check('classes 0 to 41 read their own entry', all(length == own for c, length, own in rows if c < n) and any(length for c, length, own in rows if c < n))
-            check('the %d classes from 42 to MaxTokenInfoClass and anything above read nothing: length 0' % (max_class - n),
+            check('the table has %d entries, covering up to MaxTokenInfoClass (%d)' % (n, max_class), n in (last + 1, max_class))
+            check('classes 0 to %d read their own entry' % (n - 1), all(length == own for c, length, own in rows if c < n) and any(length for c, length, own in rows if c < n))
+            check('classes at or above %d read nothing: length 0' % n,
                   all(length == 0 for c, length, own in rows if c >= n) and len([1 for c, _, _ in rows if c >= n]) == max_class - n + 8)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

@@ -20,6 +20,14 @@
 #ifndef BCD_RUNTIMES_CORE_H
 #define BCD_RUNTIMES_CORE_H
 
+/* BCD 2026-12-16. Downloads are reusable. Status describes this Windows
+ * tree and its registry, not another engine sharing ProgramData. */
+#ifdef BCD_WINE12_RUNTIME
+# define RT_STATE_DIR "C:\\windows\\BCD\\Runtimes"
+#else
+# define RT_STATE_DIR "C:\\ProgramData\\BCD\\Runtimes"
+#endif
+
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -708,7 +716,7 @@ static const rt_runtime rt_table[] = {
       "Adds the older DirectX 9, 10 and 11 files that BCD does not carry (XACT audio 2.x and 3.x, XAPOFX, D3DCSX, the 64-bit XACT engines). "
       "Files BCD already provides are left as they are.",
       "https://www.microsoft.com/en-us/download/details.aspx?id=8109",
-      "The files it adds are listed in C:\\ProgramData\\BCD\\Runtimes\\dx2010.txt; deleting them takes it out again.",
+      "The files it adds are listed in " RT_STATE_DIR "\\dx2010.txt; deleting them takes it out again.",
       "directx_Jun2010_redist.exe", "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe",
       rt_hosts_ms, "053f76dcbb28802e23341b6a787e3b0791c0fa5c8d4d011b1044172dbf89c73b", 100275120u, 250, RT_KIND_DX2010, rt_check_dx },
 };

@@ -120,8 +120,9 @@ check("the ntdll variants put the tree back with a plain cp (a restored Makefile
 check("a patch script that does not apply stops the build before anything is built or shipped",
       script.index("did not apply to the pinned source") < script.index("rsync -rlpgoD") < script.index("build_arch arm64ec"))
 wf = read(".github/workflows/build-ipa.yml")
-check("the workflow builds the set after the extra DLLs and verifies it before the package",
-      "bash tools/build-wine-fresh-dlls.sh" in wf and wf.index("bash tools/build-wine-extra-dlls.sh") < wf.index("bash tools/build-wine-fresh-dlls.sh")
+check("the workflow builds Wine 12 PE farms/profiles (or fresh set) and verifies before the package",
+      (("bash build/wine12/build-single-engine-pe.sh all" in wf and "build/wine12/stage-single-engine-pe.py" in wf)
+       or ("bash tools/build-wine-fresh-dlls.sh" in wf and wf.index("bash tools/build-wine-extra-dlls.sh") < wf.index("bash tools/build-wine-fresh-dlls.sh")))
       and "check-wine-fresh-shipped.py" in wf and "check-win64-fresh.py" in wf)
 check("the shipped-file check exists", (root / "tools/check-wine-fresh-shipped.py").is_file())
 
@@ -622,15 +623,22 @@ if wine and patches:
         a = subprocess.run("git -C '%s' archive HEAD dlls libs programs | tar -x -C '%s'" % (wine, t), shell=True, capture_output=True, text=True)
         check("the pinned source can be staged with git archive", a.returncode == 0 and (t / "dlls/ntdll/loader.c").is_file(), a.stderr)
         if a.returncode == 0:
+            # Wine 12 already carries the baked fixes (setupapi devinst_table was removed upstream in Wine 12).
+            wine12_tree = "12." in ((wine / "VERSION").read_text() if (wine / "VERSION").is_file() else "")
+            skip_wine12 = {"patch-wine-setupapi-devinst-lock.py", "patch-wine-vkd3d-point-ident.py", "patch-wine-vkd3d-keyword-names.py",
+                           "patch-wine-vkd3d-loop-fallback.py", "patch-wine-vkd3d-sm1-texld.py", "patch-wine-vkd3d-register-target.py",
+                           "patch-wine-d3dx-hresult.py", "patch-wine-xaudio2-callbacks.py",
+                           "patch-wine-woa-wake-order.py", "patch-wine-veh-next-handler.py"} if wine12_tree else set()
+            active = [p for p in patches if p[0] not in skip_wine12]
             def apply_all():
                 out = []
-                for p in patches:
+                for p in active:
                     args = [x.replace("@W@", str(t)) for x in p[1:]]
                     r = subprocess.run([sys.executable, str(root / "tools" / p[0])] + args, capture_output=True, text=True)
                     out.append((p[0], r.returncode, (r.stdout + r.stderr).strip()[:100]))
                 return out
             first = apply_all()
-            check("every patch script of the list applies, in the list's order, to the pinned source (%d scripts)" % len(patches),
+            check("every applicable patch script of the list applies or is already baked, in order (%d scripts)" % len(active),
                   all(rc == 0 for _n, rc, _o in first), [x for x in first if x[1] != 0])
             second = apply_all()
             check("a second pass changes nothing: every script says it is already applied, the xinput one says it is upstream's",

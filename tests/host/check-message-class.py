@@ -41,18 +41,18 @@ def function(signature):
     return source[start:end]
 
 
-descr = source[source.index('static const struct builtin_class_descr message_builtin_class ='):]
+descr = source[source.index('static struct builtin_class_descr builtin_classes[] ='):]
 descr = descr[:descr.index('};') + 2]
 on = function('static int ios_message_class_on(void)')
 per_process = function('void register_builtin_classes(void)')
 desktop = function('void register_desktop_class(void)')
 init_user = function('static void init_user(void)')
 
-check('the descriptor is the built-in Message class', '.name = "Message"' in descr and '.proc = NTUSER_WNDPROC_MESSAGE' in descr)
+check('the descriptor is the built-in Message class', '[NTUSER_WNDPROC_MESSAGE]' in descr and '.name = "Message"' in descr)
 check('init_user (once per session) still registers the desktop and Message classes', 'register_desktop_class();' in init_user
-      and 'register_builtin( &desktop_builtin_class );' in desktop and 'register_builtin( &message_builtin_class );' in desktop)
+      and 'register_builtin( NTUSER_WNDPROC_DESKTOP );' in desktop and 'register_builtin( NTUSER_WNDPROC_MESSAGE );' in desktop)
 i_builtins = per_process.index('register_builtins();')
-i_message = per_process.index('if (ios_message_class_on()) register_builtin( &message_builtin_class );')
+i_message = per_process.index('if (ios_message_class_on()) register_builtin( NTUSER_WNDPROC_MESSAGE );')
 i_done = per_process.index('if (done_count < ARRAYSIZE(done))')
 check('the Message class is registered inside the per-(pid, PEB) block, after the controls, before the bookkeeping',
       i_builtins < i_message < i_done and per_process.index('pthread_mutex_lock( &builtin_lock );') < i_builtins)
@@ -82,9 +82,43 @@ code = r'''
 #include <string.h>
 #include <assert.h>
 
-typedef unsigned int DWORD;
+typedef unsigned int DWORD, UINT;
+typedef uint64_t UINT64;
+typedef intptr_t LONG_PTR;
+typedef void *HANDLE, *HMENU, *HBRUSH;
+#define CS_DBLCLKS 0x0008
+#define CS_VREDRAW 0x0001
+#define CS_HREDRAW 0x0002
+#define CS_PARENTDC 0x0080
+#define CS_DROPSHADOW 0x00020000
+#define CS_SAVEBITS 0x0800
+#define IDC_ARROW ((const void *)32512)
+#define IDC_IBEAM ((const void *)32513)
+#define COLOR_MENU 4
+#define COLOR_BACKGROUND 1
+#define COLOR_APPWORKSPACE 12
+#define DLGWINDOWEXTRA 30
+struct scroll_info;
 struct builtin_class_descr { const char *name; unsigned int style; int proc; int extra; const void *cursor; void *brush; };
-enum { NTUSER_WNDPROC_MESSAGE = 7 };
+enum {
+    NTUSER_WNDPROC_SCROLLBAR = 0,
+    NTUSER_WNDPROC_MESSAGE,
+    NTUSER_WNDPROC_MENU,
+    NTUSER_WNDPROC_DESKTOP,
+    NTUSER_WNDPROC_DEFWND,
+    NTUSER_WNDPROC_ICONTITLE,
+    NTUSER_WNDPROC_UNKNOWN,
+    NTUSER_WNDPROC_BUTTON,
+    NTUSER_WNDPROC_COMBO,
+    NTUSER_WNDPROC_COMBOLBOX,
+    NTUSER_WNDPROC_DIALOG,
+    NTUSER_WNDPROC_EDIT,
+    NTUSER_WNDPROC_LISTBOX,
+    NTUSER_WNDPROC_MDICLIENT,
+    NTUSER_WNDPROC_STATIC,
+    NTUSER_WNDPROC_IME,
+    NTUSER_WNDPROC_GHOST,
+};
 struct fake_teb { struct { void *UniqueProcess; } ClientId; void *Peb; };
 static struct fake_teb cur;
 static struct fake_teb *NtCurrentTeb( void ) { return &cur; }
@@ -93,13 +127,14 @@ static struct fake_teb *NtCurrentTeb( void ) { return &cur; }
 
 static int controls[0x200], message[0x200];
 static void register_builtins( void ) { controls[HandleToULong( cur.ClientId.UniqueProcess )]++; }
-static void register_builtin( const struct builtin_class_descr *d )
+'''
+code += descr + '\n' + r'''
+static void register_builtin( int proc )
 {
-    assert( !strcmp( d->name, "Message" ) && d->proc == NTUSER_WNDPROC_MESSAGE );
+    assert( proc == NTUSER_WNDPROC_MESSAGE && !strcmp( builtin_classes[proc].name, "Message" ) );
     message[HandleToULong( cur.ClientId.UniqueProcess )]++;
 }
-'''
-code += descr + '\n' + on + '\n' + per_process + r'''
+''' + on + '\n' + per_process + r'''
 static void as( DWORD pid, uintptr_t peb ) { cur.ClientId.UniqueProcess = (void *)(uintptr_t)pid; cur.Peb = (void *)peb; }
 
 int main( int argc, char **argv )

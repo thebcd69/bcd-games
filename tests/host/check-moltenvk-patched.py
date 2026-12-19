@@ -143,9 +143,9 @@ except ImportError:
 bridge = (R / "app/Madeira/WineProcessBridge.m").read_text()
 setup = function(bridge, "static void bcd_vulkan_session_setup(")
 check("the session setup: the word loads gl/libMoltenVK_patched.dylib, the plain word the plain one, KosmicKrisp its own; any other word is refused with the three names in the log",
-      'if (!strcmp(want, "moltenvk")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libMoltenVK.dylib"];' in setup
-      and 'else if (!strcmp(want, "moltenvk-patched")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libMoltenVK_patched.dylib"];' in setup
-      and 'else if (!strcmp(want, "kosmickrisp")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libvulkan_kosmickrisp.dylib"];' in setup
+      'if (!strcmp(want, "moltenvk")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libMoltenVK.dylib"];' in setup
+      and 'else if (!strcmp(want, "moltenvk-patched")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libMoltenVK_patched.dylib"];' in setup
+      and 'else if (!strcmp(want, "kosmickrisp")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libvulkan_kosmickrisp.dylib"];' in setup
       and "is not moltenvk, moltenvk-patched or kosmickrisp: Vulkan stays off" in setup)
 i_gate = setup.find('if (lib && !strcmp(want, "moltenvk-patched") && access(lib.fileSystemRepresentation, R_OK) != 0) {')
 i_off = setup.find("    if (!lib) {\n        unsetenv(\"MADEIRA_VULKAN_LIBRARY\");\n        return;\n    }")
@@ -188,9 +188,12 @@ check("the settings catalog: the choice and its note, in the generator and in th
       and "moltenvk-patched (from build 669)" in gen and "moltenvk-patched (from build 669)" in catalog
       and 'moltenvk-patched: its "\n                        "libMoltenVK_patched.dylib' in gen and "moltenvk-patched: its libMoltenVK_patched.dylib" in catalog)
 page = (R / "app/Madeira/BCDGamePageLive.swift").read_text()
-choice = function(page, "    private static func vulkanChoice(_ profile: GameProfile) -> BCDGameSetting {")
+# BCD 2026-12-16. The production driver choice is shared with the simulated device.
+choice = function((R / "app/Madeira/BCDGamePage.swift").read_text(), "enum BCDVulkanOptions {")
 check("the game page: the choice offers MoltenVK (patched) only where this build has the library, keeps a typed value listed, and writes the word; the old switch shows it as on",
-      'BCDGameChoice(value: "moltenvk-patched", label: "MoltenVK (patched)")' in choice and "if patchedMoltenVKBundled {" in choice
+      'BCDGameChoice(value: "moltenvk-patched", label: "MoltenVK (patched)")' in choice and "if patched { choices.append(" in choice
+      and 'choices.append(BCDGameChoice(value: value, label: value))' in choice
+      and 'patched: Self.patchedMoltenVKBundled' in page
       and 'appendingPathComponent("libMoltenVK_patched.dylib")' in function(page, "    static let patchedMoltenVKBundled: Bool = {")
       and 'setLine(game, "vulkan", value == "moltenvk" || value == "moltenvk-patched" || value == "kosmickrisp" ? value : "")' in page
       and 'profile.get("vulkan") == "moltenvk" || profile.get("vulkan") == "moltenvk-patched",' in page)

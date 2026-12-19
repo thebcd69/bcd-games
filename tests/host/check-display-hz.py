@@ -69,7 +69,7 @@ check("the session's rate: 60 for the 60 and 30 caps, the panel's maximum otherw
 _srcs = list((root / "build").rglob("*.c")) + list((root / "app/Madeira").rglob("*.swift")) + list((root / "app/Madeira").rglob("*.m"))
 _all = "".join(f.read_text(errors="ignore") for f in _srcs)
 _bridge = (root / "app/Madeira/WineProcessBridge.m").read_text()
-check("nothing else reads the published rate: one getenv (win32u), one setenv (applyEnvironment); the bridge only clears it per launch",
+check("normal sessions keep one reader, one writer and per-launch clearing",
       _all.count('getenv( "BCD_SESSION_HZ" )') + _all.count('getenv("BCD_SESSION_HZ")') == 1
       and _all.count('setenv("BCD_SESSION_HZ"') - _all.count('unsetenv("BCD_SESSION_HZ"') == 1
       and _all.count('"BCD_SESSION_HZ"') == 4   # getenv, setenv, the bridge's per-launch entry and its unsetenv

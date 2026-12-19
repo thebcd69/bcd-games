@@ -71,7 +71,6 @@ typedef int EDataFlow;
 #define AUDCLNT_E_NOT_INITIALIZED ((HRESULT)0x88890001L)
 #define S_FALSE 1
 #define E_FAIL 0x80004005L
-#define AUDCLNT_E_NOT_INITIALIZED 0x88890001L
 
 #define eRender 0
 #define eCapture 1
@@ -337,8 +336,9 @@ static const char IOS_CAPTURE_DEVICE_NAME[] = "ios-null-input";
  * second concurrent stream we'd need a table. Not worried about that
  * for the Tier-1 silent driver. */
 struct ios_stream {
-    int valid;
-    int started;
+    /* BCD 2026-12-16. The client publishes state to the timer and mixer. */
+    _Atomic int valid;
+    _Atomic int started;
     uint64_t start_mach;        /* mach_absolute_time() at start() (null-mode clock) */
     uint64_t accumulated_frames; /* null-mode: frames "played" before last stop */
     UINT32 sample_rate;
@@ -349,7 +349,7 @@ struct ios_stream {
     UINT32 scratch_frames;       /* scratch capacity */
     int scratch_guest;           /* render_scratch lives in a 32-bit guest window */
     UINT32 pending_frames;       /* frames handed out, awaiting release */
-    HANDLE event;
+    _Atomic(HANDLE) event;
     /* Tier-2 real output. ml1026: the AudioUnit is PROCESS-WIDE, not per
      * stream -- see struct ios_audio_device. A stream only describes how its
      * ring is to be interpreted by the mixer. */
@@ -587,6 +587,10 @@ static mach_timebase_info_data_t g_timebase;
  * runs on a real Wine thread (mmdevapi spawns it into this unix call),
  * so calling into ntdll here is legal — unlike from the RT callback. */
 extern NTSTATUS NtSetEvent( HANDLE handle, void *prev_state );
+/* BCD 2026-12-16. Match the native ntdll timer join and close signatures. */
+union _LARGE_INTEGER;
+extern NTSTATUS NtWaitForSingleObject( HANDLE handle, uint8_t alertable, const union _LARGE_INTEGER *timeout );
+extern NTSTATUS NtClose( HANDLE handle );
 
 /* Per-function call counters. Print every 1000 calls so we can confirm
  * FMOD is actually exercising the driver. Cheap atomic increments. */
@@ -1779,6 +1783,25 @@ static void ios_audio_timer_thread_rt(void)
             (int)kr, ios_audio_lead_ms());
 }
 
+/* BCD 2026-12-16. These counters cover every observed MMDevAPI timer,
+ * including a stock control run. Only the PE's loaded marker identifies
+ * the actual library. A timer that never exits still reports its activity. */
+struct ios_timer_trace {
+    uint64_t start_mach, report_ms, loops, eventless, beats, signals;
+    unsigned id;
+    int requested, logging;
+};
+
+static _Atomic unsigned ios_timer_serial, ios_timer_live;
+
+static void ios_timer_report(const char *what, const struct ios_timer_trace *t, unsigned live) {
+    uint64_t ms = mach_to_ns(mach_absolute_time() - t->start_mach) / 1000000;
+    fprintf(stderr, "%s id=%u lifetime_requested=%d live=%u age_ms=%llu loops=%llu "
+            "eventless=%llu beat10=%llu signals=%llu\n", what, t->id, t->requested, live,
+            (unsigned long long)ms, (unsigned long long)t->loops,
+            (unsigned long long)t->eventless, (unsigned long long)t->beats, (unsigned long long)t->signals);
+}
+
 /* madeira-bcd (night round 2026-11-11, T3 S5): a client that never has a whole render pass queued.
  *
  * XAudio2/FAudio-style clients (Quake II, Counter-Strike 2, Deadlock, Resonance, Dead Rising, MARVEL Cosmic Invasion, Mina the Hollower, ...: about 40
@@ -1860,6 +1883,11 @@ static NTSTATUS ios_timer_loop(void *args) {
     struct timer_loop_params *p = args;
     struct ios_stream *s = stream_from_handle(p->stream);
     uint64_t sig_wr = 0, sig_ns = 0;
+    /* BCD 2026-12-16. Observe lifetime without changing event or suspension policy. */
+    const char *probe = getenv("MADEIRA_AUDIO_SPATIAL_LIFETIME");
+    const char *diagnostics = getenv("MADEIRA_AUDIO_TIMER_TRACE");
+    struct ios_timer_trace trace = { .requested = probe && !strcmp(probe, "1") };
+    const int observe = trace.requested || (diagnostics && !strcmp(diagnostics, "1"));
     /* ml1230 report, one line per ~10 s per live stream */
     uint64_t rep_ns = 0, rep_wr = 0, rep_short = 0, rep_clamped = 0;
     uint32_t rep_cbs = 0, rep_short_cbs = 0, wakes = 0, unanswered = 0;
@@ -1868,18 +1896,43 @@ static NTSTATUS ios_timer_loop(void *args) {
 
     if (!s) return STATUS_SUCCESS;
     LOG_FN_CALL(9, "timer_loop");
+    if (observe) {
+        unsigned live = atomic_fetch_add_explicit(&ios_timer_live, 1, memory_order_relaxed) + 1;
+        trace.id = atomic_fetch_add_explicit(&ios_timer_serial, 1, memory_order_relaxed) + 1;
+        trace.start_mach = mach_absolute_time();
+        trace.report_ms = 10000;
+        trace.logging = trace.id <= 32 || !(trace.id & 63);
+        if (trace.logging) ios_timer_report("[bcd-spatial] timer enter", &trace, live);
+    }
     if (ios_audio_lead_ms()) ios_audio_timer_thread_rt();
     while (s->valid) {
         UINT32 rate = s->sample_rate ? s->sample_rate : IOS_AUDIO_SAMPLE_RATE;
         uint64_t period = rate / 100, lead, play, wr, pad, now, sleep_ns, deadline, t;
 
+        if (observe) {
+            trace.loops++;
+            if (!s->event) trace.eventless++;
+            /* Sample every 64 iterations. Long-lived timers report at 10 s and then once per minute. */
+            if (!(trace.loops & 63)) {
+                uint64_t ms = mach_to_ns(mach_absolute_time() - trace.start_mach) / 1000000;
+                if (ms >= trace.report_ms) {
+                    ios_timer_report("[bcd-spatial] timer active", &trace,
+                                     atomic_load_explicit(&ios_timer_live, memory_order_relaxed));
+                    trace.report_ms = ms + 60000;
+                    trace.logging = 1;
+                }
+            }
+        }
         if (atomic_load_explicit(&g_dev_suspended, memory_order_acquire))
             ios_stream_drain(s);   /* madeira-bcd MADEIRA_AUDIO_RESUME: iOS holds the endpoint; the ring plays out by the clock */
         if (!s->event || !s->started || !ios_stream_is_live(s) || !ios_audio_lead_ms()) {
             /* null-mode, nothing to drive yet, or MADEIRA_AUDIO_LEAD_MS=0: the plain 10 ms beat */
+            if (observe) trace.beats++;
             usleep(10000); /* device period, 10 ms */
-            if (s->event && s->started)
+            if (s->event && s->started) {
+                if (observe) trace.signals++;
                 NtSetEvent(s->event, NULL);
+            }
             continue;
         }
 
@@ -1904,6 +1957,7 @@ static NTSTATUS ios_timer_loop(void *args) {
             if (wr != sig_wr) unanswered = 0;
             if (wr != sig_wr || now - sig_ns >= 10000000) {
                 if (wr == sig_wr) unanswered++;
+                if (observe) trace.signals++;
                 NtSetEvent(s->event, NULL);
                 sig_wr = wr;
                 sig_ns = now;
@@ -1980,6 +2034,10 @@ static NTSTATUS ios_timer_loop(void *args) {
         mach_wait_until(deadline);
         t = mach_absolute_time();
         if (t > deadline && mach_to_ns(t - deadline) > late_max_ns) late_max_ns = mach_to_ns(t - deadline);
+    }
+    if (observe) {
+        unsigned live = atomic_fetch_sub_explicit(&ios_timer_live, 1, memory_order_relaxed) - 1;
+        if (trace.logging) ios_timer_report("[bcd-spatial] timer exit", &trace, live);
     }
     return STATUS_SUCCESS;
 }

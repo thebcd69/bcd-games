@@ -449,7 +449,8 @@ enum DockReset {
     /// Package Cache folders and cached packages, the runtime files in system32 and
     /// syswow64 that are not Madeira's links, and with sign-out the sign-in data. Never
     /// anything of Steam's.
-    static func targets(drive: URL, found: Found, signOut: Bool) -> [String] {
+    static func targets(drive: URL, found: Found, signOut: Bool, systemDrive: URL? = nil) -> [String] {
+        let system = systemDrive ?? drive
         let fm = FileManager.default
         var paths = folders.compactMap { resolve($0, drive: drive) }
         for windowsPath in found.paths {
@@ -458,7 +459,7 @@ enum DockReset {
             if parts.count >= 3, parts[0].lowercased() == "programdata", parts[1].lowercased() == "package cache" {
                 if let folder = resolve(parts[0..<3].joined(separator: "/"), drive: drive) { paths.append(folder) }
             } else if parts.count == 3, parts[0].lowercased() == "windows", parts[1].lowercased() == "installer",
-                      let file = resolve(path, drive: drive) {
+                      let file = resolve(path, drive: system) {
                 paths.append(file)
             }
         }
@@ -469,8 +470,8 @@ enum DockReset {
             }
         }
         for folder in ["windows/system32", "windows/syswow64"] {
-            guard let directory = resolve(folder, drive: drive) else { continue }
-            let base = drive.appendingPathComponent(directory)
+            guard let directory = resolve(folder, drive: system) else { continue }
+            let base = system.appendingPathComponent(directory)
             let names = (try? fm.contentsOfDirectory(atPath: base.path)) ?? []
             for name in names.sorted() where isRuntimeFile(name) {
                 guard let attributes = try? fm.attributesOfItem(atPath: base.appendingPathComponent(name).path),
@@ -504,7 +505,7 @@ enum DockReset {
     /// `prefix` holds system.reg and user.reg, `documents` receives the backup. Only while
     /// no session runs.
     static func clean(drive: URL, prefix: URL, documents: URL, appID: Int, signOut: Bool,
-                      baseline: String?, now: Date = Date()) -> Summary {
+                      baseline: String?, now: Date = Date(), systemDrive: URL? = nil) -> Summary {
         var summary = Summary()
         let fm = FileManager.default
         let name = BCDFormat.compactStamp(now) + "-app\(appID)"
@@ -529,13 +530,16 @@ enum DockReset {
         var system = RegText(String(decoding: systemData, as: UTF8.self))
         let found = scan(system)
         summary.entries = found.entries
-        let paths = targets(drive: drive, found: found, signOut: signOut)
+        let paths = targets(drive: drive, found: found, signOut: signOut, systemDrive: systemDrive)
         let files = backup.appendingPathComponent("drive_c", isDirectory: true)
         for path in paths {
             let destination = files.appendingPathComponent(path)
             do {
                 try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try fm.moveItem(at: drive.appendingPathComponent(path), to: destination)
+                // BCD 2026-12-16. Use the same physical root used to validate
+                // each target. Do not move the other engine's Windows files.
+                let root = path.lowercased().hasPrefix("windows/") ? (systemDrive ?? drive) : drive
+                try fm.moveItem(at: root.appendingPathComponent(path), to: destination)
                 summary.moved.append(path)
             } catch {
                 summary.failures.append(path + ": " + error.localizedDescription)

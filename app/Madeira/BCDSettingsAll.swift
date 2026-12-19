@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+// Modified by BCD 2026-12-16 for the isolated Wine engine trial.
 
 import SwiftUI
 
@@ -159,8 +160,8 @@ struct BCDAllSettings<Backend: BCDAllSettingsBackend>: View {
     }
 
     private func order(_ shown: [BCDConfigEntry], _ unlisted: [String]) -> [String] {
-        [BCDSettingsID.control(.all, "search"), BCDSettingsID.control(.all, "reset-defaults")]
-            + backend.categories.flatMap { category in shown.filter { $0.category == category }.map { BCDConfigRow.focusID($0.key) } }
+        let first = [BCDSettingsID.control(.all, "search"), BCDSettingsID.control(.all, "reset-defaults")]
+        return first + backend.categories.flatMap { category in shown.filter { $0.category == category }.map { BCDConfigRow.focusID($0.key) } }
             + unlisted.map(BCDConfigRow.focusID)
             + [BCDSettingsID.control(.all, "new-key"), BCDSettingsID.control(.all, "new-value"), BCDSettingsID.control(.all, "add")]
     }

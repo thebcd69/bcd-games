@@ -104,6 +104,13 @@ with tempfile.TemporaryDirectory() as t:
 #include <string.h>
 #include <strings.h>
 #include <unistd.h>
+typedef unsigned short WCHAR;
+typedef struct { unsigned short Length, MaximumLength; WCHAR *Buffer; } UNICODE_STRING;
+typedef struct { UNICODE_STRING ImagePathName; } RTL_USER_PROCESS_PARAMETERS;
+typedef struct { RTL_USER_PROCESS_PARAMETERS *ProcessParameters; } PEB;
+typedef struct { PEB *Peb; } TEB;
+static TEB g_teb;
+static TEB *NtCurrentTeb(void) { return &g_teb; }
 static unsigned int GetCurrentThreadId(void) { return 0x24; }
 """ + region + arrays + r"""
 static int open_file( const char *dir, const char *name )

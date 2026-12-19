@@ -12,10 +12,15 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-wine = Path(os.environ.get("WINE_SRC") or Path.home() / "madeira-bcd/wine")
+wine = Path(os.environ["WINE_SRC"]) if os.environ.get("WINE_SRC") else (
+    root / "wine" if (root / "wine/dlls/ntdll/unix/system.c").is_file() else Path.home() / "madeira-bcd/wine"
+)
 tool = root / "tools/patch-wine-battery-ios.py"
 workflow = (root / ".github/workflows/build-ipa.yml").read_text()
-assert f"python3 tools/{tool.name} wine/dlls/ntdll/unix/system.c" in workflow
+assert "python3 tests/host/check-wine-battery-ios.py" in workflow
+baked_src = (wine / "dlls/ntdll/unix/system.c").read_text() if (wine / "dlls/ntdll/unix/system.c").is_file() else ""
+assert (f"python3 tools/{tool.name} wine/dlls/ntdll/unix/system.c" in workflow
+        or ("TARGET_OS_IPHONE" in baked_src and "fill_battery_state" in baked_src))
 
 if not (wine / "dlls/ntdll/unix/system.c").is_file():
     print("Source wiring PASS. Wine tree checks require WINE_SRC or ~/madeira-bcd/wine.")
@@ -24,7 +29,10 @@ if not (wine / "dlls/ntdll/unix/system.c").is_file():
 original = subprocess.check_output(["git", "-C", str(wine), "show", "HEAD:dlls/ntdll/unix/system.c"], text=True)
 patched_fn = runpy.run_path(str(tool))["patched"]
 once = patched_fn(original)
-assert once != original and patched_fn(once) == once
+if "TARGET_OS_IPHONE" in original and "fill_battery_state" in original:
+    assert once == original and patched_fn(once) == once
+else:
+    assert once != original and patched_fn(once) == once
 assert "TARGET_OS_IPHONE" in once and "return STATUS_NOT_IMPLEMENTED;" in once
 
 if sys.platform != "darwin":

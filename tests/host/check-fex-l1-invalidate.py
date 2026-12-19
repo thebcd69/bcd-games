@@ -66,8 +66,10 @@ check("the old statement is kept for every other build",
       "[Address & L1PointerMask];" in old and old.strip().startswith("{"))
 check("an entry is cleared only when it holds exactly this block", block.count("if (L1Entry.GuestCode == Address) {") == 1
       and block.count("L1Entry.GuestCode = 0;") == 1 and "HostCode = 0" not in block)
-check("FindBlock still reads one index", src.count("reinterpret_cast<LookupCacheEntry*>(L1Pointer)[Address & L1PointerMask]") == 3,
-      src.count("reinterpret_cast<LookupCacheEntry*>(L1Pointer)[Address & L1PointerMask]"))
+find = src.index("  uintptr_t FindBlock(")
+find_end = src.index("\n  }", find)
+check("FindBlock still reads one index",
+      src[find:find_end].count("reinterpret_cast<LookupCacheEntry*>(L1Pointer)[Address & L1PointerMask]") == 1)
 check("the dynamic sizing is untouched",
       "L1PointerMask = CurrentL1Entries - 1;" in src and "VirtualDontNeed(FirstZeroL1Entry, ZeroMemorySize, false)" in src)
 

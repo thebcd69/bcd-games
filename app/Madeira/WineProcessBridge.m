@@ -1,3 +1,4 @@
+// Modified by BCD 2026-12-16 and 2026-12-17 for the isolated Wine engine trial and x64 HTML setup.
 /* Portions copyright 2026 Russell Barton: code taken from https://github.com/thebcd69/bcd-games (pull request #46 by rbarton124)
  * under GPL-3.0-or-later with the Madeira Converter Exception and modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md. */
 /* Portions copyright 2026 SirDank, ft7t8drgwf-wq and 125hz: code taken from https://github.com/willfaust/Madeira (pull requests #349, #353, #360 and #363; commits 4e568c1, ba617bb and ada55ec)
@@ -49,6 +50,7 @@
 
 #include "WineProcessBridge.h"
 #include "WineServerBridge.h"
+#include "BCDWine12Gecko.h"
 #include "PrefixExtractor.h"
 #include "BCDStartMenu.h"   /* madeira-bcd: the Start menu entries of the Wine desktop */
 #include "BCDHostStatus.h"   /* madeira-bcd: what the system tests (tests/systests) may know about the device and the app */
@@ -694,10 +696,11 @@ static void bcd_vulkan_session_setup(NSFileManager *fm, NSString *prefix, NSStri
     bcd_vulkan32_session_links(fm, prefix, bundlePath, NULL);   /* and its 32-bit links (syswow64); made again below only with the key */
 
     if (madeira_cfg_get("vulkan", want, sizeof(want)) && want[0]) {
+        NSString *driverRoot = bundlePath;
         for (char *c = want; *c; c++) if (*c >= 'A' && *c <= 'Z') *c += 'a' - 'A';
-        if (!strcmp(want, "moltenvk")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libMoltenVK.dylib"];
-        else if (!strcmp(want, "kosmickrisp")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libvulkan_kosmickrisp.dylib"];
-        else if (!strcmp(want, "moltenvk-patched")) lib = [bundlePath stringByAppendingPathComponent:@"gl/libMoltenVK_patched.dylib"];
+        if (!strcmp(want, "moltenvk")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libMoltenVK.dylib"];
+        else if (!strcmp(want, "kosmickrisp")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libvulkan_kosmickrisp.dylib"];
+        else if (!strcmp(want, "moltenvk-patched")) lib = [driverRoot stringByAppendingPathComponent:@"gl/libMoltenVK_patched.dylib"];
         else if (strcmp(want, "off") && strcmp(want, "0") && strcmp(want, "no"))
             dprintf(STDERR_FILENO, "[WineProc] vulkan=%s is not moltenvk, moltenvk-patched or kosmickrisp: Vulkan stays off\n", want);
     }
@@ -941,18 +944,22 @@ void madeira_seed_prefix_if_needed(const char *prefix_path) {
 
         // (Re)create dosdevices/c: -> ../drive_c. The tarball omits
         // dosdevices because Mac's z: -> / is wrong here.
-        NSString *dosdev = [prefix stringByAppendingPathComponent:@"dosdevices"];
-        [fm createDirectoryAtPath:dosdev withIntermediateDirectories:YES attributes:nil error:nil];
-        NSString *cLink = [dosdev stringByAppendingPathComponent:@"c:"];
-        [fm removeItemAtPath:cLink error:nil];
-        [fm createSymbolicLinkAtPath:cLink withDestinationPath:@"../drive_c" error:nil];
+        {
+            NSString *dosdev = [prefix stringByAppendingPathComponent:@"dosdevices"];
+            [fm createDirectoryAtPath:dosdev withIntermediateDirectories:YES attributes:nil error:nil];
+            NSString *cLink = [dosdev stringByAppendingPathComponent:@"c:"];
+            [fm removeItemAtPath:cLink error:nil];
+            [fm createSymbolicLinkAtPath:cLink withDestinationPath:@"../drive_c" error:nil];
+        }
 
         /* ml666: repair the usersmadeira escaping damage BEFORE anything reads
          * the registry, then the (now scoped) ml581 legacy cleanup. */
-        madeira_repair_profile( prefix );
-        /* ml581: see madeira_undo_appdata_skeleton() above. */
-        madeira_undo_appdata_skeleton( prefix );
-        madeira_ensure_locallow( prefix );
+        {
+            madeira_repair_profile( prefix );
+            /* ml581: see madeira_undo_appdata_skeleton() above. */
+            madeira_undo_appdata_skeleton( prefix );
+            madeira_ensure_locallow( prefix );
+        }
         madeira_seed_fonts_and_vc80_amd64( fm, prefix );
         /* madeira-bcd (upstream Madeira #567 by nekodesusan-prog, BCDJapanese.c): with env.MADEIRA_JAPANESE = 1 the bundle's Japanese
          * font is linked into C:\windows\Fonts and the Windows Japanese font names are mapped onto it in user.reg; a session without
@@ -1139,10 +1146,13 @@ static BOOL madeira_link_sapi_optin(NSFileManager *fm, NSString *sys32, NSString
     NSString *dst = [dir stringByAppendingPathComponent:@"sapi.dll"];
     NSString *target = [fm destinationOfSymbolicLinkAtPath:dst error:nil];
     NSString *targetDir = target.stringByDeletingLastPathComponent;
+    NSString *owner = targetDir.stringByDeletingLastPathComponent;
+    if ([owner.lastPathComponent isEqualToString:@"Wine12"])
+        owner = owner.stringByDeletingLastPathComponent;
     BOOL ours = [target isEqualToString:src] ||
                 ([target.lastPathComponent isEqualToString:@"sapi-optin.dll"] &&
                  [targetDir.lastPathComponent isEqualToString:@"arm64ec-windows"] &&
-                 [targetDir.stringByDeletingLastPathComponent.pathExtension isEqualToString:@"app"]);
+                 [owner.pathExtension isEqualToString:@"app"]);
 
     if (!enabled) {
         if (ours) [fm removeItemAtPath:dst error:nil];
@@ -1678,6 +1688,28 @@ static void madeira_publish_host_probe(void)
     }
     setenv("FEX_MADEIRA_HOSTPROBE", buf, 1);
     dprintf(STDERR_FILENO, "[WineProc] FEX host feature probe: %s\n", buf);
+}
+
+/* FEX 2612.1 sets CPUID 01h.EDX[28] (HTT=1) and writes CpuInfo.MaximumProcessors
+ * from CPUID 01h.EBX[23:16] (= HostFeatures.CPUMIDRs.size()). On iOS the
+ * registry has no CentralProcessor keys, so FEX cannot count cores itself and
+ * fell back to 1 logical core, making multi-threaded engines (e.g. Crysis
+ * Remastered, log 3HVAG4) spawn 0 TaskThreads and spin forever at 100% load.
+ * Publish the real logical core count (hw.ncpu, clamped 1..255) once per
+ * session; both ARM64EC and WoW64 FEX modules read it in CPUFeatures.cpp. */
+static void madeira_publish_host_cores(void)
+{
+    int32_t ncpu = 0;
+    size_t sz = sizeof(ncpu);
+    if (sysctlbyname("hw.ncpu", &ncpu, &sz, NULL, 0) != 0 || ncpu < 1) {
+        long sc = sysconf(_SC_NPROCESSORS_ONLN);
+        ncpu = (sc >= 1 && sc <= 255) ? (int32_t)sc : 1;
+    }
+    if (ncpu > 255) ncpu = 255;
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%d", ncpu);
+    setenv("FEX_MADEIRA_HOST_CORES", buf, 1);
+    dprintf(STDERR_FILENO, "[WineProc] FEX host core count: %d\n", ncpu);
 }
 
 /* ---- madeira-bcd: the audio session and the app's activity, for the engine ----
@@ -2699,6 +2731,10 @@ static void *wine_process_thread(void *arg) {
             for (NSString *dll in dlls) {
                 NSString *src = [dllSource stringByAppendingPathComponent:dll];
                 NSString *dst = [sys32Dir stringByAppendingPathComponent:dll];
+                if ([dll isEqualToString:@"stdole2.tlb"]) {
+                    if (bcd_stdole64_link(fm, src, dst)) linked++;
+                    continue;
+                }
                 // Remove stale symlinks and re-create (bundle path changes on reinstall)
                 [fm removeItemAtPath:dst error:nil];
                 if ([fm createSymbolicLinkAtPath:dst withDestinationPath:src error:nil])
@@ -2721,6 +2757,20 @@ static void *wine_process_thread(void *arg) {
                 int crossLinked = 0;
                 for (NSString *f in others) {
                     NSString *dst = [sys32Dir stringByAppendingPathComponent:f];
+                    if ([f isEqualToString:@"stdole2.tlb"]) {
+                        if (bcd_stdole64_link(fm, [otherSource stringByAppendingPathComponent:f], dst)) crossLinked++;
+                        continue;
+                    }
+                    if (!use_arm64ec && [f isEqualToString:@"xtajit64.dll"]) {
+                        NSString *old = [fm destinationOfSymbolicLinkAtPath:dst error:nil];
+                        if ([old hasSuffix:@"/arm64ec-windows/xtajit64-avx.dll"])
+                            [fm removeItemAtPath:dst error:nil];
+                    }
+                    if (!use_arm64ec && [f isEqualToString:@"vulkan-1.dll"]) {
+                        NSString *old = [fm destinationOfSymbolicLinkAtPath:dst error:nil];
+                        if ([old hasSuffix:@"/vulkan/arm64ec-windows/vulkan-1.dll"])
+                            [fm removeItemAtPath:dst error:nil];
+                    }
                     // fileExistsAtPath FOLLOWS symlinks: YES means the session
                     // (main) pass already linked this name to a resolvable
                     // file — that arch wins, leave it.
@@ -2762,6 +2812,10 @@ static void *wine_process_thread(void *arg) {
                     int farmLinked = 0;
                     for (NSString *f in files) {
                         NSString *dst = [farmDir stringByAppendingPathComponent:f];
+                        if ([f isEqualToString:@"stdole2.tlb"]) {
+                            if (bcd_stdole64_link(fm, [archSource stringByAppendingPathComponent:f], dst)) farmLinked++;
+                            continue;
+                        }
                         [fm removeItemAtPath:dst error:nil];  // self-heal stale links on reinstall
                         NSString *src = [archSource stringByAppendingPathComponent:f];
                         if ([fm createSymbolicLinkAtPath:dst withDestinationPath:src error:nil])
@@ -2772,6 +2826,13 @@ static void *wine_process_thread(void *arg) {
                 }
             }
 
+            {
+                NSString *windows = [prefix stringByAppendingPathComponent:@"drive_c/windows"];
+                BOOL ready = bcd_gecko64_available(windows, getenv("XDG_CACHE_HOME"));
+                BOOL linked = bcd_gecko64_link(fm, windows, bundlePath, ready);
+                if (ready) dprintf(STDERR_FILENO, "[gecko64] private HTML setup %s\n",
+                                   linked ? "ready" : "unavailable (existing files kept)");
+            }
             /* WoW64: the i386 farm, syswow64\wbem and the x86 side-by-side
              * store for every session once the bundle has it (docs/WOW64.md).
              * The store was seeded for a 32-bit target only, but a 64-bit
@@ -3256,6 +3317,46 @@ static void *wine_process_thread(void *arg) {
             /* madeira-bcd (Windows Vulkan): the game's vulkan key, after the farm passes above (it re-points two links of the prefix). */
             bcd_vulkan_session_setup(fm, prefix, bundlePath, use_arm64ec);
 
+            /* BCD 2026-12-16. The spatial lifetime experiment swaps only mmdevapi.
+             * All stock links, including syswow64, are rebuilt each session above.
+             * Only the marker from DllGetClassObject confirms guest execution. */
+            {
+                const char *key = getenv("MADEIRA_AUDIO_SPATIAL_LIFETIME");
+                const char *fresh = getenv("MADEIRA_WIN64_FRESH");
+                if (key && !strcmp(key, "1")) {
+                    if (fresh && !strcmp(fresh, "1")) {
+                        dprintf(STDERR_FILENO, "[bcd-spatial] skipped with the full fresh Wine set\n");
+                    } else {
+                        NSString *windows = [prefix stringByAppendingPathComponent:@"drive_c/windows"];
+                        NSDictionary *farms = @{@"sysx64": @"arm64ec-windows", @"sysaa64": @"aarch64-windows",
+                                                 @"syswow64": @"i386-windows",
+                                                 @"system32": use_arm64ec ? @"arm64ec-windows" : @"aarch64-windows"};
+                        for (NSString *farm in farms) {
+                            if ([farm isEqualToString:@"syswow64"] && !has_i386_set) continue;
+                            NSString *dir = [bundlePath stringByAppendingPathComponent:farms[farm]];
+                            NSString *variant = [dir stringByAppendingPathComponent:@"mmdevapi-spatial.dll"];
+                            NSString *stock = [dir stringByAppendingPathComponent:@"mmdevapi.dll"];
+                            NSString *dst = [[windows stringByAppendingPathComponent:farm] stringByAppendingPathComponent:@"mmdevapi.dll"];
+                            NSString *target = [fm destinationOfSymbolicLinkAtPath:dst error:nil];
+                            NSString *tmp = [dst stringByAppendingFormat:@".%@.tmp", NSUUID.UUID.UUIDString];
+                            if (![target isEqualToString:stock] || ![fm fileExistsAtPath:variant] ||
+                                ![fm createSymbolicLinkAtPath:tmp withDestinationPath:variant error:nil]) {
+                                dprintf(STDERR_FILENO, "[bcd-spatial] %s unchanged (variant or stock link unavailable)\n", farm.UTF8String);
+                                continue;
+                            }
+                            if (rename(tmp.fileSystemRepresentation, dst.fileSystemRepresentation) == 0)
+                                dprintf(STDERR_FILENO, "[bcd-spatial] linked %s -> %s/mmdevapi-spatial.dll\n",
+                                        farm.UTF8String, [farms[farm] UTF8String]);
+                            else {
+                                [fm removeItemAtPath:tmp error:nil];
+                                dprintf(STDERR_FILENO, "[bcd-spatial] %s unchanged (rename failed)\n", farm.UTF8String);
+                            }
+                        }
+                    }
+                }
+            }
+            /* End of spatial lifetime selection. */
+
             /* madeira-bcd: env.MADEIRA_WIN64_FRESH = 1 (exactly "1"; default off; a game's file, a list line or bcd.cfg) runs the rebuilt 64-bit Wine set.
              * The Wine DLLs of both 64-bit folders are committed binaries that no step rebuilds, so a source fix (the pinned Wine's own commits,
              * BCD's tools/patch-wine-*.py scripts) reaches only the 32-bit build. tools/build-wine-fresh-dlls.sh rebuilds them from the pinned
@@ -3424,6 +3525,14 @@ static void *wine_process_thread(void *arg) {
                 }
                 if ([wanted containsObject:@"evr"]) [wanted addObject:@"dxva2"];
                 if (dualMsiLinked) [wanted addObjectsFromArray:@[@"msi", @"mspatcha", @"odbccp32", @"sxs", @"rstrtmgr"]];
+                // Explicit gameinput opt-in enables only v0 XInput gamepads.
+                // A per-game zero keeps the upstream E_NOTIMPL behavior.
+                if ([wanted containsObject:@"gameinput"] && !getenv("MADEIRA_GAMEINPUT_XINPUT"))
+                    setenv("MADEIRA_GAMEINPUT_XINPUT", "1", 0);
+                if ([wanted containsObject:@"msi"])
+                    [wanted addObjectsFromArray:@[@"mspatcha", @"odbccp32", @"sxs", @"rstrtmgr"]];
+                if ([wanted containsObject:@"amstream"] || [wanted containsObject:@"dxdiagn"])
+                    [wanted addObject:@"ddraw"];
                 if ([wanted containsObject:@"sfc"]) [wanted addObject:@"sfc_os"];
                 /* madeira-bcd (M1-S10, build 708): BCD's icuin.dll (ICU's i18n library) imports icuuc.dll, so listing icuin brings icuuc, as evr brings dxva2. */
                 if ([wanted containsObject:@"icuin"]) [wanted addObject:@"icuuc"];
@@ -4029,6 +4138,7 @@ static void *wine_process_thread(void *arg) {
          * WOW64 module the host features it cannot query itself. */
         ios_main_image_i386 = is_i386_target ? 1 : 0;
         madeira_publish_host_probe();   /* both FEX modules read it (A12/A13: FlagM, FlagM2) */
+        madeira_publish_host_cores();   /* both FEX modules read it (CPUID logical core count) */
 
         if (setjmp(wine_ios_exit_jmpbuf) == 0) {
             __wine_main(argc, argv);
@@ -4127,6 +4237,8 @@ static void wine_session_end(void)
      * of this app run (GTA V Enhanced runs without them). */
     unsetenv("MADEIRA_UCRT_X64_MATH"); unsetenv("MADEIRA_SRV_FGETPATH");
     unsetenv("MADEIRA_NTDLL_SYNC");   /* madeira-bcd: a game's switch is its own */
+    unsetenv("MADEIRA_AUDIO_TIMER_TRACE");
+    unsetenv("MADEIRA_AUDIO_SPATIAL_LIFETIME");
     unsetenv("MADEIRA_WIN64_FRESH");  /* madeira-bcd: likewise (the rebuilt 64-bit Wine set; read by the unix loader and linked above per session) */
     unsetenv("MADEIRA_ANON_LDADDAL32"); /* build 608: opt-in belongs only to the game that enabled it */
     unsetenv("MADEIRA_REAL_SUSPEND");   /* a game's switch is its own: the server reads it per session now (mach_ios.c ios_real_suspend_enabled), so a later game must not inherit it */
@@ -4140,6 +4252,7 @@ static void wine_session_end(void)
     unsetenv("MADEIRA_X64_MACHINE");  /* madeira-bcd: likewise (BeamNG.drive's launcher) */
     unsetenv("MADEIRA_TINY_WINDOW_FIX"); /* madeira-bcd: likewise (American Truck Simulator's tiny window) */
     unsetenv("MADEIRA_OPTIN_DLLS");   /* madeira-bcd: likewise */
+    unsetenv("MADEIRA_GAMEINPUT_XINPUT");
     unsetenv("MADEIRA_GL_BACKEND"); unsetenv("MADEIRA_GL_DIR");   /* madeira-bcd (OpenGL): likewise (the game's gl-backend key) */
     unsetenv("MADEIRA_LUAJIT_C_COMMENTS");
     unsetenv("MADEIRA_VULKAN_LIBRARY");   /* madeira-bcd (Windows Vulkan): likewise (the game's vulkan key) */

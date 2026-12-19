@@ -744,8 +744,6 @@ static void init_paths(void)
 
     set_dll_path();
     set_system_dll_path();
-    set_dll_path();
-    set_system_dll_path();
     set_home_dir();
     set_config_dir();
 #else

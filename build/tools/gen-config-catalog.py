@@ -517,6 +517,10 @@ OVERLAY = {
                         "input only to the program in front (Horizon Zero Dawn ignored every key and tap). 1: while "
                         "no window at all is in front, the game's main window is brought to the front when it polls "
                         "its messages or a key or tap arrives. Never while another window is in front."},
+    "env.MADEIRA_GAMEINPUT_XINPUT": {"category": "Controllers", "title": "GameInput v0 gamepads",
+                "kind": "bool", "default": "",
+                "note": "Add gameinput to env.MADEIRA_OPTIN_DLLS to use XInput gamepads. "
+                        "Set this to 0 to turn the bridge off for this game."},
     "env.MADEIRA_WGI_HOST_PADS": {"category": "Controllers", "title": "Controllers in Windows.Gaming.Input",
                 "kind": "bool", "default": "0",
                 "note": "Default off. 1: each connected XInput controller (a paired pad or the touch controller) "
@@ -2180,6 +2184,13 @@ OVERLAY = {
                 "sources": ["app/Madeira/GamepadInput.swift", "app/Madeira/PadOutput.m"]},
     # madeira-bcd (2026-10-18): the iOS 18 gameplay audit's fixes
     # (docs/research/ios18-2026-10-18/gameplay.md). The switches are off by default.
+    # BCD 2026-12-16. Separate experimental MMDevAPI library.
+    "env.MADEIRA_AUDIO_SPATIAL_LIFETIME": {"category": "Audio", "title": "Release spatial audio clients with their stream",
+                "kind": "bool", "default": "0",
+                "note": "Experimental builds only. Enable to test the separate MMDevAPI library. Closing the stream stops its audio client even if a game still holds objects. Keep the full rebuilt Wine set off. Look for [bcd-spatial] loaded in the log."},
+    "env.MADEIRA_AUDIO_TIMER_TRACE": {"category": "Audio", "title": "Log audio timer activity",
+                "kind": "bool", "default": "0",
+                "note": "Show active audio timers, 10 ms waits and signals in the session log. Use the same setting with the stock and experimental MMDevAPI libraries to compare them. This does not select a library."},
     "env.MADEIRA_AUDIO_RESUME": {"category": "Audio", "title": "Bring game audio back after an interruption",
                 "kind": "bool", "default": "0",
                 "note": "1: after a phone call, Siri, an alarm, another app's sound or the app being suspended, BCD "
@@ -3397,6 +3408,12 @@ OVERLAY = {
                         "(TASK_VM_INFO), skips what lies wholly above it when Mach has no region there and counts it as above-ceiling= "
                         "in the [va-scan] line; the placements, the counts and the refusals are the same. 0: every step is tried again, "
                         "as before. Read once per session."},
+    # Modified by BCD on 2026-12-16.
+    "env.MADEIRA_VA_SCAN_INTERIOR": {"category": "Memory & JIT pool", "title": "Address scan across occupied regions (experimental)",
+                "kind": "choice", "default": "", "sources": ["build/ntdll-unix/virtual_ios.c"],
+                "choices": [("", "Off"), ("1", "Measure only"), ("2", "Skip confirmed conflicts")],
+                "note": "Applies to automatic private reservations. Measure only records possible jumps in [va-interior] without changing "
+                        "placement. Skip confirmed conflicts checks the mapping again before skipping failed attempts. Off by default."},
     # madeira-bcd (engine review 2026-11-18): the image sync of NtProtectVirtualMemory looks up only the words that lie inside the span
     # of the mapped images (virtual_ios.c ios_jit_pe_span).
     "env.MADEIRA_IAT_SYNC_SPAN": {"category": "Memory & JIT pool", "title": "Image sync skips words outside every mapped image",
@@ -3424,6 +3441,11 @@ OVERLAY = {
                         "itself is emulated, comes from the image that holds that code. In LiveContainer dyld's first image is "
                         "LiveContainer, so the app's own access went to the emulator and ended the game (GTA V). On a plain install "
                         "both lookups give the same image. 0: the old lookup (dyld's first image)."},
+    # Modified by BCD on 2026-12-16.
+    "env.MADEIRA_CHPE_CODEMAP": {"category": "Memory & JIT pool", "title": "ARM64EC code map (experimental)",
+                "kind": "bool", "default": "0", "sources": ["build/ntdll-unix/virtual_ios.c"],
+                "note": "Use the ARM64EC code map for hybrid programs even when the linker merged the usual sections. "
+                        "Requires one continuous ARM64EC code range. Off by default. Restart the session after changing this."},
     "env.MADEIRA_MZ_VIEW_CHECK": {"category": "Memory & JIT pool", "title": "Code memory behind a mapped .NET assembly",
                 "kind": "bool", "default": "1", "sources": ["build/ntdll-unix/virtual_ios.c"],
                 "note": "Default on (from build 652). Executable memory that starts right behind a plain file mapping of a .NET "
@@ -3579,6 +3601,9 @@ OVERLAY = {
                         "the 64-bit JIT at once instead of testing the native-code bitmap first; the JIT's dispatcher "
                         "already tests every address it has no translation for. 11 instructions less per return from a "
                         "system DLL. 0: the test as before. Read when a program starts."},
+    "env.MADEIRA_WINE12_AVX_STATE": {"category": "x86 emulation (FEX)", "title": "Preserve AVX on exceptions",
+                "kind": "bool", "default": "0", "sources": ["tools/patch-fex-ios-avx-high.py", "build/wine12/context-ec.patch"],
+                "note": "For a 64-bit game that loses AVX data when it handles an exception. Requires AVX already enabled. Keeps the upper half of the registers available to the game. This can slow down AVX-heavy code. Leave off unless needed."},
     "env.MADEIRA_FEX_EC_RET": {"category": "x86 emulation (FEX)", "title": "Returns from native code through the return predictor",
                 "kind": "bool", "default": "1", "sources": ["tools/patch-fex-ios-ec-ret.py"],
                 "note": "Default on. A guest call into native (ARM64EC) code leaves the JIT with BLR and its return "

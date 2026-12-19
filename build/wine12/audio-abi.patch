@@ -1,0 +1,247 @@
+diff --git a/dlls/mmdevapi/mmdevapi_private.h b/dlls/mmdevapi/mmdevapi_private.h
+--- a/dlls/mmdevapi/mmdevapi_private.h
++++ b/dlls/mmdevapi/mmdevapi_private.h
+@@ -15,6 +15,7 @@
+  * License along with this library; if not, write to the Free Software
+  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+  */
++/* Modified by BCD on 2026-12-16 for the iOS audio driver. LGPL-2.1-or-later. */
+ 
+ #include <assert.h>
+ 
+@@ -25,7 +26,14 @@
+ #include <wine/list.h>
+ #include <wine/unixlib.h>
+ 
++/* BCD's iOS PE client owns the timer thread. Keep the Unix drivers' ABI separate. */
++#define BCD_IOS_AUDIO_PE
+ #include "unixlib.h"
++#undef BCD_IOS_AUDIO_PE
++
++C_ASSERT(get_endpoint_ids == 3 && release_stream == 5 && timer_loop == 9);
++C_ASSERT(get_render_buffer == 10 && funcs_count == 37);
++C_ASSERT(offsetof(struct release_stream_params, result) == 8 + sizeof(HANDLE));
+ 
+ struct audio_session {
+     GUID guid;
+@@ -74,6 +82,7 @@
+     float *vols;
+     UINT32 channel_count;
+     stream_handle stream;
++    HANDLE timer_thread;
+ 
+     struct audio_session *session;
+     struct audio_session_wrapper *session_wrapper;
+diff --git a/dlls/mmdevapi/unixlib.h b/dlls/mmdevapi/unixlib.h
+--- a/dlls/mmdevapi/unixlib.h
++++ b/dlls/mmdevapi/unixlib.h
+@@ -16,6 +16,7 @@
+  * License along with this library; if not, write to the Free Software
+  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+  */
++/* Modified by BCD on 2026-12-16 for the iOS audio driver. LGPL-2.1-or-later. */
+ 
+ #include "audioclient.h"
+ #include "mmdeviceapi.h"
+@@ -80,9 +81,19 @@
+     stream_handle *stream;
+ };
+ 
++#ifdef BCD_IOS_AUDIO_PE
++struct timer_loop_params
++{
++    stream_handle stream;
++};
++#endif
++
+ struct release_stream_params
+ {
+     stream_handle stream;
++#ifdef BCD_IOS_AUDIO_PE
++    HANDLE timer_thread;
++#endif
+     HRESULT result;
+ };
+ 
+@@ -323,14 +334,21 @@
+ {
+     process_attach,
+     process_detach,
++#ifdef BCD_IOS_AUDIO_PE
++    main_loop, /* reserved by audio_null_ios.c, no persistent main loop on iOS */
++#else
+     main_loop_start,
+     main_loop_stop,
++#endif
+     get_endpoint_ids,
+     create_stream,
+     release_stream,
+     start,
+     stop,
+     reset,
++#ifdef BCD_IOS_AUDIO_PE
++    timer_loop,
++#endif
+     get_render_buffer,
+     release_render_buffer,
+     get_capture_buffer,
+diff --git a/dlls/mmdevapi/main.c b/dlls/mmdevapi/main.c
+--- a/dlls/mmdevapi/main.c
++++ b/dlls/mmdevapi/main.c
+@@ -16,6 +16,7 @@
+  * License along with this library; if not, write to the Free Software
+  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+  */
++/* Modified by BCD on 2026-12-16 for the iOS audio driver. LGPL-2.1-or-later. */
+ 
+ #include <stdarg.h>
+ #include <wchar.h>
+@@ -211,7 +212,7 @@
+             }
+             if (lpvReserved) break;
+ 
+-            wine_unix_call( main_loop_stop, NULL );
++            /* The iOS endpoint has no main-loop thread to stop. */
+             if (drvs.module_unixlib)
+             {
+                 __wine_unload_unix_lib( drvs.module );
+diff --git a/dlls/mmdevapi/client.c b/dlls/mmdevapi/client.c
+--- a/dlls/mmdevapi/client.c
++++ b/dlls/mmdevapi/client.c
+@@ -18,6 +18,7 @@
+  * License along with this library; if not, write to the Free Software
+  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+  */
++/* Modified by BCD on 2026-12-16 for the iOS audio driver. LGPL-2.1-or-later. */
+ 
+ #define COBJMACROS
+ 
+@@ -192,11 +193,24 @@
+     }
+ }
+ 
+-static HRESULT stream_release(stream_handle stream)
++/* The iOS driver joins this worker before releasing its ring and handle.
++ * client_Release() keeps the client alive until that join has completed. */
++static DWORD CALLBACK ios_audio_timer(void *arg)
++{
++    struct audio_client *client = arg;
++    struct timer_loop_params params = {client->stream};
++
++    SetThreadDescription(GetCurrentThread(), L"audio_client_timer");
++    wine_unix_call(timer_loop, &params);
++    return 0;
++}
++
++static HRESULT stream_release(stream_handle stream, HANDLE timer_thread)
+ {
+     struct release_stream_params params;
+ 
+     params.stream = stream;
++    params.timer_thread = timer_thread;
+     wine_unix_call(release_stream, &params);
+ 
+     return params.result;
+@@ -446,7 +460,8 @@
+         return AUDCLNT_E_ALREADY_INITIALIZED;
+     }
+ 
+-    wine_unix_call( main_loop_start, NULL );
++    /* ios_main_loop only signals a startup event. There is no event
++     * to wait for when the driver starts on the calling thread. */
+ 
+     if (flags & AUDCLNT_STREAMFLAGS_LOOPBACK) {
+         struct get_loopback_capture_device_params params;
+@@ -517,7 +532,7 @@
+ 
+ exit:
+     if (FAILED(params.result)) {
+-        stream_release(stream);
++        stream_release(stream, NULL);
+         free(client->vols);
+         client->vols = NULL;
+     } else {
+@@ -705,7 +720,7 @@
+         free(This->vols);
+ 
+         if (This->stream)
+-            stream_release(This->stream);
++            stream_release(This->stream, This->timer_thread);
+ 
+         free(This->device_name);
+         free(This);
+@@ -918,6 +933,20 @@
+ 
+     params.stream = This->stream;
+     wine_unix_call(start, &params);
++
++    /* Serialize initial creation with Start. Reuse this worker after Stop.
++     * The iOS timer also handles late event registration and interruptions. */
++    if (SUCCEEDED(params.result) && !This->timer_thread)
++    {
++        This->timer_thread = CreateThread(NULL, 0, ios_audio_timer, This, 0, NULL);
++        if (This->timer_thread)
++            SetThreadPriority(This->timer_thread, THREAD_PRIORITY_TIME_CRITICAL);
++        else
++        {
++            IAudioClient3_Stop(iface);
++            params.result = E_FAIL;
++        }
++    }
+ 
+     sessions_unlock();
+ 
+diff --git a/dlls/mmdevapi/spatialaudio.c b/dlls/mmdevapi/spatialaudio.c
+--- a/dlls/mmdevapi/spatialaudio.c
++++ b/dlls/mmdevapi/spatialaudio.c
+@@ -15,6 +15,7 @@
+  * License along with this library; if not, write to the Free Software
+  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301, USA
+  */
++/* Modified by BCD on 2026-12-16 for the iOS audio driver. LGPL-2.1-or-later. */
+ 
+ #define COBJMACROS
+ 
+@@ -945,9 +946,14 @@
+ 
+ HRESULT SpatialAudioClient_Create(IMMDevice *mmdev, ISpatialAudioClient **out)
+ {
++    MMDevice *device = CONTAINING_RECORD(mmdev, MMDevice, IMMDevice_iface);
++    struct is_format_supported_params probe = {0};
+     SpatialAudioImpl *obj;
+-
+-    obj = calloc(1, sizeof(*obj));
++    char *name;
++
++    *out = NULL;
++    if (!(obj = calloc(1, sizeof(*obj))))
++        return E_OUTOFMEMORY;
+ 
+     obj->ref = 1;
+     obj->ISpatialAudioClient_iface.lpVtbl = &ISpatialAudioClient_vtbl;
+@@ -961,5 +967,25 @@
+     obj->object_fmtex.Format.nAvgBytesPerSec = obj->object_fmtex.Format.nSamplesPerSec * obj->object_fmtex.Format.nBlockAlign;
+     obj->object_fmtex.Format.cbSize = 0;
+ 
++    /* Ask the iOS driver directly. IsFormatSupported can answer S_FALSE
++     * before reaching it when the mono object differs from the stereo mix.
++     * This preserves the driver policy for MADEIRA_AUDIO_SPATIAL=0. */
++    if (!get_device_name_from_guid(&device->devguid, &name, &probe.flow))
++    {
++        free(obj);
++        return AUDCLNT_E_DEVICE_INVALIDATED;
++    }
++    probe.device = name;
++    probe.share = AUDCLNT_SHAREMODE_SHARED;
++    probe.fmt_in = &obj->object_fmtex.Format;
++    probe.result = E_FAIL;
++    wine_unix_call(is_format_supported, &probe);
++    free(name);
++    if (FAILED(probe.result))
++    {
++        free(obj);
++        return probe.result;
++    }
++
+     obj->mmdev = mmdev;
+     IMMDevice_AddRef(mmdev);

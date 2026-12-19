@@ -72,6 +72,14 @@ int main(void)
         snprintf(what, sizeof what, "request %u (hint 0x%llx) is wanted", i + 1, (unsigned long long)hint);
         EXPECT(ios_big_hint_wanted(hint, g512, limit, real), what);
     }
+    /* BCD 2026-12-16. TLOU II, 512 GiB at 64 GiB and then 576 GiB. */
+    EXPECT(ios_big_hint_keep_conflict(1, 0x1000000000ULL, g512, 0x7fffffff0000ULL), "large host can retry at a real address");
+    EXPECT(!ios_big_hint_keep_conflict(1, 0x1000000000ULL, g512, limit), "no room on narrow devices");
+    EXPECT(!ios_big_hint_keep_conflict(0, 0x1000000000ULL, g512, UINT64_MAX), "no change by default");
+    EXPECT(!ios_big_hint_keep_conflict(2, 0x1000000000ULL, g512, UINT64_MAX), "unchanged mode two");
+    EXPECT(!ios_big_hint_keep_conflict(3, 0x1000000000ULL, g512, UINT64_MAX), "unchanged mode three");
+    EXPECT(!ios_big_hint_keep_conflict(1, UINT64_MAX - 0xffff, g512, UINT64_MAX), "no wrapping");
+    EXPECT(!ios_big_hint_keep_conflict(1, 0x1000000000ULL, 0x100000000ULL, UINT64_MAX), "ordinary fallback unchanged");
     /* the first request's range is [0x1000000000, 0x9000000000): it crosses the map's end */
     EXPECT(0x1000000000ULL + g512 > limit, "the first range crosses the end of the map");
     /* not wanted: no hint, below 64 GB, off the 64 KB granularity, a size under 256 GB, a size off the page, a range that wraps */

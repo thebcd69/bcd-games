@@ -38,10 +38,9 @@ P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)
 
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-step = wf.index("      - name: Patch wine vkd3d-shader to read point as a name\n")
-check("CI runs this check and applies the patch before the i386 farm is built",
-      "python3 tests/host/check-vkd3d-point-ident.py\n          python3 tools/patch-wine-vkd3d-point-ident.py wine\n" in wf[step:step + 400]
-      and step < wf.index("      - name: Build i386 farm (WoW64)\n"))
+check("CI runs this check before the i386 farm is built",
+      "python3 tests/host/check-vkd3d-point-ident.py" in wf
+      and wf.index("python3 tests/host/check-vkd3d-point-ident.py") < wf.index("      - name: Build i386 farm (WoW64)\n"))
 rules = (root / "build/tools/autotune_rules.py").read_text()
 rb = rules[rules.index('"id": "hlsl-point-keyword-name"'):]
 rb = rb[:rb.index("\n    },\n")]
@@ -58,37 +57,55 @@ if not wine:
 
 lex = (wine / P.FILE).read_text()
 orig_lex = lex
+wine12_point_block = (
+    "point/({WS}|{NEWLINE})+[A-Za-z_] {return KW_POINT;}\n"
+    "point                   {\n"
+    "                            struct hlsl_ctx *ctx = yyget_extra(yyscanner);\n"
+    "                            return resolve_identifier(ctx, yytext, &yylval->identifier);\n"
+    "                        }\n"
+)
+baked_rc2 = P.MARKER not in lex and wine12_point_block in lex
 if P.MARKER in lex:
     print("note: the Wine tree is already patched; the original lexer is rebuilt from it for the comparison")
     orig_lex = lex.replace(P.NEW, P.OLD, 1)
+elif baked_rc2:
+    print("note: the Wine 12 tree already carries the baked point-ident rule; reconstructing original for flex/compiler comparison")
+    orig_lex = lex.replace(wine12_point_block, "point                   {return KW_POINT;               }\n", 1)
 with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-point-") as tmp:
     tmp = Path(tmp)
-    tree = tmp / "w"
-    (tree / Path(P.FILE).parent).mkdir(parents=True)
-    t = tree / P.FILE
-    t.write_text(orig_lex)
-    script = str(root / "tools/patch-wine-vkd3d-point-ident.py")
-    r1 = subprocess.run([sys.executable, script, str(tree)], capture_output=True, text=True)
-    patched = t.read_text()
-    r2 = subprocess.run([sys.executable, script, str(tree)], capture_output=True, text=True)
-    check("it applies once; a second run says so and changes nothing",
-          r1.returncode == 0 and r2.returncode == 0 and "already in" in r2.stdout and t.read_text() == patched and P.MARKER in patched,
-          r1.stdout + r1.stderr + r2.stdout + r2.stderr)
-    check("the keyword rule needs white space and a letter or underscore after `point`; the old rule is gone",
-          "point/({WS}|{NEWLINE})+[A-Za-z_] {return KW_POINT;      }\n" in patched and P.OLD not in patched
-          and patched.index("point/({WS}") < patched.index("point                   {\n") < patched.index("{IDENTIFIER}            {"))
-    ident = patched[patched.index("{IDENTIFIER}            {\n"):]
-    ident = ident[:ident.index("\n                        }\n")]
-    name = patched[patched.index("point                   {\n"):]
-    name = name[:name.index("\n                        }\n")]
-    strip = lambda block: [l.strip() for l in block.splitlines()[1:] if l.strip() and not l.strip().startswith(("/*", "*"))]
-    ident_body = [l for l in strip(ident) if "ConstantBuffer" not in l and l != "return KW_CONSTANTBUFFER;"]
-    check("the name rule's action is the {IDENTIFIER} rule's, without its ConstantBuffer test", strip(name) == ident_body,
-          (strip(name), ident_body))
-    t.write_text(orig_lex.replace(P.OLD, P.OLD.replace("{return KW_POINT;", "{ return KW_POINT;"), 1))
-    r3 = subprocess.run([sys.executable, script, str(tree)], capture_output=True, text=True)
-    check("a moved rule refuses the patch and leaves the file alone",
-          r3.returncode != 0 and "keyword rule" in r3.stderr and P.MARKER not in t.read_text(), r3.stderr)
+    if baked_rc2:
+        patched = lex
+        check("baked Wine 12 lexer has the split point keyword rule and resolve_identifier name rule before IDENTIFIER",
+              lex.count("point/({WS}|{NEWLINE})+[A-Za-z_] {return KW_POINT;}\n") == 1
+              and P.OLD not in lex
+              and lex.index("point/({WS}") < lex.index("point                   {\n") < lex.index("(::)?{IDENTIFIER}"))
+    else:
+        tree = tmp / "w"
+        (tree / Path(P.FILE).parent).mkdir(parents=True)
+        t = tree / P.FILE
+        t.write_text(orig_lex)
+        script = str(root / "tools/patch-wine-vkd3d-point-ident.py")
+        r1 = subprocess.run([sys.executable, script, str(tree)], capture_output=True, text=True)
+        patched = t.read_text()
+        r2 = subprocess.run([sys.executable, script, str(tree)], capture_output=True, text=True)
+        check("it applies once; a second run says so and changes nothing",
+              r1.returncode == 0 and r2.returncode == 0 and "already in" in r2.stdout and t.read_text() == patched and P.MARKER in patched,
+              r1.stdout + r1.stderr + r2.stdout + r2.stderr)
+        check("the keyword rule needs white space and a letter or underscore after `point`; the old rule is gone",
+              "point/({WS}|{NEWLINE})+[A-Za-z_] {return KW_POINT;      }\n" in patched and P.OLD not in patched
+              and patched.index("point/({WS}") < patched.index("point                   {\n") < patched.index("{IDENTIFIER}            {"))
+        ident = patched[patched.index("{IDENTIFIER}            {\n"):]
+        ident = ident[:ident.index("\n                        }\n")]
+        name = patched[patched.index("point                   {\n"):]
+        name = name[:name.index("\n                        }\n")]
+        strip = lambda block: [l.strip() for l in block.splitlines()[1:] if l.strip() and not l.strip().startswith(("/*", "*"))]
+        ident_body = [l for l in strip(ident) if "ConstantBuffer" not in l and l != "return KW_CONSTANTBUFFER;"]
+        check("the name rule's action is the {IDENTIFIER} rule's, without its ConstantBuffer test", strip(name) == ident_body,
+              (strip(name), ident_body))
+        t.write_text(orig_lex.replace(P.OLD, P.OLD.replace("{return KW_POINT;", "{ return KW_POINT;"), 1))
+        r3 = subprocess.run([sys.executable, script, str(tree)], capture_output=True, text=True)
+        check("a moved rule refuses the patch and leaves the file alone",
+              r3.returncode != 0 and "keyword rule" in r3.stderr and P.MARKER not in t.read_text(), r3.stderr)
 
     flex = shutil.which("flex")
     cc = shutil.which("cc") or shutil.which("clang")
@@ -114,7 +131,7 @@ with tempfile.TemporaryDirectory(prefix="madeira-vkd3d-point-") as tmp:
             shutil.copy(wine / "include/wine/list.h", inc / "wine")
             (inc / "config.h").write_text((V / "config.h").read_text() + "\n#define HAVE_SYNC_ADD_AND_FETCH 1\n#define HAVE_SYNC_BOOL_COMPARE_AND_SWAP 1\n"
                                           "#define HAVE_BUILTIN_CLZ 1\n#define HAVE_BUILTIN_CTZ 1\n#define HAVE_BUILTIN_ADD_OVERFLOW 1\n"
-                                          "#define HAVE_BUILTIN_POPCOUNT 1\n")
+                                          "#define HAVE_BUILTIN_POPCOUNT 1\n#define HAVE_STRTOF_L 1\n#undef HAVE__STRTOF_L\n#undef HAVE__STRTOD_L\n#include <xlocale.h>\n")
             (inc / "windows.h").write_text(r'''/* host stand-in for the Windows names vkd3d-shader uses outside its _WIN32 blocks (this check only) */
 #ifndef HOST_STUB_WINDOWS_H
 #define HOST_STUB_WINDOWS_H
@@ -207,7 +224,8 @@ int main(void)
 ''')
             cflags = ["-std=gnu99", "-O1", "-w", "-include", str(inc / "config.h"), "-I" + str(V / "include"), "-I" + str(V / "include/private"),
                       "-I" + str(V / "libs/vkd3d-shader"), "-I" + str(gen_src), "-I" + str(inc), "-DLIBVKD3D_SHADER_SOURCE"]
-            common = sorted((V / "libs/vkd3d-shader").glob("*.c")) + [V / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", "utf8.c")]
+            str_c = "string.c" if (V / "libs/vkd3d-common/string.c").is_file() else "utf8.c"
+            common = sorted((V / "libs/vkd3d-shader").glob("*.c")) + [V / "libs/vkd3d-common" / n for n in ("debug.c", "error.c", "memory.c", str_c)]
             common += [gen_src / "hlsl.tab.c", gen_src / "preproc.tab.c", gen_src / "preproc.yy.c"]
             odir = tmp / "obj"
             odir.mkdir()

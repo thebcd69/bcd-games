@@ -254,7 +254,7 @@ if None not in (b8, bc, k8, kd):
         block = wf[wf.index("- name: " + name):]
         block = block[:block.index("\n      - name:", 10)]
         check(f"{dll}: built after the i386 farm's cache was saved and put-back, after d3d9-dxmt.dll, before the IPA is packaged; never fails the run; hashes the farm's graphics DLLs before and after",
-              idx["Save i386 farm"] < idx[name] and idx["Put back the files patched for the i386 farm only (x64 machine answer)"] < idx[name]
+              idx["Save i386 farm"] < idx[name] and idx["Stage Wine 12 PE farms, profiles, Vulkan, Gecko, spatial audio and NLS"] < idx[name]
               and idx[next(n_ for n_ in steps if n_.startswith("Build d3d9-dxmt.dll"))] < idx[name] < idx["Verify committed PE DLLs"]
               and "continue-on-error: true" in block and f"bash {script}" in block and 'cmp -s "$T/before" "$T/after"' in block and "exit 1" in block
               and "app/Madeira/i386-windows/{d3d8,d3d9,d3d9shim,d3d9-emulated,d3d11,dxgi,d3d10core,winemetal,ddraw,wined3d,d3dx9_43}.dll" in block)

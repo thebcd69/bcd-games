@@ -44,12 +44,14 @@ void madeira_vulkan_layer_release( void *layer )
 void madeira_vulkan_present_note( void ) { unexpected( "present" ); }
 
 /* win32u's client surfaces (dlls/win32u/window.c) */
-void *client_surface_create( UINT size, const struct client_surface_funcs *funcs, HWND hwnd )
+void *client_surface_create( const struct client_surface_funcs *funcs, HWND hwnd, int format, BOOL raw )
 {
-    struct client_surface *surface = calloc( 1, size );
+    struct client_surface *surface = calloc( 1, funcs->size );
     surface->funcs = funcs;
     surface->ref = 1;
     surface->hwnd = hwnd;
+    surface->format = format;
+    surface->raw = raw;
     return surface;
 }
 
@@ -63,6 +65,22 @@ void client_surface_release( struct client_surface *surface )
 void client_surface_present( struct client_surface *surface ) { unexpected( "client_surface_present" ); }
 void client_surface_update( struct client_surface *surface ) { unexpected( "client_surface_update" ); }
 void add_window_client_surface( HWND hwnd, struct client_surface *surface ) { }
+HWND get_client_surface_window( struct client_surface *surface ) { return surface ? surface->hwnd : 0; }
+void use_window_client_surface( struct client_surface *surface, BOOL use ) { (void)surface; (void)use; }
+extern struct client_surface *ios_vulkan_create_client( HWND hwnd, int format, BOOL raw );
+struct client_surface *get_unused_client_surface( HWND hwnd, int format, BOOL raw ) { return ios_vulkan_create_client( hwnd, format, raw ); }
+BOOL get_client_rect( HWND hwnd, RECT *rect, UINT dpi ) { (void)hwnd; (void)dpi; rect->left = rect->top = 0; rect->right = 640; rect->bottom = 480; return TRUE; }
+BOOL get_present_rect( HWND hwnd, RECT *rect, UINT dpi ) { return get_client_rect( hwnd, rect, dpi ); }
+UINT get_dpi_for_window( HWND hwnd ) { (void)hwnd; return 96; }
+struct ratio get_win_monitor_scale( HWND hwnd ) { struct ratio r = { 1, 1 }; (void)hwnd; return r; }
+RECT map_dpi_rect( RECT rect, UINT dpi_from, UINT dpi_to ) { (void)dpi_from; (void)dpi_to; return rect; }
+struct fd_desc wine_server_fd_desc_from_d3dkmt( D3DKMT_FD_DESC_WINE d3dkmt ) { struct fd_desc d = {0}; (void)d3dkmt; return d; }
+BOOL client_surface_set_color_space( struct client_surface *surface, VkColorSpaceKHR color_space ) { (void)surface; (void)color_space; return TRUE; }
+NTSTATUS WINAPI NtGdiDdDDIEscape( const D3DKMT_ESCAPE *desc ) { unexpected( "NtGdiDdDDIEscape" ); return 0; }
+PEB * WINAPI RtlGetCurrentPeb( void ) { return NULL; }
+void bcd_frame_ring_push( void ) { }
+int madeira_get_vsync_locked( void ) { return 0; }
+volatile int ios_fps_cap = 0;
 BOOL set_window_pixel_format( HWND hwnd, int format, BOOL internal ) { return TRUE; }
 struct client_surface *nulldrv_client_surface_create( HWND hwnd ) { unexpected( "nulldrv_client_surface_create" ); return NULL; }
 BOOL get_gpu_info_from_uuid( const GUID *uuid, LUID *luid, UINT32 *node_mask, char *name ) { return FALSE; }
@@ -70,12 +88,13 @@ BOOL get_gpu_info_from_uuid( const GUID *uuid, LUID *luid, UINT32 *node_mask, ch
 /* D3DKMT sharing: no host extension of the stand-in library leads here */
 int d3dkmt_object_get_fd( D3DKMT_HANDLE local ) { unexpected( "d3dkmt_object_get_fd" ); return -1; }
 NTSTATUS d3dkmt_destroy_mutex( D3DKMT_HANDLE local ) { return STATUS_SUCCESS; }
-D3DKMT_HANDLE d3dkmt_create_resource( int fd, D3DKMT_HANDLE *global ) { unexpected( "d3dkmt_create_resource" ); return 0; }
-D3DKMT_HANDLE d3dkmt_open_resource( D3DKMT_HANDLE global, HANDLE shared, D3DKMT_HANDLE *mutex_local, D3DKMT_HANDLE *sync_local )
+D3DKMT_HANDLE d3dkmt_create_resource( int fd, struct fd_desc fd_desc, D3DKMT_HANDLE *global ) { unexpected( "d3dkmt_create_resource" ); return 0; }
+D3DKMT_HANDLE d3dkmt_open_resource( D3DKMT_HANDLE global, HANDLE shared, struct fd_desc *fd_desc,
+                                    D3DKMT_HANDLE *mutex_local, D3DKMT_HANDLE *sync_local )
 { unexpected( "d3dkmt_open_resource" ); return 0; }
 NTSTATUS d3dkmt_destroy_resource( D3DKMT_HANDLE local ) { return STATUS_SUCCESS; }
-D3DKMT_HANDLE d3dkmt_create_sync( int fd, D3DKMT_HANDLE *global ) { unexpected( "d3dkmt_create_sync" ); return 0; }
-D3DKMT_HANDLE d3dkmt_open_sync( D3DKMT_HANDLE global, HANDLE shared ) { unexpected( "d3dkmt_open_sync" ); return 0; }
+D3DKMT_HANDLE d3dkmt_create_sync( int fd, struct fd_desc fd_desc, D3DKMT_HANDLE *global ) { unexpected( "d3dkmt_create_sync" ); return 0; }
+D3DKMT_HANDLE d3dkmt_open_sync( D3DKMT_HANDLE global, HANDLE shared, struct fd_desc *fd_desc ) { unexpected( "d3dkmt_open_sync" ); return 0; }
 NTSTATUS d3dkmt_destroy_sync( D3DKMT_HANDLE local ) { return STATUS_SUCCESS; }
 NTSTATUS WINAPI NtGdiDdDDIAcquireKeyedMutex( D3DKMT_ACQUIREKEYEDMUTEX *params ) { unexpected( "NtGdiDdDDIAcquireKeyedMutex" ); return 0; }
 NTSTATUS WINAPI NtGdiDdDDIReleaseKeyedMutex( D3DKMT_RELEASEKEYEDMUTEX *params ) { unexpected( "NtGdiDdDDIReleaseKeyedMutex" ); return 0; }

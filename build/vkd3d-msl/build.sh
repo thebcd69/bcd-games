@@ -68,7 +68,7 @@ done
 
 # 2. compile: vkd3d-shader without the HLSL compiler, plus the stubs and BCD's file
 vkd3d_files=(
-    libs/vkd3d-common/debug.c libs/vkd3d-common/error.c libs/vkd3d-common/memory.c libs/vkd3d-common/utf8.c
+    libs/vkd3d-common/debug.c libs/vkd3d-common/error.c libs/vkd3d-common/memory.c libs/vkd3d-common/string.c
     libs/vkd3d-shader/checksum.c libs/vkd3d-shader/d3d_asm.c libs/vkd3d-shader/d3dbc.c libs/vkd3d-shader/dxbc.c
     libs/vkd3d-shader/dxil.c libs/vkd3d-shader/fx.c libs/vkd3d-shader/glsl.c libs/vkd3d-shader/hlsl.c
     libs/vkd3d-shader/hlsl_constant_ops.c libs/vkd3d-shader/ir.c libs/vkd3d-shader/msl.c libs/vkd3d-shader/spirv.c
@@ -85,7 +85,8 @@ vkd3d_flags=("${common[@]}" -I "$here/host" -I "$work/wine-headers" -I "$root" -
 bcd_flags=("${common[@]}" -Wall -Wextra -Werror -I "$root/include" -DVKD3D_NO_WIN32_TYPES -DVKD3D_NO_VULKAN_H)
 
 mkdir -p "$work/obj"
-jobs_n="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+# Modified by BCD 2026-12-16. Respect the local build job limit when supplied.
+jobs_n="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
 pids=()
 names=()
 running=0

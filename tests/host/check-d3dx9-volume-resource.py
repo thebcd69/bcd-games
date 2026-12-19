@@ -52,7 +52,10 @@ if (wine / "dlls/d3dx9_36/texture.c").is_file():
 else:
     print("SKIP: no wine sources (check out the submodule)")
 wf = (root / ".github/workflows/build-ipa.yml").read_text()
-check("the workflow runs it on the Wine source", "python3 tools/patch-wine-d3dx9-volume-resource.py wine" in wf)
+baked_vol = (wine / "dlls/d3dx9_36/texture.c").is_file() and "D3DXCreateVolumeTextureFromResourceExW" in (wine / "dlls/d3dx9_36/texture.c").read_text()
+check("the workflow checks it (baked in Wine 12 or patched in CI)",
+      "python3 tests/host/check-d3dx9-volume-resource.py" in wf
+      and (baked_vol or "python3 tools/patch-wine-d3dx9-volume-resource.py wine" in wf))
 check("the i386 farm's cache key covers the Wine source patches (else the cached farm never gets them)",
       "'tools/patch-wine-*.py'" in wf[wf.index("i386-farm-"):wf.index("i386-farm-") + 400])
 rules = (root / "build/tools/autotune_rules.py").read_text()
